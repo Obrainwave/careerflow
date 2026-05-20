@@ -1,0 +1,496 @@
+'use client';
+
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { JobCard, BlogCard, AdUnit, DestinationCard, LiveAdvertBanner } from '../components/Cards';
+import { jobBoardApi, JobFilters } from '@/lib/api';
+import { Loader2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FlowType } from '../layout';
+
+interface ApiJob {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  salary_metadata: {
+    min?: number;
+    max?: number;
+    currency?: string;
+    location?: string;
+    type?: string;
+  } | null;
+  company: { name: string; logo?: string } | null;
+  category: { name: string } | null;
+  location: string | null;
+  type: string | null;
+  created_at: string;
+  is_promoted?: boolean;
+  is_homepage_featured?: boolean;
+  active_promotions?: Array<{ promotion_package?: { name?: string } }>;
+}
+
+
+interface ApiBlog {
+  excerpt: any;
+  id: number;
+  title: string;
+  slug: string;
+  content: string;
+  category: { name: string } | null;
+  image: string | null;
+  created_at: string;
+  reading_time?: number;
+}
+
+interface ApiDestination {
+  id: number;
+  name: string;
+  slug: string;
+  country: string | null;
+  cost_of_living: string | null;
+  internet_speed: string | null;
+  description: string | null;
+  excerpt: string | null;
+  thumbnail: string | null;
+  external_link?: string | null;
+  category: { id: number; name: string } | null;
+  affiliates?: { name: string; type: string; deep_link: string }[];
+}
+
+const currencySymbols: Record<string, string> = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  NGN: '₦',
+  JPY: '¥',
+  CAD: 'C$',
+  AUD: 'A$',
+};
+
+function getCurrencySymbol(currency?: string | null): string {
+  if (!currency) return '$';
+  const clean = currency.trim().toUpperCase();
+  return currencySymbols[clean] || currency;
+}
+
+function formatSalary(meta: ApiJob['salary_metadata']): string {
+  if (!meta) return 'Salary not listed';
+  const symbol = getCurrencySymbol(meta.currency);
+  const min = meta.min ? `${symbol}${(meta.min / 1000).toFixed(0)}k` : null;
+  const max = meta.max ? `${symbol}${(meta.max / 1000).toFixed(0)}k` : null;
+  if (min && max) return `${min}-${max}`;
+  if (min) return `${min}+`;
+  return 'Salary not listed';
+}
+
+function timeAgo(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const h = Math.floor(diff / 3600000);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FeaturedCarousel
+// Auto-slides through featured jobs every 4s. Pauses on hover.
+// Shows dots + prev/next controls when more than one job.
+// ─────────────────────────────────────────────────────────────────────────────
+function FeaturedCarousel({ jobs }: { jobs: ApiJob[] }) {
+  const [current, setCurrent]   = useState(0);
+  const [paused, setPaused]     = useState(false);
+  const timerRef                = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const total = jobs.length;
+
+  const next = useCallback(() => setCurrent(c => (c + 1) % total), [total]);
+  const prev = useCallback(() => setCurrent(c => (c - 1 + total) % total), [total]);
+
+  // Auto-slide (only when multiple jobs)
+  useEffect(() => {
+    if (total <= 1 || paused) return;
+    timerRef.current = setInterval(next, 4000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [total, paused, next, current]);
+
+  const job = jobs[current];
+
+  return (
+    <div
+      className="mb-4"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Section header */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center">
+            <Sparkles size={13} className="text-amber-600 fill-amber-400" />
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
+            Featured Opportunities
+          </span>
+          {total > 1 && (
+            <span className="text-[9px] font-bold text-slate-400 ml-1">
+              {current + 1} / {total}
+            </span>
+          )}
+        </div>
+
+        {/* Prev / Next controls — only when multiple jobs */}
+        {total > 1 && (
+          <div className="flex items-center gap-1">
+            <button
+              onClick={prev}
+              className="w-6 h-6 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-100 flex items-center justify-center text-amber-600 transition-colors"
+            >
+              <ChevronLeft size={13} />
+            </button>
+            <button
+              onClick={next}
+              className="w-6 h-6 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-100 flex items-center justify-center text-amber-600 transition-colors"
+            >
+              <ChevronRight size={13} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Card — animate slide-in on index change */}
+      <div className="relative overflow-hidden">
+        <JobCard
+          key={`featured-${job.slug || job.id}`}
+          title={job.title}
+          company={job.company?.name ?? 'Unknown Company'}
+          logo={job.company?.logo}
+          location={job.location ?? 'Remote'}
+          salary={formatSalary(job.salary_metadata)}
+          postedAt={timeAgo(job.created_at)}
+          type={job.type ?? 'Full-time'}
+          tags={[job.category?.name ?? 'General', job.type ?? 'Full-time'].filter(Boolean)}
+          slug={job.slug}
+          isFeatured={true}
+          isPromoted={true}
+          promotionPackageName={job.active_promotions?.[0]?.promotion_package?.name}
+        />
+      </div>
+
+      {/* Dot indicators */}
+      {total > 1 && (
+        <div className="flex items-center justify-center gap-1.5 mt-2.5">
+          {jobs.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`rounded-full transition-all duration-300 ${
+                i === current
+                  ? 'w-5 h-1.5 bg-amber-500'
+                  : 'w-1.5 h-1.5 bg-amber-200 hover:bg-amber-400'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="mt-3 border-t border-dashed border-slate-100" />
+    </div>
+  );
+}
+
+interface FeedProps {
+  filters: JobFilters;
+  flow?: FlowType;
+  hideBlogs?: boolean;
+  onLoadingChange?: (isLoading: boolean) => void;
+  onMetaChange?: (meta: { total: number; from: number; to: number }) => void;
+  variant?: 'list' | 'grid';
+}
+
+export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadingChange, onMetaChange, variant = 'list' }: FeedProps) {
+  const [jobs, setJobs] = useState<ApiJob[]>([]);
+  const [blogs, setBlogs] = useState<ApiBlog[]>([]);
+  const [destinations, setDestinations] = useState<ApiDestination[]>([]);
+  const [featuredJobs, setFeaturedJobs] = useState<ApiJob[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState<number>(1);
+  const [hasMore, setHasMore] = useState(false);
+
+  const fetchData = useCallback(async (activeFilters: JobFilters, currentPage: number, currentFlow: FlowType) => {
+    setLoading(true);
+    onLoadingChange?.(true);
+    try {
+      if (currentFlow === 'jobs') {
+        const jobsRes = await jobBoardApi.getJobs({ ...activeFilters, page: currentPage });
+        setJobs(jobsRes.data ?? []);
+        setHasMore(jobsRes.next_page_url != null);
+        
+        if (onMetaChange) {
+          onMetaChange({ 
+            total: jobsRes.total ?? 0, 
+            from: jobsRes.from ?? 0, 
+            to: jobsRes.to ?? 0 
+          });
+        }
+
+        // Fetch homepage-featured jobs on the first page only (no filters active)
+        if (currentPage === 1 && !activeFilters.q && !activeFilters.category_id) {
+          try {
+            const featured = await jobBoardApi.getFeaturedJobs();
+            setFeaturedJobs(Array.isArray(featured) ? featured : []);
+          } catch {
+            setFeaturedJobs([]);
+          }
+        } else if (currentPage === 1) {
+          setFeaturedJobs([]);
+        }
+
+        if (!hideBlogs) {
+          const blogsRes = await jobBoardApi.getBlogPosts({ ...activeFilters });
+          const newBlogs = blogsRes.data ?? [];
+          setBlogs(prev => currentPage === 1 ? newBlogs : [...prev, ...newBlogs]);
+        } else {
+          setBlogs([]);
+        }
+        setDestinations([]);
+      } else if (currentFlow === 'blog') {
+        const blogsRes = await jobBoardApi.getBlogPosts({ ...activeFilters, page: currentPage });
+        const newBlogs = blogsRes.data ?? [];
+        setBlogs(prev => currentPage === 1 ? newBlogs : [...prev, ...newBlogs]);
+        setJobs([]);
+        setDestinations([]);
+        setHasMore(blogsRes.next_page_url != null);
+
+        if (onMetaChange) {
+          onMetaChange({ 
+            total: blogsRes.total ?? 0, 
+            from: blogsRes.from ?? 0, 
+            to: blogsRes.to ?? 0 
+          });
+        }
+      } else if (currentFlow === 'travel') {
+        const destRes = await jobBoardApi.getDestinations({
+          category_id: activeFilters.category_id,
+          search: activeFilters.q,
+          cost_of_living: activeFilters.cost_of_living,
+          cost_min: activeFilters.cost_min,
+          cost_max: activeFilters.cost_max,
+          page: currentPage,
+        });
+
+        if (onMetaChange) {
+          onMetaChange({ 
+            total: destRes.total ?? 0, 
+            from: destRes.from ?? 0, 
+            to: destRes.to ?? 0 
+          });
+        }
+        
+        // Fetch affiliates for the destinations and attach them
+        const dests = destRes.data ?? [];
+        if (dests.length > 0) {
+          try {
+            const affRes = await jobBoardApi.getAffiliates();
+            const affiliates = affRes.data || [];
+            
+            dests.forEach((d: any) => {
+               d.affiliates = affiliates.filter((a: any) => a.destination_id === d.id || !a.destination_id);
+            });
+          } catch(e) {
+             console.error("Failed to load affiliates", e);
+          }
+        }
+
+        setDestinations(dests);
+        setJobs([]);
+        setBlogs([]);
+        setHasMore(destRes.next_page_url != null);
+      } else {
+        setJobs([]);
+        setBlogs([]);
+        setDestinations([]);
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error(err);
+      setJobs([]);
+      setBlogs([]);
+      setDestinations([]);
+    } finally {
+      setLoading(false);
+      onLoadingChange?.(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    setPage(1);
+    fetchData(filters, 1, flow);
+  }, [filters, flow, fetchData]);
+
+  const loadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchData(filters, nextPage, flow);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <Loader2 size={32} className="animate-spin" style={{ color: 'var(--secondary)' }} />
+        <p className="text-sm font-medium" style={{ color: 'color-mix(in srgb, var(--primary) 50%, transparent)' }}>
+          {flow === 'jobs' ? 'Fetching latest roles...' : flow === 'travel' ? 'Finding top destinations...' : 'Loading insights...'}
+        </p>
+      </div>
+    );
+  }
+
+  if (jobs.length === 0 && blogs.length === 0 && destinations.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4 text-center">
+        <div className="text-5xl">🔍</div>
+        <h3 className="text-xl font-bold" style={{ color: 'var(--primary)' }}>No results found</h3>
+        <p className="text-sm max-w-xs" style={{ color: 'color-mix(in srgb, var(--primary) 50%, transparent)' }}>
+          Try adjusting your filters or broadening your search.
+        </p>
+      </div>
+    );
+  }
+
+  // Construct feed based on flow
+  const feed: Array<{ type: 'job'; item: ApiJob } | { type: 'blog'; item: ApiBlog } | { type: 'destination'; item: ApiDestination } | { type: 'ad' }> = [];
+  
+  if (flow === 'jobs') {
+    if (jobs.length > 0) {
+      let blogIdx = 0;
+      jobs.forEach((job, i) => {
+        feed.push({ type: 'job', item: job });
+        if (!hideBlogs && ((i === 0) || (i + 1) % 3 === 0) && blogIdx < blogs.length) {
+          feed.push({ type: 'blog', item: blogs[blogIdx++] });
+        }
+        if ((i + 1) % 5 === 0) {
+          feed.push({ type: 'ad' });
+        }
+      });
+      if (!hideBlogs) {
+        while (blogIdx < blogs.length) {
+          feed.push({ type: 'blog', item: blogs[blogIdx++] });
+        }
+      }
+    } else if (!hideBlogs) {
+      if (blogs.length > 0) {
+        feed.push({ type: 'notice' as any });
+      }
+      blogs.forEach(blog => feed.push({ type: 'blog', item: blog }));
+    }
+  } else if (flow === 'blog') {
+    blogs.forEach((blog, i) => {
+      feed.push({ type: 'blog', item: blog });
+      if ((i + 1) % 4 === 0) {
+        feed.push({ type: 'ad' });
+      }
+    });
+  } else if (flow === 'travel') {
+    destinations.forEach((dest, i) => {
+      feed.push({ type: 'destination', item: dest });
+      if ((i + 1) % 3 === 0) {
+        feed.push({ type: 'ad' });
+      }
+    });
+  }
+
+  const isGridFlow = flow === 'travel' && variant === 'grid';
+
+  return (
+    <div className={isGridFlow ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "space-y-3"}>
+      {/* ── Featured Jobs Carousel ──────────────────────────────────────────── */}
+      {flow === 'jobs' && featuredJobs.length > 0 && (
+        <FeaturedCarousel jobs={featuredJobs} />
+      )}
+
+      {feed.map((entry, idx) => {
+        if (entry.type === 'job') {
+          const job = entry.item;
+          return (
+            <JobCard
+              key={`job-${job.slug || job.id || idx}`}
+              title={job.title}
+              company={job.company?.name ?? 'Unknown Company'}
+              logo={job.company?.logo}
+              location={job.location ?? 'Remote'}
+              salary={formatSalary(job.salary_metadata)}
+              postedAt={timeAgo(job.created_at)}
+              type={job.type ?? 'Full-time'}
+              tags={[job.category?.name ?? 'General', job.type ?? 'Full-time'].filter(Boolean)}
+              slug={job.slug}
+              isPromoted={job.is_promoted && !job.is_homepage_featured}
+              isFeatured={false}
+              promotionPackageName={job.active_promotions?.[0]?.promotion_package?.name}
+            />
+          );
+        }
+        if (entry.type === 'blog') {
+          const post = entry.item;
+          // Extract first image from content if available (regex for <img src="...">)
+          const imgMatch = post.content.match(/<img[^>]+src="([^">]+)"/);
+          const featuredImage = post.image || (imgMatch ? imgMatch[1] : `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=800&sig=${post.id}`);
+
+          return (
+            <BlogCard
+              key={`blog-${post.id}`}
+              title={post.title}
+              category={post.category?.name ?? 'General'}
+              readTime={`${post.reading_time || 5} min`}
+              date={new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              excerpt={post.excerpt ? (post.excerpt.length > 140 ? post.excerpt.substring(0, 140) + '...' : post.excerpt) : ''}
+              image={featuredImage}
+              slug={post.slug}
+            />
+          );
+        }
+        if (entry.type === 'destination') {
+          const dest = entry.item;
+          return (
+            <DestinationCard
+              key={`dest-${dest.id}`}
+              name={dest.name}
+              country={dest.country ?? 'Global Hub'}
+              costOfLiving={dest.cost_of_living ?? 'Variable'}
+              internetSpeed={dest.internet_speed ?? 'Unknown'}
+              image={dest.thumbnail || `https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&q=80&w=1200&sig=${dest.id}`}
+              description={dest.description ?? 'A popular destination for remote work and digital nomads.'}
+              excerpt={dest.excerpt}
+              category={dest.category?.name}
+              slug={dest.slug}
+              externalLink={dest.external_link}
+            />
+          );
+        }
+        if ((entry as any).type === 'notice') {
+          return (
+            <div key="no-jobs-notice" className="p-8 rounded-3xl border-2 border-dashed border-slate-100 bg-slate-50/50 text-center space-y-2 animate-in fade-in duration-500">
+              <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest">No matching roles found</h4>
+              <p className="text-xs text-slate-400 font-bold">We couldn't find jobs for your search, but here are some career insights you might find useful.</p>
+            </div>
+          );
+        }
+        // In-feed advert: try live creative first, fall back to house ad
+        const adPlacement = flow === 'blog' ? 'infeed-blog' : (flow === 'travel' ? 'infeed-travel-deals' : 'infeed');
+        return <LiveAdvertBanner key={`ad-${idx}`} placement={adPlacement} fallbackSlot={adPlacement} />;
+
+      })}
+
+      {hasMore && (
+        <div className="pt-4 flex justify-center">
+          <button
+            onClick={loadMore}
+            className="px-8 py-4 rounded-2xl font-bold border-2 transition-all hover:bg-slate-50"
+            style={{ 
+              borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
+              color: 'color-mix(in srgb, var(--primary) 60%, transparent)'
+            }}
+          >
+            Load More {flow === 'jobs' ? 'Roles' : flow === 'travel' ? 'Destinations' : 'Posts'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

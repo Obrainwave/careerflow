@@ -1,0 +1,350 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\JobPosting;
+use App\Models\Category;
+use App\Models\Setting;
+use App\Models\JobApplication;
+use App\Models\SearchQueryLog;
+use App\Services\AiService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+class JobController extends Controller
+{
+    /**
+     * GET /api/jobs
+     *
+     * Hybrid search: semantic vector search (pgvector cosine) + PostgreSQL full-text (GIN).
+     * Falls back to full-text only when no embedding provider is active.
+     *
+     * Query params:
+     *   q           – search query (triggers hybrid search)
+     *   category_id – exact category filter
+     *   location    – string match inside salary_metadata->location
+     *   type        – string match inside salary_metadata->type (full-time|contract|freelance)
+     *   salary_min  – integer, salary_metadata->min >= value
+     *   salary_max  – integer, salary_metadata->max <= value
+     *   page        – pagination (default 15 per page)
+     */
+    public function index(Request $request)
+    {
+        try {
+            $query = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->where('status', 'approved')
+                ->where('is_active', true);
+
+            // --- Hybrid Search ---
+            if ($q = $request->query('q')) {
+                $aiEnabled = Setting::get('ai_enabled', true);
+                $embedding = $aiEnabled ? $this->tryGetEmbedding($q) : null;
+                
+                // Sanitize for tsquery (prefix matching)
+                $terms = collect(explode(' ', $q))
+                    ->filter()
+                    ->map(fn($t) => preg_replace('/[^a-zA-Z0-9]/', '', $t))
+                    ->filter()
+                    ->map(fn($t) => "{$t}:*")
+                    ->implode(' & ');
+
+                if ($embedding) {
+                    $relevanceActive = true;
+                    $vectorLiteral = '[' . implode(',', $embedding) . ']';
+                    $query->selectRaw("
+                        job_postings.*,
+                        (
+                            0.6 * (1 - (vector_description <=> ?::vector)) +
+                            0.4 * ts_rank(
+                                to_tsvector('english', title || ' ' || description),
+                                to_tsquery('english', ?)
+                            )
+                        ) AS relevance_score
+                    ", [$vectorLiteral, $terms ?: $q])
+                    ->where(function($sub) use ($q, $terms) {
+                        $sub->whereNotNull('vector_description')
+                            ->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms ?: $q])
+                            ->orWhere('title', 'ILIKE', "%{$q}%");
+                    });
+                } else {
+                    $query->where(function($sub) use ($q, $terms) {
+                        if ($terms) {
+                            $sub->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms]);
+                        }
+                        $sub->orWhere('title', 'ILIKE', "%{$q}%")
+                            ->orWhere('description', 'ILIKE', "%{$q}%");
+                    });
+                }
+            }
+
+            if ($categoryId = $request->query('category_id')) {
+                $query->where('category_id', $categoryId);
+            }
+
+            if ($location = $request->query('location')) {
+                $query->where('location', 'ILIKE', "%{$location}%");
+            }
+
+            if ($type = $request->query('type')) {
+                $query->where('type', $type);
+            }
+
+            if ($salaryMin = $request->query('salary_min')) {
+                $query->whereRaw("(salary_metadata->>'min')::numeric >= ?", [(int) $salaryMin]);
+            }
+
+            if ($salaryMax = $request->query('salary_max')) {
+                $query->whereRaw("(salary_metadata->>'max')::numeric <= ?", [(int) $salaryMax]);
+            }
+
+            if ($companyId = $request->query('company_id')) {
+                $query->where('company_id', $companyId);
+            }
+
+            // --- Sorting ---
+            $sort = $request->query('sort', 'newest');
+
+            // Promotion priority score: featured (3) > promoted (2) > pinned (1) > organic (0).
+            // Only considers promotions that have not yet expired.
+            $promotionPriority = "
+                CASE
+                    WHEN is_homepage_featured = true
+                         AND (promotion_ends_at IS NULL OR promotion_ends_at > NOW()) THEN 3
+                    WHEN is_promoted = true
+                         AND (promotion_ends_at IS NULL OR promotion_ends_at > NOW()) THEN 2
+                    WHEN is_pinned = true THEN 1
+                    ELSE 0
+                END
+            ";
+
+            // Promotion priority always prepended — higher-tier payers surface first regardless
+            // of the user's chosen sort preference.
+            $query->orderByRaw("({$promotionPriority}) DESC");
+
+            // If we have a relevance score from hybrid search, apply it next (within the same tier).
+            if (isset($relevanceActive) && $sort === 'newest') {
+                $query->orderByDesc('relevance_score');
+            }
+
+            switch ($sort) {
+                case 'oldest':
+                    $query->orderBy('created_at', 'asc');
+                    break;
+                case 'salary_high':
+                    $query->orderByRaw("(salary_metadata->>'max')::numeric DESC NULLS LAST");
+                    break;
+                case 'salary_low':
+                    $query->orderByRaw("(salary_metadata->>'min')::numeric ASC NULLS LAST");
+                    break;
+                case 'newest':
+                default:
+                    $query->orderByDesc('created_at');
+                    break;
+            }
+
+            $results = $query->paginate(15);
+
+
+            // --- Analytics: Log Search Query ---
+            if ($q = $request->query('q')) {
+                SearchQueryLog::create([
+                    'user_id' => $request->user()?->id,
+                    'query' => $q,
+                    'results_count' => $results['total'] ?? 0,
+                    'location' => $request->query('location'),
+                    'metadata' => [
+                        'category_id' => $request->query('category_id'),
+                        'filters' => $request->only(['type', 'salary_min', 'salary_max']),
+                        'ip' => $request->ip(),
+                        'user_agent' => $request->userAgent(),
+                    ]
+                ]);
+            }
+
+            return response()->json($results);
+        } catch (\Exception $e) {
+            Log::error('JobController@index failed: ' . $e->getMessage(), [
+                'filters' => $request->all(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'error'   => 'Failed to fetch jobs',
+                'details' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/{slug}
+     */
+    public function show(Request $request, string $slug)
+    {
+        try {
+            $jobQuery = JobPosting::with(['category', 'company'])
+                ->where('slug', $slug)
+                ->where('is_active', true);
+
+            // Allow admins to view pending/unapproved jobs
+            $user = auth('sanctum')->user();
+
+            if (
+                !$user ||
+                !in_array($user->roleName(), ['admin', 'superadmin'])
+            ) {
+                $jobQuery->where('status', 'approved');
+            }
+
+            $job = $jobQuery->firstOrFail();
+
+            // Add has_applied flag if user is authenticated
+            $hasApplied = false;
+            if ($user = $request->user('sanctum')) {
+                $hasApplied = JobApplication::where('job_posting_id', $job->id)
+                    ->where('user_id', $user->id)
+                    ->exists();
+            }
+
+            $jobData = $job->toArray();
+            $jobData['has_applied'] = $hasApplied;
+
+            return response()->json($jobData);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Job not found'], 404);
+        } catch (\Exception $e) {
+            Log::error('JobController@show failed: ' . $e->getMessage(), ['slug' => $slug]);
+
+            return response()->json([
+                'error'   => 'Failed to fetch job',
+                'details' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/featured
+     * Returns active homepage-featured jobs (paid tier) for the dedicated featured strip.
+     * Only returns jobs whose promotion has not expired.
+     */
+    public function featured()
+    {
+        try {
+            $jobs = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->where('status', 'approved')
+                ->where('is_active', true)
+                ->where('is_homepage_featured', true)
+                ->where(function ($q) {
+                    // Either no expiry set, or expiry is in the future
+                    $q->whereNull('promotion_ends_at')
+                      ->orWhere('promotion_ends_at', '>', now());
+                })
+                ->orderBy('promotion_ends_at', 'asc') // Jobs expiring soonest surface first (oldest payers keep position)
+                ->limit(6)
+                ->get();
+
+            return response()->json($jobs);
+        } catch (\Exception $e) {
+            Log::error('JobController@featured failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch featured jobs'], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/stats
+     * Returns total active jobs and jobs posted in the last 24 hours.
+     */
+    public function stats()
+    {
+        try {
+            $total = JobPosting::where('status', 'approved')->where('is_active', true)->count();
+            $newToday = JobPosting::where('status', 'approved')
+                ->where('is_active', true)
+                ->where('created_at', '>=', now()->subDay())
+                ->count();
+
+            return response()->json([
+                'total' => $total,
+                'new_today' => $newToday,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch stats'], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/pinned
+     */
+    public function pinned(Request $request)
+    {
+        try {
+            $query = JobPosting::with(['category', 'company'])
+                ->where('status', 'approved')
+                ->where('is_active', true)
+                ->where('is_pinned', true);
+
+            if ($excludeSlug = $request->query('exclude_slug')) {
+                $query->where('slug', '!=', $excludeSlug);
+            }
+
+            $jobs = $query->latest()
+                ->limit(5)
+                ->get();
+
+            return response()->json($jobs);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch pinned jobs'], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/{slug}/related
+     */
+    public function related(string $slug)
+    {
+        try {
+            $job = JobPosting::where('slug', $slug)->firstOrFail();
+            $categoryId = $job->category_id;
+            
+            $parentId = null;
+            if ($categoryId) {
+                $parentId = Category::find($categoryId)?->parent_id;
+            }
+
+            $jobs = JobPosting::with(['category', 'company'])
+                ->where('status', 'approved')
+                ->where('is_active', true)
+                ->where('id', '!=', $job->id)
+                ->where(function($q) use ($categoryId, $parentId) {
+                    if ($categoryId) {
+                        $q->where('category_id', $categoryId);
+                    }
+                    if ($parentId) {
+                        $q->orWhereIn('category_id', Category::where('parent_id', $parentId)->pluck('id'));
+                    }
+                })
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            return response()->json($jobs);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch related jobs'], 500);
+        }
+    }
+
+    /**
+     * Attempt to generate an embedding vector for the search query.
+     * Returns null gracefully if no embedding provider is configured.
+     */
+    private function tryGetEmbedding(string $query): ?array
+    {
+        try {
+            $aiService = app(AiService::class);
+            return $aiService->generateEmbedding($query);
+        } catch (\Exception $e) {
+            Log::warning('Embedding generation skipped, falling back to full-text: ' . $e->getMessage());
+            return null;
+        }
+    }
+}

@@ -1,0 +1,108 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
+
+/**
+ * Unified Auth Proxy
+ * Handles:
+ * - POST /api/auth/login
+ * - POST /api/auth/register
+ * - GET  /api/auth/me
+ * - POST /api/auth/logout
+ */
+export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  const resolvedParams = await params;
+  const path = resolvedParams.path.join('/');
+  
+  if (path === 'login' || path === 'register' || path === 'verify') {
+    return handleAuthAction(req, path as any);
+  }
+
+  if (path === 'resend-verification') {
+    return handleResendVerification(req);
+  }
+
+  if (path === 'logout') {
+    const response = NextResponse.json({ message: 'Logged out' });
+    response.cookies.set('cf_token', '', { maxAge: 0 });
+    return response;
+  }
+
+  return NextResponse.json({ error: 'Not Found' }, { status: 404 });
+}
+
+export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  const resolvedParams = await params;
+  const path = resolvedParams.path.join('/');
+
+  if (path === 'me') {
+    const token = req.cookies.get('cf_token')?.value;
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json' 
+      },
+    });
+
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  }
+
+  return NextResponse.json({ error: 'Not Found' }, { status: 404 });
+}
+
+async function handleAuthAction(req: NextRequest, action: 'login' | 'register' | 'verify') {
+  try {
+    const body = await req.json();
+    const laravelRes = await fetch(`${API_BASE}/auth/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const data = await laravelRes.json();
+
+    if (!laravelRes.ok) {
+      return NextResponse.json(data, { status: laravelRes.status });
+    }
+
+    // Set cookie if token is returned
+    const response = NextResponse.json({ 
+      user: data.user, 
+      message: data.message,
+      token: data.token // Optional: frontend might still want it if not using cookies only
+    });
+    
+    if (data.token) {
+      response.cookies.set('cf_token', data.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 7,
+        path: '/',
+      });
+    }
+
+    return response;
+  } catch {
+    return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
+  }
+}
+
+async function handleResendVerification(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const laravelRes = await fetch(`${API_BASE}/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const data = await laravelRes.json();
+    return NextResponse.json(data, { status: laravelRes.status });
+  } catch {
+    return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
+  }
+}

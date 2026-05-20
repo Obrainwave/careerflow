@@ -1,0 +1,178 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ChevronRight, ChevronDown, Sliders, X } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { JobBoardFeed } from '../components/Feed';
+import JobFiltersSidebar from './components/JobFiltersSidebar';
+import { useFilters } from '../context/FiltersContext';
+import { jobBoardApi } from '@/lib/api';
+
+export default function JobsPage() {
+  const searchParams = useSearchParams();
+  const { filters, setFilters, setFlow } = useFilters();
+  const [stats, setStats] = useState<{ total: number; new_today: number } | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [meta, setMeta] = useState<{ total: number; from: number; to: number } | null>(null);
+
+  useEffect(() => {
+    setFlow('jobs');
+    
+    // Sync filters if searchParams change (navigation)
+    const companyId = searchParams.get('company_id');
+    if (companyId) {
+      setFilters(prev => ({ ...prev, company_id: companyId }));
+    }
+
+    jobBoardApi.getJobStats()
+      .then(setStats)
+      .catch(err => console.error('Failed to fetch job stats:', err));
+  }, [searchParams]);
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      {/* Navigation Breadcrumbs */}
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-4">
+        <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+        <ChevronRight size={10} strokeWidth={3} className="text-slate-300" />
+        <span className="text-slate-600">Job Board</span>
+      </div>
+
+      {/* Hero Section */}
+      <div className="mb-8 border-b border-slate-100 pb-3">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#071275] mb-4 leading-tight">
+              Find your next <span className="text-secondary">career milestone</span>
+            </h1>
+            <p className="text-sm md:text-lg text-slate-500 font-medium leading-relaxed">
+              Explore thousands of verified job listings from industry-leading companies. 
+              Our platform connects top talent with the most innovative workplaces.
+            </p>
+          </div>
+          
+          <div className="flex items-center gap-6">
+            <div className="text-right">
+              <div className="text-2xl font-black text-[#071275]">
+                {stats ? (stats.total >= 1000 ? `${(stats.total / 1000).toFixed(1)}k+` : stats.total) : '...'}
+              </div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Postings</div>
+            </div>
+            <div className="w-px h-10 bg-slate-100" />
+            <div className="text-right">
+              <div className="text-2xl font-black text-secondary">
+                {stats ? stats.new_today : '...'}
+              </div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">New Today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Filter Trigger */}
+      <div className="lg:hidden sticky top-20 z-30 mb-6">
+        <button 
+          onClick={() => setIsSidebarOpen(true)}
+          className="flex items-center justify-center gap-3 w-full py-4 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl hover:scale-[0.98] transition-all"
+        >
+          <Sliders size={16} />
+          <span>Filters & Search</span>
+          {Object.values(filters).filter(v => v !== '' && v !== null && v !== undefined && v !== 0 && v !== 'newest' && v !== 1).length > 0 && (
+             <span className="w-2 h-2 bg-secondary rounded-full" />
+          )}
+        </button>
+      </div>
+
+      {/* Main Content Layout */}
+      <div className="flex flex-col lg:flex-row gap-12">
+        {/* Left Column: Sidebar / Mobile Drawer */}
+        <div className={`
+          fixed inset-0 z-50 lg:relative lg:inset-auto lg:z-auto lg:w-80 shrink-0
+          ${isSidebarOpen ? 'pointer-events-auto' : 'pointer-events-none lg:pointer-events-auto'}
+        `}>
+          {/* Overlay */}
+          <div 
+            className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`} 
+            onClick={() => setIsSidebarOpen(false)}
+          />
+          
+          {/* Drawer Content */}
+          <div className={`
+            relative w-[85%] max-w-[320px] h-full bg-white p-6 overflow-y-auto lg:p-0 lg:w-full lg:bg-transparent lg:overflow-visible transition-transform duration-300 lg:transform-none
+            ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+          `}>
+            {/* Mobile Header */}
+            <div className="flex items-center justify-between mb-8 lg:hidden">
+              <h2 className="text-lg font-black text-[#071275]">Filters</h2>
+              <button 
+                onClick={() => setIsSidebarOpen(false)}
+                className="p-2 rounded-xl bg-slate-50 text-slate-400"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="lg:sticky lg:top-24 self-start pb-10 lg:pb-0">
+              <JobFiltersSidebar 
+                filters={filters}
+                onFiltersChange={(newFilters) => {
+                  setFilters(newFilters);
+                  // Optionally close sidebar on mobile after selecting filter
+                  // setIsSidebarOpen(false);
+                }}
+              />
+              
+              {/* Mobile Apply Button */}
+              <div className="mt-4 lg:hidden">
+                <button 
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="w-full h-14 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-lg"
+                >
+                  Apply Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Feed */}
+        <div className="flex-1 min-w-0">
+          {/* List Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div className="text-[10px] md:text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
+              {meta ? (
+                <>Showing listings <span className="text-secondary">{meta.from}</span> to <span className="text-secondary">{meta.to}</span> out of <span className="text-secondary">{meta.total}</span></>
+              ) : (
+                'Loading listings...'
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sort:</span>
+              <div className="relative">
+                <select 
+                  value={filters.sort ?? 'newest'}
+                  onChange={(e) => setFilters({ ...filters, sort: e.target.value as any, page: 1 })}
+                  className="pl-4 pr-10 py-2 rounded-xl border border-slate-100 bg-white outline-none appearance-none text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer shadow-sm"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="salary_high">Salary: High to Low</option>
+                  <option value="salary_low">Salary: Low to High</option>
+                </select>
+                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+
+          <JobBoardFeed 
+            filters={filters} 
+            flow="jobs" 
+            hideBlogs={true} 
+            onMetaChange={setMeta}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

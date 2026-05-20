@@ -1,0 +1,51 @@
+<?php
+
+use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Artisan;
+
+Artisan::command('inspire', function () {
+    $this->comment(Inspiring::quote());
+})->purpose('Display an inspiring quote');
+
+use Illuminate\Support\Facades\Schedule;
+use Carbon\Carbon;
+
+Schedule::call(function () {
+    // 1. Expire job promotions
+    $expiredPromotions = \App\Models\JobPromotion::where('status', 'active')
+        ->where('ends_at', '<=', Carbon::now())
+        ->get();
+
+    foreach ($expiredPromotions as $promo) {
+        $promo->update(['status' => 'expired']);
+
+        // Check if there are other active promotions for this job
+        $otherActive = \App\Models\JobPromotion::where('job_posting_id', $promo->job_posting_id)
+            ->where('status', 'active')
+            ->exists();
+
+        if (!$otherActive) {
+            $promo->jobPosting->update([
+                'is_promoted' => false,
+                'is_homepage_featured' => false,
+                'is_advert_placed' => false,
+                'promotion_ends_at' => null,
+            ]);
+        }
+    }
+
+    // 2. Expire advert bookings
+    $expiredBookings = \App\Models\AdvertBooking::where('status', 'active')
+        ->where('ends_at', '<=', Carbon::now())
+        ->get();
+
+    foreach ($expiredBookings as $booking) {
+        $booking->update(['status' => 'expired']);
+
+        // Mark the ad slot vacant again
+        $slot = $booking->advertSlot;
+        if ($slot) {
+            $slot->update(['is_vacant' => true]);
+        }
+    }
+})->daily();

@@ -1,0 +1,53 @@
+export function truncateWords(text: string, wordLimit: number = 20): string {
+    if (!text) return "";
+
+    const words = text.trim().split(/\s+/);
+
+    if (words.length <= wordLimit) {
+        return text;
+    }
+
+    return words.slice(0, wordLimit).join(" ") + "...";
+}
+
+export function toLower(str: string): string {
+    return str.toLowerCase();
+}
+
+export function toUpper(str: string): string {
+    return str.toUpperCase();
+}
+
+export function toTitleCase(str: string): string {
+    return str.split(" ").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+
+export function toSentenceCase(str: string): string {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+const currencySymbols: Record<string, string> = {
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+    NGN: '₦',
+    JPY: '¥',
+    CAD: 'C$',
+    AUD: 'A$',
+};
+
+export function getCurrencySymbol(currency?: string | null): string {
+    if (!currency) return '$';
+    const clean = currency.trim().toUpperCase();
+    return currencySymbols[clean] || currency;
+}
+
+export function formatSalary(meta: any): string {
+    if (!meta) return 'Salary not listed';
+    const symbol = getCurrencySymbol(meta.currency);
+    const min = meta.min ? `${symbol}${(meta.min / 1000).toFixed(0)}k` : null;
+    const max = meta.max ? `${symbol}${(meta.max / 1000).toFixed(0)}k` : null;
+    if (min && max) return `${min} – ${max}`;
+    if (min) return `${min}+`;
+    return 'Salary not listed';
+}

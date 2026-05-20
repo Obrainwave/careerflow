@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class BlogPost extends Model
+{
+    protected $fillable = [
+        'category_id', 
+        'title', 
+        'slug', 
+        'source_url', 
+        'author_name', 
+        'content', 
+        'excerpt', 
+        'reading_time',
+        'metadata', 
+        'image',
+        'source_type', 
+        'is_active', 
+        'status'
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'metadata' => 'json',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Boot the model.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($post) {
+            if (empty($post->slug)) {
+                $post->slug = Str::slug($post->title);
+            }
+        });
+
+        static::saving(function ($post) {
+            if (empty($post->reading_time) || $post->reading_time <= 0) {
+                $text = strip_tags($post->content);
+                $wordCount = str_word_count($text);
+                $post->reading_time = max(1, ceil($wordCount / 225));
+            }
+        });
+    }
+}

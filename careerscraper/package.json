@@ -1,0 +1,15 @@
+{
+  "name": "careerflow-scraper",
+  "version": "1.0.0",
+  "description": "Standalone job and travel scraper service for CareerFlow",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "playwright": "1.43.0",
+    "axios": "^1.6.8",
+    "dotenv": "^16.4.5"
+  }
+}

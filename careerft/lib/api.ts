@@ -1,0 +1,582 @@
+/**
+ * Unified API Utility
+ * Points to the Next.js /api/backend proxy to ensure HttpOnly cookies are attached.
+ */
+
+// Use relative path for the proxy to hit Next.js server, which then forwards to Laravel
+const API_BASE_URL = '/api/backend';
+
+export async function apiRequest(endpoint: string, options: RequestInit = {}) {
+  const url = `${API_BASE_URL}${endpoint}`;
+
+  const headers: any = {
+    'Accept': 'application/json',
+    ...options.headers,
+  };
+
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Something went wrong');
+  }
+
+  return data;
+}
+
+// --- Job Filter Params ---
+export interface JobFilters {
+  q?: string;
+  category_id?: number | string;
+  location?: string;
+  type?: string;
+  salary_min?: number;
+  salary_max?: number;
+  cost_of_living?: string;
+  cost_min?: number;
+  cost_max?: number;
+  page?: number;
+  sort?: 'newest' | 'oldest' | 'salary_high' | 'salary_low';
+  company_id?: number | string;
+}
+
+// --- Authentication API ---
+// Hits the local /api/auth proxy which handles cookie management
+export const authApi = {
+  login: (credentials: any) => 
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  register: (data: any) => 
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  logout: () => fetch('/api/auth/logout', { method: 'POST' }),
+  
+  me: () => fetch('/api/auth/me').then(res => res.ok ? res.json() : null),
+
+  verifyEmail: (data: { email: string, code: string }) => 
+    fetch('/api/auth/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  resendVerification: (data: { email: string }) => 
+    fetch('/api/auth/resend-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  updateProfile: (body: FormData) => 
+    apiRequest('/auth/profile', { method: 'POST', body }),
+
+  changePassword: (data: any) => 
+    apiRequest('/auth/profile/password', { method: 'POST', body: JSON.stringify(data) }),
+
+  getSettings: () => 
+    apiRequest('/auth/profile/settings'),
+
+  updateSettings: (data: any) => 
+    apiRequest('/auth/profile/settings', { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// --- Public Job Board API ---
+export const jobBoardApi = {
+  getJobs: (filters: JobFilters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/jobs${qs ? `?${qs}` : ''}`);
+  },
+  getJobStats: () => apiRequest('/jobs/stats'),
+
+  getJob: (slug: string) => apiRequest(`/jobs/${slug}`),
+
+  getCompany: (slug: string) => apiRequest(`/companies/${slug}`),
+
+  getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/blog${qs ? `?${qs}` : ''}`);
+  },
+
+  getBlogPost: (slug: string) => apiRequest(`/blog/${slug}`),
+  trackBlogEngagement: (slug: string, payload: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  getCategories: (filters: { type?: string; per_page?: number; search?: string } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/categories${qs ? `?${qs}` : ''}`);
+  },
+
+  getLocations: () => apiRequest('/locations'),
+  getCompanies: (limit: number = 4) => apiRequest(`/companies?limit=${limit}`),
+
+  // Destinations & Affiliates (Phase 7)
+  getDestinations: (filters: { search?: string; category_id?: number | string; cost_of_living?: string; cost_min?: number; cost_max?: number; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/destinations${qs ? `?${qs}` : ''}`);
+  },
+
+  getDestination: (slug: string) => apiRequest(`/destinations/${slug}`),
+
+
+  getAffiliates: (filters: { destination_id?: number | string; type?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/affiliates${qs ? `?${qs}` : ''}`);
+  },
+
+  getResumeTemplates: () => apiRequest('/resume-templates'),
+  getResumeTemplate: (id: number) => apiRequest(`/resume-templates/${id}`),
+
+  submitAdvertRequest: (data: { name: string; company_name?: string; email: string; phone_number?: string; message: string }) => {
+    return apiRequest('/advert-requests', { method: 'POST', body: JSON.stringify(data) });
+  },
+
+  // Returns up to 6 currently-active homepage-featured jobs
+  getFeaturedJobs: () => apiRequest('/jobs/featured'),
+
+  // Returns a live advert booking for the given placement (or null → house ad fallback)
+  getActiveAdvert: (placement: string) => apiRequest(`/adverts/active?placement=${encodeURIComponent(placement)}`),
+
+  // Returns all active advert slots with pricing for the /advertise page
+  getAdvertSlots: () => apiRequest('/advert-slots'),
+
+  // Returns all advert bookings belonging to the authenticated candidate or employer
+  getUserAdvertBookings: () => apiRequest('/advert-bookings/my-bookings'),
+};
+
+// --- Candidate API (Phase 10) ---
+export const candidateApi = {
+  getDashboardStats: () => apiRequest('/candidate/dashboard'),
+  getApplications: (page: number = 1) => apiRequest(`/candidate/applications?page=${page}`),
+  getApplication: (id: number) => apiRequest(`/candidate/applications/${id}`),
+  submitApplication: (data: { job_posting_id: number; resume_id?: number | null; cover_letter?: string }) => 
+    apiRequest('/candidate/applications', { method: 'POST', body: JSON.stringify(data) }),
+  withdrawApplication: (id: number) => apiRequest(`/candidate/applications/${id}`, { method: 'DELETE' }),
+
+  // Resumes for application picker
+  getMyResumes: () => apiRequest(`/resume?t=${Date.now()}`),
+  deleteResume: (id: number) => apiRequest(`/resume/${id}`, { method: 'DELETE' }),
+  getResumeStatus: (id: number) => apiRequest(`/resume/${id}/status`),
+
+  // Saved Jobs (Phase 10 Add-on)
+  getSavedJobs: () => apiRequest('/candidate/saved-jobs'),
+  toggleSaveJob: (jobPostingId: number) => 
+    apiRequest('/candidate/saved-jobs', { method: 'POST', body: JSON.stringify({ job_posting_id: jobPostingId }) }),
+  checkJobSaved: (jobPostingId: number) => 
+    apiRequest(`/candidate/saved-jobs/${jobPostingId}/check`),
+};
+
+
+// --- Admin API ---
+export const adminApi = {
+  // Analytics
+  getAnalytics: () => apiRequest('/admin/analytics/overview'),
+  getRecruitmentAnalytics: () => apiRequest('/admin/analytics/recruitment'),
+  getUserAnalytics: () => apiRequest('/admin/analytics/users'),
+  getRevenueAnalytics: () => apiRequest('/admin/analytics/revenue'),
+  getBlogAnalytics: () => apiRequest('/admin/analytics/blog'),
+  getResumeAnalytics: () => apiRequest('/admin/analytics/resume'),
+  getGeoAnalytics: () => apiRequest('/admin/analytics/geo'),
+
+  // AI Providers
+  getAiProviders: () => apiRequest('/admin/ai-providers'),
+  createAiProvider: (data: any) => apiRequest('/admin/ai-providers', { method: 'POST', body: JSON.stringify(data) }),
+  updateAiProvider: (id: number, data: any) => apiRequest(`/admin/ai-providers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAiProvider: (id: number) => apiRequest(`/admin/ai-providers/${id}`, { method: 'DELETE' }),
+
+  // Scraping Sources
+  getScrapingSources: () => apiRequest('/admin/scraping-sources'),
+  createScrapingSource: (data: any) => apiRequest('/admin/scraping-sources', { method: 'POST', body: JSON.stringify(data) }),
+  updateScrapingSource: (id: number, data: any) => apiRequest(`/admin/scraping-sources/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteScrapingSource: (id: number) => apiRequest(`/admin/scraping-sources/${id}`, { method: 'DELETE' }),
+
+  // Categories
+  getCategories: (filters: { search?: string; type?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/categories${qs ? `?${qs}` : ''}`);
+  },
+  createCategory: (data: any) => apiRequest('/admin/categories', { method: 'POST', body: JSON.stringify(data) }),
+  updateCategory: (id: number, data: any) => apiRequest(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCategory: (id: number) => apiRequest(`/admin/categories/${id}`, { method: 'DELETE' }),
+
+  // Blogs
+  getBlogs: (filters: { search?: string; category_id?: number | string; status?: string; source_type?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/blogs${qs ? `?${qs}` : ''}`);
+  },
+  getBlog: (id: number) => apiRequest(`/admin/blogs/${id}`),
+  createBlog: (data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        // Convert booleans to 1/0 for FormData consistency
+        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+        formData.append(key, value as any);
+      }
+    });
+    return apiRequest('/admin/blogs', { method: 'POST', body: formData });
+  },
+  updateBlog: (id: number, data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        // Convert booleans to 1/0 for FormData consistency
+        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+        formData.append(key, value as any);
+      }
+    });
+    // Laravel requires _method="PUT" for multipart/form-data updates via POST
+    formData.append('_method', 'PUT');
+    return apiRequest(`/admin/blogs/${id}`, { method: 'POST', body: formData });
+  },
+  fetchAdminBlogsFromApi: (data: { query?: string; tag?: string }) => apiRequest('/admin/blogs/fetch', { method: 'POST', body: JSON.stringify(data) }),
+  getBlogSessions: () => apiRequest('/admin/blogs/sessions'),
+  deleteBlogSession: (id: number) => apiRequest(`/admin/blogs/sessions/${id}`, { method: 'DELETE' }),
+  deleteBlog: (id: number) => apiRequest(`/admin/blogs/${id}`, { method: 'DELETE' }),
+  aiRewrite: (data: { content: string; prompt?: string }) => apiRequest('/admin/blogs/ai-rewrite', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Pricing Plans
+  getPricingPlans: () => apiRequest('/admin/pricing-plans'),
+  createPricingPlan: (data: any) => apiRequest('/admin/pricing-plans', { method: 'POST', body: JSON.stringify(data) }),
+  updatePricingPlan: (id: number, data: any) => apiRequest(`/admin/pricing-plans/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePricingPlan: (id: number) => apiRequest(`/admin/pricing-plans/${id}`, { method: 'DELETE' }),
+
+  // Payment Gateways
+  getPaymentGateways: () => apiRequest('/admin/payment-gateways'),
+  createPaymentGateway: (data: any) => apiRequest('/admin/payment-gateways', { method: 'POST', body: JSON.stringify(data) }),
+  updatePaymentGateway: (id: number, data: any) => apiRequest(`/admin/payment-gateways/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePaymentGateway: (id: number) => apiRequest(`/admin/payment-gateways/${id}`, { method: 'DELETE' }),
+
+  // Destinations (Phase 7)
+  getDestinations: (filters: { search?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/destinations${qs ? `?${qs}` : ''}`);
+  },
+  createDestination: (data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+        formData.append(key, value as any);
+      }
+    });
+    return apiRequest('/admin/destinations', { method: 'POST', body: formData });
+  },
+  updateDestination: (id: number, data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+        formData.append(key, value as any);
+      }
+    });
+    formData.append('_method', 'PUT');
+    return apiRequest(`/admin/destinations/${id}`, { method: 'POST', body: formData });
+  },
+  deleteDestination: (id: number) => apiRequest(`/admin/destinations/${id}`, { method: 'DELETE' }),
+
+  // Affiliates (Phase 7)
+  getAffiliates: (filters: { destination_id?: number | string; type?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/affiliates${qs ? `?${qs}` : ''}`);
+  },
+
+  getResumeTemplates: () => apiRequest('/admin/resume-templates'),
+  getResumeTemplate: (id: number) => apiRequest(`/admin/resume-templates/${id}`),
+  createResumeTemplate: (data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (key === 'metadata' && typeof value === 'object') {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, value as any);
+        }
+      }
+    });
+    return apiRequest('/admin/resume-templates', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+  updateResumeTemplate: (id: number, data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (key === 'metadata' && typeof value === 'object') {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, value as any);
+        }
+      }
+    });
+    // Add spoofing for PUT since we're using FormData for file uploads
+    formData.append('_method', 'PUT');
+    return apiRequest(`/admin/resume-templates/${id}`, {
+      method: 'POST',
+      body: formData,
+    });
+  },
+  deleteResumeTemplate: (id: number) => apiRequest(`/admin/resume-templates/${id}`, { method: 'DELETE' }),
+
+  createAffiliate: (data: any) => apiRequest('/admin/affiliates', { method: 'POST', body: JSON.stringify(data) }),
+  updateAffiliate: (id: number, data: any) => apiRequest(`/admin/affiliates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAffiliate: (id: number) => apiRequest(`/admin/affiliates/${id}`, { method: 'DELETE' }),
+  
+  // Companies
+  getAdminCompanies: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.per_page) params.set('per_page', String(filters.per_page));
+    const qs = params.toString();
+    return apiRequest(`/admin/companies${qs ? `?${qs}` : ''}`);
+  },
+  createCompany: (data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        formData.append(key, val as any);
+      }
+    });
+    return apiRequest('/admin/companies', { method: 'POST', body: formData });
+  },
+  updateCompany: (id: number, data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        formData.append(key, val as any);
+      }
+    });
+    // Laravel requires _method="PUT" for multipart/form-data updates via POST
+    formData.append('_method', 'PUT');
+    return apiRequest(`/admin/companies/${id}`, { method: 'POST', body: formData });
+  },
+  deleteCompany: (id: number) => apiRequest(`/admin/companies/${id}`, { method: 'DELETE' }),
+
+  // Jobs
+  getAdminJobs: (filters: { page?: number; category_id?: string | number; q?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.category_id) params.set('category_id', String(filters.category_id));
+    if (filters.q) params.set('q', String(filters.q));
+    const qs = params.toString();
+    return apiRequest(`/admin/jobs${qs ? `?${qs}` : ''}`);
+  },
+  createAdminJob: (data: any) => apiRequest('/admin/jobs', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminJob: (id: number, data: any) => apiRequest(`/admin/jobs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminJob: (id: number) => apiRequest(`/admin/jobs/${id}`, { method: 'DELETE' }),
+  
+  // Scraping
+  getScrapingSessions: (type?: string) => apiRequest(`/admin/scraping-sources/sessions${type ? `?type=${type}` : ''}`),
+  deleteScrapingSession: (id: number) => apiRequest(`/admin/scraping-sources/sessions/${id}`, { method: 'DELETE' }),
+
+  triggerScrape: (data: { 
+    ids?: number[]; 
+    custom_url?: string;
+    user_agent?: string;
+    extra_headers?: any;
+    proxy?: string;
+    http_version?: string;
+  }) => apiRequest('/admin/scraping-sources/trigger', { method: 'POST', body: JSON.stringify(data) }),
+
+  // User Management
+  getUsers: (filters: { q?: string; role?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/users${qs ? `?${qs}` : ''}`);
+  },
+  updateUser: (id: number, data: any) => apiRequest(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteUser: (id: number) => apiRequest(`/admin/users/${id}`, { method: 'DELETE' }),
+  toggleUserVerification: (id: number) => apiRequest(`/admin/users/${id}/toggle-verification`, { method: 'POST' }),
+  toggleUserSuspension: (id: number) => apiRequest(`/admin/users/${id}/toggle-suspension`, { method: 'POST' }),
+
+  // Advert Bookings (Approval & Moderation Workflow)
+  getAdvertBookings: (page: number = 1, status?: string) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    if (status) params.set('status', status);
+    return apiRequest(`/admin/advert-bookings?${params.toString()}`);
+  },
+  approveAdvertBooking: (id: number, data?: { admin_notes?: string }) => {
+    return apiRequest(`/admin/advert-bookings/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(data || {})
+    });
+  },
+  rejectAdvertBooking: (id: number, data?: { admin_notes?: string }) => {
+    return apiRequest(`/admin/advert-bookings/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify(data || {})
+    });
+  },
+  deactivateAdvertBooking: (id: number, data?: { admin_notes?: string }) => {
+    return apiRequest(`/admin/advert-bookings/${id}/deactivate`, {
+      method: 'POST',
+      body: JSON.stringify(data || {})
+    });
+  },
+  deleteAdvertBooking: (id: number) => apiRequest(`/admin/advert-bookings/${id}`, { method: 'DELETE' }),
+
+  // Settings
+  getSettings: () => apiRequest('/admin/settings'),
+  updateSettings: (settings: { key: string; value: any }[]) => apiRequest('/admin/settings', { method: 'POST', body: JSON.stringify({ settings }) }),
+
+  // System Logs
+  getLogs: (filters: { level?: string; search?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.level) params.set('level', filters.level);
+    if (filters.search) params.set('search', filters.search);
+    if (filters.page) params.set('page', String(filters.page));
+    return apiRequest(`/admin/logs?${params.toString()}`);
+  },
+  clearLogs: () => apiRequest('/admin/logs/clear', { method: 'POST' }),
+
+  // Email Campaigns
+  getEmailCampaigns: (page = 1) => apiRequest(`/admin/email-campaigns?page=${page}`),
+  getEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}`),
+  createEmailCampaign: (data: any) => apiRequest('/admin/email-campaigns', { method: 'POST', body: JSON.stringify(data) }),
+  updateEmailCampaign: (id: number, data: any) => apiRequest(`/admin/email-campaigns/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}`, { method: 'DELETE' }),
+  sendEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}/send`, { method: 'POST' }),
+  testEmailCampaign: (data: { email: string; subject: string; html_content: string; format?: string }) => apiRequest('/admin/email-campaigns/test-send', { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// --- Employer API ---
+export const employerApi = {
+  // Jobs
+  getJobs: (filters: { page?: number; q?: string; category_id?: string | number; status?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.q) params.set('q', filters.q);
+    if (filters.category_id) params.set('category_id', String(filters.category_id));
+    if (filters.status) params.set('status', filters.status);
+    const qs = params.toString();
+    return apiRequest(`/employer/jobs${qs ? `?${qs}` : ''}`);
+  },
+  getJobStats: () => apiRequest('/employer/jobs/stats'),
+  getJob: (id: number) => apiRequest(`/employer/jobs/${id}`),
+  createJob: (data: any) => apiRequest('/employer/jobs', { method: 'POST', body: JSON.stringify(data) }),
+  updateJob: (id: number, data: any) => apiRequest(`/employer/jobs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteJob: (id: number) => apiRequest(`/employer/jobs/${id}`, { method: 'DELETE' }),
+
+  // Companies & Categories for Form
+  getCompanies: () => apiRequest('/employer/companies'),
+  getCompanyProfile: () => apiRequest('/employer/companies/profile'),
+  updateCompanyProfile: (body: any) => apiRequest('/employer/companies/profile', { method: 'POST', body }),
+  getCategories: () => apiRequest('/categories'),
+  getPricingPlans: () => apiRequest('/employer/pricing-plans'),
+  getTransactions: (page: number = 1) => apiRequest(`/employer/transactions?page=${page}`),
+
+  // Payments
+  initializePayment: (data: { pricing_plan_id: number; company_id: number; job_posting_id?: number; gateway: string }) => 
+    apiRequest('/employer/payments/initialize', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Promotions
+  getPromotionPackages: () => apiRequest('/employer/promotions/packages'),
+  getActivePromotions: () => apiRequest('/employer/promotions/active'),
+  initiatePromotion: (data: { job_posting_id: number; job_promotion_package_id: number; days_purchased: number }) => 
+    apiRequest('/employer/promotions/initiate', { method: 'POST', body: JSON.stringify(data) }),
+  payPendingTransaction: (data: { transaction_id: number; gateway: string }) => 
+    apiRequest('/employer/payments/pay-pending', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Subscription info for the billing page
+  getSubscription: () => apiRequest('/employer/subscription'),
+
+  // ATS / Applications
+  getJobApplications: (jobId: number) => apiRequest(`/employer/jobs/${jobId}/applications`),
+  getApplication: (id: number) => apiRequest(`/employer/applications/${id}`),
+  updateApplication: (id: number, data: { stage?: string; employer_notes?: string }) => 
+    apiRequest(`/employer/applications/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteApplication: (id: number) => 
+    apiRequest(`/employer/applications/${id}`, { method: 'DELETE' }),
+};
+
+// --- Realtime Chat API ---
+export const chatApi = {
+  getConversations: () => 
+    apiRequest('/conversations'),
+  getMessages: (jobId: number, userId: number) => 
+    apiRequest(`/messages/${jobId}/${userId}`),
+  sendMessage: (data: { receiver_id: number; job_posting_id: number; message: string }) => 
+    apiRequest('/messages', { method: 'POST', body: JSON.stringify(data) }),
+  deleteMessage: (id: number) => 
+    apiRequest(`/messages/${id}`, { method: 'DELETE' }),
+};

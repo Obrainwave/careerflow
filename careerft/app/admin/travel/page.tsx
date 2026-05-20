@@ -1,0 +1,371 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { adminApi } from '@/lib/api';
+import { 
+  Plane, 
+  Plus, 
+  Search, 
+  Edit, 
+  Trash2, 
+  MapPin, 
+  Wifi, 
+  DollarSign,
+  Link as LinkIcon,
+  Loader2,
+  ExternalLink
+} from 'lucide-react';
+import AdminTravelDrawer from './AdminTravelDrawer';
+import AdminAffiliateDrawer from './AdminAffiliateDrawer';
+import TravelScraperDrawer from './ScraperDrawer';
+import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
+import { Play } from 'lucide-react';
+import DeleteModal from './DeleteModal';
+import toast from 'react-hot-toast';
+
+
+
+
+interface Destination {
+  id: number;
+  name: string;
+  country: string | null;
+  cost_of_living: string | null;
+  internet_speed: string | null;
+  is_active: boolean;
+  description?: string;
+  thumbnail?: string;
+  category?: { name: string };
+}
+
+interface Affiliate {
+  id: number;
+  name: string;
+  type: string;
+  deep_link: string;
+  destination?: { name: string };
+  destination_id?: number;
+  is_active: boolean;
+  priority?: number;
+}
+
+export default function AdminTravelPage() {
+  const [activeTab, setActiveTab] = useState<'destinations' | 'affiliates'>('destinations');
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [affiliates, setAffiliates] = useState<Affiliate[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // UI State
+  const [isTravelDrawerOpen, setIsTravelDrawerOpen] = useState(false);
+  const [isAffiliateDrawerOpen, setIsAffiliateDrawerOpen] = useState(false);
+  const [isScraperOpen, setIsScraperOpen] = useState(false);
+  const [editingDestination, setEditingDestination] = useState<Destination | null>(null);
+  const [editingAffiliate, setEditingAffiliate] = useState<Affiliate | null>(null);
+
+  // Deletion State
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<{ id: number; name: string; type: 'destination' | 'affiliate' } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      if (activeTab === 'destinations') {
+        const res = await adminApi.getDestinations({ search: debouncedSearch });
+        setDestinations(res.data || []);
+      } else {
+        const res = await adminApi.getAffiliates();
+        setAffiliates(res.data || []);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [activeTab, debouncedSearch]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('new=true')) {
+      handleOpenTravelDrawer();
+    }
+  }, []);
+
+  const handleOpenTravelDrawer = (dest: Destination | null = null) => {
+    setEditingDestination(dest);
+    setIsTravelDrawerOpen(true);
+  };
+
+  const handleOpenAffiliateDrawer = (aff: Affiliate | null = null) => {
+    setEditingAffiliate(aff);
+    setIsAffiliateDrawerOpen(true);
+  };
+
+  const handleDeleteClick = (id: number, name: string, type: 'destination' | 'affiliate') => {
+    setItemToDelete({ id, name, type });
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
+    setIsDeleting(true);
+    try {
+      if (itemToDelete.type === 'destination') {
+        await adminApi.deleteDestination(itemToDelete.id);
+        toast.success('Destination deleted successfully');
+      } else {
+        await adminApi.deleteAffiliate(itemToDelete.id);
+        toast.success('Affiliate link deleted successfully');
+      }
+      setIsDeleteModalOpen(false);
+      setItemToDelete(null);
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete item');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">Travel & Affiliates</h1>
+          <p className="text-sm mt-1 text-slate-500">Manage digital nomad hubs and promotional links.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setIsScraperOpen(true)}
+            className="flex items-center gap-2 px-6 py-2 bg-white text-slate-600 border border-slate-200 font-bold rounded-xl shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
+          >
+            <Play size={16} fill="currentColor" />
+            <span>Scrape Hubs</span>
+          </button>
+          <button 
+            onClick={() => activeTab === 'destinations' ? handleOpenTravelDrawer() : handleOpenAffiliateDrawer()}
+            className="flex items-center gap-2 px-6 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
+          >
+            <Plus size={18} />
+            <span>{activeTab === 'destinations' ? 'Add Destination' : 'Add Affiliate'}</span>
+          </button>
+        </div>
+      </div>
+
+      <ScrapingStatusIndicator type="travel" />
+
+
+      {/* Tabs */}
+      <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
+        <button 
+          onClick={() => setActiveTab('destinations')}
+          className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'destinations' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          Destinations
+        </button>
+        <button 
+          onClick={() => setActiveTab('affiliates')}
+          className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'affiliates' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          Affiliates
+        </button>
+      </div>
+
+      {/* Filters & Table Card */}
+      <div className="rounded-3xl border border-gray-200 shadow-sm overflow-hidden bg-white">
+        <div className="p-6 border-b border-gray-100 bg-slate-50/50">
+          <div className="relative group max-w-md">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
+            <input 
+              type="text" 
+              placeholder={`Search ${activeTab}...`} 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-12 pl-12 pr-6 rounded-2xl outline-none font-medium text-sm transition-all border-2 border-transparent focus:border-blue-100 bg-white text-slate-900"
+            />
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="px-8 py-20 text-center bg-white rounded-b-3xl">
+            <Loader2 className="animate-spin mx-auto text-blue-600 mb-4" size={32} />
+            <span className="text-sm font-medium text-slate-400 text-center">Fetching data...</span>
+          </div>
+        ) : activeTab === 'destinations' ? (
+          <div className="p-6 bg-slate-50/30">
+            {destinations.length === 0 ? (
+              <div className="py-20 text-center text-slate-400 font-bold italic bg-white rounded-2xl border border-dashed border-slate-200">
+                No destinations found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {destinations.map((dest) => (
+                  <div key={dest.id} className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all overflow-hidden flex flex-col">
+                    <div className="aspect-video relative overflow-hidden bg-slate-100">
+                      {dest.thumbnail ? (
+                        <img src={dest.thumbnail} alt={dest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-300">
+                          <Plane size={40} />
+                        </div>
+                      )}
+                      <div className="absolute top-4 right-4 flex gap-2">
+                        <button 
+                          onClick={() => handleOpenTravelDrawer(dest)}
+                          className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-slate-600 hover:text-blue-600 shadow-sm transition-all"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteClick(dest.id, dest.name, 'destination')}
+                          className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-slate-600 hover:text-red-500 shadow-sm transition-all"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                      <div className="absolute bottom-4 left-4">
+                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border backdrop-blur-md ${dest.is_active ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/30' : 'bg-slate-500/20 text-slate-100 border-slate-400/30'}`}>
+                          {dest.is_active ? 'Active Hub' : 'Maintenance'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="mb-4">
+                        {dest.category && (
+                          <div className="mb-2">
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-100">
+                              {dest.category.name}
+                            </span>
+                          </div>
+                        )}
+                        <h3 className="font-black text-slate-900 text-lg leading-tight mb-1">{dest.name}</h3>
+                        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
+                          <MapPin size={12} />
+                          {dest.country || 'International'}
+                        </div>
+                      </div>
+                      <div className="mt-auto grid grid-cols-2 gap-3 pt-4 border-t border-gray-50">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Cost</span>
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+                            <DollarSign size={12} />
+                            {dest.cost_of_living || 'N/A'}
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Speed</span>
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
+                            <Wifi size={12} />
+                            {dest.internet_speed || 'N/A'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50/30 border-b border-gray-100">
+                  <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Affiliate Link</th>
+                  <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Assignment</th>
+                  <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {affiliates.length === 0 ? (
+                  <tr><td colSpan={3} className="px-8 py-20 text-center text-slate-400 font-bold italic">No affiliate links found.</td></tr>
+                ) : (
+                  affiliates.map((aff) => (
+                    <tr key={aff.id} className="group hover:bg-slate-50 transition-colors">
+                      <td className="px-8 py-5">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm group-hover:scale-110 transition-transform">
+                            <LinkIcon size={18} className="text-indigo-500" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-slate-900">{aff.name}</div>
+                            <div className="text-[11px] font-mono text-slate-400 mt-0.5 max-w-xs truncate">{aff.deep_link}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-8 py-5">
+                        <div className="flex items-center gap-2">
+                          <span className="px-3 py-1 rounded-full bg-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-600 border border-gray-200">{aff.type}</span>
+                          {aff.destination && (
+                            <span className="text-xs font-bold text-slate-400">/ {aff.destination.name}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-8 py-5 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <a href={aff.deep_link} target="_blank" rel="noopener" className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"><ExternalLink size={16} /></a>
+                          <button 
+                            onClick={() => handleOpenAffiliateDrawer(aff)}
+                            className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"
+                          >
+                            <Edit size={16} />
+                          </button>
+                          <button onClick={() => handleDeleteClick(aff.id, aff.name, 'affiliate')} className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-red-500 hover:shadow-md transition-all"><Trash2 size={16} /></button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <AdminTravelDrawer 
+        isOpen={isTravelDrawerOpen} 
+        onClose={() => setIsTravelDrawerOpen(false)} 
+        onSuccess={fetchData} 
+        destination={editingDestination} 
+      />
+
+      <AdminAffiliateDrawer 
+        isOpen={isAffiliateDrawerOpen} 
+        onClose={() => setIsAffiliateDrawerOpen(false)} 
+        onSuccess={fetchData} 
+        affiliate={editingAffiliate} 
+      />
+
+      <TravelScraperDrawer 
+        isOpen={isScraperOpen}
+        onClose={() => setIsScraperOpen(false)}
+      />
+
+      <DeleteModal 
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={confirmDelete}
+        title={itemToDelete?.type === 'destination' ? 'Delete Destination?' : 'Delete Affiliate?'}
+        itemName={itemToDelete?.name || ''}
+        loading={isDeleting}
+      />
+    </div>
+  );
+}

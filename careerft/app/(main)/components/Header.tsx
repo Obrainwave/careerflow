@@ -1,0 +1,435 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
+import { Search, Rocket, User, LogOut, Briefcase, BookOpen, Globe, Loader2, X, PlusCircle } from 'lucide-react';
+import { AuthUser, logout } from '../../../lib/auth-client';
+import { jobBoardApi } from '@/lib/api';
+
+interface HeaderProps {
+  onSearch?: (q: string) => void;
+  searchQuery?: string;
+}
+
+interface SearchResults {
+  jobs: { slug: string; title: string; company: { name: string } | null; location: string | null }[];
+  blogs: { slug: string; title: string; category: { name: string } | null }[];
+  destinations: { slug: string; name: string; country: string | null }[];
+}
+
+export default function Header({ onSearch, searchQuery = '' }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [inputValue, setInputValue] = useState(searchQuery);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Search dropdown state
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const [results, setResults] = useState<SearchResults | null>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setInputValue(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        setUser(data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setIsSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Debounced search across all content types
+  const runSearch = useCallback(async (q: string) => {
+    if (!q || q.trim().length < 2) {
+      setResults(null);
+      setIsSearchOpen(false);
+      return;
+    }
+
+    setIsSearching(true);
+    setIsSearchOpen(true);
+
+    try {
+      const [jobsRes, blogsRes, destsRes] = await Promise.allSettled([
+        jobBoardApi.getJobs({ q, page: 1 }),
+        jobBoardApi.getBlogPosts({ q, page: 1 }),
+        jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 }),
+      ]);
+
+      setResults({
+        jobs: jobsRes.status === 'fulfilled' ? (jobsRes.value?.data ?? []).slice(0, 4) : [],
+        blogs: blogsRes.status === 'fulfilled' ? (blogsRes.value?.data ?? []).slice(0, 4) : [],
+        destinations: destsRes.status === 'fulfilled' ? (destsRes.value?.data ?? []).slice(0, 4) : [],
+      });
+    } catch {
+      setResults({ jobs: [], blogs: [], destinations: [] });
+    } finally {
+      setIsSearching(false);
+    }
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setInputValue(val);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => runSearch(val), 300);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setIsSearchOpen(false);
+      setInputValue('');
+      setResults(null);
+    }
+  };
+
+  const handleResultClick = () => {
+    setIsSearchOpen(false);
+    setResults(null);
+    setInputValue('');
+  };
+
+  const handleClear = () => {
+    setInputValue('');
+    setResults(null);
+    setIsSearchOpen(false);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSearch?.(inputValue);
+    setIsSearchOpen(false);
+  };
+
+  const handleAction = () => {
+    if (user) {
+      if (user.role === 'admin' || user.role === 'superadmin') {
+        router.push('/admin');
+      } else if (user.role === 'company') {
+        router.push('/company');
+      } else if (user.role === 'user') {
+        router.push('/jobs');
+      } else {
+        router.push('/candidate');
+      }
+    } else {
+      router.push('/login');
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+  };
+
+  const hasResults = results && (
+    results.jobs.length > 0 ||
+    results.blogs.length > 0 ||
+    results.destinations.length > 0
+  );
+
+  const showDropdown = isSearchOpen && inputValue.trim().length >= 2;
+
+  return (
+    <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-100">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 md:gap-8">
+        
+        {/* Left Side: Logo & Nav */}
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-3 shrink-0 group">
+            <img 
+              src="/logos/logo.png" 
+              alt="CareerFlow Logo" 
+              className="h-10 md:h-12 w-auto transition-transform group-hover:scale-105 duration-300" 
+            />
+          </Link>
+
+          <nav className="hidden lg:flex items-center gap-6">
+            {[
+              { label: 'Blog', href: '/blog' },
+              { label: 'Jobs', href: '/jobs' },
+              { label: 'Travel', href: '/travel' },
+              { label: 'Resume Builder', href: '/resume-builder' },
+            ].map((item) => {
+              const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+              return (
+                <Link 
+                  key={item.label} 
+                  href={item.href}
+                  className={`text-[14px] font-bold transition-colors ${isActive ? 'text-[#1a45d0]' : 'text-slate-600 hover:text-[#1a45d0]'}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Center: Global Search Bar */}
+        <div ref={searchRef} className="flex-1 max-w-xl relative hidden md:block">
+          <form onSubmit={handleSubmit}>
+            {/* Search Icon */}
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10 pointer-events-none">
+              {isSearching
+                ? <Loader2 size={16} className="animate-spin text-[#1a45d0]" />
+                : <Search size={16} />
+              }
+            </div>
+
+            <input
+              type="text"
+              value={inputValue}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              onFocus={() => inputValue.trim().length >= 2 && setIsSearchOpen(true)}
+              placeholder="Search jobs, articles, destinations..."
+              className="w-full h-11 pl-11 pr-10 rounded-xl border-none outline-none font-medium transition-all bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#1a45d0]/10 text-slate-700 placeholder:text-slate-400"
+            />
+
+            {/* Clear button */}
+            {inputValue && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-300 hover:text-slate-500 hover:bg-slate-100 transition-all"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </form>
+
+          {/* Dropdown */}
+          {showDropdown && (
+            <div className="absolute top-[calc(100%+8px)] left-0 right-0 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              
+              {/* Loading skeleton */}
+              {isSearching && !results && (
+                <div className="p-4 space-y-3">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="flex items-center gap-3 animate-pulse">
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 shrink-0" />
+                      <div className="flex-1 space-y-1.5">
+                        <div className="h-3 bg-slate-100 rounded w-3/4" />
+                        <div className="h-2 bg-slate-100 rounded w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* No results */}
+              {!isSearching && results && !hasResults && (
+                <div className="px-5 py-8 text-center">
+                  <div className="text-2xl mb-2">🔍</div>
+                  <p className="text-sm font-semibold text-slate-700">No results for "{inputValue}"</p>
+                  <p className="text-xs text-slate-400 mt-1">Try a different keyword</p>
+                </div>
+              )}
+
+              {/* Results */}
+              {results && hasResults && (
+                <div className="max-h-[420px] overflow-y-auto py-2">
+                  
+                  {/* Jobs Section */}
+                  {results.jobs.length > 0 && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1 flex items-center gap-2">
+                        <Briefcase size={11} className="text-[#1a45d0]" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Jobs</span>
+                      </div>
+                      {results.jobs.map((job) => (
+                        <Link
+                          key={job.slug}
+                          href={`/jobs/${job.slug}`}
+                          onClick={handleResultClick}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-[#1a45d0]/8 flex items-center justify-center shrink-0">
+                            <Briefcase size={14} className="text-[#1a45d0]" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-[#1a45d0] transition-colors">
+                              {job.title}
+                            </p>
+                            <p className="text-xs text-slate-400 truncate">
+                              {job.company?.name ?? 'Company'}{job.location ? ` · ${job.location}` : ''}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                      {(results.blogs.length > 0 || results.destinations.length > 0) && (
+                        <div className="mx-4 my-1 border-t border-slate-50" />
+                      )}
+                    </div>
+                  )}
+
+                  {/* Blog Section */}
+                  {results.blogs.length > 0 && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1 flex items-center gap-2">
+                        <BookOpen size={11} className="text-emerald-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Articles</span>
+                      </div>
+                      {results.blogs.map((post) => (
+                        <Link
+                          key={post.slug}
+                          href={`/blog/${post.slug}`}
+                          onClick={handleResultClick}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+                            <BookOpen size={14} className="text-emerald-500" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-emerald-600 transition-colors">
+                              {post.title}
+                            </p>
+                            <p className="text-xs text-slate-400 truncate">
+                              {post.category?.name ?? 'Article'}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                      {results.destinations.length > 0 && (
+                        <div className="mx-4 my-1 border-t border-slate-50" />
+                      )}
+                    </div>
+                  )}
+
+                  {/* Travel Section */}
+                  {results.destinations.length > 0 && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1 flex items-center gap-2">
+                        <Globe size={11} className="text-violet-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Destinations</span>
+                      </div>
+                      {results.destinations.map((dest) => (
+                        <Link
+                          key={dest.slug}
+                          href={`/travel/${dest.slug}`}
+                          onClick={handleResultClick}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center shrink-0">
+                            <Globe size={14} className="text-violet-500" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-violet-600 transition-colors">
+                              {dest.name}
+                            </p>
+                            <p className="text-xs text-slate-400 truncate">
+                              {dest.country ?? 'Destination'}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Footer: See all results */}
+                  <div className="border-t border-slate-50 mt-1 px-4 py-2.5">
+                    <button
+                      onClick={() => { onSearch?.(inputValue); setIsSearchOpen(false); }}
+                      className="w-full text-center text-xs font-bold text-[#1a45d0] hover:text-[#1538a8] transition-colors py-1"
+                    >
+                      See all results for "{inputValue}" →
+                    </button>
+                  </div>
+
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Side: Actions */}
+        <div className="flex items-center gap-3 md:gap-6 shrink-0">
+          {(!loading && (!user || (user.role !== 'admin' && user.role !== 'superadmin'))) ? (
+            <button 
+              onClick={handleAction}
+              className="hidden md:flex bg-[#1a45d0] text-white px-5 py-2.5 rounded-xl font-bold text-[14px] transition-all hover:bg-[#1538a8] active:scale-95 shadow-sm items-center gap-2"
+            >
+              {user?.role === 'user' ? (
+                <>
+                  <Briefcase size={18} />
+                  <span>Explore Jobs</span>
+                </>
+              ) : (
+                <>
+                  <PlusCircle size={18} />
+                  <span>Post a Job</span>
+                </>
+              )}
+            </button>
+          ) : (
+            <button 
+              onClick={handleAction}
+              className="bg-[#1a45d0] text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-[14px] transition-all hover:bg-[#1538a8] active:scale-95 shadow-sm"
+            >
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Rocket size={18} />
+                  <span className="hidden md:block">Dashboard</span>
+                </div>
+              )}
+            </button>
+          )}
+          {!loading && user && (
+            <div className="flex items-center gap-1">
+              {user && (
+                <Link 
+                  href={user.role === 'company' ? '/company' : user.role === 'user' ? '/candidate' : '/admin'}
+                  className="p-2.5 rounded-xl text-slate-400 hover:text-[#1a45d0] hover:bg-slate-50 transition-all active:scale-95"
+                  title="My Dashboard"
+                >
+                  <User size={20} />
+                </Link>
+              )}
+              <button 
+                onClick={handleLogout}
+                className="p-2.5 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all active:scale-95"
+                title="Logout"
+              >
+                <LogOut size={20} />
+              </button>
+            </div>
+          )}
+          {!loading && !user && (
+            <div className="flex items-center gap-4">
+              <Link href="/login" className="text-[14px] font-bold text-slate-700 hover:text-[#1a45d0]">
+                Login
+              </Link>
+              <Link href="/register" className="text-[14px] font-bold text-slate-700 hover:text-[#1a45d0]">
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,367 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { adminApi } from '@/lib/api';
+import { 
+  FileText, 
+  Plus, 
+  Search, 
+  Edit, 
+  Trash2, 
+  CheckCircle,
+  Clock,
+  Globe,
+  Loader2,
+  Play,
+  Sparkles
+} from 'lucide-react';
+import AdminBlogDrawer from './AdminBlogDrawer';
+import BlogFetchDrawer from './BlogFetchDrawer';
+import BlogFetchStatusIndicator from './BlogFetchStatusIndicator';
+import AiRewriteModal from './AiRewriteModal';
+
+interface Blog {
+  id: number;
+  title: string;
+  slug: string;
+  source_type: string;
+  status: string;
+  author_name: string | null;
+  image?: string | null;
+  created_at: string;
+  category?: { name: string };
+}
+
+export default function AdminBlogsPage() {
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('');
+  const [categoryIdFilter, setCategoryIdFilter] = useState('');
+  const [categories, setCategories] = useState<any[]>([]);
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // UI State
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isScraperOpen, setIsScraperOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+  const [selectedBlogId, setSelectedBlogId] = useState<number | null>(null);
+
+  const fetchCategories = async () => {
+    try {
+      // Get a large number to ensure we have all categories for the tree
+      const res = await adminApi.getCategories({ type: 'blog', per_page: 100 });
+      const rawCategories = res.data || [];
+      
+      // Build hierarchy
+      const map: Record<number, any> = {};
+      rawCategories.forEach((cat: any) => {
+        map[cat.id] = { ...cat, children: [] };
+      });
+
+      const roots: any[] = [];
+      rawCategories.forEach((cat: any) => {
+        if (cat.parent_id && map[cat.parent_id]) {
+          map[cat.parent_id].children.push(map[cat.id]);
+        } else {
+          roots.push(map[cat.id]);
+        }
+      });
+
+      // Flatten with indentation
+      const flattened: any[] = [];
+      const recurse = (node: any, level: number) => {
+        flattened.push({ ...node, level });
+        node.children.forEach((child: any) => recurse(child, level + 1));
+      };
+
+      roots.forEach(root => recurse(root, 0));
+      setCategories(flattened);
+    } catch (err) {
+      console.error('Failed to fetch categories:', err);
+    }
+  };
+
+  const fetchBlogs = async () => {
+    setLoading(true);
+    try {
+      const res = await adminApi.getBlogs({ 
+        search: debouncedSearch, 
+        status: statusFilter,
+        source_type: sourceFilter,
+        category_id: categoryIdFilter 
+      });
+      setBlogs(res.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCategories();
+    if (typeof window !== 'undefined' && window.location.search.includes('new=true')) {
+      handleOpenDrawer();
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBlogs();
+  }, [debouncedSearch, statusFilter, sourceFilter, categoryIdFilter]);
+
+  const handleOpenDrawer = (blog: Blog | null = null) => {
+    setEditingBlog(blog);
+    setIsDrawerOpen(true);
+  };
+
+  const handleOpenAiModal = (id: number) => {
+    setSelectedBlogId(id);
+    setIsAiModalOpen(true);
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this blog post?')) return;
+    try {
+      await adminApi.deleteBlog(id);
+      fetchBlogs();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleStatusChange = async (id: number, newStatus: string) => {
+    try {
+      await adminApi.updateBlog(id, { status: newStatus });
+      fetchBlogs();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">Blog Moderation</h1>
+          <p className="text-sm mt-1 text-slate-500">
+            Manage internal posts and approve Guardian articles.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setIsScraperOpen(true)}
+            className="flex items-center gap-2 px-6 py-2 bg-white text-slate-600 border border-slate-200 font-bold rounded-xl shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
+          >
+            <Globe size={16} className="text-blue-500" />
+            <span>Fetch from API</span>
+          </button>
+          <button 
+            onClick={() => handleOpenDrawer()}
+            className="flex items-center gap-2 px-6 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
+          >
+            <Plus size={18} />
+            <span>New Post</span>
+          </button>
+        </div>
+      </div>
+
+      <BlogFetchStatusIndicator />
+
+      {/* Main Layout Card */}
+      <div className="rounded-3xl border border-gray-200 shadow-sm overflow-hidden bg-white">
+        <div className="p-6 border-b border-gray-100 bg-slate-50/50 flex flex-col sm:flex-row items-center gap-4">
+          <div className="relative flex-1 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
+            <input 
+              type="text" 
+              placeholder="Search posts..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-12 pl-12 pr-6 rounded-2xl outline-none font-medium text-sm transition-all border-2 border-transparent focus:border-blue-100 bg-white text-slate-900"
+            />
+          </div>
+          <select
+            value={categoryIdFilter}
+            onChange={(e) => setCategoryIdFilter(e.target.value)}
+            className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[200px]"
+          >
+            <option value="">All Categories</option>
+            {categories.map(cat => (
+              <option key={cat.id} value={cat.id}>
+                {cat.level > 0 ? `${'\u00A0'.repeat(cat.level * 2)}── ` : ''}
+                {cat.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[160px]"
+          >
+            <option value="">All Sources</option>
+            <option value="internal">Internal</option>
+            <option value="guardian">Guardian</option>
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[160px]"
+          >
+            <option value="">All Statuses</option>
+            <option value="draft">Drafts</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/30 border-b border-gray-100">
+              <th className=""></th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Title</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Source</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Status</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {loading ? (
+                <tr>
+                 
+                  <td colSpan={5} className="px-8 py-20 text-center">
+                    <Loader2 className="animate-spin mx-auto text-blue-600 mb-4" size={32} />
+                    <span className="text-sm font-medium text-slate-400">Fetching blog posts...</span>
+                  </td>
+                </tr>
+              ) : blogs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-8 py-20 text-center">
+                    <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                       <FileText size={24} className="text-slate-300" />
+                    </div>
+                    <p className="text-slate-400 font-bold italic">No blog posts found.</p>
+                  </td>
+                </tr>
+              ) : (
+                blogs.map((blog) => (
+                  <tr key={blog.id} className="group hover:bg-slate-50 transition-colors">
+                     <td className="pl-4 py-5">
+                      <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm group-hover:scale-110 transition-transform overflow-hidden">
+                          {blog.image ? (
+                            <img src={blog.image} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <FileText className="text-blue-600" size={18} />
+                          )}
+                        </div>
+                     </td>
+                    <td className="px-8 py-5">
+                      <div className="flex items-center gap-4">
+                        <div>
+                          <div className="text-[15px] font-bold text-slate-900">{blog.title}</div>
+                          <div className="text-[8px] font-black uppercase tracking-wider text-slate-400 mt-0.5">
+                            {blog.category?.name || 'Uncategorized'}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-8 py-5">
+                      <div className="flex flex-col">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          {blog.source_type === 'guardian' ? (
+                            <Globe size={14} className="text-blue-500" />
+                          ) : (
+                            <FileText size={14} className="text-green-500" />
+                          )}
+                          {blog.source_type === 'guardian' ? 'Guardian' : 'Internal'}
+                        </span>
+                        {blog.author_name && (
+                          <span className="text-[10px] font-medium text-slate-400 mt-0.5">By {blog.author_name}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-8 py-5">
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
+                        blog.status === 'published' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                        blog.status === 'draft' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                        'bg-slate-50 text-slate-600 border-gray-200'
+                      }`}>
+                        {blog.status === 'published' ? <CheckCircle size={12} /> : <Clock size={12} />}
+                        {blog.status}
+                      </span>
+                    </td>
+                    <td className="px-8 py-5 text-sm font-bold text-slate-400">
+                      {new Date(blog.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-8 py-5 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button 
+                          onClick={() => handleOpenAiModal(blog.id)}
+                          className="p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-lg transition-all"
+                          title="AI Rewrite Assist"
+                        >
+                          <Sparkles size={16} />
+                        </button>
+                        {blog.status === 'draft' && (
+                          <button 
+                            onClick={() => handleStatusChange(blog.id, 'published')}
+                            className="p-2.5 rounded-xl bg-white border border-gray-100 text-emerald-500 hover:bg-emerald-50 hover:shadow-md transition-all"
+                            title="Approve & Publish"
+                          >
+                            <CheckCircle size={16} />
+                          </button>
+                        )}
+                        <button 
+                          onClick={() => handleOpenDrawer(blog)}
+                          className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all" 
+                          title="Edit"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button onClick={() => handleDelete(blog.id)} className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-red-500 hover:shadow-md transition-all" title="Delete">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <AdminBlogDrawer 
+        isOpen={isDrawerOpen} 
+        onClose={() => setIsDrawerOpen(false)} 
+        onSuccess={fetchBlogs} 
+        blog={editingBlog} 
+      />
+
+      <BlogFetchDrawer 
+        isOpen={isScraperOpen}
+        onClose={() => setIsScraperOpen(false)}
+      />
+
+      <AiRewriteModal 
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onSuccess={fetchBlogs}
+        blogId={selectedBlogId}
+      />
+    </div>
+  );
+}

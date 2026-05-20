@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+
+class SettingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $settings = Setting::all()->groupBy('group');
+        return response()->json($settings);
+    }
+
+    /**
+     * Update settings.
+     */
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'settings' => 'required|array',
+            'settings.*.key' => 'required|string',
+            'settings.*.value' => 'nullable',
+        ]);
+
+        foreach ($validated['settings'] as $item) {
+            Setting::where('key', $item['key'])->update(['value' => $item['value']]);
+        }
+
+        return response()->json(['message' => 'Settings updated successfully']);
+    }
+
+    /**
+     * Seed initial settings if needed.
+     */
+    public function seed()
+    {
+        $initialSettings = [
+            // General
+            ['key' => 'site_name', 'value' => 'CareerFlow', 'group' => 'general', 'type' => 'text', 'label' => 'Site Name', 'description' => 'The name of your platform.'],
+            ['key' => 'site_description', 'value' => 'Premium Job Board for Modern Professionals', 'group' => 'general', 'type' => 'textarea', 'label' => 'Site Description', 'description' => 'Used for SEO and social sharing.'],
+            ['key' => 'admin_email', 'value' => 'admin@careerflow.com', 'group' => 'general', 'type' => 'text', 'label' => 'Admin Email', 'description' => 'Notifications will be sent to this address.'],
+            
+            // Email (Brevo)
+            ['key' => 'brevo_sender_name', 'value' => 'CareerFlow', 'group' => 'email', 'type' => 'text', 'label' => 'Sender Name', 'description' => 'Name displayed in outgoing emails.'],
+            ['key' => 'brevo_sender_email', 'value' => 'noreply@careerflow.com', 'group' => 'email', 'type' => 'text', 'label' => 'Sender Email', 'description' => 'Email address displayed in outgoing emails.'],
+            
+            // AI
+            ['key' => 'ai_enabled', 'value' => 'true', 'group' => 'ai', 'type' => 'boolean', 'label' => 'Enable AI Features', 'description' => 'Toggle semantic search and automated job matching.'],
+            ['key' => 'ai_provider', 'value' => 'gemini', 'group' => 'ai', 'type' => 'text', 'label' => 'AI Provider', 'description' => 'gemini, openai, etc.'],
+        ];
+
+        foreach ($initialSettings as $s) {
+            Setting::updateOrCreate(['key' => $s['key']], $s);
+        }
+
+        return response()->json(['message' => 'Settings seeded successfully']);
+    }
+}

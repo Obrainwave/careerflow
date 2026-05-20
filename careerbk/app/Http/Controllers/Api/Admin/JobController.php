@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\JobPosting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Log;
+
+class JobController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        try {
+            $query = JobPosting::with(['company', 'category']);
+    
+            if ($request->filled('q')) {
+                $q = $request->q;
+                $query->where(function($sq) use ($q) {
+                    $sq->where('title', 'like', "%{$q}%")
+                       ->orWhereHas('company', function($cq) use ($q) {
+                           $cq->where('name', 'like', "%{$q}%");
+                       });
+                });
+            }
+    
+            if ($request->filled('category_id')) {
+                $query->where('category_id', $request->category_id);
+            }
+    
+            return response()->json(
+                $query->orderByDesc('created_at')
+                    ->paginate($request->input('per_page', 20))
+            );
+        } catch (\Exception $e) {
+            Log::error('Admin\JobController@index failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch jobs'], 500);
+        }
+    }
+ 
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        try {
+            // Cast booleans from FormData strings
+            if ($request->has('is_active')) {
+                $request->merge(['is_active' => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN)]);
+            }
+            if ($request->has('is_pinned')) {
+                $request->merge(['is_pinned' => filter_var($request->is_pinned, FILTER_VALIDATE_BOOLEAN)]);
+            }
+
+            $validated = $request->validate([
+                'title'           => 'required|string|max:255',
+                'company_id'      => 'required|exists:companies,id',
+                'category_id'     => 'required|exists:categories,id',
+                'description'     => 'required|string',
+                'location'        => 'nullable|string|max:255',
+                'type'            => 'nullable|string|max:255',
+                'salary_metadata' => 'nullable|array',
+                'salary_metadata.min' => 'nullable|numeric',
+                'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
+                'is_active'       => 'boolean',
+                'is_pinned'       => 'boolean',
+                'status'          => 'nullable|string|in:pending,approved,rejected,closed',
+                'rejection_reason' => 'nullable|string',
+            ], [
+                'salary_metadata.max.gte' => 'Maximum salary cannot be less than minimum salary.',
+            ]);
+ 
+            $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
+ 
+            $job = JobPosting::create($validated);
+ 
+            return response()->json($job, 201);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Admin\JobController@store failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to create job'], 500);
+        }
+    }
+ 
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, JobPosting $job)
+    {
+        try {
+            // Cast booleans from FormData strings
+            if ($request->has('is_active')) {
+                $request->merge(['is_active' => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN)]);
+            }
+            if ($request->has('is_pinned')) {
+                $request->merge(['is_pinned' => filter_var($request->is_pinned, FILTER_VALIDATE_BOOLEAN)]);
+            }
+
+            $validated = $request->validate([
+                'title'           => 'sometimes|required|string|max:255',
+                'company_id'      => 'sometimes|required|exists:companies,id',
+                'category_id'     => 'sometimes|required|exists:categories,id',
+                'description'     => 'sometimes|required|string',
+                'location'        => 'sometimes|nullable|string|max:255',
+                'type'            => 'sometimes|nullable|string|max:255',
+                'salary_metadata' => 'nullable|array',
+                'salary_metadata.min' => 'nullable|numeric',
+                'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
+                'is_active'       => 'boolean',
+                'is_pinned'       => 'boolean',
+                'status'          => 'sometimes|nullable|string|in:pending,approved,rejected,closed',
+                'rejection_reason' => 'sometimes|nullable|string',
+            ], [
+                'salary_metadata.max.gte' => 'Maximum salary cannot be less than minimum salary.',
+            ]);
+ 
+            if (isset($validated['title']) && $validated['title'] !== $job->title) {
+                $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
+            }
+ 
+            $job->update($validated);
+ 
+            return response()->json($job);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Admin\JobController@update failed: ' . $e->getMessage());
+            return response()->json(['error' => $job->getMessage() ?? 'Failed to update job'], 500);
+        }
+    }
+ 
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(JobPosting $job)
+    {
+        try {
+            $job->delete();
+            return response()->json(null, 204);
+        } catch (\Exception $e) {
+            Log::error('Admin\JobController@destroy failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to delete job'], 500);
+        }
+    }
+}

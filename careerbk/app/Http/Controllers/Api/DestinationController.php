@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Destination;
+use Illuminate\Http\Request;
+
+class DestinationController extends Controller
+{
+    /**
+     * GET /api/destinations
+     */
+    public function index(Request $request)
+    {
+        try {
+            $query = Destination::with('category')
+                ->where('is_active', true)
+                ->orderBy('name');
+
+            if ($request->has('search')) {
+                $query->where(function($q) use ($request) {
+                    $q->where('name', 'ILIKE', '%' . $request->search . '%')
+                      ->orWhere('country', 'ILIKE', '%' . $request->search . '%');
+                });
+            }
+
+            if ($request->filled('category_id')) {
+                $query->where('category_id', $request->category_id);
+            }
+
+            // Cost range filters if needed
+            if ($request->filled('cost_min')) {
+                $query->whereRaw(
+                    "NULLIF(regexp_replace(cost_of_living, '[^0-9]', '', 'g'), '')::numeric >= ?",
+                    [(int) $request->cost_min]
+                );
+            }
+
+            if ($request->filled('cost_max')) {
+                $query->whereRaw(
+                    "NULLIF(regexp_replace(cost_of_living, '[^0-9]', '', 'g'), '')::numeric <= ?",
+                    [(int) $request->cost_max]
+                );
+            }
+
+            return response()->json($query->paginate($request->query('per_page', 10)));
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch destinations'], 500);
+        }
+    }
+
+    /**
+     * GET /api/destinations/{slug}
+     */
+    public function show(string $slug)
+    {
+        try {
+            $destination = Destination::with(['category', 'affiliates'])
+                ->where('slug', $slug)
+                ->where('is_active', true)
+                ->firstOrFail();
+
+            return response()->json($destination);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Destination not found'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch destination'], 500);
+        }
+    }
+}
