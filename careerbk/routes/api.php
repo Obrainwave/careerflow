@@ -131,6 +131,7 @@ Route::get('/marketing/unsubscribe',  [\App\Http\Controllers\Api\Admin\EmailCamp
 // -------------------------------------------------------------------------
 Route::prefix('employer')
     ->middleware(['auth:sanctum'])
+    ->name('employer.')
     ->group(function () {
         // Job Management
         Route::get('/jobs/stats', [\App\Http\Controllers\Api\Employer\DashboardController::class, 'stats']);
@@ -165,6 +166,7 @@ Route::prefix('employer')
 // -------------------------------------------------------------------------
 Route::prefix('admin')
     ->middleware(['auth:sanctum', \App\Http\Middleware\EnsureAdmin::class])
+    ->name('admin.')
     ->group(function () {
         Route::get('/analytics/overview', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'stats']);
         Route::get('/analytics/recruitment', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'recruitmentStats']);
