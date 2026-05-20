@@ -31,6 +31,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Call /api/auth/me (internal — same domain, fast)
+  // Note: strip hop-by-hop headers (Connection, Upgrade, etc.) — undici rejects them
   const meUrl = new URL('/api/auth/me', req.url);
   const meRes = await fetch(meUrl.toString(), {
     headers: { cookie: `cf_token=${token}` },

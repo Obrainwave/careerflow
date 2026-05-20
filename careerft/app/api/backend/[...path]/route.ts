@@ -22,6 +22,13 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ path: s
   }
   // Remove host header to avoid issues with target server
   headers.delete('host');
+  // Remove hop-by-hop headers — undici (Node fetch) rejects them (UND_ERR_INVALID_ARG)
+  headers.delete('connection');
+  headers.delete('upgrade');
+  headers.delete('keep-alive');
+  headers.delete('transfer-encoding');
+  headers.delete('te');
+  headers.delete('trailer');
 
   try {
     const res = await fetch(url, {
