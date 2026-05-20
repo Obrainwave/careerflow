@@ -160,10 +160,10 @@ services:
     container_name: careerflow_scraper
     restart: unless-stopped
     environment:
-      PORT: 3000
+      PORT: 3006
       SCRAPER_INTERNAL_TOKEN: ${SCRAPER_INTERNAL_TOKEN:-secret_token_123}
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:3000/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:3006/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -176,7 +176,7 @@ services:
     container_name: careerflow_browserless
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3007:3000"
     environment:
       - MAX_CONCURRENT_SESSIONS=10
     networks:
