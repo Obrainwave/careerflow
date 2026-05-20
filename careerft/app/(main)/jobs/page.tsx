@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { ChevronRight, ChevronDown, Sliders, X } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { JobBoardFeed } from '../components/Feed';
 import JobFiltersSidebar from './components/JobFiltersSidebar';
 import { useFilters } from '../context/FiltersContext';
 import { jobBoardApi } from '@/lib/api';
 
-export default function JobsPage() {
+function JobsPageInner() {
   const searchParams = useSearchParams();
   const { filters, setFilters, setFlow } = useFilters();
   const [stats, setStats] = useState<{ total: number; new_today: number } | null>(null);
@@ -77,7 +77,7 @@ export default function JobsPage() {
           className="flex items-center justify-center gap-3 w-full py-4 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl hover:scale-[0.98] transition-all"
         >
           <Sliders size={16} />
-          <span>Filters & Search</span>
+          <span>Filters &amp; Search</span>
           {Object.values(filters).filter(v => v !== '' && v !== null && v !== undefined && v !== 0 && v !== 'newest' && v !== 1).length > 0 && (
              <span className="w-2 h-2 bg-secondary rounded-full" />
           )}
@@ -118,8 +118,6 @@ export default function JobsPage() {
                 filters={filters}
                 onFiltersChange={(newFilters) => {
                   setFilters(newFilters);
-                  // Optionally close sidebar on mobile after selecting filter
-                  // setIsSidebarOpen(false);
                 }}
               />
               
@@ -174,5 +172,13 @@ export default function JobsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense fallback={null}>
+      <JobsPageInner />
+    </Suspense>
   );
 }
