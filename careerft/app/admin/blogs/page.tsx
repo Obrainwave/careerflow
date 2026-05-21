@@ -13,7 +13,9 @@ import {
   Globe,
   Loader2,
   Play,
-  Sparkles
+  Sparkles,
+  BarChart2,
+  TrendingUp
 } from 'lucide-react';
 import AdminBlogDrawer from './AdminBlogDrawer';
 import BlogFetchDrawer from './BlogFetchDrawer';
@@ -176,6 +178,87 @@ export default function AdminBlogsPage() {
           </button>
         </div>
       </div>
+
+      {/* Stats Cards */}
+      {(() => {
+        const total = blogs.length;
+        const published = blogs.filter(b => b.status === 'published').length;
+        const drafts = blogs.filter(b => b.status === 'draft').length;
+        const guardian = blogs.filter(b => b.source_type === 'guardian').length;
+
+        const cards = [
+          {
+            label: 'Total Posts',
+            value: loading ? '—' : total,
+            icon: <BarChart2 size={20} />,
+            gradient: 'from-blue-500 to-indigo-600',
+            bg: 'bg-blue-50',
+            text: 'text-blue-600',
+            border: 'border-blue-100',
+            sub: 'All sources combined',
+          },
+          {
+            label: 'Published',
+            value: loading ? '—' : published,
+            icon: <CheckCircle size={20} />,
+            gradient: 'from-emerald-500 to-teal-600',
+            bg: 'bg-emerald-50',
+            text: 'text-emerald-600',
+            border: 'border-emerald-100',
+            sub: total ? `${Math.round((published / total) * 100)}% of total` : '0% of total',
+          },
+          {
+            label: 'Drafts',
+            value: loading ? '—' : drafts,
+            icon: <Clock size={20} />,
+            gradient: 'from-amber-400 to-orange-500',
+            bg: 'bg-amber-50',
+            text: 'text-amber-600',
+            border: 'border-amber-100',
+            sub: 'Pending review',
+          },
+          {
+            label: 'Guardian',
+            value: loading ? '—' : guardian,
+            icon: <Globe size={20} />,
+            gradient: 'from-violet-500 to-purple-600',
+            bg: 'bg-violet-50',
+            text: 'text-violet-600',
+            border: 'border-violet-100',
+            sub: 'External articles',
+          },
+        ];
+
+        return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {cards.map((card) => (
+              <div
+                key={card.label}
+                className={`relative overflow-hidden rounded-2xl bg-white border ${card.border} shadow-sm p-5 flex flex-col gap-3 group hover:shadow-md transition-all duration-300`}
+              >
+                {/* Gradient accent bar */}
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient} rounded-t-2xl`} />
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+                    {card.label}
+                  </span>
+                  <span className={`${card.bg} ${card.text} ${card.border} border p-2 rounded-xl group-hover:scale-110 transition-transform`}>
+                    {card.icon}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-3xl font-black text-slate-900 tabular-nums">
+                    {card.value}
+                  </div>
+                  <div className="text-xs font-medium text-slate-400 mt-0.5">{card.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       <BlogFetchStatusIndicator />
 

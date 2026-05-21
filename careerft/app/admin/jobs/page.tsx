@@ -17,7 +17,8 @@ import {
   ExternalLink,
   ChevronDown,
   Layers,
-  Play
+  Play,
+  BarChart2
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import AdminJobDrawer from './AdminJobDrawer';
@@ -184,24 +185,85 @@ export default function AdminJobsPage() {
       <ScrapingStatusIndicator type="job" />
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Total Listings</p>
-          <p className="text-2xl font-black text-slate-900">{meta?.total || 0}</p>
-        </div>
-        <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Active Now</p>
-          <p className="text-2xl font-black text-emerald-600">{jobs.filter(j => j.is_active).length} / {jobs.length}</p>
-        </div>
-        <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Pending Approval</p>
-          <p className="text-2xl font-black text-amber-600">{jobs.filter(j => j.status === 'pending' || !j.status).length}</p>
-        </div>
-        <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Pinned / Featured</p>
-          <p className="text-2xl font-black text-indigo-600">{jobs.filter(j => j.is_pinned).length}</p>
-        </div>
-      </div>
+      {(() => {
+        const totalListings = meta?.total ?? 0;
+        const activeCount   = jobs.filter(j => j.is_active).length;
+        const pendingCount  = jobs.filter(j => j.status === 'pending' || !j.status).length;
+        const pinnedCount   = jobs.filter(j => j.is_pinned).length;
+
+        const cards = [
+          {
+            label: 'Total Listings',
+            value: loading ? '—' : totalListings,
+            icon: <BarChart2 size={20} />,
+            gradient: 'from-blue-500 to-indigo-600',
+            bg: 'bg-blue-50',
+            text: 'text-blue-600',
+            border: 'border-blue-100',
+            sub: 'All job listings',
+          },
+          {
+            label: 'Active Now',
+            value: loading ? '—' : `${activeCount} / ${jobs.length}`,
+            icon: <CheckCircle2 size={20} />,
+            gradient: 'from-emerald-500 to-teal-600',
+            bg: 'bg-emerald-50',
+            text: 'text-emerald-600',
+            border: 'border-emerald-100',
+            sub: jobs.length ? `${Math.round((activeCount / jobs.length) * 100)}% visible` : 'No jobs loaded',
+          },
+          {
+            label: 'Pending Approval',
+            value: loading ? '—' : pendingCount,
+            icon: <Loader2 size={20} />,
+            gradient: 'from-amber-400 to-orange-500',
+            bg: 'bg-amber-50',
+            text: 'text-amber-600',
+            border: 'border-amber-100',
+            sub: 'Awaiting review',
+          },
+          {
+            label: 'Pinned / Featured',
+            value: loading ? '—' : pinnedCount,
+            icon: <Pin size={20} />,
+            gradient: 'from-violet-500 to-purple-600',
+            bg: 'bg-violet-50',
+            text: 'text-violet-600',
+            border: 'border-violet-100',
+            sub: 'Promoted listings',
+          },
+        ];
+
+        return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {cards.map((card) => (
+              <div
+                key={card.label}
+                className={`relative overflow-hidden rounded-2xl bg-white border ${card.border} shadow-sm p-5 flex flex-col gap-3 group hover:shadow-md transition-all duration-300`}
+              >
+                {/* Gradient accent bar */}
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient} rounded-t-2xl`} />
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+                    {card.label}
+                  </span>
+                  <span className={`${card.bg} ${card.text} ${card.border} border p-2 rounded-xl group-hover:scale-110 transition-transform`}>
+                    {card.icon}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-3xl font-black text-slate-900 tabular-nums">
+                    {card.value}
+                  </div>
+                  <div className="text-xs font-medium text-slate-400 mt-0.5">{card.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Main Layout: Sidebar + Table */}
       <div className="flex flex-col lg:flex-row gap-8">
