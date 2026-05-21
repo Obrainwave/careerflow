@@ -56,6 +56,9 @@ class JobController extends Controller
             if ($request->has('is_pinned')) {
                 $request->merge(['is_pinned' => filter_var($request->is_pinned, FILTER_VALIDATE_BOOLEAN)]);
             }
+            if ($request->has('resume_required')) {
+                $request->merge(['resume_required' => filter_var($request->resume_required, FILTER_VALIDATE_BOOLEAN)]);
+            }
 
             $validated = $request->validate([
                 'title'           => 'required|string|max:255',
@@ -69,6 +72,9 @@ class JobController extends Controller
                 'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
                 'is_active'       => 'boolean',
                 'is_pinned'       => 'boolean',
+                'application_type'=> 'nullable|string|in:internal,external',
+                'external_url'    => 'nullable|url|max:1024',
+                'resume_required' => 'boolean',
                 'status'          => 'nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'nullable|string',
             ], [
@@ -104,6 +110,9 @@ class JobController extends Controller
             if ($request->has('is_pinned')) {
                 $request->merge(['is_pinned' => filter_var($request->is_pinned, FILTER_VALIDATE_BOOLEAN)]);
             }
+            if ($request->has('resume_required')) {
+                $request->merge(['resume_required' => filter_var($request->resume_required, FILTER_VALIDATE_BOOLEAN)]);
+            }
 
             $validated = $request->validate([
                 'title'           => 'sometimes|required|string|max:255',
@@ -117,6 +126,9 @@ class JobController extends Controller
                 'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
                 'is_active'       => 'boolean',
                 'is_pinned'       => 'boolean',
+                'application_type'=> 'sometimes|nullable|string|in:internal,external',
+                'external_url'    => 'sometimes|nullable|url|max:1024',
+                'resume_required' => 'boolean',
                 'status'          => 'sometimes|nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'sometimes|nullable|string',
             ], [
