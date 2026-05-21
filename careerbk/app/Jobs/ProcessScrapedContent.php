@@ -69,8 +69,9 @@ class ProcessScrapedContent implements ShouldQueue
 
     protected function processJob($data, $aiService)
     {
+        $existingCategories = Category::where('type', 'job')->get(['id', 'name'])->toArray();
         // Extract structured details using AI
-        $extractedJobs = $aiService->extractJobDetails($data['content'] ?? $data['title']);
+        $extractedJobs = $aiService->extractJobDetails($data['content'] ?? $data['title'], $existingCategories);
 
         // Check if it returned a single job array (fallback)
         if (isset($extractedJobs['title'])) {
@@ -115,11 +116,26 @@ class ProcessScrapedContent implements ShouldQueue
                 ['slug' => Str::slug($companyName)]
             );
 
-            // Find or create a default category if none exists
-            $category = Category::firstOrCreate(
-                ['slug' => 'general-jobs'],
-                ['name' => 'General Jobs', 'type' => 'job', 'icon' => 'briefcase']
-            );
+            $categoryName = $extracted['category_name'] ?? 'General Jobs';
+            
+            // Find existing category (case-insensitive) or create new
+            $category = Category::whereRaw('LOWER(name) = ?', [strtolower(trim($categoryName))])
+                ->where('type', 'job')
+                ->first();
+
+            if (!$category) {
+                $categorySlug = Str::slug($categoryName);
+                if (Category::where('slug', $categorySlug)->exists()) {
+                    $categorySlug .= '-' . Str::random(4);
+                }
+
+                $category = Category::create([
+                    'name' => trim($categoryName),
+                    'slug' => $categorySlug,
+                    'type' => 'job',
+                    'icon' => 'briefcase',
+                ]);
+            }
 
             // Generate a robust base slug
             $baseSlug = Str::slug($title . '-' . $company->name . '-' . $location);

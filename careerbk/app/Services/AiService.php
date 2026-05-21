@@ -68,7 +68,7 @@ class AiService
     /**
      * Extract structured job details from raw scraped content.
      */
-    public function extractJobDetails(string $content)
+    public function extractJobDetails(string $content, array $categories = [])
     {
         $providers = AiProvider::active()->byType('text')->get();
 
@@ -80,6 +80,7 @@ class AiService
         foreach ($providers as $provider) {
             /** @var AiProvider $provider */
             try {
+                $categoriesList = empty($categories) ? 'None provided.' : implode(', ', array_column($categories, 'name'));
 
                 $prompt = "You are a professional job board data extractor. The text below was scraped from a job listing/search page. It has this structure:
 1. Visible page text: job titles, company names, locations, salary figures, job type labels.
@@ -91,6 +92,7 @@ Your task: Extract ALL individual job postings and return ONLY a valid JSON ARRA
 Each object MUST have these EXACT keys:
 - title: (string) The job title.
 - company_name: (string) The hiring company name. Use 'Anonymous Employer' if hidden.
+- category_name: (string) Find the most suitable category for this job from these existing categories: [{$categoriesList}]. If none are a good match, suggest a new concise category name (e.g. 'Software Engineering', 'Marketing').
 - location: (string) City, state, country, or 'Remote'.
 - description: (string) A cleaned-up summary. It may be brief on listing pages — that is fine.
 - type: (string) One of: Full-time, Part-time, Contract, Freelance, Internship. Default 'Full-time'.
@@ -205,6 +207,7 @@ Scraped content:
         return [[
             'title' => 'Unknown Job Title',
             'company_name' => 'Unknown Company',
+            'category_name' => 'General Jobs',
             'location' => 'Remote / Not Specified',
             'description' => $content,
             'type' => 'Full-time',
