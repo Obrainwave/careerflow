@@ -31,7 +31,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
     type: 'full-time',
     salary_min: '',
     salary_max: '',
-    salary_period: 'Yearly',
+    salary_period: 'Monthly',
     currency: 'USD',
     application_type: 'internal',
     external_url: '',
@@ -56,7 +56,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           type: job.type || 'full-time',
           salary_min: job.salary_metadata?.min || '',
           salary_max: job.salary_metadata?.max || '',
-          salary_period: job.salary_metadata?.period || 'Yearly',
+          salary_period: job.salary_metadata?.period || 'Monthly',
           currency: job.salary_metadata?.currency || 'USD',
           application_type: job.application_type || 'internal',
           external_url: job.external_url || '',
@@ -76,7 +76,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           type: 'full-time',
           salary_min: '',
           salary_max: '',
-          salary_period: 'Yearly',
+          salary_period: 'Monthly',
           currency: 'USD',
           application_type: 'internal',
           external_url: '',
@@ -493,9 +493,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                     onChange={e => setFormData(prev => ({ ...prev, salary_period: e.target.value }))}
                     className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
                   >
-                    <option value="Yearly">Yearly</option>
                     <option value="Monthly">Monthly</option>
                     <option value="Weekly">Weekly</option>
+                    <option value="Yearly">Yearly</option>
                     <option value="Hourly">Hourly</option>
                   </select>
                 </div>

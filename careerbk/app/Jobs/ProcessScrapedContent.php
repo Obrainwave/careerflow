@@ -239,6 +239,18 @@ class ProcessScrapedContent implements ShouldQueue
             $max = isset($salary['max']) && is_numeric($salary['max']) ? (float) $salary['max'] : null;
             $currency = isset($salary['currency']) && is_string($salary['currency']) && $salary['currency'] !== 'null'
                 ? strtoupper(trim($salary['currency'])) : null;
+
+            // Map common symbols to 3-letter codes if AI returned symbols
+            $symbolMap = [
+                '₦' => 'NGN',
+                '$' => 'USD',
+                '£' => 'GBP',
+                '€' => 'EUR',
+            ];
+            if (isset($symbolMap[$currency])) {
+                $currency = $symbolMap[$currency];
+            }
+
             $period = isset($salary['period']) && is_string($salary['period']) && $salary['period'] !== 'null'
                 ? strtolower(trim($salary['period'])) : null;
 

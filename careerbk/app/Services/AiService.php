@@ -96,7 +96,7 @@ Each object MUST have these EXACT keys:
 - location: (string) City, state, country, or 'Remote'.
 - description: (string) A cleaned-up summary. It may be brief on listing pages — that is fine.
 - type: (string) One of: Full-time, Part-time, Contract, Freelance, Internship. Default 'Full-time'.
-- salary: (object) Keys: min (number or null), max (number or null), currency (string or null e.g. 'NGN','USD'), period (string or null e.g. 'monthly','annual'). Parse any visible salary/pay range near this job. If no salary info, use {\"min\": null, \"max\": null, \"currency\": null, \"period\": null}.
+- salary: (object) Keys: min (number or null), max (number or null), currency (string or null e.g. 'NGN','USD'), period (string or null e.g. 'monthly','annual'). Parse any visible salary/pay range near this job. CRITICAL: For currency, map symbols to 3-letter codes (e.g. ₦ = NGN, $ = USD, £ = GBP, € = EUR). If no salary info, use {\"min\": null, \"max\": null, \"currency\": null, \"period\": null}.
 - url: (string or null) CRITICAL: Find the link in '--- JOB CARD LINKS ---' or '--- ALL LINKS ON PAGE ---' whose link text best matches this job's title. Return the FULL absolute URL (starts with https://). NEVER return a listing/search/browse/category page URL — only individual job detail page URLs. Return null if no match found.
 
 RULES:
