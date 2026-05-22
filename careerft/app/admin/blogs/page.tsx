@@ -38,6 +38,7 @@ interface Blog {
   created_at: string;
   category?: { name: string };
   tags?: string[];
+  excerpt?: string;
 }
 
 export default function AdminBlogsPage() {
@@ -150,7 +151,7 @@ export default function AdminBlogsPage() {
   const handleOpenShareModal = (blog: Blog) => {
     setShareData({
       id: blog.id,
-      text: blog.title,
+      text: blog.excerpt || blog.title,
       image: blog.image || null
     });
     setIsShareModalOpen(true);
