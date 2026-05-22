@@ -40,7 +40,8 @@ export default function SettingsPage() {
     // User Settings
     currency: 'NGN',
     receive_chats: true,
-    receive_updates: true
+    receive_updates: true,
+    show_image_in_comments: true
   });
 
   // Local File Upload states
@@ -69,7 +70,8 @@ export default function SettingsPage() {
           // User Settings
           currency: data.settings?.currency || 'NGN',
           receive_chats: data.settings?.receive_chats !== false,
-          receive_updates: data.settings?.receive_updates !== false
+          receive_updates: data.settings?.receive_updates !== false,
+          show_image_in_comments: data.settings?.preferences?.show_image_in_comments !== false
         });
       }
     } catch (err) {
@@ -88,7 +90,7 @@ export default function SettingsPage() {
     }));
   };
 
-  const handleToggleChange = (field: 'receive_chats' | 'receive_updates') => {
+  const handleToggleChange = (field: 'receive_chats' | 'receive_updates' | 'show_image_in_comments') => {
     setFormData(prev => ({
       ...prev,
       [field]: !prev[field]
@@ -128,6 +130,7 @@ export default function SettingsPage() {
       dataPayload.append('currency', formData.currency);
       dataPayload.append('receive_chats', formData.receive_chats ? 'true' : 'false');
       dataPayload.append('receive_updates', formData.receive_updates ? 'true' : 'false');
+      dataPayload.append('show_image_in_comments', formData.show_image_in_comments ? 'true' : 'false');
 
       if (selectedFile) {
         dataPayload.append('logo_file', selectedFile);
@@ -516,6 +519,35 @@ export default function SettingsPage() {
                 >
                   <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
                     formData.receive_updates ? 'right-0.75' : 'left-0.75'
+                  }`} />
+                </button>
+              </div>
+            </div>
+
+            {/* Profile Image in Comments */}
+            <div className="space-y-4 border-t border-soft pt-6">
+              <h3 className="text-md font-black text-[var(--primary)] pb-1 flex items-center gap-2">
+                <Settings className="text-[var(--secondary)]" size={18} />
+                Profile Image in Blog Comments
+              </h3>
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-5 bg-soft/20 rounded-2xl border border-soft">
+                <div className="space-y-1 max-w-xl">
+                  <h4 className="text-xs font-black text-[var(--primary)]">Show Logo on Blog Comments</h4>
+                  <p className="text-[10px] text-soft font-semibold leading-relaxed">
+                    Allow your company logo to be displayed publicly next to your comments on the platform's blog posts. If disabled, a default avatar will be shown instead.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleChange('show_image_in_comments')}
+                  className={`w-14 h-7 rounded-full transition-colors relative shrink-0 focus:outline-none ${
+                    formData.show_image_in_comments ? 'bg-[var(--secondary)]' : 'bg-soft/40'
+                  }`}
+                >
+                  <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
+                    formData.show_image_in_comments ? 'right-0.75' : 'left-0.75'
                   }`} />
                 </button>
               </div>

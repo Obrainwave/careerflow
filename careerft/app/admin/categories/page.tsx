@@ -21,6 +21,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
+import toast from 'react-hot-toast';
 
 interface Category {
   id: number;
@@ -55,6 +56,8 @@ export default function CategoriesPage() {
   const [allCategories, setAllCategories] = useState<Category[]>([]);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deletingCategoryId, setDeletingCategoryId] = useState<number | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -168,6 +171,7 @@ export default function CategoriesPage() {
       }
 
       await fetchCategories();
+      await fetchAllCategories();
       setTimeout(() => setIsDrawerOpen(false), 1500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Operation failed');
@@ -176,13 +180,23 @@ export default function CategoriesPage() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure? This will permanently delete the category.')) return;
+  const confirmDelete = (id: number) => {
+    setDeletingCategoryId(id);
+    setIsDeleteModalOpen(true);
+  };
+
+  const executeDelete = async () => {
+    if (!deletingCategoryId) return;
     try {
-      await adminApi.deleteCategory(id);
+      await adminApi.deleteCategory(deletingCategoryId);
       fetchCategories();
+      fetchAllCategories();
+      toast.success('Category deleted successfully');
     } catch (err: any) {
-      alert(err.message || 'Failed to delete');
+      toast.error(err.message || 'Failed to delete category');
+    } finally {
+      setIsDeleteModalOpen(false);
+      setDeletingCategoryId(null);
     }
   };
 
@@ -343,7 +357,7 @@ export default function CategoriesPage() {
                         <Edit2 size={16} />
                       </button>
                       <button 
-                        onClick={() => handleDelete(cat.id)}
+                        onClick={() => confirmDelete(cat.id)}
                         className="p-2.5 rounded-xl hover:bg-red-50 hover:text-red-500 transition-all text-slate-400" 
                       >
                         <Trash2 size={16} />
@@ -585,6 +599,35 @@ export default function CategoriesPage() {
                 className="flex-[2] h-10 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:scale-100"
               >
                 {formLoading ? <Loader2 size={20} className="animate-spin" /> : editingCategory ? 'Update Category' : 'Create Category'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Delete Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center">
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsDeleteModalOpen(false)} />
+          <div className="relative w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <AlertCircle size={32} />
+            </div>
+            <h3 className="text-xl font-black text-center text-slate-900 mb-2">Delete Category?</h3>
+            <p className="text-sm text-center text-slate-500 font-medium mb-8">
+              Are you sure you want to permanently delete this category? This action cannot be undone.
+            </p>
+            <div className="flex gap-4">
+              <button 
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="flex-1 h-12 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-900 transition-all"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={executeDelete}
+                className="flex-1 h-12 rounded-xl font-bold text-sm bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/30 transition-all"
+              >
+                Delete
               </button>
             </div>
           </div>

@@ -49,6 +49,8 @@ Route::prefix('auth')->group(function () {
 // -------------------------------------------------------------------------
 // Public Job Board Endpoints
 // -------------------------------------------------------------------------
+Route::post('/contact', [\App\Http\Controllers\Api\ContactController::class, 'store']);
+Route::post('/newsletter/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'store']);
 Route::get('/jobs',              [\App\Http\Controllers\Api\JobController::class, 'index']);
 Route::get('/jobs/stats',        [\App\Http\Controllers\Api\JobController::class, 'stats']);
 Route::get('/jobs/pinned',       [\App\Http\Controllers\Api\JobController::class, 'pinned']);
@@ -57,6 +59,8 @@ Route::get('/jobs/{slug}',       [\App\Http\Controllers\Api\JobController::class
 Route::get('/jobs/{slug}/related', [\App\Http\Controllers\Api\JobController::class, 'related']);
 Route::get('/blog',          [\App\Http\Controllers\Api\BlogController::class, 'index']);
 Route::get('/blog/{slug}',   [\App\Http\Controllers\Api\BlogController::class, 'show']);
+Route::get('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'comments']);
+Route::post('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'storeComment']);
 Route::post('/blog/{slug}/track', [\App\Http\Controllers\Api\BlogController::class, 'track']);
 Route::get('/categories',    [\App\Http\Controllers\Api\Admin\CategoryController::class, 'index']);
 Route::get('/locations',     [\App\Http\Controllers\Api\LocationController::class, 'index']);
@@ -187,6 +191,16 @@ Route::prefix('admin')
         Route::delete('/blogs/sessions/{id}', [\App\Http\Controllers\Api\Admin\BlogController::class, 'destroySession']);
         Route::post('/blogs/ai-rewrite',       [\App\Http\Controllers\Api\Admin\BlogController::class, 'aiRewrite']);
         Route::apiResource('blogs',            \App\Http\Controllers\Api\Admin\BlogController::class);
+
+        Route::get('/blog-comments', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'index']);
+        Route::post('/blog-comments/{id}/approve', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'approve']);
+        Route::delete('/blog-comments/{id}', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'destroy']);
+
+        Route::get('/contacts', [\App\Http\Controllers\Api\Admin\ContactMessageController::class, 'index']);
+        Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\Admin\ContactMessageController::class, 'destroy']);
+        Route::get('/newsletter-subscribers', [\App\Http\Controllers\Api\Admin\NewsletterSubscriberController::class, 'index']);
+        Route::delete('/newsletter-subscribers/{id}', [\App\Http\Controllers\Api\Admin\NewsletterSubscriberController::class, 'destroy']);
+
         Route::post('/pricing-plans/{id}/set-default', [\App\Http\Controllers\Api\Admin\PricingPlanController::class, 'setDefault']);
         Route::apiResource('pricing-plans',    \App\Http\Controllers\Api\Admin\PricingPlanController::class);
         Route::apiResource('job-promotion-packages', \App\Http\Controllers\Api\Admin\JobPromotionPackageController::class);

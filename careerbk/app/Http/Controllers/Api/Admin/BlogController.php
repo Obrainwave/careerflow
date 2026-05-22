@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
@@ -135,6 +136,12 @@ class BlogController extends Controller
             ]);
  
             if ($request->hasFile('image')) {
+                if ($blog->image) {
+                    $oldPath = Str::after($blog->image, 'storage/');
+                    if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                        Storage::disk('public')->delete($oldPath);
+                    }
+                }
                 $path = $request->file('image')->store('blogs', 'public');
                 $validated['image'] = asset('storage/' . $path);
             }
@@ -164,6 +171,14 @@ class BlogController extends Controller
     {
         try {
             $blog = BlogPost::findOrFail($id);
+            
+            if ($blog->image) {
+                $oldPath = Str::after($blog->image, 'storage/');
+                if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+
             $blog->delete();
  
             return response()->json(null, 204);

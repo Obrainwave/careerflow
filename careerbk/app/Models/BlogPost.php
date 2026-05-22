@@ -35,6 +35,11 @@ class BlogPost extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function comments()
+    {
+        return $this->hasMany(BlogComment::class, 'blog_post_id')->orderBy('created_at', 'desc');
+    }
+
     /**
      * Boot the model.
      */

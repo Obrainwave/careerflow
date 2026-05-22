@@ -91,6 +91,11 @@ class User extends Authenticatable
         return $this->hasMany(SavedJob::class);
     }
 
+    public function comments()
+    {
+        return $this->hasMany(BlogComment::class);
+    }
+
     /**
      * Get or create user settings dynamically.
      */
@@ -107,6 +112,7 @@ class User extends Authenticatable
                 'preferences' => [
                     'receive_employer_emails' => true,
                     'send_sponsor_emails' => true,
+                    'show_image_in_comments' => true,
                 ]
             ]);
         }

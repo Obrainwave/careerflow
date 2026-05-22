@@ -131,6 +131,11 @@ export const jobBoardApi = {
 
   getBlogPost: (slug: string) => apiRequest(`/blog/${slug}`),
   trackBlogEngagement: (slug: string, payload: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
+  getBlogComments: (slug: string) => apiRequest(`/blog/${slug}/comments`),
+  submitBlogComment: (slug: string, payload: any) => apiRequest(`/blog/${slug}/comments`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  submitContactMessage: (payload: any) => apiRequest('/contact', { method: 'POST', body: JSON.stringify(payload) }),
+  subscribeNewsletter: (payload: { email: string }) => apiRequest('/newsletter/subscribe', { method: 'POST', body: JSON.stringify(payload) }),
 
   getCategories: (filters: { type?: string; per_page?: number; search?: string } = {}) => {
     const params = new URLSearchParams();
@@ -306,6 +311,44 @@ export const adminApi = {
   deleteBlogSession: (id: number) => apiRequest(`/admin/blogs/sessions/${id}`, { method: 'DELETE' }),
   deleteBlog: (id: number) => apiRequest(`/admin/blogs/${id}`, { method: 'DELETE' }),
   aiRewrite: (data: { content: string; prompt?: string }) => apiRequest('/admin/blogs/ai-rewrite', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Blog Comments
+  getBlogCommentsAdmin: (filters: { post_id?: number | string; status?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/blog-comments${qs ? `?${qs}` : ''}`);
+  },
+  approveBlogComment: (id: number) => apiRequest(`/admin/blog-comments/${id}/approve`, { method: 'POST' }),
+  deleteBlogComment: (id: number) => apiRequest(`/admin/blog-comments/${id}`, { method: 'DELETE' }),
+
+  // Contacts & Newsletter
+  getContactMessages: (filters: { status?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/contacts${qs ? `?${qs}` : ''}`);
+  },
+  deleteContactMessage: (id: number) => apiRequest(`/admin/contacts/${id}`, { method: 'DELETE' }),
+  getNewsletterSubscribers: (filters: { status?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/newsletter-subscribers${qs ? `?${qs}` : ''}`);
+  },
+  deleteNewsletterSubscriber: (id: number) => apiRequest(`/admin/newsletter-subscribers/${id}`, { method: 'DELETE' }),
 
   // Pricing Plans
   getPricingPlans: () => apiRequest('/admin/pricing-plans'),

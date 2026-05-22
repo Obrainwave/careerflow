@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
+use App\Models\BlogComment;
 use App\Models\BlogPostVisit;
+use App\Models\Setting;
+use App\Mail\NewPendingCommentAdmin;
 use App\Models\SearchQueryLog;
 use App\Services\AiService;
 use Illuminate\Http\Request;
@@ -145,6 +148,126 @@ class BlogController extends Controller
                 'error'   => 'Failed to fetch blog post',
                 'details' => $e->getMessage(),
             ], 500);
+        }
+    }
+
+    /**
+     * GET /api/blog/{slug}/comments
+     */
+    public function comments(Request $request, string $slug)
+    {
+        try {
+            $post = BlogPost::where('slug', $slug)->firstOrFail();
+            
+            $query = BlogComment::with('user.settings')
+                ->where('blog_post_id', $post->id);
+
+            // If user logged in, show approved + their own pending. Otherwise, just approved.
+            if ($user = $request->user('sanctum')) {
+                $query->where(function($q) use ($user) {
+                    $q->where('is_approved', true)
+                      ->orWhere('user_id', $user->id);
+                });
+            } else {
+                $query->where('is_approved', true);
+            }
+
+            $comments = $query->orderBy('created_at', 'desc')->get();
+
+            // Transform to include user avatar based on settings
+            $comments->transform(function ($comment) {
+                if ($comment->user) {
+                    $showImage = $comment->user->settings->preferences['show_image_in_comments'] ?? true;
+                    $comment->display_name = $comment->user->name;
+                    $comment->display_avatar = $showImage ? $comment->user->avatar : null;
+                } else {
+                    $comment->display_name = $comment->name;
+                    $comment->display_avatar = null;
+                }
+                return $comment;
+            });
+
+            return response()->json($comments);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Blog post not found'], 404);
+        } catch (\Exception $e) {
+            Log::error('BlogController@comments failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch comments'], 500);
+        }
+    }
+
+    /**
+     * POST /api/blog/{slug}/comments
+     */
+    public function storeComment(Request $request, string $slug)
+    {
+        try {
+            $post = BlogPost::where('slug', $slug)->where('status', 'published')->firstOrFail();
+            
+            $user = $request->user('sanctum');
+
+            if ($user) {
+                $request->validate([
+                    'content' => 'required|string|max:1000'
+                ]);
+            } else {
+                $request->validate([
+                    'name' => 'required|string|max:100',
+                    'email' => 'required|email|max:100',
+                    'content' => 'required|string|max:1000'
+                ]);
+            }
+
+            $comment = new BlogComment();
+            $comment->blog_post_id = $post->id;
+            $comment->content = $request->input('content');
+            
+            if ($user) {
+                $comment->user_id = $user->id;
+                $comment->is_approved = true;
+            } else {
+                $comment->name = $request->input('name');
+                $comment->email = $request->input('email');
+                $comment->is_approved = false;
+            }
+
+            $comment->save();
+
+            if (!$user) {
+                // Send email to admin
+                try {
+                    $adminEmail = Setting::get('admin_email', env('ADMIN_EMAIL', 'admin@careerflow.com'));
+                    if ($adminEmail) {
+                        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new NewPendingCommentAdmin($comment));
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Failed to send admin notification for new comment: ' . $e->getMessage());
+                }
+            }
+
+            // Return transformed comment
+            if ($user) {
+                $showImage = $user->settings->preferences['show_image_in_comments'] ?? true;
+                $comment->display_name = $user->name;
+                $comment->display_avatar = $showImage ? $user->avatar : null;
+            } else {
+                $comment->display_name = $comment->name;
+                $comment->display_avatar = null;
+            }
+
+            return response()->json([
+                'success' => true,
+                'comment' => $comment,
+                'message' => $user ? 'Comment posted successfully.' : 'Comment submitted and is awaiting admin approval.'
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['error' => $e->errors()], 422);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Blog post not found'], 404);
+        } catch (\Exception $e) {
+            Log::error('BlogController@storeComment failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to store comment'], 500);
         }
     }
 

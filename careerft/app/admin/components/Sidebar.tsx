@@ -37,6 +37,14 @@ export const NAV_ITEMS = [
       { href: '/admin/analytics/geo', label: 'Geographic' },
     ]
   },
+  { 
+    label: 'CMS',      
+    icon: FileText,       
+    children: [
+      { href: '/admin/contacts', label: 'Contact Messages' },
+      { href: '/admin/newsletter', label: 'Newsletter Subscribers' },
+    ]
+  },
   { href: '/admin/users',          icon: Users,           label: 'Manage Users' },
   { href: '/admin/categories',     icon: FileText,        label: 'Categories' },
   { href: '/admin/companies',      icon: Building2,       label: 'Companies' },
@@ -64,21 +72,15 @@ export function Sidebar({ expanded, isMobile, setExpanded }: SidebarProps) {
   const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const sidebarRef = React.useRef<HTMLDivElement>(null);
   
-  const [activeSubPanel, setActiveSubPanel] = React.useState<{ label: string; children: any[] } | null>({
-    label: 'Analytics',
-    children: [
-      { href: '/admin/analytics/recruitment', label: 'Recruitment' },
-      { href: '/admin/analytics/users', label: 'Users' },
-      { href: '/admin/analytics/revenue', label: 'Revenue' },
-      { href: '/admin/analytics/blog', label: 'Blog & Content' },
-    ]
-  });
+  const [activeSubPanel, setActiveSubPanel] = React.useState<{ label: string; children: any[] } | null>(null);
 
-  const [isSubPanelOpen, setIsSubPanelOpen] = React.useState(true);
+  const [isSubPanelOpen, setIsSubPanelOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (pathname.startsWith('/admin/analytics')) {
+    const activeNav = NAV_ITEMS.find(item => item.children?.some(c => pathname === c.href || pathname.startsWith(c.href + '/')));
+    if (activeNav) {
+      setActiveSubPanel({ label: activeNav.label, children: activeNav.children! });
       setIsSubPanelOpen(true);
       setMobileMenuOpen(true);
     } else {
@@ -108,7 +110,11 @@ export function Sidebar({ expanded, isMobile, setExpanded }: SidebarProps) {
   const handleMouseLeaveItem = () => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => {
-      if (!pathname.startsWith('/admin/analytics')) {
+      const activeNav = NAV_ITEMS.find(item => item.children?.some(c => pathname === c.href || pathname.startsWith(c.href + '/')));
+      if (activeNav) {
+        setActiveSubPanel({ label: activeNav.label, children: activeNav.children! });
+        setIsSubPanelOpen(true);
+      } else {
         setIsSubPanelOpen(false);
       }
     }, 200);
@@ -121,7 +127,11 @@ export function Sidebar({ expanded, isMobile, setExpanded }: SidebarProps) {
   const handleMouseLeavePanel = () => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => {
-      if (!pathname.startsWith('/admin/analytics')) {
+      const activeNav = NAV_ITEMS.find(item => item.children?.some(c => pathname === c.href || pathname.startsWith(c.href + '/')));
+      if (activeNav) {
+        setActiveSubPanel({ label: activeNav.label, children: activeNav.children! });
+        setIsSubPanelOpen(true);
+      } else {
         setIsSubPanelOpen(false);
       }
     }, 200);
@@ -279,7 +289,7 @@ export function Sidebar({ expanded, isMobile, setExpanded }: SidebarProps) {
             left: 'calc(100% + 2px)', // positioned beautifully floating slightly away from sidebar
             width: '180px',
             overflow: 'hidden',
-            top: '124px', // aligned perfectly with Analytics navigation item
+            top: '80px', // Fallback, we'll try to let CSS handle it if possible, but kept static for now
             height: isSubPanelOpen ? 'auto' : '0px',
             padding: isSubPanelOpen ? '20px 16px' : '0px',
             zIndex: 100,

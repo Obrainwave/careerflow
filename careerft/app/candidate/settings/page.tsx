@@ -18,12 +18,13 @@ export default function CandidateSettingsPage() {
   const [savingSettings, setSavingSettings] = useState(false);
 
   // Settings / Preferences Form State
-  const [settingsData, setSettingsData] = useState({
-    receive_chats: true, // receive messages/chats trigger
-    receive_updates: true, // email updates from us
-    receive_employer_emails: true, // emails from employers
-    send_sponsor_emails: true // sponsor alerts
-  });
+    const [settingsData, setSettingsData] = useState({
+      receive_chats: true, // receive messages/chats trigger
+      receive_updates: true, // email updates from us
+      receive_employer_emails: true, // emails from employers
+      send_sponsor_emails: true, // sponsor alerts
+      show_image_in_comments: true // show profile image in blog comments
+    });
 
   useEffect(() => {
     loadSettingsData();
@@ -37,8 +38,9 @@ export default function CandidateSettingsPage() {
         setSettingsData({
           receive_chats: res.settings.receive_chats !== false,
           receive_updates: res.settings.receive_updates !== false,
-          receive_employer_emails: res.settings.receive_employer_emails !== false,
-          send_sponsor_emails: res.settings.send_sponsor_emails !== false
+          receive_employer_emails: res.settings.preferences?.receive_employer_emails !== false,
+          send_sponsor_emails: res.settings.preferences?.send_sponsor_emails !== false,
+          show_image_in_comments: res.settings.preferences?.show_image_in_comments !== false
         });
       }
     } catch (err) {
@@ -164,6 +166,30 @@ export default function CandidateSettingsPage() {
             >
               <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
                 settingsData.send_sponsor_emails ? 'right-0.75' : 'left-0.75'
+              }`} />
+            </button>
+          </div>
+
+          {/* Show Image in Comments Toggle */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-5 bg-slate-50 rounded-2xl border border-slate-100">
+            <div className="space-y-1 max-w-xl">
+              <h4 className="text-xs font-black text-primary uppercase tracking-wider flex items-center gap-2">
+                <Settings className="text-secondary" size={14} />
+                Profile Image in Blog Comments
+              </h4>
+              <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+                Allow your profile picture to be displayed publicly next to your comments on the platform's blog posts. If disabled, a default avatar will be shown instead.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleToggleChange('show_image_in_comments')}
+              className={`w-14 h-7 rounded-full transition-colors relative shrink-0 focus:outline-none ${
+                settingsData.show_image_in_comments ? 'bg-secondary' : 'bg-slate-200'
+              }`}
+            >
+              <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
+                settingsData.show_image_in_comments ? 'right-0.75' : 'left-0.75'
               }`} />
             </button>
           </div>

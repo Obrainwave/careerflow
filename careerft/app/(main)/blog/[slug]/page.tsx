@@ -21,6 +21,7 @@ import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit } from "react-
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { AdUnit, LiveAdvertBanner } from '../../components/Cards';
+import BlogComments from '../../components/BlogComments';
 
 interface BlogPost {
   id: number;
@@ -33,7 +34,7 @@ interface BlogPost {
   source_type: string;
   created_at: string;
   reading_time?: number;
-  category?: { name: string };
+  category?: { id?: number; name: string };
   image?: string;
   tags?: string[];
   metadata?: {
@@ -46,15 +47,26 @@ export default function BlogPostPage() {
   const slug = params.slug as string;
   
   const [post, setPost] = useState<BlogPost | null>(null);
+  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [isSubscribing, setIsSubscribing] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const sessionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (slug) {
       jobBoardApi.getBlogPost(slug)
-        .then(res => setPost(res))
+        .then(res => {
+          setPost(res);
+          jobBoardApi.getBlogPosts({ category_id: res.category?.id, page: 1 })
+            .then(relatedRes => {
+              const filtered = (relatedRes.data || []).filter((p: BlogPost) => p.id !== res.id).slice(0, 3);
+              setRelatedPosts(filtered);
+            })
+            .catch(err => console.error('Failed to fetch related posts:', err));
+        })
         .catch(err => console.error(err))
         .finally(() => setLoading(false));
     }
@@ -121,8 +133,25 @@ export default function BlogPostPage() {
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail) return;
+    setIsSubscribing(true);
+    try {
+      const res = await jobBoardApi.subscribeNewsletter({ email: newsletterEmail });
+      toast.success(res.message || 'Successfully subscribed!');
+      setNewsletterEmail('');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to subscribe');
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
 
   const [isCopied, setIsCopied] = useState(false);
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -398,6 +427,9 @@ export default function BlogPostPage() {
               </button>
             </div>
           </div>
+
+          <BlogComments slug={slug} />
+
         </div>
 
         {/* Right Sidebar (Read Next) */}
@@ -405,29 +437,38 @@ export default function BlogPostPage() {
           <div>
             <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Read Next</h3>
             <div className="space-y-8">
-              {/* This would ideally be dynamic related posts */}
-              <div className="group cursor-pointer">
-                <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2">Strategy</p>
-                <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">How to negotiate your remote salary in 2026</h4>
-              </div>
-              <div className="group cursor-pointer">
-                <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2">Trends</p>
-                <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">The rise of fractional leadership in tech</h4>
-              </div>
-              <div className="group cursor-pointer">
-                <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2">Growth</p>
-                <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">Mastering the art of the 4-day work week</h4>
-              </div>
+              {relatedPosts.length > 0 ? relatedPosts.map((rpost) => (
+                <Link href={`/blog/${rpost.slug}`} key={rpost.id} className="block group cursor-pointer">
+                  <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2">{rpost.category?.name || 'Perspective'}</p>
+                  <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">{rpost.title}</h4>
+                </Link>
+              )) : (
+                <p className="text-sm font-medium text-slate-400">More coming soon.</p>
+              )}
             </div>
           </div>
 
-          <div className="p-8 rounded-[2rem] bg-slate-900 text-white space-y-4">
+          <form onSubmit={handleNewsletterSubmit} className="p-8 rounded-[2rem] bg-slate-900 text-white space-y-4">
              <MessageSquare className="text-secondary" size={32} />
              <h4 className="text-xl font-black leading-tight">Join the conversation.</h4>
              <p className="text-white/50 text-sm font-medium leading-relaxed">Get weekly career signals and editorial deep-dives delivered to your inbox.</p>
-             <input type="email" placeholder="Email address" className="w-full h-12 px-5 rounded-xl bg-white/10 border border-white/10 outline-none focus:border-secondary transition-all text-sm font-medium" />
-             <button className="w-full py-3 bg-secondary text-white font-bold rounded-xl shadow-lg hover:brightness-110 transition-all">Subscribe</button>
-          </div>
+             <input 
+                type="email" 
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Email address" 
+                required
+                className="w-full h-12 px-5 rounded-xl bg-white/10 border border-white/10 outline-none focus:border-secondary transition-all text-sm font-medium" 
+             />
+             <button 
+                type="submit" 
+                disabled={isSubscribing}
+                className="w-full py-3 bg-secondary text-white font-bold rounded-xl shadow-lg hover:brightness-110 transition-all flex justify-center items-center gap-2 disabled:opacity-70"
+             >
+               {isSubscribing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+               {isSubscribing ? 'Subscribing...' : 'Subscribe'}
+             </button>
+          </form>
         </aside>
       </main>
     </div>
