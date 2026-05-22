@@ -576,6 +576,7 @@ export const adminApi = {
   // Social Media
   getSocialAccounts: () => apiRequest('/admin/social/accounts'),
   syncSocialAccounts: (platform: string) => apiRequest('/admin/social/sync', { method: 'POST', body: JSON.stringify({ platform }) }),
+  saveSocialToken: (platform: string, token: string) => apiRequest('/admin/social/token', { method: 'POST', body: JSON.stringify({ platform, token }) }),
   shareToSocial: (body: FormData) => apiRequest('/admin/social/share', { method: 'POST', body }),
 };
 

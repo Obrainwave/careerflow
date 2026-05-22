@@ -43,6 +43,7 @@ export const NAV_ITEMS = [
     children: [
       { href: '/admin/contacts', label: 'Contact Messages' },
       { href: '/admin/newsletter', label: 'Newsletter Subscribers' },
+      { href: '/admin/social', label: 'Social Accounts' },
     ]
   },
   { href: '/admin/users',          icon: Users,           label: 'Manage Users' },

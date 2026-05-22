@@ -51,3 +51,4 @@ Schedule::call(function () {
 })->daily();
 
 Schedule::command('social:process-scheduled')->everyMinute();
+Schedule::command('social:check-token-expiry')->daily();
