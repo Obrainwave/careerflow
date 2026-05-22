@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { JobCard, BlogCard, AdUnit, DestinationCard, LiveAdvertBanner } from '../components/Cards';
 import { jobBoardApi, JobFilters } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 import { Loader2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { FlowType } from '../layout';
 
@@ -431,7 +432,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
           const post = entry.item;
           // Extract first image from content if available (regex for <img src="...">)
           const imgMatch = post.content.match(/<img[^>]+src="([^">]+)"/);
-          const featuredImage = post.image || (imgMatch ? imgMatch[1] : `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=800&sig=${post.id}`);
+          const featuredImage = post.image ? getImageUrl(post.image) : (imgMatch ? imgMatch[1] : `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=800&sig=${post.id}`);
 
           return (
             <BlogCard

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 import { 
   Loader2, 
   ArrowLeft, 
@@ -167,7 +168,8 @@ export default function BlogPostPage() {
     );
   }
 
-  const thumbnail = post.image || post.metadata?.thumbnail || `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=1200&sig=${post.id}`;
+  const thumbnailRaw = post.image || post.metadata?.thumbnail;
+  const thumbnail = thumbnailRaw ? getImageUrl(thumbnailRaw) : `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=1200&sig=${post.id}`;
 
   return (
     <div className="min-h-screen bg-white">

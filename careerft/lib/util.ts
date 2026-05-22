@@ -51,3 +51,15 @@ export function formatSalary(meta: any): string {
     if (min) return `${min}+`;
     return 'Salary not listed';
 }
+
+export function getImageUrl(path: string | null): string {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+        return path;
+    }
+    const host = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8300';
+    if (path.startsWith('/storage')) {
+        return `${host}${path}`;
+    }
+    return `${host}/storage/${path}`;
+}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 import { 
   FileText, 
   Plus, 
@@ -369,7 +370,7 @@ export default function AdminBlogsPage() {
                      <td className="pl-4 py-5">
                       <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm group-hover:scale-110 transition-transform overflow-hidden">
                           {blog.image ? (
-                            <img src={blog.image} alt="" className="w-full h-full object-cover" />
+                            <img src={getImageUrl(blog.image)} alt="" className="w-full h-full object-cover" />
                           ) : (
                             <FileText className="text-blue-600" size={18} />
                           )}

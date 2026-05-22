@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 
 import { X, Loader2, CheckCircle2, AlertCircle, FileText, ToggleLeft, ToggleRight, Type, AlignLeft, Globe, Image as ImageIcon, Upload, User, Clock, Tag } from 'lucide-react';
 import { adminApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 import RichEditor from '@/app/components/shared/RichEditor';
 import toast from 'react-hot-toast';
 
@@ -51,7 +52,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
           image: null,
           tags: blog.tags || [],
         });
-        setImagePreview(blog.image || null);
+        setImagePreview(blog.image ? getImageUrl(blog.image) : null);
       } else {
         setFormData({
           title: '',
