@@ -20,12 +20,14 @@ class BlogPost extends Model
         'image',
         'source_type', 
         'is_active', 
-        'status'
+        'status',
+        'tags'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'metadata' => 'json',
+        'tags' => 'array',
     ];
 
     public function category()

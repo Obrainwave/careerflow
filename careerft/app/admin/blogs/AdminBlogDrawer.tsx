@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-import { X, Loader2, CheckCircle2, AlertCircle, FileText, ToggleLeft, ToggleRight, Type, AlignLeft, Globe, Image as ImageIcon, Upload, User, Clock } from 'lucide-react';
+import { X, Loader2, CheckCircle2, AlertCircle, FileText, ToggleLeft, ToggleRight, Type, AlignLeft, Globe, Image as ImageIcon, Upload, User, Clock, Tag } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import RichEditor from '@/app/components/shared/RichEditor';
 import toast from 'react-hot-toast';
@@ -19,6 +19,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [tagInput, setTagInput] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -29,6 +30,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
     author_name: '',
     reading_time: 0,
     image: null as File | null,
+    tags: [] as string[],
   });
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
           author_name: blog.author_name || '',
           reading_time: blog.reading_time || 0,
           image: null,
+          tags: blog.tags || [],
         });
         setImagePreview(blog.image || null);
       } else {
@@ -59,6 +62,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
           author_name: '',
           reading_time: 0,
           image: null,
+          tags: [],
         });
         setImagePreview(null);
       }
@@ -127,6 +131,39 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const addTag = () => {
+    const trimmed = tagInput.trim().toLowerCase().replace(/,/g, '');
+    if (trimmed && !formData.tags.includes(trimmed)) {
+      if (formData.tags.length >= 10) {
+        toast.error('Maximum 10 tags allowed');
+        return;
+      }
+      if (trimmed.length > 50) {
+        toast.error('Tag is too long (max 50 chars)');
+        return;
+      }
+      setFormData(prev => ({
+        ...prev,
+        tags: [...prev.tags, trimmed]
+      }));
+    }
+    setTagInput('');
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag();
+    }
+  };
+
+  const removeTag = (indexToRemove: number) => {
+    setFormData(prev => ({
+      ...prev,
+      tags: prev.tags.filter((_, idx) => idx !== indexToRemove)
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -267,6 +304,43 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
                 placeholder="A brief summary for cards and search results..."
                 className="w-full p-5 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all resize-none"
               />
+            </div>
+
+            {/* Tags Input */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Post Tags</label>
+              <div className="relative">
+                <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                <input 
+                  type="text" 
+                  value={tagInput}
+                  onChange={e => setTagInput(e.target.value)}
+                  onKeyDown={handleTagKeyDown}
+                  onBlur={addTag}
+                  placeholder="Press Enter or Comma to add tags..."
+                  className="w-full h-12 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                />
+              </div>
+              
+              {formData.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {formData.tags.map((tag, idx) => (
+                    <span 
+                      key={idx} 
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100 transition-all hover:bg-blue-100"
+                    >
+                      #{tag}
+                      <button
+                        type="button"
+                        onClick={() => removeTag(idx)}
+                        className="p-0.5 rounded-full hover:bg-blue-200 text-blue-500 hover:text-blue-700 transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Content */}

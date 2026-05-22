@@ -210,7 +210,7 @@ export default function AdminJobsPage() {
             bg: 'bg-emerald-50',
             text: 'text-emerald-600',
             border: 'border-emerald-100',
-            sub: jobs.length ? `${Math.round((activeCount / jobs.length) * 100)}% visible` : 'No jobs loaded',
+            sub: jobs.length ? `${Math.round((activeCount / jobs.length) * 100)}% on this page` : 'No jobs loaded',
           },
           {
             label: 'Pending Approval',
@@ -220,7 +220,7 @@ export default function AdminJobsPage() {
             bg: 'bg-amber-50',
             text: 'text-amber-600',
             border: 'border-amber-100',
-            sub: 'Awaiting review',
+            sub: 'On this page',
           },
           {
             label: 'Pinned / Featured',
@@ -230,7 +230,7 @@ export default function AdminJobsPage() {
             bg: 'bg-violet-50',
             text: 'text-violet-600',
             border: 'border-violet-100',
-            sub: 'Promoted listings',
+            sub: 'On this page',
           },
         ];
 

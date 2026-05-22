@@ -81,6 +81,8 @@ class BlogController extends Controller
                 'reading_time' => 'nullable|integer',
                 'is_active' => 'boolean',
                 'image' => 'nullable|image|max:2048',
+                'tags' => 'nullable|array',
+                'tags.*' => 'string|max:50',
             ]);
  
             if ($request->hasFile('image')) {
@@ -128,6 +130,8 @@ class BlogController extends Controller
                 'reading_time' => 'nullable|integer',
                 'is_active' => 'boolean',
                 'image' => 'nullable|image|max:2048',
+                'tags' => 'nullable|array',
+                'tags.*' => 'string|max:50',
             ]);
  
             if ($request->hasFile('image')) {
@@ -210,7 +214,7 @@ class BlogController extends Controller
         try {
             return response()->json([
                 'sessions' => ScrapingSession::where('type', 'blog')
-                    ->whereIn('status', ['pending', 'running', 'failed'])
+                    ->whereIn('status', ['pending', 'running', 'completed', 'failed'])
                     ->latest()
                     ->limit(5)
                     ->get()

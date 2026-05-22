@@ -269,9 +269,15 @@ export const adminApi = {
     const formData = new FormData();
     Object.entries(data).forEach(([key, val]) => {
       if (val !== null && val !== undefined) {
-        // Convert booleans to 1/0 for FormData consistency
-        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
-        formData.append(key, value as any);
+        if (key === 'tags' && Array.isArray(val)) {
+          val.forEach((tag: string) => {
+            formData.append('tags[]', tag);
+          });
+        } else {
+          // Convert booleans to 1/0 for FormData consistency
+          const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+          formData.append(key, value as any);
+        }
       }
     });
     return apiRequest('/admin/blogs', { method: 'POST', body: formData });
@@ -280,9 +286,15 @@ export const adminApi = {
     const formData = new FormData();
     Object.entries(data).forEach(([key, val]) => {
       if (val !== null && val !== undefined) {
-        // Convert booleans to 1/0 for FormData consistency
-        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
-        formData.append(key, value as any);
+        if (key === 'tags' && Array.isArray(val)) {
+          val.forEach((tag: string) => {
+            formData.append('tags[]', tag);
+          });
+        } else {
+          // Convert booleans to 1/0 for FormData consistency
+          const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+          formData.append(key, value as any);
+        }
       }
     });
     // Laravel requires _method="PUT" for multipart/form-data updates via POST

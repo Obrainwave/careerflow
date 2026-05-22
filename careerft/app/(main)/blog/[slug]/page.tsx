@@ -34,6 +34,7 @@ interface BlogPost {
   reading_time?: number;
   category?: { name: string };
   image?: string;
+  tags?: string[];
   metadata?: {
     thumbnail?: string;
   };
@@ -202,6 +203,19 @@ export default function BlogPostPage() {
             <h1 className="text-xl md:text-4xl font-black text-primary leading-[1.05] tracking-tight">
               {post.title}
             </h1>
+
+            {post.tags && post.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {post.tags.map((tag) => (
+                  <span 
+                    key={tag} 
+                    className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
 
             <div className="flex flex-row items-center gap-8 pt-4">
               <div className="flex items-center gap-3">

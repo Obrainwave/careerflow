@@ -158,9 +158,10 @@ interface BlogCardProps {
   excerpt: string;
   image: string;
   slug?: string;
+  tags?: string[];
 }
 
-export function BlogCard({ title, category, readTime, date, excerpt, image, slug }: BlogCardProps) {
+export function BlogCard({ title, category, readTime, date, excerpt, image, slug, tags }: BlogCardProps) {
   const inner = (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
@@ -179,10 +180,15 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
       </div>
       
       <div className="p-6 md:p-8 flex-1 flex flex-col justify-center">
-        <div className="hidden md:flex items-center gap-2 mb-3">
+        <div className="hidden md:flex flex-wrap items-center gap-2 mb-3">
           <span className="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-600">
             {category}
           </span>
+          {tags && tags.slice(0, 3).map(tag => (
+            <span key={tag} className="px-2.5 py-1 rounded-lg text-[9px] font-bold bg-slate-50 text-slate-500 border border-slate-100 hover:bg-blue-50/50 hover:text-blue-500 transition-all">
+              #{tag}
+            </span>
+          ))}
         </div>
         
         <h3 className="text-base md:text-xl font-black tracking-tight leading-tight mb-2 md:mb-3 group-hover:text-secondary transition-colors text-primary">{title}</h3>

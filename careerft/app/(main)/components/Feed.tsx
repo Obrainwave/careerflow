@@ -39,6 +39,7 @@ interface ApiBlog {
   image: string | null;
   created_at: string;
   reading_time?: number;
+  tags?: string[];
 }
 
 interface ApiDestination {
@@ -442,6 +443,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
               excerpt={post.excerpt ? (post.excerpt.length > 140 ? post.excerpt.substring(0, 140) + '...' : post.excerpt) : ''}
               image={featuredImage}
               slug={post.slug}
+              tags={post.tags}
             />
           );
         }

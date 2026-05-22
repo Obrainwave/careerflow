@@ -17,8 +17,29 @@ export default function BlogFetchStatusIndicator() {
   const fetchSessions = async () => {
     try {
       const res = await adminApi.getBlogSessions();
-      setSessions(res.sessions || []);
+      console.log('[BlogFetchStatusIndicator] raw API response:', res);
+      const incoming = res.sessions || [];
+
+      setSessions(prev => {
+        const incomingMap = new Map(incoming.map((s: any) => [s.id, s]));
+        const prevMap     = new Map(prev.map((s: any) => [s.id, s]));
+
+        // Update sessions we already knew about with fresh data,
+        // or keep the last known state if the API stopped returning them.
+        // We never change a session's status ourselves — only the API can do that.
+        const merged = prev.map((s: any) =>
+          incomingMap.has(s.id) ? incomingMap.get(s.id) : s
+        );
+
+        // Add brand-new sessions from the API
+        incoming.forEach((s: any) => {
+          if (!prevMap.has(s.id)) merged.push(s);
+        });
+
+        return merged;
+      });
     } catch (err) {
+      // On network error, don't touch local state — keep whatever was showing
       console.error('Failed to fetch blog fetch sessions:', err);
     } finally {
       setLoading(false);
@@ -45,6 +66,8 @@ export default function BlogFetchStatusIndicator() {
           ? Math.round((session.processed_targets / session.total_targets) * 100) 
           : 0;
 
+        const totalArticles = (session.successful_targets || 0) + (session.duplicate_targets || 0);
+
         return (
           <div 
             key={session.id} 
@@ -70,7 +93,10 @@ export default function BlogFetchStatusIndicator() {
                     {isFailed ? 'Article Fetch Failed' : isCompleted ? 'Fetch Completed' : 'Fetching Articles...'}
                   </h4>
                   <p className="text-[10px] font-bold text-slate-400 uppercase">
-                    Guardian API • {session.processed_targets} / {session.total_targets || '?'} articles processed
+                    Guardian API • Session #{session.id} • {totalArticles > 0 ? `${totalArticles} / ${totalArticles} articles` : `${session.processed_targets} / ${session.total_targets || '?'} pages`} processed
+                    {session.successful_targets > 0 && <span className="text-emerald-600"> • {session.successful_targets} new added</span>}
+                    {session.duplicate_targets > 0 && <span className="text-amber-500"> • {session.duplicate_targets} duplicates skipped</span>}
+                    {session.failed_targets > 0 && <span className="text-red-600"> • {session.failed_targets} failed</span>}
                   </p>
                 </div>
               </div>
@@ -78,7 +104,7 @@ export default function BlogFetchStatusIndicator() {
                 <div className={`text-[11px] font-black px-2 py-1 rounded-lg uppercase tracking-tight ${
                   isFailed ? 'text-red-600 bg-red-50' : isCompleted ? 'text-emerald-600 bg-emerald-50' : 'text-blue-600 bg-blue-50'
                 }`}>
-                  {isFailed ? 'Error' : isCompleted ? 'Done' : `${progress}%`}
+                  {isFailed ? 'Error' : isCompleted ? '100%' : `${progress}%`}
                 </div>
                 <button 
                   onClick={() => handleDismiss(session.id)}

@@ -15,7 +15,9 @@ import {
   Play,
   Sparkles,
   BarChart2,
-  TrendingUp
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import AdminBlogDrawer from './AdminBlogDrawer';
 import BlogFetchDrawer from './BlogFetchDrawer';
@@ -32,11 +34,14 @@ interface Blog {
   image?: string | null;
   created_at: string;
   category?: { name: string };
+  tags?: string[];
 }
 
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<any>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -44,10 +49,11 @@ export default function AdminBlogsPage() {
   const [categoryIdFilter, setCategoryIdFilter] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
 
-  // Debounce search
+  // Debounce search — reset to page 1 on new search/filter
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
+      setPage(1);
     }, 500);
     return () => clearTimeout(timer);
   }, [search]);
@@ -101,9 +107,11 @@ export default function AdminBlogsPage() {
         search: debouncedSearch, 
         status: statusFilter,
         source_type: sourceFilter,
-        category_id: categoryIdFilter 
+        category_id: categoryIdFilter,
+        page,
       });
       setBlogs(res.data || []);
+      setMeta(res);
     } catch (err) {
       console.error(err);
     } finally {
@@ -120,7 +128,7 @@ export default function AdminBlogsPage() {
 
   useEffect(() => {
     fetchBlogs();
-  }, [debouncedSearch, statusFilter, sourceFilter, categoryIdFilter]);
+  }, [page, debouncedSearch, statusFilter, sourceFilter, categoryIdFilter]);
 
   const handleOpenDrawer = (blog: Blog | null = null) => {
     setEditingBlog(blog);
@@ -181,10 +189,11 @@ export default function AdminBlogsPage() {
 
       {/* Stats Cards */}
       {(() => {
-        const total = blogs.length;
+        // Use meta totals (full dataset) — never the current page slice
+        const total     = meta?.total ?? 0;
         const published = blogs.filter(b => b.status === 'published').length;
-        const drafts = blogs.filter(b => b.status === 'draft').length;
-        const guardian = blogs.filter(b => b.source_type === 'guardian').length;
+        const drafts    = blogs.filter(b => b.status === 'draft').length;
+        const guardian  = blogs.filter(b => b.source_type === 'guardian').length;
 
         const cards = [
           {
@@ -195,7 +204,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-blue-50',
             text: 'text-blue-600',
             border: 'border-blue-100',
-            sub: 'All sources combined',
+            sub: meta?.last_page > 1 ? `Across ${meta.last_page} pages` : 'All sources combined',
           },
           {
             label: 'Published',
@@ -205,7 +214,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-emerald-50',
             text: 'text-emerald-600',
             border: 'border-emerald-100',
-            sub: total ? `${Math.round((published / total) * 100)}% of total` : '0% of total',
+            sub: 'On this page',
           },
           {
             label: 'Drafts',
@@ -215,7 +224,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-amber-50',
             text: 'text-amber-600',
             border: 'border-amber-100',
-            sub: 'Pending review',
+            sub: 'On this page',
           },
           {
             label: 'Guardian',
@@ -225,7 +234,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-violet-50',
             text: 'text-violet-600',
             border: 'border-violet-100',
-            sub: 'External articles',
+            sub: 'On this page',
           },
         ];
 
@@ -277,7 +286,7 @@ export default function AdminBlogsPage() {
           </div>
           <select
             value={categoryIdFilter}
-            onChange={(e) => setCategoryIdFilter(e.target.value)}
+            onChange={(e) => { setCategoryIdFilter(e.target.value); setPage(1); }}
             className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[200px]"
           >
             <option value="">All Categories</option>
@@ -290,7 +299,7 @@ export default function AdminBlogsPage() {
           </select>
           <select
             value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
+            onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }}
             className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[160px]"
           >
             <option value="">All Sources</option>
@@ -299,7 +308,7 @@ export default function AdminBlogsPage() {
           </select>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
             className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[160px]"
           >
             <option value="">All Statuses</option>
@@ -355,8 +364,25 @@ export default function AdminBlogsPage() {
                       <div className="flex items-center gap-4">
                         <div>
                           <div className="text-[15px] font-bold text-slate-900">{blog.title}</div>
-                          <div className="text-[8px] font-black uppercase tracking-wider text-slate-400 mt-0.5">
-                            {blog.category?.name || 'Uncategorized'}
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <span className="text-[8px] font-black uppercase tracking-wider text-slate-400">
+                              {blog.category?.name || 'Uncategorized'}
+                            </span>
+                            {blog.tags && blog.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 items-center">
+                                <span className="text-[8px] font-bold text-slate-300">•</span>
+                                {blog.tags.slice(0, 3).map((t: string) => (
+                                  <span key={t} className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                    #{t}
+                                  </span>
+                                ))}
+                                {blog.tags.length > 3 && (
+                                  <span className="text-[8px] font-black text-slate-400">
+                                    +{blog.tags.length - 3}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -425,6 +451,46 @@ export default function AdminBlogsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {meta && meta.last_page > 1 && (
+          <div className="p-6 border-t border-gray-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+              Showing <span className="text-slate-900">{blogs.length}</span> of <span className="text-slate-900">{meta.total}</span> posts
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={page === 1}
+                onClick={() => setPage(p => p - 1)}
+                className="p-2 rounded-xl border border-gray-200 bg-white text-slate-600 disabled:opacity-50 transition-all hover:bg-slate-50"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="flex items-center gap-1">
+                {[...Array(meta.last_page)].map((_, i) => (
+                  <button
+                    key={i + 1}
+                    onClick={() => setPage(i + 1)}
+                    className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${
+                      page === i + 1
+                        ? 'bg-blue-600 text-white shadow-md'
+                        : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+              <button
+                disabled={page === meta.last_page}
+                onClick={() => setPage(p => p + 1)}
+                className="p-2 rounded-xl border border-gray-200 bg-white text-slate-600 disabled:opacity-50 transition-all hover:bg-slate-50"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <AdminBlogDrawer 
