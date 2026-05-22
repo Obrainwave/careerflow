@@ -19,6 +19,63 @@ class SocialMediaController extends Controller {
         ]);
     }
 
+    public function getLinkedinConfig(Request $request) {
+        return response()->json([
+            'client_id' => env('LINKEDIN_CLIENT_ID')
+        ]);
+    }
+
+    public function handleLinkedinCallback(Request $request) {
+        $validator = Validator::make($request->all(), [
+            'code' => 'required|string',
+            'redirect_uri' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()->first()], 422);
+        }
+
+        $clientId = env('LINKEDIN_CLIENT_ID');
+        $clientSecret = env('LINKEDIN_CLIENT_SECRET');
+
+        if (!$clientId || !$clientSecret) {
+            return response()->json(['error' => 'LINKEDIN_CLIENT_ID or LINKEDIN_CLIENT_SECRET is not configured.'], 500);
+        }
+
+        $response = Http::asForm()->post('https://www.linkedin.com/oauth/v2/accessToken', [
+            'grant_type' => 'authorization_code',
+            'code' => $request->code,
+            'redirect_uri' => $request->redirect_uri,
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+        ]);
+
+        if ($response->failed()) {
+            \Log::error('LinkedIn token exchange failed', ['response' => $response->body()]);
+            return response()->json([
+                'error' => 'Failed to exchange LinkedIn code for token',
+                'details' => $response->json()
+            ], 400);
+        }
+
+        $data = $response->json();
+        $accessToken = $data['access_token'];
+        $expiresIn = $data['expires_in'] ?? 5184000; // default 60 days
+
+        $account = SocialAccount::updateOrCreate(
+            ['platform' => 'linkedin'],
+            [
+                'access_token' => $accessToken,
+                'expires_at' => Carbon::now()->addSeconds($expiresIn)
+            ]
+        );
+
+        return response()->json([
+            'message' => 'LinkedIn connected successfully.',
+            'data' => $account
+        ]);
+    }
+
     public function saveToken(Request $request) {
         $validator = Validator::make($request->all(), [
             'platform' => 'required|string',
@@ -127,14 +184,57 @@ class SocialMediaController extends Controller {
                 'data' => $account
             ]);
         } elseif ($platform === 'linkedin') {
-            $mockPages = [
-                ['id' => 'li_org_1', 'name' => 'Corporate LinkedIn Page']
-            ];
+            $account = SocialAccount::where('platform', 'linkedin')->first();
             
-            $account = SocialAccount::updateOrCreate(
-                ['platform' => 'linkedin'],
-                ['pages_data' => $mockPages]
-            );
+            if (!$account || !$account->access_token) {
+                return response()->json(['error' => 'No LinkedIn Access Token found. Please connect your account first.'], 400);
+            }
+
+            // LinkedIn endpoint for organization ACLs
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $account->access_token,
+                'LinkedIn-Version' => '202312', // Use a recent version
+            ])->get("https://api.linkedin.com/v2/organizationAcls", [
+                'q' => 'roleAssignee',
+                'role' => 'ADMINISTRATOR',
+                'state' => 'APPROVED'
+            ]);
+
+            if ($response->failed()) {
+                return response()->json([
+                    'error' => 'Failed to fetch LinkedIn organizations',
+                    'details' => $response->json()
+                ], 400);
+            }
+
+            $elements = $response->json()['elements'] ?? [];
+            $formattedPages = [];
+
+            foreach ($elements as $element) {
+                $orgUrn = $element['organization']; // e.g. urn:li:organization:1234
+                
+                // Extract just the ID to fetch details
+                $parts = explode(':', $orgUrn);
+                $orgId = end($parts);
+
+                // Fetch org details to get the name
+                $orgResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $account->access_token,
+                    'LinkedIn-Version' => '202312'
+                ])->get("https://api.linkedin.com/v2/organizations/{$orgId}");
+
+                $orgName = $orgResponse->successful() ? ($orgResponse->json()['localizedName'] ?? $orgUrn) : $orgUrn;
+
+                $formattedPages[] = [
+                    'id' => $orgUrn, // Store the full URN as the ID for easy posting
+                    'name' => $orgName,
+                    'access_token' => $account->access_token // Same token
+                ];
+            }
+
+            $account->update([
+                'pages_data' => $formattedPages
+            ]);
 
             return response()->json([
                 'message' => 'LinkedIn accounts synced successfully.',

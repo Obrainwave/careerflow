@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { 
@@ -13,8 +13,12 @@ import {
 } from 'lucide-react';
 import { FaFacebook, FaLinkedin, FaXTwitter, FaInstagram } from "react-icons/fa6";
 import moment from 'moment';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function SocialAccountsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [activeTab, setActiveTab] = useState('facebook');
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -24,10 +28,37 @@ export default function SocialAccountsPage() {
   
   // Forms
   const [fbTokenInput, setFbTokenInput] = useState('');
+  
+  // Prevent double execution in Strict Mode
+  const oauthProcessed = useRef(false);
 
   useEffect(() => {
     fetchAccounts();
-  }, []);
+    handleOAuthCallback();
+  }, [searchParams]);
+
+  const handleOAuthCallback = async () => {
+    const code = searchParams.get('code');
+    const state = searchParams.get('state');
+
+    if (code && state === 'linkedin' && !oauthProcessed.current) {
+      oauthProcessed.current = true;
+      setActiveTab('linkedin');
+      setLoading(true);
+      try {
+        const redirectUri = window.location.origin + window.location.pathname;
+        await adminApi.handleLinkedinCallback(code, redirectUri);
+        toast.success('LinkedIn connected successfully!');
+        // Remove code from URL
+        router.replace('/admin/social', { scroll: false });
+      } catch (err: any) {
+        toast.error(err.response?.data?.error || err.message || 'Failed to connect LinkedIn');
+        router.replace('/admin/social', { scroll: false });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
 
   const fetchAccounts = async () => {
     setLoading(true);
@@ -73,13 +104,41 @@ export default function SocialAccountsPage() {
     }
   };
 
+  const handleConnectLinkedin = async () => {
+    try {
+      const res = await adminApi.getLinkedinConfig();
+      const clientId = res.client_id;
+      
+      if (!clientId) {
+        return toast.error("LinkedIn Client ID is not configured on the backend.");
+      }
+
+      const redirectUri = window.location.origin + window.location.pathname;
+      const scope = encodeURIComponent('openid profile w_member_social w_organization_social r_organization_social rw_organization_admin');
+      
+      const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=linkedin&scope=${scope}`;
+      
+      window.location.href = authUrl;
+    } catch (err: any) {
+      toast.error("Failed to fetch LinkedIn config");
+    }
+  };
+
   const fbAccount = socialAccounts.find(a => a.platform === 'facebook');
+  const liAccount = socialAccounts.find(a => a.platform === 'linkedin');
   
   // Calculate days left for Facebook Token
-  let daysLeft = 0;
+  let fbDaysLeft = 0;
   if (fbAccount?.expires_at) {
     const expiresAt = moment(fbAccount.expires_at);
-    daysLeft = Math.max(0, expiresAt.diff(moment(), 'days'));
+    fbDaysLeft = Math.max(0, expiresAt.diff(moment(), 'days'));
+  }
+
+  // Calculate days left for LinkedIn Token
+  let liDaysLeft = 0;
+  if (liAccount?.expires_at) {
+    const expiresAt = moment(liAccount.expires_at);
+    liDaysLeft = Math.max(0, expiresAt.diff(moment(), 'days'));
   }
 
   return (
@@ -145,13 +204,13 @@ export default function SocialAccountsPage() {
                 
                 {fbAccount?.expires_at && (
                   <div className={`p-4 rounded-2xl flex items-start gap-4 ${
-                    daysLeft <= 3 ? 'bg-red-50 border border-red-100 text-red-900' :
-                    daysLeft <= 7 ? 'bg-yellow-50 border border-yellow-100 text-yellow-900' :
+                    fbDaysLeft <= 3 ? 'bg-red-50 border border-red-100 text-red-900' :
+                    fbDaysLeft <= 7 ? 'bg-yellow-50 border border-yellow-100 text-yellow-900' :
                     'bg-green-50 border border-green-100 text-green-900'
                   }`}>
-                    {daysLeft <= 3 ? (
+                    {fbDaysLeft <= 3 ? (
                       <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={20} />
-                    ) : daysLeft <= 7 ? (
+                    ) : fbDaysLeft <= 7 ? (
                       <Clock className="text-yellow-500 shrink-0 mt-0.5" size={20} />
                     ) : (
                       <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={20} />
@@ -159,7 +218,7 @@ export default function SocialAccountsPage() {
                     <div>
                       <h4 className="font-bold">Token Expiration Status</h4>
                       <p className="text-sm mt-1 opacity-90">
-                        Your long-lived user access token expires in <strong>{daysLeft} days</strong> (on {moment(fbAccount.expires_at).format('MMM Do YYYY')}). 
+                        Your long-lived user access token expires in <strong>{fbDaysLeft} days</strong> (on {moment(fbAccount.expires_at).format('MMM Do YYYY')}). 
                         Facebook requires tokens to be refreshed every 60 days. You will receive email alerts as the date approaches.
                       </p>
                     </div>
@@ -231,7 +290,90 @@ export default function SocialAccountsPage() {
               </div>
             )}
 
-            {activeTab !== 'facebook' && (
+            {activeTab === 'linkedin' && (
+              <div className="max-w-3xl space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                
+                {liAccount?.expires_at && (
+                  <div className={`p-4 rounded-2xl flex items-start gap-4 ${
+                    liDaysLeft <= 3 ? 'bg-red-50 border border-red-100 text-red-900' :
+                    liDaysLeft <= 7 ? 'bg-yellow-50 border border-yellow-100 text-yellow-900' :
+                    'bg-green-50 border border-green-100 text-green-900'
+                  }`}>
+                    {liDaysLeft <= 3 ? (
+                      <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={20} />
+                    ) : liDaysLeft <= 7 ? (
+                      <Clock className="text-yellow-500 shrink-0 mt-0.5" size={20} />
+                    ) : (
+                      <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={20} />
+                    )}
+                    <div>
+                      <h4 className="font-bold">Token Expiration Status</h4>
+                      <p className="text-sm mt-1 opacity-90">
+                        Your LinkedIn access token expires in <strong>{liDaysLeft} days</strong> (on {moment(liAccount.expires_at).format('MMM Do YYYY')}). 
+                        LinkedIn tokens must be refreshed every 60 days. You will receive email alerts as the date approaches.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Token Connect */}
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex flex-col items-start gap-4">
+                  <div>
+                    <h3 className="font-bold text-slate-900 mb-2">Connect to LinkedIn</h3>
+                    <p className="text-sm text-slate-500">
+                      Authorize this application to access your LinkedIn account and manage the Organization Pages you administer.
+                      You'll be redirected to LinkedIn to approve the access securely.
+                    </p>
+                  </div>
+                  <button 
+                    onClick={handleConnectLinkedin}
+                    className="h-12 px-8 bg-[#0A66C2] text-white rounded-xl font-bold flex items-center gap-2 hover:bg-[#004182] transition-colors"
+                  >
+                    <FaLinkedin size={20} />
+                    {liAccount?.access_token ? 'Reconnect LinkedIn' : 'Connect LinkedIn'}
+                  </button>
+                </div>
+
+                {/* Synced Pages */}
+                {liAccount?.access_token && (
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-slate-900">Synced Organization Pages</h3>
+                      <button 
+                        onClick={() => handleSyncPages('linkedin')}
+                        disabled={syncing}
+                        className="px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+                        Sync LinkedIn Pages
+                      </button>
+                    </div>
+                    
+                    {liAccount.pages_data && liAccount.pages_data.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {liAccount.pages_data.map((page: any) => (
+                          <div key={page.id} className="p-4 rounded-2xl border border-slate-200 bg-white flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                              <FaLinkedin size={24} />
+                            </div>
+                            <div className="overflow-hidden">
+                              <h4 className="font-bold text-slate-900 truncate">{page.name}</h4>
+                              <p className="text-xs text-slate-500 font-mono truncate">{page.id}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-8 text-center rounded-2xl border border-dashed border-slate-300">
+                        <p className="text-slate-500 font-medium">No pages synced yet. Click "Sync LinkedIn Pages" to fetch them.</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab !== 'facebook' && activeTab !== 'linkedin' && (
               <div className="py-20 text-center animate-in fade-in duration-300">
                 <h3 className="text-xl font-black text-slate-900 mb-2">Coming Soon</h3>
                 <p className="text-slate-500 font-medium">Integration for this platform is under development.</p>

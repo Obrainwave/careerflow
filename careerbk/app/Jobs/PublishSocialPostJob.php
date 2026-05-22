@@ -105,7 +105,111 @@ class PublishSocialPostJob implements ShouldQueue {
                         throw new \Exception("Facebook API Error: " . json_encode($response->json()));
                     }
                 } elseif ($platform === 'linkedin') {
-                    // LinkedIn API logic placeholder
+                    $account = SocialAccount::where('platform', 'linkedin')->first();
+                    if (!$account || !$account->access_token) {
+                        throw new \Exception("LinkedIn Access Token not found.");
+                    }
+                    $liToken = $account->access_token;
+                    
+                    $postUrl = $this->getPostUrl();
+                    $message = $this->socialPost->content;
+                    if ($postUrl) {
+                        $message .= "\n\nRead more: " . $postUrl;
+                    }
+
+                    $postData = [
+                        'author' => $platformData['page_id'],
+                        'lifecycleState' => 'PUBLISHED',
+                        'specificContent' => [
+                            'com.linkedin.ugc.ShareContent' => [
+                                'shareCommentary' => [
+                                    'text' => $message,
+                                ],
+                                'shareMediaCategory' => 'NONE'
+                            ]
+                        ],
+                        'visibility' => [
+                            'com.linkedin.ugc.MemberNetworkVisibility' => 'PUBLIC'
+                        ]
+                    ];
+
+                    if ($this->socialPost->image) {
+                        $imageStr = $this->socialPost->image;
+                        $isLocal = str_starts_with($imageStr, '/storage/');
+                        $tempPath = null;
+                        
+                        if ($isLocal) {
+                            $relativePath = str_replace('/storage/', '', $imageStr);
+                            $fullPath = storage_path('app/public/' . ltrim($relativePath, '/'));
+                        } else {
+                            // External URL: Download to temp file
+                            $tempPath = storage_path('app/public/temp_' . uniqid() . '.jpg');
+                            file_put_contents($tempPath, file_get_contents($imageStr));
+                            $fullPath = $tempPath;
+                        }
+                        
+                        if (file_exists($fullPath)) {
+                            // Step 1: Register Upload
+                            $registerData = [
+                                'registerUploadRequest' => [
+                                    'recipes' => ['urn:li:digitalmediaRecipe:feedshare-image'],
+                                    'owner' => $platformData['page_id'],
+                                    'serviceRelationships' => [
+                                        [
+                                            'relationshipType' => 'OWNER',
+                                            'identifier' => 'urn:li:userGeneratedContent'
+                                        ]
+                                    ]
+                                ]
+                            ];
+                            
+                            $regResponse = Http::withHeaders([
+                                'Authorization' => 'Bearer ' . $liToken,
+                                'LinkedIn-Version' => '202312'
+                            ])->post('https://api.linkedin.com/v2/assets?action=registerUpload', $registerData);
+
+                            if ($regResponse->failed()) {
+                                throw new \Exception("LinkedIn Register Upload Error: " . json_encode($regResponse->json()));
+                            }
+
+                            $uploadUrl = $regResponse->json()['value']['uploadMechanism']['com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest']['uploadUrl'];
+                            $assetUrn = $regResponse->json()['value']['asset'];
+
+                            // Step 2: Upload Binary
+                            $uploadResponse = Http::withHeaders([
+                                'Authorization' => 'Bearer ' . $liToken,
+                                'Content-Type' => mime_content_type($fullPath) ?: 'application/octet-stream'
+                            ])->withBody(file_get_contents($fullPath), mime_content_type($fullPath) ?: 'application/octet-stream')->put($uploadUrl);
+
+                            if ($uploadResponse->failed()) {
+                                throw new \Exception("LinkedIn Upload Binary Error: " . $uploadResponse->body());
+                            }
+
+                            // Step 3: Update PostData to include Image Asset
+                            $postData['specificContent']['com.linkedin.ugc.ShareContent']['shareMediaCategory'] = 'IMAGE';
+                            $postData['specificContent']['com.linkedin.ugc.ShareContent']['media'] = [
+                                [
+                                    'status' => 'READY',
+                                    'description' => ['text' => 'Attached Image'],
+                                    'media' => $assetUrn,
+                                    'title' => ['text' => 'Image']
+                                ]
+                            ];
+                            
+                            if ($tempPath && file_exists($tempPath)) {
+                                @unlink($tempPath);
+                            }
+                        }
+                    }
+
+                    $response = Http::withHeaders([
+                        'Authorization' => 'Bearer ' . $liToken,
+                        'LinkedIn-Version' => '202312'
+                    ])->post('https://api.linkedin.com/v2/ugcPosts', $postData);
+
+                    if ($response->failed()) {
+                        throw new \Exception("LinkedIn API Error: " . json_encode($response->json()));
+                    }
                 } elseif ($platform === 'twitter') {
                     // X (Twitter) API logic placeholder
                 } elseif ($platform === 'instagram') {
