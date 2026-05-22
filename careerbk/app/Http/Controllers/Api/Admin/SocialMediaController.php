@@ -21,7 +21,7 @@ class SocialMediaController extends Controller {
 
     public function getLinkedinConfig(Request $request) {
         return response()->json([
-            'client_id' => env('LINKEDIN_CLIENT_ID')
+            'client_id' => config('services.linkedin.client_id')
         ]);
     }
 
@@ -35,8 +35,8 @@ class SocialMediaController extends Controller {
             return response()->json(['error' => $validator->errors()->first()], 422);
         }
 
-        $clientId = env('LINKEDIN_CLIENT_ID');
-        $clientSecret = env('LINKEDIN_CLIENT_SECRET');
+        $clientId = config('services.linkedin.client_id');
+        $clientSecret = config('services.linkedin.client_secret');
 
         if (!$clientId || !$clientSecret) {
             return response()->json(['error' => 'LINKEDIN_CLIENT_ID or LINKEDIN_CLIENT_SECRET is not configured.'], 500);
@@ -51,7 +51,6 @@ class SocialMediaController extends Controller {
         ]);
 
         if ($response->failed()) {
-            \Log::error('LinkedIn token exchange failed', ['response' => $response->body()]);
             return response()->json([
                 'error' => 'Failed to exchange LinkedIn code for token',
                 'details' => $response->json()
@@ -90,8 +89,8 @@ class SocialMediaController extends Controller {
         $shortLivedToken = $request->token;
 
         if ($platform === 'facebook') {
-            $appId = env('FACEBOOK_APP_ID');
-            $appSecret = env('FACEBOOK_APP_SECRET');
+            $appId = config('services.facebook.app_id');
+            $appSecret = config('services.facebook.app_secret');
 
             if (!$appId || !$appSecret) {
                 return response()->json(['error' => 'FACEBOOK_APP_ID or FACEBOOK_APP_SECRET is not configured in .env'], 500);
