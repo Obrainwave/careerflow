@@ -182,7 +182,7 @@ export default function BlogPostPage() {
       </div>
 
       {/* Hero Section */}
-      <div className="bg-slate-50 pt-4 pb-24 px-4">
+      <div className="bg-slate-50 pt-2 pb-24 px-4">
         <div className="max-w-4xl mx-auto">
           <Link href="/blog" className="inline-flex items-center gap-2 mb-6 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-secondary transition-colors group">
             <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-secondary group-hover:translate-x-[-4px] transition-all">
@@ -252,7 +252,7 @@ export default function BlogPostPage() {
         </div>
       </div>
 
-      <main className="max-w-6xl mx-auto px-4 py-20 flex flex-col lg:flex-row gap-16">
+      <main className="max-w-6xl mx-auto px-4 py-8 md:py-20 flex flex-col lg:flex-row gap-16">
         {/* Sticky Sidebar (Left) */}
         <aside className="lg:w-16 shrink-0 lg:sticky lg:top-32 self-start hidden lg:flex flex-col items-center gap-6">
           <div className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-secondary hover:bg-secondary/5 transition-all cursor-pointer" title="Bookmark">
@@ -321,8 +321,8 @@ export default function BlogPostPage() {
         </aside>
 
         {/* Article Body */}
-        <div className="flex-1 min-w-0" ref={contentRef}>
-          <div className="prose prose-slate max-w-none prose-lg">
+        <div className="flex-1 min-w-0 overflow-hidden" ref={contentRef}>
+          <div className="prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
             {/* The actual HTML content from the editor */}
             <div dangerouslySetInnerHTML={{ __html: post.content }} />
           </div>
