@@ -4,6 +4,14 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Youtube from '@tiptap/extension-youtube';
 import Link from '@tiptap/extension-link';
+import TableRow from '@tiptap/extension-table-row';
+import TableCell from '@tiptap/extension-table-cell';
+import TableHeader from '@tiptap/extension-table-header';
+import { Table } from '@tiptap/extension-table';
+// import { TableRow } from '@tiptap/extension-table-row';
+// import { TableCell } from '@tiptap/extension-table-cell';
+// import { TableHeader } from '@tiptap/extension-table-header';
+import { Node, mergeAttributes } from '@tiptap/core';
 import { 
   Bold, 
   Italic, 
@@ -20,8 +28,32 @@ import {
   X,
   Plus,
   Link2,
-  Check
+  Check,
+  Table as TableIcon,
+  Trash2,
+  Rows,
+  Columns,
+  MessageSquareQuote
 } from 'lucide-react';
+
+export const Pullquote = Node.create({
+  name: 'pullquote',
+  group: 'block',
+  content: 'inline*',
+  parseHTML() {
+    return [{ tag: 'blockquote.pullquote' }]
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['blockquote', mergeAttributes(HTMLAttributes, { class: 'pullquote text-2xl font-black italic text-blue-600 border-l-4 border-blue-600 pl-6 my-8 bg-blue-50/50 p-6 rounded-r-2xl' }), 0]
+  },
+  addCommands() {
+    return {
+      togglePullquote: () => ({ commands }: { commands: any }) => {
+        return commands.toggleNode(this.name, 'paragraph')
+      },
+    } as any
+  },
+})
 
 interface RichEditorProps {
   content: string;
@@ -83,6 +115,22 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
         HTMLAttributes: {
           class: 'text-blue-600 underline font-bold hover:text-blue-800 transition-colors',
         },
+      }),
+      Pullquote,
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: 'w-full text-left border-collapse my-6 shadow-sm rounded-lg overflow-hidden border border-slate-200',
+        },
+      }),
+      TableRow.configure({
+        HTMLAttributes: { class: 'border-b border-slate-200 hover:bg-slate-50 transition-colors' }
+      }),
+      TableHeader.configure({
+        HTMLAttributes: { class: 'bg-slate-100 font-bold p-3 border-r border-slate-200 last:border-r-0' }
+      }),
+      TableCell.configure({
+        HTMLAttributes: { class: 'p-3 border-r border-slate-200 last:border-r-0' }
       }),
     ],
     content: content,
@@ -255,6 +303,46 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
           >
             <ListOrdered size={18} />
           </MenuButton>
+        </div>
+
+        <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
+          <MenuButton 
+            onClick={() => editor.commands.toggleBlockquote()} 
+            isActive={editor.isActive('blockquote')}
+            title="Quote"
+          >
+            <Quote size={18} />
+          </MenuButton>
+          <MenuButton 
+            onClick={() => editor.chain().focus().toggleNode('pullquote', 'paragraph').run()} 
+            isActive={editor.isActive('pullquote')}
+            title="Pullquote"
+          >
+            <MessageSquareQuote size={18} />
+          </MenuButton>
+        </div>
+
+        <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
+          <MenuButton 
+            onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} 
+            isActive={editor.isActive('table')}
+            title="Insert Table"
+          >
+            <TableIcon size={18} />
+          </MenuButton>
+          {editor.isActive('table') && (
+            <>
+              <MenuButton onClick={() => editor.chain().focus().addRowAfter().run()} title="Add Row">
+                <Rows size={18} />
+              </MenuButton>
+              <MenuButton onClick={() => editor.chain().focus().addColumnAfter().run()} title="Add Column">
+                <Columns size={18} />
+              </MenuButton>
+              <MenuButton onClick={() => editor.chain().focus().deleteTable().run()} title="Delete Table">
+                <Trash2 size={18} className="text-red-500" />
+              </MenuButton>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">

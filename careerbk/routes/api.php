@@ -219,4 +219,7 @@ Route::prefix('admin')
         Route::get('/logs', [\App\Http\Controllers\Api\Admin\LogController::class, 'index']);
         Route::post('/logs/clear', [\App\Http\Controllers\Api\Admin\LogController::class, 'clear']);
 
+        Route::get('/social/accounts', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'getAccounts']);
+        Route::post('/social/sync', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'syncAccounts']);
+        Route::post('/social/share', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'share']);
     });

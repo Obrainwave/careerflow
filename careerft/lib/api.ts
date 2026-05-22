@@ -529,6 +529,11 @@ export const adminApi = {
   deleteEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}`, { method: 'DELETE' }),
   sendEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}/send`, { method: 'POST' }),
   testEmailCampaign: (data: { email: string; subject: string; html_content: string; format?: string }) => apiRequest('/admin/email-campaigns/test-send', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Social Media
+  getSocialAccounts: () => apiRequest('/admin/social/accounts'),
+  syncSocialAccounts: (platform: string) => apiRequest('/admin/social/sync', { method: 'POST', body: JSON.stringify({ platform }) }),
+  shareToSocial: (body: FormData) => apiRequest('/admin/social/share', { method: 'POST', body }),
 };
 
 // --- Employer API ---

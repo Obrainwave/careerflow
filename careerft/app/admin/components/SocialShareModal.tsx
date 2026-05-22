@@ -1,0 +1,351 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  X, 
+  Calendar, 
+  Image as ImageIcon, 
+  RefreshCw, 
+  Loader2, 
+  Send
+} from 'lucide-react';
+import { FaFacebook, FaLinkedin, FaXTwitter, FaInstagram } from "react-icons/fa6";
+import toast from 'react-hot-toast';
+import { adminApi } from '@/lib/api';
+
+interface SocialShareModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  entityType: 'Blog' | 'Job' | 'Destination';
+  entityId: number;
+  defaultText: string;
+  defaultImage: string | null;
+}
+
+export default function SocialShareModal({ 
+  isOpen, 
+  onClose, 
+  entityType, 
+  entityId, 
+  defaultText, 
+  defaultImage 
+}: SocialShareModalProps) {
+  const [platforms, setPlatforms] = useState({
+    facebook: false,
+    instagram: false,
+    twitter: false,
+    linkedin: false,
+  });
+  const [content, setContent] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [scheduledAt, setScheduledAt] = useState('');
+  
+  // Page selections
+  const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
+  const [selectedPages, setSelectedPages] = useState<Record<string, string>>({});
+  
+  const [loading, setLoading] = useState(false);
+  const [fetchingPages, setFetchingPages] = useState(false);
+  const [syncing, setSyncing] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setContent(defaultText);
+      setImagePreview(defaultImage);
+      setImageFile(null);
+      setScheduledAt('');
+      setPlatforms({ facebook: false, instagram: false, twitter: false, linkedin: false });
+      setSelectedPages({});
+      fetchAccounts();
+    }
+  }, [isOpen, defaultText, defaultImage]);
+
+  const fetchAccounts = async () => {
+    setFetchingPages(true);
+    try {
+      const res = await adminApi.getSocialAccounts();
+      setSocialAccounts(res.data || []);
+    } catch (err: any) {
+      toast.error('Failed to fetch social accounts');
+    } finally {
+      setFetchingPages(false);
+    }
+  };
+
+  const handleSync = async (platform: string) => {
+    setSyncing(platform);
+    try {
+      await adminApi.syncSocialAccounts(platform);
+      toast.success(`${platform} accounts synced successfully!`);
+      fetchAccounts();
+    } catch (err: any) {
+      toast.error(err.message || `Failed to sync ${platform}`);
+    } finally {
+      setSyncing(null);
+    }
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const selectedPlatformsData: any[] = [];
+    if (platforms.facebook) {
+      if (!selectedPages.facebook) return toast.error('Please select a Facebook page');
+      selectedPlatformsData.push({ platform: 'facebook', page_id: selectedPages.facebook });
+    }
+    if (platforms.linkedin) {
+      if (!selectedPages.linkedin) return toast.error('Please select a LinkedIn page');
+      selectedPlatformsData.push({ platform: 'linkedin', page_id: selectedPages.linkedin });
+    }
+    if (platforms.twitter) selectedPlatformsData.push({ platform: 'twitter' });
+    if (platforms.instagram) selectedPlatformsData.push({ platform: 'instagram' });
+
+    if (selectedPlatformsData.length === 0) {
+      return toast.error('Please select at least one platform to share to.');
+    }
+
+    if (!content.trim()) {
+      return toast.error('Post content cannot be empty.');
+    }
+
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append('entity_type', `App\\Models\\${entityType === 'Destination' ? 'Destination' : (entityType === 'Blog' ? 'BlogPost' : 'JobPosting')}`);
+      formData.append('entity_id', String(entityId));
+      formData.append('platforms', JSON.stringify(selectedPlatformsData));
+      formData.append('content', content);
+      
+      if (imageFile) {
+        formData.append('image', imageFile);
+      } else if (defaultImage && imagePreview === defaultImage) {
+        formData.append('image', defaultImage);
+      }
+
+      if (scheduledAt) {
+        formData.append('scheduled_at', new Date(scheduledAt).toISOString());
+      }
+
+      await adminApi.shareToSocial(formData);
+      toast.success(`Post ${scheduledAt ? 'scheduled' : 'published'} successfully!`);
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to share post');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  const fbAccount = socialAccounts.find(a => a.platform === 'facebook');
+  const liAccount = socialAccounts.find(a => a.platform === 'linkedin');
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-slate-50">
+          <h2 className="text-xl font-black text-slate-900">Share to Social Media</h2>
+          <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="p-6 overflow-y-auto flex-1">
+          <form id="social-share-form" onSubmit={handleSubmit} className="space-y-6">
+            
+            {/* Platform Selection */}
+            <div>
+              <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Select Platforms</label>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <button 
+                  type="button" 
+                  onClick={() => setPlatforms(p => ({...p, facebook: !p.facebook}))}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.facebook ? 'border-[#1877F2] bg-blue-50 text-[#1877F2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
+                >
+                  <FaFacebook size={24} />
+                  <span className="text-xs font-bold">Facebook</span>
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setPlatforms(p => ({...p, instagram: !p.instagram}))}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.instagram ? 'border-[#E4405F] bg-pink-50 text-[#E4405F]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
+                >
+                  <FaInstagram size={24} />
+                  <span className="text-xs font-bold">Instagram</span>
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setPlatforms(p => ({...p, twitter: !p.twitter}))}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.twitter ? 'border-[#1DA1F2] bg-sky-50 text-[#1DA1F2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
+                >
+                  <FaXTwitter size={24} />
+                  <span className="text-xs font-bold">X (Twitter)</span>
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setPlatforms(p => ({...p, linkedin: !p.linkedin}))}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.linkedin ? 'border-[#0A66C2] bg-blue-50 text-[#0A66C2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
+                >
+                  <FaLinkedin size={24} />
+                  <span className="text-xs font-bold">LinkedIn</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Page Selectors for FB / LI */}
+            {(platforms.facebook || platforms.linkedin) && (
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
+                {platforms.facebook && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-bold text-slate-700">Facebook Page</label>
+                      <button 
+                        type="button" 
+                        onClick={() => handleSync('facebook')}
+                        disabled={syncing === 'facebook'}
+                        className="text-[10px] font-bold text-blue-600 flex items-center gap-1 hover:underline disabled:opacity-50"
+                      >
+                        <RefreshCw size={10} className={syncing === 'facebook' ? 'animate-spin' : ''} />
+                        Sync Pages
+                      </button>
+                    </div>
+                    <select 
+                      className="w-full h-10 px-3 rounded-xl border border-gray-200 outline-none text-sm"
+                      value={selectedPages.facebook || ''}
+                      onChange={(e) => setSelectedPages(p => ({...p, facebook: e.target.value}))}
+                    >
+                      <option value="">Select a page...</option>
+                      {fbAccount?.pages_data?.map((p: any) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {platforms.linkedin && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-bold text-slate-700">LinkedIn Page</label>
+                      <button 
+                        type="button" 
+                        onClick={() => handleSync('linkedin')}
+                        disabled={syncing === 'linkedin'}
+                        className="text-[10px] font-bold text-blue-600 flex items-center gap-1 hover:underline disabled:opacity-50"
+                      >
+                        <RefreshCw size={10} className={syncing === 'linkedin' ? 'animate-spin' : ''} />
+                        Sync Pages
+                      </button>
+                    </div>
+                    <select 
+                      className="w-full h-10 px-3 rounded-xl border border-gray-200 outline-none text-sm"
+                      value={selectedPages.linkedin || ''}
+                      onChange={(e) => setSelectedPages(p => ({...p, linkedin: e.target.value}))}
+                    >
+                      <option value="">Select a page...</option>
+                      {liAccount?.pages_data?.map((p: any) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Post Content */}
+            <div>
+              <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Post Content</label>
+              <textarea 
+                value={content}
+                onChange={e => setContent(e.target.value)}
+                rows={4}
+                className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none text-sm font-medium"
+                placeholder="Write your post here..."
+              />
+            </div>
+
+            {/* Image & Schedule */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Media</label>
+                <div 
+                  onClick={() => fileInputRef.current?.click()}
+                  className="h-32 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors relative overflow-hidden group"
+                >
+                  {imagePreview ? (
+                    <>
+                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <span className="text-white text-xs font-bold">Change Image</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <ImageIcon className="text-slate-400 mb-2" size={24} />
+                      <span className="text-xs font-bold text-slate-500">Upload Image</span>
+                    </>
+                  )}
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/*"
+                    onChange={handleImageChange}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Schedule (Optional)</label>
+                <div className="relative">
+                  <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <input 
+                    type="datetime-local" 
+                    value={scheduledAt}
+                    onChange={e => setScheduledAt(e.target.value)}
+                    className="w-full h-12 pl-12 pr-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 text-sm font-medium"
+                  />
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2">Leave blank to post immediately.</p>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div className="p-6 border-t border-gray-100 bg-slate-50 flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            onClick={onClose}
+            className="px-6 py-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition-colors"
+          >
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            form="social-share-form"
+            disabled={loading}
+            className="flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-lg shadow-blue-600/20"
+          >
+            {loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+            <span>{scheduledAt ? 'Schedule Post' : 'Post Now'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

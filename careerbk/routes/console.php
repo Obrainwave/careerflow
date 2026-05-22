@@ -49,3 +49,5 @@ Schedule::call(function () {
         }
     }
 })->daily();
+
+Schedule::command('social:process-scheduled')->everyMinute();

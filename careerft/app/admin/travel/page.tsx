@@ -21,6 +21,8 @@ import TravelScraperDrawer from './ScraperDrawer';
 import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
 import { Play } from 'lucide-react';
 import DeleteModal from './DeleteModal';
+import SocialShareModal from '../components/SocialShareModal';
+import { Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 
@@ -69,6 +71,10 @@ export default function AdminTravelPage() {
   const [itemToDelete, setItemToDelete] = useState<{ id: number; name: string; type: 'destination' | 'affiliate' } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Social Share State
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
+
 
 
   // Debounce search
@@ -114,6 +120,15 @@ export default function AdminTravelPage() {
   const handleOpenAffiliateDrawer = (aff: Affiliate | null = null) => {
     setEditingAffiliate(aff);
     setIsAffiliateDrawerOpen(true);
+  };
+
+  const handleOpenShareModal = (dest: Destination) => {
+    setShareData({
+      id: dest.id,
+      text: `Check out our guide on ${dest.name}!`,
+      image: dest.thumbnail || null
+    });
+    setIsShareModalOpen(true);
   };
 
   const handleDeleteClick = (id: number, name: string, type: 'destination' | 'affiliate') => {
@@ -227,6 +242,13 @@ export default function AdminTravelPage() {
                         </div>
                       )}
                       <div className="absolute top-4 right-4 flex gap-2">
+                        <button 
+                          onClick={() => handleOpenShareModal(dest)}
+                          className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-indigo-600 hover:text-indigo-800 shadow-sm transition-all"
+                          title="Share to Social Media"
+                        >
+                          <Share2 size={16} />
+                        </button>
                         <button 
                           onClick={() => handleOpenTravelDrawer(dest)}
                           className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-slate-600 hover:text-blue-600 shadow-sm transition-all"
@@ -365,6 +387,15 @@ export default function AdminTravelPage() {
         title={itemToDelete?.type === 'destination' ? 'Delete Destination?' : 'Delete Affiliate?'}
         itemName={itemToDelete?.name || ''}
         loading={isDeleting}
+      />
+
+      <SocialShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        entityType="Destination"
+        entityId={shareData.id}
+        defaultText={shareData.text}
+        defaultImage={shareData.image}
       />
     </div>
   );

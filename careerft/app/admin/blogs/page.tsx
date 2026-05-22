@@ -23,6 +23,8 @@ import AdminBlogDrawer from './AdminBlogDrawer';
 import BlogFetchDrawer from './BlogFetchDrawer';
 import BlogFetchStatusIndicator from './BlogFetchStatusIndicator';
 import AiRewriteModal from './AiRewriteModal';
+import SocialShareModal from '../components/SocialShareModal';
+import { Share2 } from 'lucide-react';
 
 interface Blog {
   id: number;
@@ -64,6 +66,10 @@ export default function AdminBlogsPage() {
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [selectedBlogId, setSelectedBlogId] = useState<number | null>(null);
+  
+  // Social Share State
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
 
   const fetchCategories = async () => {
     try {
@@ -138,6 +144,15 @@ export default function AdminBlogsPage() {
   const handleOpenAiModal = (id: number) => {
     setSelectedBlogId(id);
     setIsAiModalOpen(true);
+  };
+
+  const handleOpenShareModal = (blog: Blog) => {
+    setShareData({
+      id: blog.id,
+      text: blog.title,
+      image: blog.image || null
+    });
+    setIsShareModalOpen(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -424,6 +439,13 @@ export default function AdminBlogsPage() {
                         >
                           <Sparkles size={16} />
                         </button>
+                        <button 
+                          onClick={() => handleOpenShareModal(blog)}
+                          className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 hover:bg-indigo-600 hover:text-white hover:shadow-lg transition-all"
+                          title="Share to Social Media"
+                        >
+                          <Share2 size={16} />
+                        </button>
                         {blog.status === 'draft' && (
                           <button 
                             onClick={() => handleStatusChange(blog.id, 'published')}
@@ -510,6 +532,15 @@ export default function AdminBlogsPage() {
         onClose={() => setIsAiModalOpen(false)}
         onSuccess={fetchBlogs}
         blogId={selectedBlogId}
+      />
+
+      <SocialShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        entityType="Blog"
+        entityId={shareData.id}
+        defaultText={shareData.text}
+        defaultImage={shareData.image}
       />
     </div>
   );

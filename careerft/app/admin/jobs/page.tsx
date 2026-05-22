@@ -25,6 +25,8 @@ import AdminJobDrawer from './AdminJobDrawer';
 import ScraperDrawer from './ScraperDrawer';
 import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
 import DeleteJobModal from './DeleteJobModal';
+import SocialShareModal from '../components/SocialShareModal';
+import { Share2 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 
@@ -48,6 +50,10 @@ export default function AdminJobsPage() {
   // Category Tree State
   const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
+
+  // Social Share State
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
 
   useEffect(() => {
     fetchCategories();
@@ -113,6 +119,15 @@ export default function AdminJobsPage() {
   const handleOpenDrawer = (job: any | null = null) => {
     setEditingJob(job);
     setIsDrawerOpen(true);
+  };
+
+  const handleOpenShareModal = (job: any) => {
+    setShareData({
+      id: job.id,
+      text: `We are hiring for: ${job.title} at ${job.company?.name || 'our company'}`,
+      image: null // jobs might not have standard thumbnails in the row data
+    });
+    setIsShareModalOpen(true);
   };
 
   const handleDeleteClick = (job: any) => {
@@ -375,6 +390,13 @@ export default function AdminJobsPage() {
                         <td className="px-8 py-5 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <button 
+                              onClick={() => handleOpenShareModal(job)}
+                              className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 hover:bg-indigo-600 hover:text-white hover:shadow-lg transition-all"
+                              title="Share to Social Media"
+                            >
+                              <Share2 size={16} />
+                            </button>
+                            <button 
                               onClick={() => handleOpenDrawer(job)}
                               className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"
                             >
@@ -456,6 +478,15 @@ export default function AdminJobsPage() {
         onConfirm={confirmDelete}
         jobTitle={jobToDelete?.title || ''}
         loading={isDeleting}
+      />
+
+      <SocialShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        entityType="Job"
+        entityId={shareData.id}
+        defaultText={shareData.text}
+        defaultImage={shareData.image}
       />
     </div>
   );
