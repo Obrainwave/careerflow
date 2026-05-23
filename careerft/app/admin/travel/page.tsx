@@ -13,7 +13,8 @@ import {
   DollarSign,
   Link as LinkIcon,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  XCircle
 } from 'lucide-react';
 import AdminTravelDrawer from './AdminTravelDrawer';
 import AdminAffiliateDrawer from './AdminAffiliateDrawer';
@@ -22,6 +23,7 @@ import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
 import { Play } from 'lucide-react';
 import DeleteModal from './DeleteModal';
 import SocialShareModal from '../components/SocialShareModal';
+import CancelScheduleModal from '../components/CancelScheduleModal';
 import { Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -38,6 +40,7 @@ interface Destination {
   description?: string;
   thumbnail?: string;
   category?: { name: string };
+  social_posts?: any[];
 }
 
 interface Affiliate {
@@ -75,6 +78,10 @@ export default function AdminTravelPage() {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
 
+  // Cancel Schedule State
+  const [cancelScheduleId, setCancelScheduleId] = useState<number | null>(null);
+  const [isCancelingSchedule, setIsCancelingSchedule] = useState(false);
+
 
 
   // Debounce search
@@ -105,6 +112,21 @@ export default function AdminTravelPage() {
   useEffect(() => {
     fetchData();
   }, [activeTab, debouncedSearch]);
+
+  const confirmCancelSchedule = async () => {
+    if (!cancelScheduleId) return;
+    setIsCancelingSchedule(true);
+    try {
+      await adminApi.deleteSocialSchedule(cancelScheduleId);
+      toast.success('Schedule cancelled');
+      fetchData();
+      setCancelScheduleId(null);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to cancel schedule');
+    } finally {
+      setIsCancelingSchedule(false);
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.search.includes('new=true')) {
@@ -282,6 +304,27 @@ export default function AdminTravelPage() {
                           <MapPin size={12} />
                           {dest.country || 'International'}
                         </div>
+                        {dest.social_posts && dest.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
+                          <div className="flex items-center gap-1 mt-2">
+                            <span 
+                              className="text-[9px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded flex items-center gap-1 cursor-help"
+                              title={dest.social_posts.filter((p: any) => p.status === 'pending' || p.status === 'processing').map((p: any) => `Scheduled for ${p.platforms?.map((pl: any) => pl.platform).join(', ')} at ${new Date(p.scheduled_at || p.created_at).toLocaleString()}`).join('\n')}
+                            >
+                              <Share2 size={10} /> Scheduled
+                            </span>
+                            <button 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const pendingPost = dest.social_posts?.find((p: any) => p.status === 'pending' || p.status === 'processing');
+                                if (pendingPost) setCancelScheduleId(pendingPost.id);
+                              }}
+                              className="text-red-400 hover:text-red-600 transition-colors ml-0.5"
+                              title="Cancel Schedule"
+                            >
+                              <XCircle size={10} />
+                            </button>
+                          </div>
+                        )}
                       </div>
                       <div className="mt-auto grid grid-cols-2 gap-3 pt-4 border-t border-gray-50">
                         <div className="flex flex-col gap-1">
@@ -392,10 +435,18 @@ export default function AdminTravelPage() {
       <SocialShareModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
+        onSuccess={fetchData}
         entityType="Destination"
         entityId={shareData.id}
         defaultText={shareData.text}
         defaultImage={shareData.image}
+      />
+      
+      <CancelScheduleModal
+        isOpen={cancelScheduleId !== null}
+        onClose={() => setCancelScheduleId(null)}
+        onConfirm={confirmCancelSchedule}
+        loading={isCancelingSchedule}
       />
     </div>
   );

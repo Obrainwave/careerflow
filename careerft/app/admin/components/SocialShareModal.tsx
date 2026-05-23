@@ -16,6 +16,7 @@ import { adminApi } from '@/lib/api';
 interface SocialShareModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
   entityType: 'Blog' | 'Job' | 'Destination';
   entityId: number;
   defaultText: string;
@@ -25,6 +26,7 @@ interface SocialShareModalProps {
 export default function SocialShareModal({ 
   isOpen, 
   onClose, 
+  onSuccess,
   entityType, 
   entityId, 
   defaultText, 
@@ -143,6 +145,7 @@ export default function SocialShareModal({
 
       await adminApi.shareToSocial(formData);
       toast.success(`Post ${scheduledAt ? 'scheduled' : 'published'} successfully!`);
+      onSuccess?.();
       onClose();
     } catch (err: any) {
       toast.error(err.message || 'Failed to share post');

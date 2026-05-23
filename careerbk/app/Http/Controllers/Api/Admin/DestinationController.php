@@ -13,7 +13,7 @@ class DestinationController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Destination::with('category')->orderBy('name');
+            $query = Destination::with(['category', 'socialPosts'])->orderBy('name');
 
             if ($request->has('search')) {
                 $query->where('name', 'ILIKE', '%' . $request->search . '%')

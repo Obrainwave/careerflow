@@ -79,23 +79,50 @@ class PublishSocialPostJob implements ShouldQueue {
                     if ($this->socialPost->image) {
                         $imageStr = $this->socialPost->image;
                         $isLocal = str_starts_with($imageStr, '/storage/');
+                        $tempPath = null;
+                        $fullPath = null;
                         
                         if ($isLocal) {
                             $relativePath = str_replace('/storage/', '', $imageStr);
                             $fullPath = storage_path('app/public/' . ltrim($relativePath, '/'));
-                            
-                            if (file_exists($fullPath)) {
+                        } else {
+                            if (str_contains($imageStr, '/storage/')) {
+                                $relativePath = substr($imageStr, strpos($imageStr, '/storage/') + 9);
+                                $fullPath = storage_path('app/public/' . ltrim($relativePath, '/'));
+                            } else {
+                                $tempPath = storage_path('app/public/temp_fb_' . uniqid() . '.jpg');
+                                try {
+                                    $imgResponse = Http::timeout(15)->get($imageStr);
+                                    if ($imgResponse->successful()) {
+                                        file_put_contents($tempPath, $imgResponse->body());
+                                        $fullPath = $tempPath;
+                                    }
+                                } catch (\Exception $e) {
+                                    // ignore, fullPath remains null
+                                }
+                            }
+                        }
+                        
+                        if ($fullPath && is_file($fullPath) && filesize($fullPath) > 0) {
+                            $mime = mime_content_type($fullPath);
+                            if ($mime && str_starts_with($mime, 'image/')) {
                                 $response = Http::attach(
-                                    'source', file_get_contents($fullPath), basename($fullPath)
+                                    'source', fopen($fullPath, 'r'), basename($fullPath)
                                 )->post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/photos", $postData);
                             } else {
-                                $postData['url'] = url($imageStr);
-                                $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/photos", $postData);
+                                $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/feed", $postData);
                             }
                         } else {
-                            // S3 or external URL
-                            $postData['url'] = $imageStr;
-                            $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/photos", $postData);
+                            if (filter_var($imageStr, FILTER_VALIDATE_URL)) {
+                                $postData['url'] = $imageStr;
+                                $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/photos", $postData);
+                            } else {
+                                $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/feed", $postData);
+                            }
+                        }
+                        
+                        if ($tempPath && file_exists($tempPath)) {
+                            @unlink($tempPath);
                         }
                     } else {
                         $response = Http::post("https://graph.facebook.com/v19.0/{$platformData['page_id']}/feed", $postData);
@@ -137,18 +164,32 @@ class PublishSocialPostJob implements ShouldQueue {
                         $imageStr = $this->socialPost->image;
                         $isLocal = str_starts_with($imageStr, '/storage/');
                         $tempPath = null;
+                        $fullPath = null;
                         
                         if ($isLocal) {
                             $relativePath = str_replace('/storage/', '', $imageStr);
                             $fullPath = storage_path('app/public/' . ltrim($relativePath, '/'));
                         } else {
-                            // External URL: Download to temp file
-                            $tempPath = storage_path('app/public/temp_' . uniqid() . '.jpg');
-                            file_put_contents($tempPath, file_get_contents($imageStr));
-                            $fullPath = $tempPath;
+                            if (str_contains($imageStr, '/storage/')) {
+                                $relativePath = substr($imageStr, strpos($imageStr, '/storage/') + 9);
+                                $fullPath = storage_path('app/public/' . ltrim($relativePath, '/'));
+                            } else {
+                                $tempPath = storage_path('app/public/temp_li_' . uniqid() . '.jpg');
+                                try {
+                                    $imgResponse = Http::timeout(15)->get($imageStr);
+                                    if ($imgResponse->successful()) {
+                                        file_put_contents($tempPath, $imgResponse->body());
+                                        $fullPath = $tempPath;
+                                    }
+                                } catch (\Exception $e) {
+                                    // ignore, fullPath remains null
+                                }
+                            }
                         }
                         
-                        if (file_exists($fullPath)) {
+                        if ($fullPath && is_file($fullPath) && filesize($fullPath) > 0) {
+                            $mime = mime_content_type($fullPath);
+                            if ($mime && str_starts_with($mime, 'image/')) {
                             // Step 1: Register Upload
                             $registerData = [
                                 'registerUploadRequest' => [
@@ -195,6 +236,8 @@ class PublishSocialPostJob implements ShouldQueue {
                                     'title' => ['text' => 'Image']
                                 ]
                             ];
+                            
+                            }
                             
                             if ($tempPath && file_exists($tempPath)) {
                                 @unlink($tempPath);

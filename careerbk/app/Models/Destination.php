@@ -50,4 +50,9 @@ class Destination extends Model
             }
         });
     }
+
+    public function socialPosts()
+    {
+        return $this->morphMany(SocialPost::class, 'entity');
+    }
 }

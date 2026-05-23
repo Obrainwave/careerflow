@@ -21,7 +21,7 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = BlogPost::with('category')
+            $query = BlogPost::with(['category', 'socialPosts'])
                 ->orderByDesc('created_at');
 
             if ($search = $request->query('search')) {

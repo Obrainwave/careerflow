@@ -17,7 +17,7 @@ class JobController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = JobPosting::with(['company', 'category']);
+            $query = JobPosting::with(['company', 'category', 'socialPosts']);
     
             if ($request->filled('q')) {
                 $q = $request->q;

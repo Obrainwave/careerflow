@@ -240,4 +240,5 @@ Route::prefix('admin')
         Route::post('/social/token', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'saveToken']);
         Route::post('/social/sync', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'syncAccounts']);
         Route::post('/social/share', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'share']);
+        Route::delete('/social/schedule/{id}', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'deleteSchedule']);
     });

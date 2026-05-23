@@ -63,4 +63,9 @@ class JobPosting extends Model
     {
         return $this->hasMany(JobPromotion::class)->where('status', 'active');
     }
+
+    public function socialPosts()
+    {
+        return $this->morphMany(SocialPost::class, 'entity');
+    }
 }

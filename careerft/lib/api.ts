@@ -580,6 +580,7 @@ export const adminApi = {
   shareToSocial: (body: FormData) => apiRequest('/admin/social/share', { method: 'POST', body }),
   getLinkedinConfig: () => apiRequest('/admin/social/linkedin/config'),
   handleLinkedinCallback: (code: string, redirect_uri: string) => apiRequest('/admin/social/linkedin/callback', { method: 'POST', body: JSON.stringify({ code, redirect_uri }) }),
+  deleteSocialSchedule: (id: number) => apiRequest(`/admin/social/schedule/${id}`, { method: 'DELETE' }),
 };
 
 // --- Employer API ---

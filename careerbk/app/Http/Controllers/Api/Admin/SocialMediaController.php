@@ -288,4 +288,20 @@ class SocialMediaController extends Controller {
             'data' => $socialPost
         ]);
     }
+
+    public function deleteSchedule($id) {
+        $post = SocialPost::find($id);
+        
+        if (!$post) {
+            return response()->json(['error' => 'Scheduled post not found'], 404);
+        }
+        
+        if ($post->status !== 'pending' && $post->status !== 'processing') {
+            return response()->json(['error' => 'Cannot delete a post that is already published or failed'], 400);
+        }
+
+        $post->delete();
+
+        return response()->json(['message' => 'Scheduled post removed successfully']);
+    }
 }

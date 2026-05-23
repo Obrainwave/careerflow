@@ -26,6 +26,7 @@ import ScraperDrawer from './ScraperDrawer';
 import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
 import DeleteJobModal from './DeleteJobModal';
 import SocialShareModal from '../components/SocialShareModal';
+import CancelScheduleModal from '../components/CancelScheduleModal';
 import { Share2 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -54,6 +55,10 @@ export default function AdminJobsPage() {
   // Social Share State
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
+  
+  // Cancel Schedule State
+  const [cancelScheduleId, setCancelScheduleId] = useState<number | null>(null);
+  const [isCancelingSchedule, setIsCancelingSchedule] = useState(false);
 
   useEffect(() => {
     fetchCategories();
@@ -98,6 +103,21 @@ export default function AdminJobsPage() {
   useEffect(() => {
     fetchJobs();
   }, [page, debouncedSearch, selectedCategory]);
+
+  const confirmCancelSchedule = async () => {
+    if (!cancelScheduleId) return;
+    setIsCancelingSchedule(true);
+    try {
+      await adminApi.deleteSocialSchedule(cancelScheduleId);
+      toast.success('Schedule cancelled');
+      fetchJobs();
+      setCancelScheduleId(null);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to cancel schedule');
+    } finally {
+      setIsCancelingSchedule(false);
+    }
+  };
 
   const fetchJobs = async () => {
     setLoading(true);
@@ -344,6 +364,27 @@ export default function AdminJobsPage() {
                                 </Link>
                               </div>
                               <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mt-0.5 line-clamp-1">{job.company?.name} • {job.category?.name}</p>
+                              {job.social_posts && job.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
+                                <div className="flex items-center gap-1 mt-1">
+                                  <span 
+                                    className="text-[8px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded flex items-center gap-1 cursor-help"
+                                    title={job.social_posts.filter((p: any) => p.status === 'pending' || p.status === 'processing').map((p: any) => `Scheduled for ${p.platforms?.map((pl: any) => pl.platform).join(', ')} at ${new Date(p.scheduled_at || p.created_at).toLocaleString()}`).join('\n')}
+                                  >
+                                    <Share2 size={8} /> Scheduled
+                                  </span>
+                                  <button 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const pendingPost = job.social_posts?.find((p: any) => p.status === 'pending' || p.status === 'processing');
+                                      if (pendingPost) setCancelScheduleId(pendingPost.id);
+                                    }}
+                                    className="text-red-400 hover:text-red-600 transition-colors ml-0.5"
+                                    title="Cancel Schedule"
+                                  >
+                                    <XCircle size={10} />
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -483,10 +524,18 @@ export default function AdminJobsPage() {
       <SocialShareModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
+        onSuccess={fetchJobs}
         entityType="Job"
         entityId={shareData.id}
         defaultText={shareData.text}
         defaultImage={shareData.image}
+      />
+      
+      <CancelScheduleModal
+        isOpen={cancelScheduleId !== null}
+        onClose={() => setCancelScheduleId(null)}
+        onConfirm={confirmCancelSchedule}
+        loading={isCancelingSchedule}
       />
     </div>
   );
