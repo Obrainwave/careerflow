@@ -18,6 +18,7 @@ interface ApiJob {
     currency?: string;
     location?: string;
     type?: string;
+    period?: string;
   } | null;
   company: { name: string; logo?: string } | null;
   category: { name: string } | null;
@@ -84,8 +85,9 @@ function formatSalary(meta: ApiJob['salary_metadata']): string {
   const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
   
   let typeSuffix = '';
-  if (meta.type) {
-    const t = String(meta.type).toLowerCase();
+  const period = meta.period || meta.type;
+  if (period) {
+    const t = String(period).toLowerCase();
     if (t === 'hourly' || t === 'per_hour' || t === 'hour') typeSuffix = '/hr';
     else if (t === 'monthly' || t === 'per_month' || t === 'month') typeSuffix = '/mo';
     else if (t === 'yearly' || t === 'per_year' || t === 'year' || t === 'annually') typeSuffix = '/yr';

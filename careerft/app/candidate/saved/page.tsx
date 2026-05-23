@@ -55,10 +55,21 @@ export default function SavedJobsPage() {
     const max = salaryMetadata.max;
     const currency = salaryMetadata.currency || 'NGN';
     
+    let typeSuffix = '';
+    const period = salaryMetadata.period || salaryMetadata.type;
+    if (period) {
+      const t = String(period).toLowerCase();
+      if (t === 'hourly' || t === 'per_hour' || t === 'hour') typeSuffix = '/hr';
+      else if (t === 'monthly' || t === 'per_month' || t === 'month') typeSuffix = '/mo';
+      else if (t === 'yearly' || t === 'per_year' || t === 'year' || t === 'annually') typeSuffix = '/yr';
+      else if (t === 'weekly' || t === 'per_week' || t === 'week') typeSuffix = '/wk';
+      else typeSuffix = `/${t}`;
+    }
+
     if (min && max) {
-      return `${currency} ${Number(min).toLocaleString()} - ${Number(max).toLocaleString()}`;
+      return `${currency} ${Number(min).toLocaleString()} - ${Number(max).toLocaleString()}${typeSuffix}`;
     } else if (min) {
-      return `${currency} ${Number(min).toLocaleString()}+`;
+      return `${currency} ${Number(min).toLocaleString()}+${typeSuffix}`;
     }
     return null;
   };

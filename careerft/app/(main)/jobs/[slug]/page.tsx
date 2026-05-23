@@ -21,6 +21,7 @@ interface Job {
     currency?: string;
     location?: string;
     type?: string;
+    period?: string;
   } | null;
   company: { name: string; logo?: string; website?: string; slug: string } | null;
   category: { name: string } | null;
