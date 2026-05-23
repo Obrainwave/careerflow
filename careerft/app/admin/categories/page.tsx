@@ -144,7 +144,10 @@ export default function CategoriesPage() {
   };
 
   const handleSlugify = (name: string) => {
-    if (editingCategory) return; // Don't auto-slugify when editing
+    if (editingCategory) {
+      setFormData(prev => ({ ...prev, name }));
+      return;
+    }
     const slug = name.toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
