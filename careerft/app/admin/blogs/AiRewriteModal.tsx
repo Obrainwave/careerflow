@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Check, RotateCcw, Loader2, AlertCircle } from 'lucide-react';
+import { X, Sparkles, Check, RotateCcw, Loader2, AlertCircle, Tag, User } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import RichEditor from '@/app/components/shared/RichEditor';
 import toast from 'react-hot-toast';
@@ -27,6 +27,9 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
   const [blogExcerpt, setBlogExcerpt] = useState('');
   const [blogStatus, setBlogStatus] = useState('draft');
   const [blogCategory, setBlogCategory] = useState<number | ''>('');
+  const [blogAuthor, setBlogAuthor] = useState('');
+  const [blogTags, setBlogTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
   const [aiProviders, setAiProviders] = useState<any[]>([]);
   const [selectedProviderId, setSelectedProviderId] = useState<number | ''>('');
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -66,6 +69,33 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
     }
   };
 
+  const addTag = () => {
+    const trimmed = tagInput.trim().toLowerCase().replace(/,/g, '');
+    if (trimmed && !blogTags.includes(trimmed)) {
+      if (blogTags.length >= 10) {
+        toast.error('Maximum 10 tags allowed');
+        return;
+      }
+      if (trimmed.length > 50) {
+        toast.error('Tag is too long (max 50 chars)');
+        return;
+      }
+      setBlogTags(prev => [...prev, trimmed]);
+    }
+    setTagInput('');
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag();
+    }
+  };
+
+  const removeTag = (indexToRemove: number) => {
+    setBlogTags(prev => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
   const fetchBlogDetails = async (id: number) => {
     setLoading(true);
     try {
@@ -74,6 +104,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
       setBlogExcerpt(res.excerpt || '');
       setBlogStatus(res.status || 'draft');
       setBlogCategory(res.category_id || '');
+      setBlogAuthor(res.author_name || '');
+      setBlogTags(res.tags || []);
       setOriginalContent(res.content || '');
       setCurrentContent(res.content || '');
     } catch (err) {
@@ -111,7 +143,9 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
         title: blogTitle,
         excerpt: blogExcerpt,
         status: blogStatus,
-        category_id: blogCategory === '' ? undefined : blogCategory
+        category_id: blogCategory === '' ? undefined : blogCategory,
+        author_name: blogAuthor,
+        tags: blogTags
       });
       toast.success('Content updated successfully!');
       onSuccess();
@@ -142,10 +176,10 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
       />
       
       <div 
-        className={`relative w-full max-w-5xl max-h-full bg-white rounded-[2rem] shadow-2xl flex flex-col transition-all duration-500 ease-out overflow-hidden ${isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-4'}`}
+        className={`relative w-full max-w-5xl max-h-full bg-white rounded-[1.5rem] shadow-2xl flex flex-col transition-all duration-500 ease-out overflow-hidden ${isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-4'}`}
       >
         {/* Header */}
-        <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
+        <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
               <Sparkles size={24} />
@@ -164,7 +198,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto px-8 py-4 custom-scrollbar">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 size={40} className="animate-spin text-blue-600" />
@@ -180,7 +214,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                       type="text" 
                       value={blogTitle}
                       onChange={(e) => setBlogTitle(e.target.value)}
-                      className="w-full h-12 px-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                      className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
                     />
                   </div>
                 <div className="flex flex-col-2 gap-4">
@@ -189,7 +223,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     <select 
                       value={blogCategory}
                       onChange={(e) => setBlogCategory(e.target.value === '' ? '' : Number(e.target.value))}
-                      className="w-full h-12 px-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                      className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
                     >
                       <option value="">Select Category</option>
                       {categories.map(cat => (
@@ -205,7 +239,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     <select 
                       value={blogStatus}
                       onChange={(e) => setBlogStatus(e.target.value)}
-                      className="w-full h-12 px-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                      className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
                     >
                       <option value="draft">Draft</option>
                       <option value="published">Published</option>
@@ -213,20 +247,71 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     </select>
                   </div>
                 </div>
+
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Author Name</label>
+                    <div className="relative">
+                      <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                      <input 
+                        type="text" 
+                        value={blogAuthor}
+                        onChange={(e) => setBlogAuthor(e.target.value)}
+                        placeholder="Editorial Team"
+                        className="w-full h-12 pl-12 pr-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Post Tags</label>
+                    <div className="relative">
+                      <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                      <input 
+                        type="text" 
+                        value={tagInput}
+                        onChange={(e) => setTagInput(e.target.value)}
+                        onKeyDown={handleTagKeyDown}
+                        onBlur={addTag}
+                        placeholder="Press Enter to add tag"
+                        className="w-full h-12 pl-12 pr-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                      />
+                    </div>
+                    {blogTags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {blogTags.map((tag, idx) => (
+                          <span 
+                            key={idx} 
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100"
+                          >
+                            #{tag}
+                            <button
+                              type="button"
+                              onClick={() => removeTag(idx)}
+                              className="hover:text-blue-800 transition-colors"
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Excerpt</label>
                   <textarea 
                     value={blogExcerpt}
                     onChange={(e) => setBlogExcerpt(e.target.value)}
-                    className="w-full h-20 p-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all resize-none"
+                    className="w-full h-20 p-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all resize-none"
                   />
                 </div>
                 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mt-3">
                   <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Editor Preview</label>
                   <button 
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500 transition-colors"
+                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-orange-500 transition-colors"
                   >
                     <RotateCcw size={12} />
                     Reset to Original
@@ -235,7 +320,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                 <div className="border-2 border-slate-100 rounded-3xl overflow-hidden focus-within:border-blue-100 transition-all">
                   <RichEditor 
                     content={currentContent} 
-                    onChange={setCurrentContent} 
+                    onChange={setCurrentContent}
+                    height="400px" 
                   />
                 </div>
               </div>
@@ -248,7 +334,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     <select
                       value={selectedProviderId}
                       onChange={(e) => setSelectedProviderId(e.target.value === '' ? '' : Number(e.target.value))}
-                      className="w-full h-12 px-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all"
+                      className="w-full h-12 px-4 rounded-2xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all"
                     >
                       <option value="">Default Provider</option>
                       {aiProviders.map((p) => (
@@ -263,14 +349,14 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                       value={prompt}
                       onChange={(e) => setPrompt(e.target.value)}
                       placeholder="e.g. Rewrite this to be more professional and concise. Target 500 words."
-                      className="w-full h-40 p-4 rounded-2xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all resize-none"
+                      className="w-full h-40 p-4 rounded-2xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all resize-none"
                     />
                   </div>
 
                   <button 
                     onClick={handleRewrite}
                     disabled={rewriting || !currentContent}
-                    className="w-full py-4 bg-primary text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl shadow-slate-200 hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:pointer-events-none"
+                    className="w-full py-3 bg-primary text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-slate-200 hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:pointer-events-none"
                   >
                     {rewriting ? (
                       <>
@@ -317,7 +403,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
             <button 
               onClick={handleApply}
               disabled={loading || rewriting || !currentContent}
-              className="flex-[2] md:w-60 h-12 bg-blue-600 text-white font-black text-[10px] uppercase tracking-widest rounded-2xl shadow-xl shadow-blue-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-[2] md:w-60 h-12 bg-blue-600 text-white font-black text-[10px] uppercase tracking-widest rounded-xl shadow-xl shadow-blue-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : (
                 <>
