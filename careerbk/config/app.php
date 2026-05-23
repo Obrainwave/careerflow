@@ -52,9 +52,9 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://career.zuqolab.com'),
 
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3300'),
+    'frontend_url' => env('FRONTEND_URL', 'https://zuqolab.com'),
 
     /*
     |--------------------------------------------------------------------------
@@ -67,7 +67,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Africa/Lagos',
 
     /*
     |--------------------------------------------------------------------------
