@@ -77,10 +77,24 @@ function getCurrencySymbol(currency?: string | null): string {
 function formatSalary(meta: ApiJob['salary_metadata']): string {
   if (!meta) return 'Salary not listed';
   const symbol = getCurrencySymbol(meta.currency);
-  const min = meta.min ? `${symbol}${(meta.min / 1000).toFixed(0)}k` : null;
-  const max = meta.max ? `${symbol}${(meta.max / 1000).toFixed(0)}k` : null;
-  if (min && max) return `${min}-${max}`;
-  if (min) return `${min}+`;
+  
+  const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
+  
+  const min = meta.min ? `${symbol}${formatNum(meta.min)}` : null;
+  const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
+  
+  let typeSuffix = '';
+  if (meta.type) {
+    const t = String(meta.type).toLowerCase();
+    if (t === 'hourly' || t === 'per_hour' || t === 'hour') typeSuffix = '/hr';
+    else if (t === 'monthly' || t === 'per_month' || t === 'month') typeSuffix = '/mo';
+    else if (t === 'yearly' || t === 'per_year' || t === 'year' || t === 'annually') typeSuffix = '/yr';
+    else if (t === 'weekly' || t === 'per_week' || t === 'week') typeSuffix = '/wk';
+    else typeSuffix = `/${t}`;
+  }
+
+  if (min && max) return `${min}-${max}${typeSuffix}`;
+  if (min) return `${min}+${typeSuffix}`;
   return 'Salary not listed';
 }
 
