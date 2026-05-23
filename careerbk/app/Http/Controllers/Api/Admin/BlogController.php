@@ -40,7 +40,15 @@ class BlogController extends Controller
                 $query->where('source_type', $sourceType);
             }
 
-            return response()->json($query->paginate($request->query('per_page', 10)));
+            $paginator = $query->paginate($request->query('per_page', 10));
+            
+            $stats = [
+                'published' => BlogPost::where('status', 'published')->count(),
+                'drafts' => BlogPost::where('status', 'draft')->count(),
+                'guardian' => BlogPost::where('source_type', 'guardian')->count(),
+            ];
+
+            return response()->json(array_merge($paginator->toArray(), ['stats' => $stats]));
         } catch (\Exception $e) {
             Log::error('Admin\BlogController@index failed: ' . $e->getMessage());
             return response()->json(['error' => 'Failed to fetch blog posts'], 500);

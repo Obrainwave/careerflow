@@ -310,7 +310,7 @@ export const adminApi = {
   getBlogSessions: () => apiRequest('/admin/blogs/sessions'),
   deleteBlogSession: (id: number) => apiRequest(`/admin/blogs/sessions/${id}`, { method: 'DELETE' }),
   deleteBlog: (id: number) => apiRequest(`/admin/blogs/${id}`, { method: 'DELETE' }),
-  aiRewrite: (data: { content: string; prompt?: string }) => apiRequest('/admin/blogs/ai-rewrite', { method: 'POST', body: JSON.stringify(data) }),
+  aiRewrite: (data: { content: string; prompt?: string; ai_provider_id?: number }) => apiRequest('/admin/blogs/ai-rewrite', { method: 'POST', body: JSON.stringify(data) }),
 
   // Blog Comments
   getBlogCommentsAdmin: (filters: { post_id?: number | string; status?: string; page?: number } = {}) => {

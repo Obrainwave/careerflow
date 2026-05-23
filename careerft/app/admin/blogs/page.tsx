@@ -208,9 +208,9 @@ export default function AdminBlogsPage() {
       {(() => {
         // Use meta totals (full dataset) — never the current page slice
         const total     = meta?.total ?? 0;
-        const published = blogs.filter(b => b.status === 'published').length;
-        const drafts    = blogs.filter(b => b.status === 'draft').length;
-        const guardian  = blogs.filter(b => b.source_type === 'guardian').length;
+        const published = meta?.stats?.published ?? 0;
+        const drafts    = meta?.stats?.drafts ?? 0;
+        const guardian  = meta?.stats?.guardian ?? 0;
 
         const cards = [
           {
@@ -231,7 +231,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-emerald-50',
             text: 'text-emerald-600',
             border: 'border-emerald-100',
-            sub: 'On this page',
+            sub: 'Across all pages',
           },
           {
             label: 'Drafts',
@@ -241,7 +241,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-amber-50',
             text: 'text-amber-600',
             border: 'border-amber-100',
-            sub: 'On this page',
+            sub: 'Across all pages',
           },
           {
             label: 'Guardian',
@@ -251,7 +251,7 @@ export default function AdminBlogsPage() {
             bg: 'bg-violet-50',
             text: 'text-violet-600',
             border: 'border-violet-100',
-            sub: 'On this page',
+            sub: 'Across all pages',
           },
         ];
 
@@ -534,6 +534,7 @@ export default function AdminBlogsPage() {
         onClose={() => setIsAiModalOpen(false)}
         onSuccess={fetchBlogs}
         blogId={selectedBlogId}
+        categories={categories}
       />
 
       <SocialShareModal

@@ -448,7 +448,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
             </div>
           </div>
 
-          <form onSubmit={handleNewsletterSubmit} className="p-8 rounded-[2rem] bg-slate-900 text-white space-y-4">
+          <form onSubmit={handleNewsletterSubmit} className="p-8 rounded-[2rem] bg-primary text-white space-y-4">
              <MessageSquare className="text-secondary" size={32} />
              <h4 className="text-xl font-black leading-tight">Join the conversation.</h4>
              <p className="text-white/50 text-sm font-medium leading-relaxed">Get weekly career signals and editorial deep-dives delivered to your inbox.</p>
