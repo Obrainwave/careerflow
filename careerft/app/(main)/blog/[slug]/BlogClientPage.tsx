@@ -241,7 +241,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                 <span>{post.reading_time || 5} MIN READ</span>
               </div>
             </div>
-              <div className="flex items-center justify-center md:justify-end gap-8 md:gap-6">
+              <div className="flex items-center justify-center md:justify-end gap-4 md:gap-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
                     <User size={20} />
