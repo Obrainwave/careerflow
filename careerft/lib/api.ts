@@ -258,6 +258,50 @@ export const adminApi = {
   updateCategory: (id: number, data: any) => apiRequest(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteCategory: (id: number) => apiRequest(`/admin/categories/${id}`, { method: 'DELETE' }),
 
+  // Authors
+  getAuthors: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/authors${qs ? `?${qs}` : ''}`);
+  },
+  getAuthor: (id: number) => apiRequest(`/admin/authors/${id}`),
+  createAuthor: (data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        if (key === 'social_media') {
+          formData.append(key, JSON.stringify(val));
+        } else {
+          formData.append(key, val as any);
+        }
+      }
+    });
+    return apiRequest('/admin/authors', { method: 'POST', body: formData });
+  },
+  updateAuthor: (id: number, data: any) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, val]) => {
+      if (val !== null && val !== undefined) {
+        if (key === 'social_media') {
+          formData.append(key, JSON.stringify(val));
+        } else if (key === 'avatar' && typeof val === 'string') {
+          // If avatar is a string (URL), don't append it as file, or omit it if unchanged
+          // We can just append it, the backend will ignore if it's not a file
+        } else {
+          formData.append(key, val as any);
+        }
+      }
+    });
+    formData.append('_method', 'PUT');
+    return apiRequest(`/admin/authors/${id}`, { method: 'POST', body: formData });
+  },
+  deleteAuthor: (id: number) => apiRequest(`/admin/authors/${id}`, { method: 'DELETE' }),
+
   // Blogs
   getBlogs: (filters: { search?: string; category_id?: number | string; status?: string; source_type?: string; page?: number } = {}) => {
     const params = new URLSearchParams();
@@ -507,8 +551,8 @@ export const adminApi = {
     http_version?: string;
   }) => apiRequest('/admin/scraping-sources/trigger', { method: 'POST', body: JSON.stringify(data) }),
 
-  // User Management
-  getUsers: (filters: { q?: string; role?: string; page?: number; per_page?: number } = {}) => {
+  // Admin Management
+  getAdmins: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {
@@ -516,12 +560,47 @@ export const adminApi = {
       }
     });
     const qs = params.toString();
-    return apiRequest(`/admin/users${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/admin/admins${qs ? `?${qs}` : ''}`);
   },
-  updateUser: (id: number, data: any) => apiRequest(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteUser: (id: number) => apiRequest(`/admin/users/${id}`, { method: 'DELETE' }),
-  toggleUserVerification: (id: number) => apiRequest(`/admin/users/${id}/toggle-verification`, { method: 'POST' }),
-  toggleUserSuspension: (id: number) => apiRequest(`/admin/users/${id}/toggle-suspension`, { method: 'POST' }),
+  createAdmin: (data: any) => apiRequest('/admin/admins', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdmin: (id: number, data: any) => apiRequest(`/admin/admins/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdmin: (id: number) => apiRequest(`/admin/admins/${id}`, { method: 'DELETE' }),
+  toggleAdminVerification: (id: number) => apiRequest(`/admin/admins/${id}/toggle-verification`, { method: 'POST' }),
+  toggleAdminSuspension: (id: number) => apiRequest(`/admin/admins/${id}/toggle-suspension`, { method: 'POST' }),
+
+  // Candidate Management
+  getCandidates: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/candidates${qs ? `?${qs}` : ''}`);
+  },
+  createCandidate: (data: any) => apiRequest('/admin/candidates', { method: 'POST', body: JSON.stringify(data) }),
+  updateCandidate: (id: number, data: any) => apiRequest(`/admin/candidates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCandidate: (id: number) => apiRequest(`/admin/candidates/${id}`, { method: 'DELETE' }),
+  toggleCandidateVerification: (id: number) => apiRequest(`/admin/candidates/${id}/toggle-verification`, { method: 'POST' }),
+  toggleCandidateSuspension: (id: number) => apiRequest(`/admin/candidates/${id}/toggle-suspension`, { method: 'POST' }),
+
+  // Employer Management
+  getEmployers: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/employers${qs ? `?${qs}` : ''}`);
+  },
+  createEmployer: (data: any) => apiRequest('/admin/employers', { method: 'POST', body: JSON.stringify(data) }),
+  updateEmployer: (id: number, data: any) => apiRequest(`/admin/employers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteEmployer: (id: number) => apiRequest(`/admin/employers/${id}`, { method: 'DELETE' }),
+  toggleEmployerVerification: (id: number) => apiRequest(`/admin/employers/${id}/toggle-verification`, { method: 'POST' }),
+  toggleEmployerSuspension: (id: number) => apiRequest(`/admin/employers/${id}/toggle-suspension`, { method: 'POST' }),
 
   // Advert Bookings (Approval & Moderation Workflow)
   getAdvertBookings: (page: number = 1, status?: string) => {

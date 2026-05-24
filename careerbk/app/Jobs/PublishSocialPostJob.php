@@ -21,29 +21,15 @@ class PublishSocialPostJob implements ShouldQueue {
         $this->socialPost = $socialPost;
     }
 
-    private function getPostUrl() {
-        $entity = $this->socialPost->entity;
-        if (!$entity || !$entity->slug) return null;
-        
-        $frontendUrl = env('FRONTEND_URL', 'https://zuqolab.com');
-        $type = $this->socialPost->entity_type;
-        
-        if ($type === 'App\Models\BlogPost') {
-            return rtrim($frontendUrl, '/') . '/blog/' . $entity->slug;
-        } elseif ($type === 'App\Models\JobPosting') {
-            return rtrim($frontendUrl, '/') . '/jobs/' . $entity->slug;
-        } elseif ($type === 'App\Models\Destination') {
-            return rtrim($frontendUrl, '/') . '/travel/' . $entity->slug;
-        }
-        
-        return null;
-    }
-
     public function handle(): void {
         try {
             $platforms = $this->socialPost->platforms;
             
+            $hasErrors = false;
+            $errorMessages = [];
+            
             foreach ($platforms as $platformData) {
+              try {
                 $platform = $platformData['platform'];
                 
                 if ($platform === 'facebook') {
@@ -63,12 +49,7 @@ class PublishSocialPostJob implements ShouldQueue {
                         throw new \Exception("Page Access Token not found for Facebook page ID: {$platformData['page_id']}");
                     }
                     
-                    $postUrl = $this->getPostUrl();
                     $message = $this->socialPost->content;
-                    
-                    if ($postUrl) {
-                        $message .= "\n\nRead more: " . $postUrl;
-                    }
 
                     // Step 6: Post to Page
                     $postData = [
@@ -138,11 +119,7 @@ class PublishSocialPostJob implements ShouldQueue {
                     }
                     $liToken = $account->access_token;
                     
-                    $postUrl = $this->getPostUrl();
                     $message = $this->socialPost->content;
-                    if ($postUrl) {
-                        $message .= "\n\nRead more: " . $postUrl;
-                    }
 
                     $postData = [
                         'author' => $platformData['page_id'],
@@ -258,9 +235,25 @@ class PublishSocialPostJob implements ShouldQueue {
                 } elseif ($platform === 'instagram') {
                     // Instagram API logic placeholder
                 }
+                
+                // Sleep to prevent rate limiting (e.g. FB API Error Code 1)
+                sleep(3);
+                
+              } catch (\Exception $innerE) {
+                  Log::error("Failed posting to {$platformData['platform']}: " . $innerE->getMessage());
+                  $hasErrors = true;
+                  $errorMessages[] = $platformData['platform'] . ': ' . $innerE->getMessage();
+              }
             }
             
-            $this->socialPost->update(['status' => 'posted']);
+            if ($hasErrors) {
+                $this->socialPost->update([
+                    'status' => count($errorMessages) === count($platforms) ? 'failed' : 'partial', 
+                    'error_message' => implode(' | ', $errorMessages)
+                ]);
+            } else {
+                $this->socialPost->update(['status' => 'posted']);
+            }
         } catch (\Exception $e) {
             Log::error('Social Post Failed: ' . $e->getMessage());
             $this->socialPost->update(['status' => 'failed', 'error_message' => $e->getMessage()]);

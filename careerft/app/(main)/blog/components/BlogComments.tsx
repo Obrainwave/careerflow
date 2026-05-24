@@ -175,7 +175,7 @@ export default function BlogComments({ slug }: { slug: string }) {
       </div>
 
       {/* Comments List */}
-      <div className="space-y-6">
+      <div className="space-y-2">
         {loading ? (
           <div className="flex justify-center py-10">
             <Loader2 className="animate-spin text-slate-300" size={32} />

@@ -39,6 +39,16 @@ interface ApiBlog {
   content: string;
   category: { name: string } | null;
   image: string | null;
+  author_name?: string | null;
+  author?: {
+    name: string;
+    avatar?: string;
+    title?: string;
+    specialty?: string;
+    about?: string;
+    website?: string;
+    social_media?: Array<{ platform: string; url: string }>;
+  } | null;
   created_at: string;
   reading_time?: number;
   tags?: string[];
@@ -461,6 +471,12 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
               image={featuredImage}
               slug={post.slug}
               tags={post.tags}
+              author={post.author ? {
+                name: post.author.name,
+                avatar: post.author.avatar,
+                title: post.author.title
+              } : undefined}
+              author_name={post.author_name ?? undefined}
             />
           );
         }

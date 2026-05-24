@@ -4,11 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Search, 
-  Filter, 
   MoreVertical, 
   Mail, 
-  Shield, 
-  Briefcase, 
   User as UserIcon, 
   CheckCircle2, 
   XCircle, 
@@ -23,7 +20,7 @@ import {
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 
-interface User {
+interface Candidate {
   id: number;
   name: string;
   email: string;
@@ -33,39 +30,39 @@ interface User {
   created_at: string;
 }
 
-export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+export default function AdminCandidatesPage() {
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ q: '', role: '', page: 1 });
+  const [filters, setFilters] = useState({ q: '', page: 1 });
   const [meta, setMeta] = useState<any>(null);
   
-  const [editingUser, setEditingUser] = useState<any>(null);
+  const [editingCandidate, setEditingCandidate] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchUsers = async () => {
+  const fetchCandidates = async () => {
     setLoading(true);
     try {
-      const data = await adminApi.getUsers(filters);
-      setUsers(data.data);
+      const data = await adminApi.getCandidates(filters);
+      setCandidates(data.data);
       setMeta(data);
     } catch (err) {
-      toast.error('Failed to load users');
+      toast.error('Failed to load candidates');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchUsers();
+    fetchCandidates();
   }, [filters]);
 
   const handleToggleVerification = async (id: number) => {
     try {
-      await adminApi.toggleUserVerification(id);
+      await adminApi.toggleCandidateVerification(id);
       toast.success('Verification status updated');
-      fetchUsers();
+      fetchCandidates();
     } catch (err) {
       toast.error('Action failed');
     }
@@ -73,15 +70,15 @@ export default function AdminUsersPage() {
 
   const handleToggleSuspension = async (id: number) => {
     try {
-      await adminApi.toggleUserSuspension(id);
-      toast.success('User suspension status updated');
-      fetchUsers();
+      await adminApi.toggleCandidateSuspension(id);
+      toast.success('Candidate suspension status updated');
+      fetchCandidates();
     } catch (err: any) {
       toast.error(err.message || 'Action failed');
     }
   };
 
-  const handleDeleteUser = (id: number) => {
+  const handleDeleteCandidate = (id: number) => {
     setDeleteConfirmId(id);
   };
 
@@ -89,10 +86,10 @@ export default function AdminUsersPage() {
     if (!deleteConfirmId) return;
     setIsDeleting(true);
     try {
-      await adminApi.deleteUser(deleteConfirmId);
-      toast.success('User deleted');
+      await adminApi.deleteCandidate(deleteConfirmId);
+      toast.success('Candidate deleted');
       setDeleteConfirmId(null);
-      fetchUsers();
+      fetchCandidates();
     } catch (err) {
       toast.error('Delete failed');
     } finally {
@@ -100,24 +97,15 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleUpdateUser = async (e: React.FormEvent) => {
+  const handleUpdateCandidate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await adminApi.updateUser(editingUser.id, editingUser);
-      toast.success('User updated successfully');
+      await adminApi.updateCandidate(editingCandidate.id, editingCandidate);
+      toast.success('Candidate updated successfully');
       setIsModalOpen(false);
-      fetchUsers();
+      fetchCandidates();
     } catch (err: any) {
       toast.error(err.message || 'Update failed');
-    }
-  };
-
-  const getRoleBadge = (account: number) => {
-    switch (account) {
-      case 9: return <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-1.5 w-fit"><Shield size={10} /> Superadmin</span>;
-      case 5: return <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-[10px] font-black uppercase tracking-widest border border-amber-100 flex items-center gap-1.5 w-fit"><Shield size={10} /> Admin</span>;
-      case 2: return <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100 flex items-center gap-1.5 w-fit"><Briefcase size={10} /> Employer</span>;
-      default: return <span className="px-2.5 py-1 rounded-full bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-widest border border-slate-100 flex items-center gap-1.5 w-fit"><UserIcon size={10} /> Candidate</span>;
     }
   };
 
@@ -127,9 +115,9 @@ export default function AdminUsersPage() {
         <div>
           <h1 className="text-3xl font-black text-[#071275] tracking-tight flex items-center gap-3">
             <Users size={32} className="text-blue-600" />
-            User Management
+            Candidate Management
           </h1>
-          <p className="text-slate-500 font-medium mt-1">Monitor, verify, and manage all platform accounts.</p>
+          <p className="text-slate-500 font-medium mt-1">Monitor, verify, and manage candidate accounts.</p>
         </div>
       </div>
 
@@ -146,21 +134,8 @@ export default function AdminUsersPage() {
           />
         </div>
         <div className="flex items-center gap-3">
-          <div className="relative">
-            <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <select 
-              className="pl-11 pr-8 py-3 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-bold appearance-none cursor-pointer"
-              value={filters.role}
-              onChange={e => setFilters({ ...filters, role: e.target.value, page: 1 })}
-            >
-              <option value="">All Roles</option>
-              <option value="admin">Administrators</option>
-              <option value="company">Employers</option>
-              <option value="user">Candidates</option>
-            </select>
-          </div>
           <button 
-            onClick={() => setFilters({ q: '', role: '', page: 1 })}
+            onClick={() => setFilters({ q: '', page: 1 })}
             className="p-3 text-slate-400 hover:text-red-500 transition-colors"
             title="Clear filters"
           >
@@ -169,13 +144,13 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      {/* Users Table */}
+      {/* Candidates Table */}
       <div className="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-100">
-                <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">User</th>
+                <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Candidate</th>
                 <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Role</th>
                 <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Status</th>
                 <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Joined</th>
@@ -189,32 +164,34 @@ export default function AdminUsersPage() {
                     <td colSpan={5} className="px-8 py-6 h-20 bg-slate-50/20" />
                   </tr>
                 ))
-              ) : users.length > 0 ? (
-                users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50/50 transition-colors group">
+              ) : candidates.length > 0 ? (
+                candidates.map((candidate) => (
+                  <tr key={candidate.id} className="hover:bg-slate-50/50 transition-colors group">
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-xl bg-[#071275]/5 text-[#071275] flex items-center justify-center font-black">
-                          {user.name.charAt(0)}
+                          {candidate.name.charAt(0)}
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-[#071275]">{user.name}</p>
+                          <p className="text-sm font-bold text-[#071275]">{candidate.name}</p>
                           <p className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mt-0.5">
-                            <Mail size={12} /> {user.email}
+                            <Mail size={12} /> {candidate.email}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-8 py-6">
-                      {getRoleBadge(user.account)}
+                      <span className="px-2.5 py-1 rounded-full bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-widest border border-slate-100 flex items-center gap-1.5 w-fit">
+                        <UserIcon size={10} /> Candidate
+                      </span>
                     </td>
                     <td className="px-8 py-6">
                       <div className="flex flex-col gap-1.5">
-                        {user.suspended_at ? (
+                        {candidate.suspended_at ? (
                           <span className="flex items-center gap-1.5 text-xs font-bold text-red-500">
                             <AlertTriangle size={14} /> Suspended
                           </span>
-                        ) : user.email_verified_at ? (
+                        ) : candidate.email_verified_at ? (
                           <span className="flex items-center gap-1.5 text-xs font-bold text-green-500">
                             <CheckCircle2 size={14} /> Verified
                           </span>
@@ -227,36 +204,36 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-8 py-6">
                       <p className="text-xs font-bold text-slate-500">
-                        {new Date(user.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {new Date(candidate.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </td>
                     <td className="px-8 py-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button 
-                          onClick={() => handleToggleSuspension(user.id)}
-                          className={`p-2 rounded-lg transition-all ${user.suspended_at ? 'text-green-500 hover:bg-green-50' : 'text-red-500 hover:bg-red-50'}`}
-                          title={user.suspended_at ? 'Unsuspend user' : 'Suspend user'}
+                          onClick={() => handleToggleSuspension(candidate.id)}
+                          className={`p-2 rounded-lg transition-all ${candidate.suspended_at ? 'text-green-500 hover:bg-green-50' : 'text-red-500 hover:bg-red-50'}`}
+                          title={candidate.suspended_at ? 'Unsuspend candidate' : 'Suspend candidate'}
                         >
                           <Ban size={18} />
                         </button>
                         <button 
-                          onClick={() => handleToggleVerification(user.id)}
-                          className={`p-2 rounded-lg transition-all ${user.email_verified_at ? 'text-amber-500 hover:bg-amber-50' : 'text-green-500 hover:bg-green-50'}`}
-                          title={user.email_verified_at ? 'Unverify user' : 'Verify user'}
+                          onClick={() => handleToggleVerification(candidate.id)}
+                          className={`p-2 rounded-lg transition-all ${candidate.email_verified_at ? 'text-amber-500 hover:bg-amber-50' : 'text-green-500 hover:bg-green-50'}`}
+                          title={candidate.email_verified_at ? 'Unverify candidate' : 'Verify candidate'}
                         >
-                          {user.email_verified_at ? <Lock size={18} /> : <Unlock size={18} />}
+                          {candidate.email_verified_at ? <Lock size={18} /> : <Unlock size={18} />}
                         </button>
                         <button 
-                          onClick={() => { setEditingUser(user); setIsModalOpen(true); }}
+                          onClick={() => { setEditingCandidate(candidate); setIsModalOpen(true); }}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                          title="Edit user"
+                          title="Edit candidate"
                         >
                           <Edit3 size={18} />
                         </button>
                         <button 
-                          onClick={() => handleDeleteUser(user.id)}
+                          onClick={() => handleDeleteCandidate(candidate.id)}
                           className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                          title="Delete user"
+                          title="Delete candidate"
                         >
                           <Trash2 size={18} />
                         </button>
@@ -269,7 +246,7 @@ export default function AdminUsersPage() {
                   <td colSpan={5} className="px-8 py-20 text-center">
                     <div className="flex flex-col items-center gap-3 text-slate-400">
                       <Users size={48} className="opacity-20" />
-                      <p className="text-sm font-bold">No users found</p>
+                      <p className="text-sm font-bold">No candidates found</p>
                     </div>
                   </td>
                 </tr>
@@ -305,19 +282,19 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Edit Modal */}
-      {isModalOpen && editingUser && (
+      {isModalOpen && editingCandidate && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
           <div className="relative bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl p-10 animate-in zoom-in-95 duration-200">
-            <h2 className="text-2xl font-black text-[#071275] mb-6">Edit User</h2>
-            <form onSubmit={handleUpdateUser} className="space-y-6">
+            <h2 className="text-2xl font-black text-[#071275] mb-6">Edit Candidate</h2>
+            <form onSubmit={handleUpdateCandidate} className="space-y-6">
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
                 <input 
                   type="text" 
                   className="w-full px-5 py-3.5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-bold"
-                  value={editingUser.name}
-                  onChange={e => setEditingUser({ ...editingUser, name: e.target.value })}
+                  value={editingCandidate.name}
+                  onChange={e => setEditingCandidate({ ...editingCandidate, name: e.target.value })}
                   required
                 />
               </div>
@@ -326,23 +303,10 @@ export default function AdminUsersPage() {
                 <input 
                   type="email" 
                   className="w-full px-5 py-3.5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-bold"
-                  value={editingUser.email}
-                  onChange={e => setEditingUser({ ...editingUser, email: e.target.value })}
+                  value={editingCandidate.email}
+                  onChange={e => setEditingCandidate({ ...editingCandidate, email: e.target.value })}
                   required
                 />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Account Role</label>
-                <select 
-                  className="w-full px-5 py-3.5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-bold appearance-none cursor-pointer"
-                  value={editingUser.account}
-                  onChange={e => setEditingUser({ ...editingUser, account: parseInt(e.target.value) })}
-                >
-                  <option value={1}>Candidate</option>
-                  <option value={2}>Employer</option>
-                  <option value={5}>Admin</option>
-                  <option value={9}>Superadmin</option>
-                </select>
               </div>
 
               <div className="pt-4 flex gap-4">
@@ -374,7 +338,7 @@ export default function AdminUsersPage() {
             </div>
             <h2 className="text-2xl font-black text-[#071275] mb-2">Are you sure?</h2>
             <p className="text-slate-500 font-medium mb-8">
-              This action will permanently delete the user account and all associated data. This cannot be undone.
+              This action will permanently delete the candidate account and all associated data. This cannot be undone.
             </p>
             <div className="flex gap-4">
               <button 

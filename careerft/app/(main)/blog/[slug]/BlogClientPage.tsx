@@ -17,11 +17,12 @@ import {
   Link as LinkIcon,
   Check
 } from 'lucide-react';
-import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit } from "react-icons/fa6";
+import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit, FaInstagram, FaQuora, FaMedium, FaTiktok, FaPinterest } from "react-icons/fa6";
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import Image from 'next/image';
 import { AdUnit, LiveAdvertBanner } from '../../components/Cards';
-import BlogComments from '../../components/BlogComments';
+import BlogComments from '../components/BlogComments';
 
 export interface BlogPost {
   id: number;
@@ -31,6 +32,15 @@ export interface BlogPost {
   excerpt: string;
   source_url: string | null;
   author_name: string | null;
+  author?: {
+    name: string;
+    avatar?: string;
+    title?: string;
+    specialty?: string;
+    about?: string;
+    website?: string;
+    social_media?: Array<{ platform: string; url: string }>;
+  } | null;
   source_type: string;
   created_at: string;
   reading_time?: number;
@@ -198,7 +208,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
   const thumbnail = thumbnailRaw ? getImageUrl(thumbnailRaw) : `https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=1200&sig=${post.id}`;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1 z-[100] bg-slate-100">
         <div 
@@ -209,15 +219,15 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
       {/* Hero Section */}
       <div className="bg-slate-50 pt-2 pb-24 px-4">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/blog" className="inline-flex items-center gap-2 mb-6 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-secondary transition-colors group">
-            <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-secondary group-hover:translate-x-[-4px] transition-all">
-              <ArrowLeft size={14} />
-            </div>
-            Back to Editorial
-          </Link>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <Link href="/blog" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-secondary transition-colors group">
+              <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-secondary group-hover:translate-x-[-4px] transition-all">
+                <ArrowLeft size={14} />
+              </div>
+              Back to Blog Posts
+            </Link>
 
-          <div className="space-y-4">
             <div className="flex items-center gap-4">
               <span className="px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
                 {post.category?.name || 'Perspective'}
@@ -227,57 +237,65 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                 <span>{post.reading_time || 5} MIN READ</span>
               </div>
             </div>
+          </div>
 
-            <h1 className="text-xl md:text-4xl font-black text-primary leading-[1.05] tracking-tight">
-              {post.title}
-            </h1>
+          <div className="space-y-4">
 
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-2">
-                {post.tags.map((tag) => (
-                  <span 
-                    key={tag} 
-                    className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-row items-center gap-8 pt-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
-                  <User size={20} />
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
+              <div className="flex flex-row items-center gap-8">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
+                    <User size={20} />
+                  </div>
+                  <div>
+                    <p className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">Written by</p>
+                    <p className="text-xs md:text-sm font-bold text-primary">{post.author ? post.author.name : 'Editorial Team'}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">Written by</p>
-                  <p className="text-xs md:text-sm font-bold text-primary">{post.author_name || 'Editorial Team'}</p>
-                </div>
-              </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
-                  <Calendar size={20} />
-                </div>
-                <div>
-                  <p className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">Published</p>
-                  <p className="text-xs md:text-sm font-bold text-primary">
-                    {mounted 
-                      ? new Date(post.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-                      : new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-                    }
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
+                    <Calendar size={20} />
+                  </div>
+                  <div>
+                    <p className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">Published</p>
+                    <p className="text-xs md:text-sm font-bold text-primary">
+                      {mounted 
+                        ? new Date(post.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+                        : new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+                      }
+                    </p>
+                  </div>
                 </div>
               </div>
+               {post.tags && post.tags.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span 
+                      key={tag} 
+                      className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div />
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-16 relative z-10">
-        <div className="w-full aspect-[21/9] rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-          <img src={thumbnail} alt={post.title} className="w-full h-full object-cover" />
+      <div className="max-w-6xl mx-auto px-4 -mt-20 mb:-mt-16 relative z-10">
+        <div className="w-full min-h-[280px] md:min-h-[450px] lg:min-h-[500px] flex items-end rounded-2xl overflow-hidden shadow-2xl border-4 border-white relative group">
+          <Image src={thumbnail} alt={post.title} fill className="object-cover" priority unoptimized={true} />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent" />
+          <div className="relative z-10 p-6 md:p-12 w-full mt-24 md:mt-40">
+            <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-white leading-[1.1] tracking-tight max-w-4xl drop-shadow-md">
+              {post.title}
+            </h1>
+          </div>
         </div>
       </div>
 
@@ -356,76 +374,83 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
             <div dangerouslySetInnerHTML={{ __html: post.content }} />
           </div>
 
-          <div className="mt-10 pt-12 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
-             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
+          {/* Social Media Share Buttons */}
+          <div className="mt-8 pt-8 border-t border-slate-100 flex items-center gap-3 flex-wrap md:no-wrap">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 mr-4">Share this post:</span>
+            <div className="flex items-center gap-2">
+            <a href={shareLinks.twitter} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#000000] flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-all"><FaXTwitter size={18} /></a>
+            <a href={shareLinks.linkedin} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#0077B5] flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 transition-all"><FaLinkedin size={18} /></a>
+            <a href={shareLinks.whatsapp} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#25D366] flex items-center justify-center hover:bg-emerald-50 hover:text-emerald-500 transition-all"><FaWhatsapp size={18} /></a>
+            <a href={shareLinks.facebook} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#1877F2] flex items-center justify-center hover:bg-blue-50 hover:text-[#1877F2] transition-all"><FaFacebook size={18} /></a>
+            <a href={shareLinks.reddit} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#ff4501] flex items-center justify-center hover:bg-orange-50 hover:text-[#FF4500] transition-all"><FaReddit size={18} /></a>
+            <button onClick={handleCopyLink} className="w-10 h-10 rounded-full bg-slate-50 text-purple-700 flex items-center justify-center hover:bg-slate-100 hover:text-purple-600 transition-all shadow-sm">
+              {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
+            </button>
+            </div>
           </div>
-          
-          {/* Engagement Footer */}
-          <div className="mt-10 flex flex-col md:flex-row items-center justify-between gap-8 p-6 md:p-12 rounded-2xl md:rounded-[1.5rem] bg-primary text-white overflow-hidden relative shadow-2xl">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/10 rounded-full blur-3xl translate-x-1/2 translate-y-[-50%]" />
-            <div className="relative z-10 text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-black mb-2 leading-tight">Think this could help someone?</h3>
-              <p className="text-sm md:text-base text-white/60 font-medium">Share this perspective with your professional circle.</p>
+
+          {/* About Author Card */}
+          {post.author && (
+            <div className="mt-12">
+              <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4 w-full">The Author</h2>
+            <div className="px-4 py-6 rounded-[1.5rem] bg-slate-50 border border-slate-100 flex flex-col sm:flex-row gap-6 items-center md:items-start">
+              
+              {post.author.avatar ? (
+                <div className="relative w-20 h-20 shrink-0 shadow-md rounded-2xl overflow-hidden">
+                  <Image src={getImageUrl(post.author.avatar)} alt={post.author.name} fill className="object-cover" unoptimized={true} />
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-2xl uppercase shrink-0 shadow-sm">
+                  {post.author.name[0]}
+                </div>
+              )}
+              <div className="flex-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
+                  <div>
+                    <h3 className="text-xl font-black text-slate-900 text-center md:text-left">{post.author.name}</h3>
+                    {(post.author.title || post.author.specialty) && (
+                      <p className="text-sm font-bold text-slate-500 text-center md:text-left">
+                        {post.author.title} {post.author.title && post.author.specialty ? ' • ' : ''} {post.author.specialty}
+                      </p>
+                    )}
+                  </div>
+                  {(post.author.website || (post.author.social_media && post.author.social_media.length > 0)) && (
+                    <div className="flex items-center justify-center md:justify-end flex-wrap gap-2 mt-4 sm:mt-0">
+                      {post.author.website && (
+                        <a href={post.author.website} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title="Website">
+                          <Globe size={16} />
+                        </a>
+                      )}
+                      {post.author.social_media?.map((social: any, idx: number) => {
+                        const plat = social.platform.toLowerCase();
+                        let Icon: React.ElementType = LinkIcon;
+                        if (plat.includes('linkedin')) Icon = FaLinkedin;
+                        else if (plat.includes('twitter') || plat.includes('x')) Icon = FaXTwitter;
+                        else if (plat.includes('facebook')) Icon = FaFacebook;
+                        else if (plat.includes('instagram')) Icon = FaInstagram;
+                        else if (plat.includes('reddit')) Icon = FaReddit;
+                        else if (plat.includes('quora')) Icon = FaQuora;
+                        else if (plat.includes('medium')) Icon = FaMedium;
+                        else if (plat.includes('tiktok')) Icon = FaTiktok;
+                        else if (plat.includes('pinterest')) Icon = FaPinterest;
+
+                        return (
+                          <a key={idx} href={social.url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title={social.platform}>
+                            <Icon size={16} />
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                <p className="text-slate-600 text-sm leading-relaxed font-medium mt-3 text-center md:text-left">{post.author.about}</p>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 md:gap-3 relative z-10 over">
-              <a 
-                href={shareLinks.twitter} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={handleShareClick}
-                className="w-10 h-10 md:w-12 md:h-12 rounded-md md:rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-                title="Share on X"
-              >
-                <FaXTwitter size={20} />
-              </a>
-              <a 
-                href={shareLinks.linkedin} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={handleShareClick}
-                className="w-10 md:w-12 h-10 md:h-12 rounded-md md:rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-                title="Share on LinkedIn"
-              >
-                <FaLinkedin size={20} />
-              </a>
-              <a 
-                href={shareLinks.whatsapp} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={handleShareClick}
-                className="w-10 md:w-12 h-10 md:h-12 rounded-md md:rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-                title="Share on WhatsApp"
-              >
-                <FaWhatsapp size={20} />
-              </a>
-              <a 
-                href={shareLinks.facebook} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={handleShareClick}
-                className="w-10 md:w-12 h-10 md:h-12 rounded-md md:rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-                title="Share on Facebook"
-              >
-                <FaFacebook size={20} />
-              </a>
-              <a 
-                href={shareLinks.reddit} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={handleShareClick}
-                className="w-10 md:w-12 h-10 md:h-12 rounded-md md:rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-                title="Share on Reddit"
-              >
-                <FaReddit size={20} />
-              </a>
-              <button 
-                onClick={handleCopyLink}
-                className={`w-10 md:w-12 h-10 md:h-12 rounded-md md:rounded-xl flex items-center justify-center transition-all shadow-xl ${isCopied ? 'bg-emerald-500 text-white' : 'bg-white text-primary hover:scale-105 active:scale-95'}`}
-                title="Copy Link"
-              >
-                {isCopied ? <Check size={20} /> : <LinkIcon size={20} />}
-              </button>
             </div>
+          )}
+
+          <div className="pt-12 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
+             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
           </div>
 
           <BlogComments slug={slug} />

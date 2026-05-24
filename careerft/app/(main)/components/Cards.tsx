@@ -159,9 +159,15 @@ interface BlogCardProps {
   image: string;
   slug?: string;
   tags?: string[];
+  author?: {
+    name: string;
+    avatar?: string;
+    title?: string;
+  };
+  author_name?: string;
 }
 
-export function BlogCard({ title, category, readTime, date, excerpt, image, slug, tags }: BlogCardProps) {
+export function BlogCard({ title, category, readTime, date, excerpt, image, slug, tags, author, author_name }: BlogCardProps) {
   const inner = (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
@@ -197,11 +203,26 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
           {excerpt}
         </p>
 
-        <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <Clock size={14} className="text-slate-300" />
-            {date ? `${date} • ` : ''}{readTime} read
-          </span>
+        <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
+          <div className="flex items-center gap-3">
+            {author?.avatar ? (
+              <img src={author.avatar} alt={author.name} className="w-8 h-8 rounded-full object-cover" />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
+                {(author?.name || author_name || 'A')[0]}
+              </div>
+            )}
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-slate-700">{author?.name || author_name || 'Editorial Team'}</span>
+              <span className="text-[10px] text-slate-400 font-medium">{author?.title || 'Author'}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <Clock size={14} className="text-slate-300" />
+              {date ? `${date} • ` : ''}{readTime} m
+            </span>
+          </div>
         </div>
       </div>
     </motion.div>

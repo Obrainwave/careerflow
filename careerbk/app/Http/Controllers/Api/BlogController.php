@@ -31,7 +31,7 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = BlogPost::with('category')
+            $query = BlogPost::with(['category', 'author'])
                 ->where('status', 'published');
 
             // --- Hybrid Search ---
@@ -133,7 +133,7 @@ class BlogController extends Controller
     public function show(string $slug)
     {
         try {
-            $post = BlogPost::with('category')
+            $post = BlogPost::with(['category', 'author'])
                 ->where('slug', $slug)
                 ->where('status', 'published')
                 ->firstOrFail();

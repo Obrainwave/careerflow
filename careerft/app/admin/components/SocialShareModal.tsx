@@ -42,10 +42,11 @@ export default function SocialShareModal({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState('');
+  const [includeUrl, setIncludeUrl] = useState(true);
   
   // Page selections
   const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
-  const [selectedPages, setSelectedPages] = useState<Record<string, string>>({});
+  const [selectedPages, setSelectedPages] = useState<Record<string, string[]>>({});
   
   const [loading, setLoading] = useState(false);
   const [fetchingPages, setFetchingPages] = useState(false);
@@ -59,6 +60,7 @@ export default function SocialShareModal({
       setImagePreview(defaultImage);
       setImageFile(null);
       setScheduledAt('');
+      setIncludeUrl(true);
       setPlatforms({ facebook: false, instagram: false, twitter: false, linkedin: false });
       setSelectedPages({});
       fetchAccounts();
@@ -90,6 +92,17 @@ export default function SocialShareModal({
     }
   };
 
+  const togglePageSelection = (platform: string, pageId: string) => {
+    setSelectedPages(prev => {
+      const current = prev[platform] || [];
+      if (current.includes(pageId)) {
+        return { ...prev, [platform]: current.filter(id => id !== pageId) };
+      } else {
+        return { ...prev, [platform]: [...current, pageId] };
+      }
+    });
+  };
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -107,12 +120,16 @@ export default function SocialShareModal({
     
     const selectedPlatformsData: any[] = [];
     if (platforms.facebook) {
-      if (!selectedPages.facebook) return toast.error('Please select a Facebook page');
-      selectedPlatformsData.push({ platform: 'facebook', page_id: selectedPages.facebook });
+      if (!selectedPages.facebook || selectedPages.facebook.length === 0) return toast.error('Please select at least one Facebook page');
+      selectedPages.facebook.forEach(page_id => {
+        selectedPlatformsData.push({ platform: 'facebook', page_id });
+      });
     }
     if (platforms.linkedin) {
-      if (!selectedPages.linkedin) return toast.error('Please select a LinkedIn page');
-      selectedPlatformsData.push({ platform: 'linkedin', page_id: selectedPages.linkedin });
+      if (!selectedPages.linkedin || selectedPages.linkedin.length === 0) return toast.error('Please select at least one LinkedIn page');
+      selectedPages.linkedin.forEach(page_id => {
+        selectedPlatformsData.push({ platform: 'linkedin', page_id });
+      });
     }
     if (platforms.twitter) selectedPlatformsData.push({ platform: 'twitter' });
     if (platforms.instagram) selectedPlatformsData.push({ platform: 'instagram' });
@@ -132,6 +149,7 @@ export default function SocialShareModal({
       formData.append('entity_id', String(entityId));
       formData.append('platforms', JSON.stringify(selectedPlatformsData));
       formData.append('content', content);
+      formData.append('include_url', String(includeUrl));
       
       if (imageFile) {
         formData.append('image', imageFile);
@@ -217,7 +235,7 @@ export default function SocialShareModal({
                 {platforms.facebook && (
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-bold text-slate-700">Facebook Page</label>
+                      <label className="text-xs font-bold text-slate-700">Facebook Pages</label>
                       <button 
                         type="button" 
                         onClick={() => handleSync('facebook')}
@@ -228,22 +246,29 @@ export default function SocialShareModal({
                         Sync Pages
                       </button>
                     </div>
-                    <select 
-                      className="w-full h-10 px-3 rounded-xl border border-gray-200 outline-none text-sm"
-                      value={selectedPages.facebook || ''}
-                      onChange={(e) => setSelectedPages(p => ({...p, facebook: e.target.value}))}
-                    >
-                      <option value="">Select a page...</option>
-                      {fbAccount?.pages_data?.map((p: any) => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </select>
+                    {fbAccount?.pages_data?.length > 0 ? (
+                      <div className="max-h-40 overflow-y-auto space-y-2 pr-2">
+                        {fbAccount.pages_data.map((p: any) => (
+                          <label key={p.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-blue-300 transition-colors">
+                            <input 
+                              type="checkbox" 
+                              checked={(selectedPages.facebook || []).includes(p.id)}
+                              onChange={() => togglePageSelection('facebook', p.id)}
+                              className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
+                            />
+                            <span className="text-sm font-medium text-slate-700">{p.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-500 italic p-3 border border-dashed border-gray-200 rounded-xl bg-white">No pages found. Please sync pages.</p>
+                    )}
                   </div>
                 )}
                 {platforms.linkedin && (
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-bold text-slate-700">LinkedIn Page</label>
+                      <label className="text-xs font-bold text-slate-700">LinkedIn Pages</label>
                       <button 
                         type="button" 
                         onClick={() => handleSync('linkedin')}
@@ -254,31 +279,54 @@ export default function SocialShareModal({
                         Sync Pages
                       </button>
                     </div>
-                    <select 
-                      className="w-full h-10 px-3 rounded-xl border border-gray-200 outline-none text-sm"
-                      value={selectedPages.linkedin || ''}
-                      onChange={(e) => setSelectedPages(p => ({...p, linkedin: e.target.value}))}
-                    >
-                      <option value="">Select a page...</option>
-                      {liAccount?.pages_data?.map((p: any) => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </select>
+                    {liAccount?.pages_data?.length > 0 ? (
+                      <div className="max-h-40 overflow-y-auto space-y-2 pr-2">
+                        {liAccount.pages_data.map((p: any) => (
+                          <label key={p.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-blue-300 transition-colors">
+                            <input 
+                              type="checkbox" 
+                              checked={(selectedPages.linkedin || []).includes(p.id)}
+                              onChange={() => togglePageSelection('linkedin', p.id)}
+                              className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
+                            />
+                            <span className="text-sm font-medium text-slate-700">{p.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-500 italic p-3 border border-dashed border-gray-200 rounded-xl bg-white">No pages found. Please sync pages.</p>
+                    )}
                   </div>
                 )}
               </div>
             )}
 
             {/* Post Content */}
-            <div>
-              <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Post Content</label>
-              <textarea 
-                value={content}
-                onChange={e => setContent(e.target.value)}
-                rows={4}
-                className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none text-sm font-medium"
-                placeholder="Write your post here..."
-              />
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Post Content</label>
+                <textarea 
+                  value={content}
+                  onChange={e => setContent(e.target.value)}
+                  rows={4}
+                  className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none text-sm font-medium"
+                  placeholder="Write your post here..."
+                />
+              </div>
+
+              {/* URL Toggle */}
+              <div className="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-gray-100">
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    className="sr-only peer"
+                    checked={includeUrl}
+                    onChange={(e) => setIncludeUrl(e.target.checked)}
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+                <div className="text-sm font-bold text-slate-700">Include link to this page at the end of the post</div>
+              </div>
             </div>
 
             {/* Image & Schedule */}

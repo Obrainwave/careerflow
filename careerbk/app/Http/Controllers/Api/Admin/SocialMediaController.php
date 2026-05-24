@@ -268,11 +268,36 @@ class SocialMediaController extends Controller {
 
         $platformsArray = json_decode($request->platforms, true);
 
+        $content = $request->content;
+        $includeUrl = filter_var($request->input('include_url', 'true'), FILTER_VALIDATE_BOOLEAN);
+
+        if ($includeUrl) {
+            $entityClass = $request->entity_type;
+            if (class_exists($entityClass)) {
+                $entity = $entityClass::find($request->entity_id);
+                if ($entity && $entity->slug) {
+                    $frontendUrl = env('FRONTEND_URL', 'https://zuqolab.com');
+                    $postUrl = null;
+                    if ($entityClass === 'App\Models\BlogPost') {
+                        $postUrl = rtrim($frontendUrl, '/') . '/blog/' . $entity->slug;
+                    } elseif ($entityClass === 'App\Models\JobPosting') {
+                        $postUrl = rtrim($frontendUrl, '/') . '/jobs/' . $entity->slug;
+                    } elseif ($entityClass === 'App\Models\Destination') {
+                        $postUrl = rtrim($frontendUrl, '/') . '/travel/' . $entity->slug;
+                    }
+                    
+                    if ($postUrl) {
+                        $content .= "\n\nRead more: " . $postUrl;
+                    }
+                }
+            }
+        }
+
         $socialPost = SocialPost::create([
             'entity_type' => $request->entity_type,
             'entity_id' => $request->entity_id,
             'platforms' => $platformsArray,
-            'content' => $request->content,
+            'content' => $content,
             'image' => $imagePath,
             'scheduled_at' => $request->scheduled_at,
             'status' => 'pending'

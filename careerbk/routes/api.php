@@ -191,6 +191,7 @@ Route::prefix('admin')
         Route::delete('/blogs/sessions/{id}', [\App\Http\Controllers\Api\Admin\BlogController::class, 'destroySession']);
         Route::post('/blogs/ai-rewrite',       [\App\Http\Controllers\Api\Admin\BlogController::class, 'aiRewrite']);
         Route::apiResource('blogs',            \App\Http\Controllers\Api\Admin\BlogController::class);
+        Route::apiResource('authors',          \App\Http\Controllers\Api\Admin\AuthorController::class);
 
         Route::get('/blog-comments', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'index']);
         Route::post('/blog-comments/{id}/approve', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'approve']);
@@ -221,9 +222,17 @@ Route::prefix('admin')
         Route::apiResource('affiliates',       \App\Http\Controllers\Api\Admin\AffiliateController::class);
         Route::apiResource('resume-templates', \App\Http\Controllers\Api\Admin\ResumeTemplateController::class);
         
-        Route::post('/users/{user}/toggle-verification', [\App\Http\Controllers\Api\Admin\UserController::class, 'toggleVerification']);
-        Route::post('/users/{user}/toggle-suspension',   [\App\Http\Controllers\Api\Admin\UserController::class, 'toggleSuspension']);
-        Route::apiResource('users', \App\Http\Controllers\Api\Admin\UserController::class);
+        Route::post('/admins/{admin}/toggle-verification', [\App\Http\Controllers\Api\Admin\AdminController::class, 'toggleVerification']);
+        Route::post('/admins/{admin}/toggle-suspension',   [\App\Http\Controllers\Api\Admin\AdminController::class, 'toggleSuspension']);
+        Route::apiResource('admins', \App\Http\Controllers\Api\Admin\AdminController::class);
+
+        Route::post('/candidates/{candidate}/toggle-verification', [\App\Http\Controllers\Api\Admin\CandidateController::class, 'toggleVerification']);
+        Route::post('/candidates/{candidate}/toggle-suspension',   [\App\Http\Controllers\Api\Admin\CandidateController::class, 'toggleSuspension']);
+        Route::apiResource('candidates', \App\Http\Controllers\Api\Admin\CandidateController::class);
+
+        Route::post('/employers/{employer}/toggle-verification', [\App\Http\Controllers\Api\Admin\EmployerController::class, 'toggleVerification']);
+        Route::post('/employers/{employer}/toggle-suspension',   [\App\Http\Controllers\Api\Admin\EmployerController::class, 'toggleSuspension']);
+        Route::apiResource('employers', \App\Http\Controllers\Api\Admin\EmployerController::class);
         Route::apiResource('advert-requests', \App\Http\Controllers\Api\Admin\AdvertRequestController::class);
         
         Route::get('/settings', [\App\Http\Controllers\Api\Admin\SettingController::class, 'index']);

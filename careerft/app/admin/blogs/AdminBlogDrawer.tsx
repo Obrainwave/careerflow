@@ -20,6 +20,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [authors, setAuthors] = useState<any[]>([]);
   const [tagInput, setTagInput] = useState('');
 
   const [formData, setFormData] = useState({
@@ -28,7 +29,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
     content: '',
     excerpt: '',
     status: 'draft',
-    author_name: '',
+    author_id: '',
     reading_time: 0,
     image: null as File | null,
     tags: [] as string[],
@@ -40,6 +41,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
     if (isOpen) {
       setShouldRender(true);
       fetchCategories();
+      fetchAuthors();
       if (blog) {
         setFormData({
           title: blog.title || '',
@@ -47,7 +49,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
           content: blog.content || '',
           excerpt: blog.excerpt || '',
           status: blog.status || 'draft',
-          author_name: blog.author_name || '',
+          author_id: blog.author_id || '',
           reading_time: blog.reading_time || 0,
           image: null,
           tags: blog.tags || [],
@@ -60,7 +62,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
           content: '',
           excerpt: '',
           status: 'draft',
-          author_name: '',
+          author_id: '',
           reading_time: 0,
           image: null,
           tags: [],
@@ -119,6 +121,16 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
       setCategories(flattenTree(tree));
     } catch (err) {
       console.error('Failed to fetch categories:', err);
+    }
+  };
+
+  const fetchAuthors = async () => {
+    try {
+      const res = await adminApi.getAuthors({ per_page: 100 });
+      const authorsList = res.data?.data || res.data || res;
+      setAuthors(Array.isArray(authorsList) ? authorsList : []);
+    } catch (err) {
+      console.error('Failed to fetch authors:', err);
     }
   };
 
@@ -268,16 +280,21 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
             {/* Author & Reading Time */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Author Name</label>
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Author</label>
                 <div className="relative">
                   <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <input 
-                    type="text" 
-                    value={formData.author_name}
-                    onChange={e => setFormData(p => ({ ...p, author_name: e.target.value }))}
-                    placeholder="Editorial Team"
-                    className="w-full h-12 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
-                  />
+                  <select 
+                    value={formData.author_id}
+                    onChange={e => setFormData(p => ({ ...p, author_id: e.target.value }))}
+                    className="w-full h-12 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
+                  >
+                    <option value="">Select Author...</option>
+                    {authors.map((author: any) => (
+                      <option key={author.id} value={author.id}>
+                        {author.name} {author.title ? `(${author.title})` : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="space-y-2">

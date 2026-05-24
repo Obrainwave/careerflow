@@ -38,6 +38,7 @@ interface Blog {
   status: string;
   author_name: string | null;
   image?: string | null;
+  content?: string | null;
   created_at: string;
   category?: { name: string };
   tags?: string[];
@@ -172,9 +173,20 @@ export default function AdminBlogsPage() {
   };
 
   const handleOpenShareModal = (blog: Blog) => {
+    let textToShare = blog.title;
+    if (blog.content) {
+      const plainText = blog.content.replace(/<[^>]+>/g, '').trim();
+      const halfLength = Math.floor(plainText.length / 2);
+      let cutoff = plainText.lastIndexOf(' ', halfLength);
+      if (cutoff === -1) cutoff = halfLength;
+      textToShare = plainText.substring(0, cutoff) + '...';
+    } else if (blog.excerpt) {
+      textToShare = blog.excerpt;
+    }
+    
     setShareData({
       id: blog.id,
-      text: blog.excerpt || blog.title,
+      text: textToShare,
       image: blog.image || null
     });
     setIsShareModalOpen(true);

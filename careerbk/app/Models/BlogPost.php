@@ -12,7 +12,8 @@ class BlogPost extends Model
         'title', 
         'slug', 
         'source_url', 
-        'author_name', 
+        'author_name',
+        'author_id',
         'content', 
         'excerpt', 
         'reading_time',
@@ -33,6 +34,11 @@ class BlogPost extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class, 'author_id');
     }
 
     public function comments()

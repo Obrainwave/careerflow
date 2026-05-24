@@ -46,9 +46,18 @@ export const NAV_ITEMS = [
       { href: '/admin/social', label: 'Social Accounts' },
     ]
   },
-  { href: '/admin/users',          icon: Users,           label: 'Manage Users' },
+  { 
+    label: 'Manage Users',      
+    icon: Users,       
+    children: [
+      { href: '/admin/candidates', label: 'Candidates' },
+      { href: '/admin/employers', label: 'Employers' },
+      { href: '/admin/companies', label: 'Companies' },
+      { href: '/admin/authors', label: 'Authors' },
+      { href: '/admin/admins', label: 'Admins' },
+    ]
+  },
   { href: '/admin/categories',     icon: FileText,        label: 'Categories' },
-  { href: '/admin/companies',      icon: Building2,       label: 'Companies' },
   { href: '/admin/jobs',           icon: Briefcase,       label: 'Job Listings' },
   { href: '/admin/advert-requests', icon: Megaphone,      label: 'Advert Bookings' },
   { href: '/admin/blogs',          icon: FileText,        label: 'Blog Posts' },

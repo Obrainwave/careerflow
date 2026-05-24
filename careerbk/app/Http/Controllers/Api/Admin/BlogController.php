@@ -21,7 +21,7 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = BlogPost::with(['category', 'socialPosts'])
+            $query = BlogPost::with(['category', 'socialPosts', 'author'])
                 ->orderByDesc('created_at');
 
             if ($search = $request->query('search')) {
@@ -61,7 +61,7 @@ class BlogController extends Controller
     public function show($id)
     {
         try {
-            $blog = BlogPost::with('category')->findOrFail($id);
+            $blog = BlogPost::with(['category', 'author'])->findOrFail($id);
             return response()->json($blog);
         } catch (\Exception $e) {
             Log::error('Admin\BlogController@show failed: ' . $e->getMessage());
@@ -87,6 +87,7 @@ class BlogController extends Controller
                 'excerpt' => 'nullable|string',
                 'status' => 'required|in:draft,published,archived',
                 'author_name' => 'nullable|string|max:255',
+                'author_id' => 'nullable|exists:authors,id',
                 'reading_time' => 'nullable|integer',
                 'is_active' => 'boolean',
                 'image' => 'nullable|image|max:2048',
@@ -136,6 +137,7 @@ class BlogController extends Controller
                 'excerpt' => 'nullable|string',
                 'status' => 'sometimes|required|in:draft,published,archived',
                 'author_name' => 'nullable|string|max:255',
+                'author_id' => 'nullable|exists:authors,id',
                 'reading_time' => 'nullable|integer',
                 'is_active' => 'boolean',
                 'image' => 'nullable|image|max:2048',
