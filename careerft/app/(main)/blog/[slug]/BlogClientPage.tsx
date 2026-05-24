@@ -232,7 +232,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="space-y-4">
 
             <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
-              <div className="flex items-center justisfy-center md:justify-start gap-4 md:gap-6">
+              <div className="flex justify-between md:justify-start gap-4 md:gap-6">
               <span className="flex items-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
                 {post.category?.name || 'Perspective'}
               </span>
@@ -241,7 +241,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                 <span>{post.reading_time || 5} MIN READ</span>
               </div>
             </div>
-              <div className="flex items-center justify-center md:justify-end gap-4 md:gap-6">
+              <div className="flex justify-between md:justify-end gap-4 md:gap-6">
                 <div className="flex items-center gap-2 md:gap-3">
                   <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
                     <User size={20} />
