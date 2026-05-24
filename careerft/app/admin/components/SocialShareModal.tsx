@@ -304,14 +304,34 @@ export default function SocialShareModal({
             {/* Post Content */}
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Post Content</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Post Content</label>
+                  <span className={`text-xs font-bold tabular-nums ${content.length > 3800 ? content.length >= 4000 ? 'text-red-600' : 'text-amber-500' : 'text-slate-400'}`}>
+                    {content.length} / 4,000
+                  </span>
+                </div>
                 <textarea 
                   value={content}
-                  onChange={e => setContent(e.target.value)}
-                  rows={4}
-                  className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none text-sm font-medium"
+                  onChange={e => {
+                    if (e.target.value.length <= 4000) setContent(e.target.value);
+                  }}
+                  rows={10}
+                  maxLength={4000}
+                  className={`w-full p-4 rounded-2xl border outline-none focus:ring-2 resize-none text-sm font-medium transition-colors ${
+                    content.length >= 4000
+                      ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
+                      : content.length > 3800
+                      ? 'border-amber-400 focus:border-amber-500 focus:ring-amber-100'
+                      : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
+                  }`}
                   placeholder="Write your post here..."
                 />
+                {content.length >= 4000 && (
+                  <p className="text-xs font-bold text-red-500 mt-1.5">Maximum character limit reached (LinkedIn allows up to 4,000 characters).</p>
+                )}
+                {content.length > 3800 && content.length < 4000 && (
+                  <p className="text-xs font-bold text-amber-500 mt-1.5">{4000 - content.length} characters remaining before LinkedIn's limit.</p>
+                )}
               </div>
 
               {/* URL Toggle */}
