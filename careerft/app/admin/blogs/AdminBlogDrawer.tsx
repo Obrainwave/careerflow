@@ -324,6 +324,14 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
               />
             </div>
 
+            {/* Content */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Post Body</label>
+              <RichEditor 
+                content={formData.content} 
+                onChange={(html) => setFormData(prev => ({ ...prev, content: html }))} 
+              />
+            </div>
             {/* Tags Input */}
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Post Tags</label>
@@ -361,17 +369,8 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
               )}
             </div>
 
-            {/* Content */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Post Body</label>
-              <RichEditor 
-                content={formData.content} 
-                onChange={(html) => setFormData(prev => ({ ...prev, content: html }))} 
-              />
-            </div>
-
              {/* Thumbnail Upload */}
-            <div className="space-y-2">
+            <div className="space-y-2 mb-15">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Thumbnail Image</label>
               <div className="relative group">
                 <input 
