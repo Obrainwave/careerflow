@@ -227,9 +227,13 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
               </div>
               Back to Blog Posts
             </Link>
+          </div>
 
-            <div className="flex items-center gap-4">
-              <span className="px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
+          <div className="space-y-4">
+
+            <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
+              <div className="flex items-center justisfy-center md:justify-start gap-4 md:gap-6">
+              <span className="flex items-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
                 {post.category?.name || 'Perspective'}
               </span>
               <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -237,12 +241,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                 <span>{post.reading_time || 5} MIN READ</span>
               </div>
             </div>
-          </div>
-
-          <div className="space-y-4">
-
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
-              <div className="flex flex-row items-center gap-8">
+              <div className="flex items-center justify-center md:justify-end gap-8 md:gap-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
                     <User size={20} />
@@ -268,20 +267,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                   </div>
                 </div>
               </div>
-               {post.tags && post.tags.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <span 
-                      key={tag} 
-                      className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <div />
-              )}
+              
             </div>
           </div>
         </div>
@@ -372,6 +358,20 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
             {/* The actual HTML content from the editor */}
             <div dangerouslySetInnerHTML={{ __html: post.content }} />
+             {post.tags && post.tags.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span 
+                      key={tag} 
+                      className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div />
+              )}
           </div>
 
           {/* Social Media Share Buttons */}
