@@ -78,3 +78,49 @@ export function getImageUrl(path: string | null): string {
     }
     return `${host}/storage/${path}`;
 }
+
+
+export function getCategoryTaxonomy(
+  categoryId: number | undefined | null,
+  categories: any[]
+): string {
+  if (!categoryId || !Array.isArray(categories) || categories.length === 0) return '';
+  const path: string[] = [];
+  let currentId: number | null | undefined = categoryId;
+  const visited = new Set<number>();
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const cat = categories.find((c) => c.id === currentId);
+    if (cat) {
+      path.unshift(cat.name);
+      currentId = cat.parent_id;
+    } else {
+      break;
+    }
+  }
+  return path.join(' > ');
+}
+
+
+export function getCategoryTaxonomyArray(
+  categoryId: number | undefined | null,
+  categories: any[]
+): string[] {
+  if (!categoryId || !Array.isArray(categories) || categories.length === 0) return [];
+  const path: string[] = [];
+  let currentId: number | null | undefined = categoryId;
+  const visited = new Set<number>();
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const cat = categories.find((c) => c.id === currentId);
+    if (cat) {
+      path.unshift(cat.name);
+      currentId = cat.parent_id;
+    } else {
+      break;
+    }
+  }
+  return path;
+}

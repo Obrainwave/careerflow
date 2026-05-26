@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
 import { 
   FileText, 
   Plus, 
@@ -40,7 +40,8 @@ interface Blog {
   image?: string | null;
   content?: string | null;
   created_at: string;
-  category?: { name: string };
+  category?: { id?: number; name: string; parent_id?: number | null };
+  category_id?: number;
   tags?: string[];
   excerpt?: string;
   social_posts?: any[];
@@ -417,8 +418,17 @@ export default function AdminBlogsPage() {
                         <div>
                           <div className="text-[15px] font-bold text-slate-900">{blog.title}</div>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                              {blog.category?.name || 'Uncategorized'}
+                            <span className="inline-flex items-center text-[8px] font-black uppercase tracking-wider text-slate-400">
+                              {getCategoryTaxonomyArray(blog.category_id || (blog.category as any)?.id, categories).length > 0 ? (
+                                getCategoryTaxonomyArray(blog.category_id || (blog.category as any)?.id, categories).map((name, idx) => (
+                                  <React.Fragment key={name}>
+                                    {idx > 0 && <ChevronRight size={8} className="mx-1 shrink-0 text-slate-300" />}
+                                    <span>{name}</span>
+                                  </React.Fragment>
+                                ))
+                              ) : (
+                                blog.category?.name || 'Uncategorized'
+                              )}
                             </span>
                             {blog.tags && blog.tags.length > 0 && (
                               <div className="flex flex-wrap gap-1 items-center">

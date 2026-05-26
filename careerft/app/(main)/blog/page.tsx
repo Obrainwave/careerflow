@@ -52,7 +52,7 @@ export default function BlogPage() {
       <div className="flex flex-col lg:flex-row gap-12">
         {/* Left Column: Feed */}
         <div className="flex-1 min-w-0">
-          <JobBoardFeed filters={filters} flow="blog" />
+          <JobBoardFeed filters={filters} flow="blog" showTaxonomy={true} />
         </div>
 
         {/* Right Column: Sidebar / Mobile Drawer */}

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
 import { 
   Loader2, 
   ArrowLeft, 
@@ -13,6 +13,7 @@ import {
   Share2, 
   Clock, 
   Bookmark,
+  ChevronRight,
   MessageSquare,
   Link as LinkIcon,
   Check
@@ -44,7 +45,8 @@ export interface BlogPost {
   source_type: string;
   created_at: string;
   reading_time?: number;
-  category?: { id?: number; name: string };
+  category?: { id?: number; name: string; parent_id?: number | null };
+  category_id?: number;
   image?: string;
   tags?: string[];
   metadata?: {
@@ -66,6 +68,16 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  const [categories, setCategories] = useState<any[]>([]);
+  useEffect(() => {
+    jobBoardApi.getCategories({ type: 'blog', per_page: 100 })
+      .then(res => {
+        const data = res?.data ?? res;
+        setCategories(Array.isArray(data) ? data : []);
+      })
+      .catch(err => console.error('Failed to load categories:', err));
   }, []);
 
   useEffect(() => {
@@ -233,8 +245,17 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
             <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
               <div className="flex justify-between md:justify-start gap-4 md:gap-6">
-              <span className="flex items-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
-                {post.category?.name || 'Perspective'}
+              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
+                {getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).length > 0 ? (
+                  getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).map((name, idx) => (
+                    <React.Fragment key={name}>
+                      {idx > 0 && <ChevronRight size={15} className="mx-1.5 shrink-0 font-bold" />}
+                      <span>{name}</span>
+                    </React.Fragment>
+                  ))
+                ) : (
+                  post.category?.name || 'Perspective'
+                )}
               </span>
               <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 <Clock size={12} />
@@ -464,7 +485,16 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
             <div className="space-y-8">
               {relatedPosts.length > 0 ? relatedPosts.map((rpost) => (
                 <Link href={`/blog/${rpost.slug}`} key={rpost.id} className="block group cursor-pointer">
-                  <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2">{rpost.category?.name || 'Perspective'}</p>
+                  <p className="inline-flex items-center text-[10px] font-black text-secondary uppercase tracking-widest mb-2">{getCategoryTaxonomyArray(rpost.category_id || rpost.category?.id, categories).length > 0 ? (
+                      getCategoryTaxonomyArray(rpost.category_id || rpost.category?.id, categories).map((name, idx) => (
+                        <React.Fragment key={name}>
+                          {idx > 0 && <ChevronRight size={8} className="mx-1 shrink-0" />}
+                          <span>{name}</span>
+                        </React.Fragment>
+                      ))
+                    ) : (
+                      rpost.category?.name || 'Perspective'
+                    )}</p>
                   <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">{rpost.title}</h4>
                 </Link>
               )) : (

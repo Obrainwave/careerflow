@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { JobCard, BlogCard, AdUnit, DestinationCard, LiveAdvertBanner } from '../components/Cards';
 import { jobBoardApi, JobFilters } from '@/lib/api';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
 import { Loader2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { FlowType } from '../layout';
 
@@ -37,7 +37,8 @@ interface ApiBlog {
   title: string;
   slug: string;
   content: string;
-  category: { name: string } | null;
+  category: { id?: number; name: string; parent_id?: number | null } | null;
+  category_id?: number;
   image: string | null;
   author_name?: string | null;
   author?: {
@@ -231,9 +232,10 @@ interface FeedProps {
   onLoadingChange?: (isLoading: boolean) => void;
   onMetaChange?: (meta: { total: number; from: number; to: number }) => void;
   variant?: 'list' | 'grid';
+  showTaxonomy?: boolean;
 }
 
-export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadingChange, onMetaChange, variant = 'list' }: FeedProps) {
+export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadingChange, onMetaChange, variant = 'list', showTaxonomy = false }: FeedProps) {
   const [jobs, setJobs] = useState<ApiJob[]>([]);
   const [blogs, setBlogs] = useState<ApiBlog[]>([]);
   const [destinations, setDestinations] = useState<ApiDestination[]>([]);
@@ -241,6 +243,18 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState(false);
+  const [categories, setCategories] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (showTaxonomy && flow === 'blog') {
+      jobBoardApi.getCategories({ type: 'blog', per_page: 100 })
+        .then(res => {
+          const data = res?.data ?? res;
+          setCategories(Array.isArray(data) ? data : []);
+        })
+        .catch(err => console.error('Failed to load categories for taxonomy:', err));
+    }
+  }, [showTaxonomy, flow]);
 
   const fetchData = useCallback(async (activeFilters: JobFilters, currentPage: number, currentFlow: FlowType) => {
     setLoading(true);
@@ -464,7 +478,18 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
             <BlogCard
               key={`blog-${post.id}`}
               title={post.title}
-              category={post.category?.name ?? 'General'}
+              category={showTaxonomy && (post.category_id || post.category?.id) && getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).length > 0 ? (
+                <span className="inline-flex items-center">
+                  {getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).map((name, idx) => (
+                    <React.Fragment key={name}>
+                      {idx > 0 && <ChevronRight size={15} className="mx-1.5 shrink-0 opacity-80 font-bold" />}
+                      <span>{name}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
+              ) : (
+                post.category?.name ?? 'General'
+              )}
               readTime={`${post.reading_time || 5} min`}
               date={new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               excerpt={post.excerpt ? (post.excerpt.length > 140 ? post.excerpt.substring(0, 140) + '...' : post.excerpt) : ''}

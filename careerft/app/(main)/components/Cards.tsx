@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, MapPin, Clock, Wifi, DollarSign, ExternalLink, Globe, FileText, Briefcase, PlusCircle, Sparkles, Zap } from 'lucide-react';
+import { MoreHorizontal, MapPin, Clock, Wifi, DollarSign, ExternalLink, Globe, FileText, Briefcase, PlusCircle, Sparkles, Zap, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AdvertModal from './AdvertModal';
 import { useRouter } from 'next/navigation';
@@ -152,7 +152,7 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
 
 interface BlogCardProps {
   title: string;
-  category: string;
+  category: React.ReactNode;
   readTime: string;
   date?: string;
   excerpt: string;
@@ -322,7 +322,7 @@ export function DestinationCard({ name, country, costOfLiving, internetSpeed, im
 
 interface TravelCardProps {
   title: string;
-  category: string;
+  category: React.ReactNode;
   image: string;
   slug?: string;
   externalLink?: string | null;
