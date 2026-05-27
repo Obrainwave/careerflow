@@ -1,6 +1,79 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import { createLowlight, common } from 'lowlight';
+
+// Lowlight instance for client-side code highlighting on post pages
+const lowlight = createLowlight(common);
+
+/** Convert a lowlight hast node to an HTML string */
+function hastToHtml(node: any): string {
+  if (!node) return '';
+  if (node.type === 'text') {
+    return (node.value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  if (node.type === 'element') {
+    // some hast versions use `class` instead of `className` or store strings
+    let clsStr = '';
+    const props = node.properties || {};
+    if (Array.isArray(props.className)) {
+      clsStr = props.className.join(' ');
+    } else if (typeof props.className === 'string') {
+      clsStr = props.className;
+    } else if (Array.isArray(props.class)) {
+      clsStr = props.class.join(' ');
+    } else if (typeof props.class === 'string') {
+      clsStr = props.class;
+    }
+    
+    const tag = clsStr ? `<span class="${clsStr}">` : '<span>';
+    const inner = (node.children ?? []).map(hastToHtml).join('');
+    return `${tag}${inner}</span>`;
+  }
+  if (node.type === 'root') {
+    return (node.children ?? []).map(hastToHtml).join('');
+  }
+  return '';
+}
+/** Unescape basic HTML entities */
+function unescapeHtml(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+/** Pre-process HTML string to highlight code blocks synchronously */
+function highlightCodeBlocks(html: string): string {
+  if (!html) return '';
+  
+  return html.replace(/<pre[^>]*><code(?:\s+class="language-([^"]+)")?[^>]*>([\s\S]*?)<\/code><\/pre>/g, (match, lang, codeContent) => {
+    try {
+      const unescaped = unescapeHtml(codeContent);
+      let result;
+      
+      if (lang && lowlight.registered(lang)) {
+        result = lowlight.highlight(lang, unescaped);
+      } else {
+        result = lowlight.highlightAuto(unescaped);
+      }
+      
+      const highlightedHtml = hastToHtml(result);
+      const langClass = lang ? ` class="language-${lang}"` : '';
+      
+      return `<pre><code${langClass}>${highlightedHtml}</code></pre>`;
+    } catch (err) {
+      console.error("Highlight error:", err);
+      return match; // fallback to original
+    }
+  });
+}
+
 import { useParams } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
 import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
@@ -69,6 +142,8 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
   useEffect(() => {
     setMounted(true);
   }, []);
+
+
 
   const [categories, setCategories] = useState<any[]>([]);
   useEffect(() => {
@@ -244,8 +319,8 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="space-y-4">
 
             <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
-              <div className="flex justify-between md:justify-start gap-4 md:gap-6">
-              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
+              <div className="flex flex-col md:flex-row justify-between md:justify-start gap-4 md:gap-6">
+              <span className="inline-flex py-2 items-center justify-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
                 {getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).length > 0 ? (
                   getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).map((name, idx) => (
                     <React.Fragment key={name}>
@@ -257,7 +332,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                   post.category?.name || 'Perspective'
                 )}
               </span>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 <Clock size={12} />
                 <span>{post.reading_time || 5} MIN READ</span>
               </div>
@@ -376,9 +451,72 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
         {/* Article Body */}
         <div className="flex-1 min-w-0 overflow-hidden" ref={contentRef}>
-          <div className="prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
+          {/* Code block styles for rendered Tiptap HTML */}
+          <style>{`
+            .blog-content pre {
+              background: #0f172a;
+              color: #e2e8f0;
+              border-radius: 1rem;
+              padding: 1.25rem 1.5rem;
+              margin: 1.5rem 0;
+              overflow-x: auto;
+              font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+              font-size: 0.9rem;
+              line-height: 1.7;
+              border: 1px solid #1e293b;
+              box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+            }
+            .blog-content pre code {
+              background: none !important;
+              color: inherit !important;
+              padding: 0 !important;
+              font-size: inherit !important;
+              border-radius: 0 !important;
+              border: none !important;
+              font-weight: normal !important;
+            }
+            .blog-content code:not(pre code) {
+              background: #f1f5f9;
+              color: #7c3aed;
+              padding: 0.15em 0.45em;
+              border-radius: 0.4em;
+              font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+              font-size: 0.875em;
+              font-weight: 600;
+              border: 1px solid #e2e8f0;
+            }
+            /* Lowlight / hljs syntax token colors */
+            .blog-content .hljs-keyword,
+            .blog-content .hljs-selector-tag,
+            .blog-content .hljs-built_in { color: #c084fc; font-weight: 600; }
+            .blog-content .hljs-string,
+            .blog-content .hljs-attr { color: #86efac; }
+            .blog-content .hljs-number,
+            .blog-content .hljs-literal,
+            .blog-content .hljs-boolean { color: #fbbf24; }
+            .blog-content .hljs-comment,
+            .blog-content .hljs-quote { color: #94a3b8; font-style: italic; }
+            .blog-content .hljs-function,
+            .blog-content .hljs-title,
+            .blog-content .hljs-title.function_ { color: #60a5fa; font-weight: 600; }
+            .blog-content .hljs-variable,
+            .blog-content .hljs-params { color: #f9a8d4; }
+            .blog-content .hljs-type,
+            .blog-content .hljs-class,
+            .blog-content .hljs-title.class_ { color: #34d399; font-weight: 600; }
+            .blog-content .hljs-tag { color: #fb923c; }
+            .blog-content .hljs-attribute { color: #a78bfa; }
+            .blog-content .hljs-operator,
+            .blog-content .hljs-punctuation { color: #94a3b8; }
+            .blog-content .hljs-meta,
+            .blog-content .hljs-selector-id,
+            .blog-content .hljs-selector-class { color: #fb923c; }
+            .blog-content .hljs-deletion { color: #f87171; background: rgba(248,113,113,0.1); }
+            .blog-content .hljs-addition { color: #86efac; background: rgba(134,239,172,0.1); }
+          `}</style>
+          <div className="blog-content prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
             {/* The actual HTML content from the editor */}
-            <div dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div dangerouslySetInnerHTML={{ __html: highlightCodeBlocks(post.content) }} />
              {post.tags && post.tags.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {post.tags.map((tag) => (
