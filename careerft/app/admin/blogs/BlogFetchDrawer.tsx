@@ -18,9 +18,10 @@ import toast from 'react-hot-toast';
 interface BlogFetchDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
-export default function BlogFetchDrawer({ isOpen, onClose }: BlogFetchDrawerProps) {
+export default function BlogFetchDrawer({ isOpen, onClose, onSuccess }: BlogFetchDrawerProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,7 @@ export default function BlogFetchDrawer({ isOpen, onClose }: BlogFetchDrawerProp
   // Fetch Options
   const [query, setQuery] = useState('career');
   const [tag, setTag] = useState('');
+  const [pages, setPages] = useState(3);
 
   useEffect(() => {
     if (isOpen) {
@@ -45,9 +47,11 @@ export default function BlogFetchDrawer({ isOpen, onClose }: BlogFetchDrawerProp
     try {
       await adminApi.fetchAdminBlogsFromApi({
         query: query || undefined,
-        tag: tag || undefined
+        tag: tag || undefined,
+        pages: pages
       });
       toast.success('Blog fetch triggered successfully!');
+      onSuccess?.();
       onClose();
     } catch (err: any) {
       toast.error(err.message || 'Failed to trigger blog fetch');
@@ -130,6 +134,22 @@ export default function BlogFetchDrawer({ isOpen, onClose }: BlogFetchDrawerProp
             </div>
             <p className="text-[10px] font-bold text-slate-400 px-1 italic leading-relaxed">
               Specific Guardian section or tag to narrow down results.
+            </p>
+          </div>
+
+          {/* Max Pages */}
+          <div className="space-y-3">
+            <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Max Pages</label>
+            <input 
+              type="number" 
+              value={pages}
+              onChange={e => setPages(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))}
+              min="1"
+              max="10"
+              className="w-full h-14 px-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+            />
+            <p className="text-[10px] font-bold text-slate-400 px-1 italic leading-relaxed">
+              Number of pages to fetch (10 articles per page, max 10 pages).
             </p>
           </div>
 

@@ -350,7 +350,7 @@ export const adminApi = {
     formData.append('_method', 'PUT');
     return apiRequest(`/admin/blogs/${id}`, { method: 'POST', body: formData });
   },
-  fetchAdminBlogsFromApi: (data: { query?: string; tag?: string }) => apiRequest('/admin/blogs/fetch', { method: 'POST', body: JSON.stringify(data) }),
+  fetchAdminBlogsFromApi: (data: { query?: string; tag?: string; pages?: number }) => apiRequest('/admin/blogs/fetch', { method: 'POST', body: JSON.stringify(data) }),
   getBlogSessions: () => apiRequest('/admin/blogs/sessions'),
   deleteBlogSession: (id: number) => apiRequest(`/admin/blogs/sessions/${id}`, { method: 'DELETE' }),
   deleteBlog: (id: number) => apiRequest(`/admin/blogs/${id}`, { method: 'DELETE' }),

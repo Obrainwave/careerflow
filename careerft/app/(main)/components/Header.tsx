@@ -10,6 +10,7 @@ import { jobBoardApi } from '@/lib/api';
 interface HeaderProps {
   onSearch?: (q: string) => void;
   searchQuery?: string;
+  flow?: 'jobs' | 'blog' | 'travel';
 }
 
 interface SearchResults {
@@ -18,7 +19,7 @@ interface SearchResults {
   destinations: { slug: string; name: string; country: string | null }[];
 }
 
-export default function Header({ onSearch, searchQuery = '' }: HeaderProps) {
+export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [inputValue, setInputValue] = useState(searchQuery);
@@ -69,23 +70,35 @@ export default function Header({ onSearch, searchQuery = '' }: HeaderProps) {
     setIsSearchOpen(true);
 
     try {
-      const [jobsRes, blogsRes, destsRes] = await Promise.allSettled([
-        jobBoardApi.getJobs({ q, page: 1 }),
-        jobBoardApi.getBlogPosts({ q, page: 1 }),
-        jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 }),
-      ]);
+      let jobs: any[] = [];
+      let blogs: any[] = [];
+      let destinations: any[] = [];
 
-      setResults({
-        jobs: jobsRes.status === 'fulfilled' ? (jobsRes.value?.data ?? []).slice(0, 4) : [],
-        blogs: blogsRes.status === 'fulfilled' ? (blogsRes.value?.data ?? []).slice(0, 4) : [],
-        destinations: destsRes.status === 'fulfilled' ? (destsRes.value?.data ?? []).slice(0, 4) : [],
-      });
+      if (flow === 'jobs') {
+        const res = await jobBoardApi.getJobs({ q, page: 1 });
+        jobs = (res.data || res || []).slice(0, 5);
+      } else if (flow === 'blog') {
+        const res = await jobBoardApi.getBlogPosts({ q, page: 1 });
+        blogs = (res.data || res || []).slice(0, 5);
+      } else if (flow === 'travel') {
+        const res = await jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 });
+        destinations = (res.data || res || []).slice(0, 5);
+      }
+
+      setResults({ jobs, blogs, destinations });
     } catch {
       setResults({ jobs: [], blogs: [], destinations: [] });
     } finally {
       setIsSearching(false);
     }
-  }, []);
+  }, [flow]);
+
+  const getPlaceholder = () => {
+    if (flow === 'jobs') return 'Search jobs, companies, skills...';
+    if (flow === 'blog') return 'Search articles, guides, insights...';
+    if (flow === 'travel') return 'Search destinations, countries...';
+    return 'Search...';
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -203,7 +216,7 @@ export default function Header({ onSearch, searchQuery = '' }: HeaderProps) {
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onFocus={() => inputValue.trim().length >= 2 && setIsSearchOpen(true)}
-              placeholder="Search jobs, articles, destinations..."
+              placeholder={getPlaceholder()}
               className="w-full h-11 pl-11 pr-10 rounded-xl border-none outline-none font-medium transition-all bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#1a45d0]/10 text-slate-700 placeholder:text-slate-400"
             />
 

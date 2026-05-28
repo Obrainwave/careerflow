@@ -79,7 +79,18 @@ class JobController extends Controller
             }
 
             if ($categoryId = $request->query('category_id')) {
-                $query->where('category_id', $categoryId);
+                $allIds = [$categoryId];
+                $toCheck = [$categoryId];
+                while (!empty($toCheck)) {
+                    $children = \App\Models\Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                    if (!empty($children)) {
+                        $allIds = array_merge($allIds, $children);
+                        $toCheck = $children;
+                    } else {
+                        $toCheck = [];
+                    }
+                }
+                $query->whereIn('category_id', $allIds);
             }
 
             if ($location = $request->query('location')) {

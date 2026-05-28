@@ -322,7 +322,7 @@ export default function AdminBlogsPage() {
         );
       })()}
 
-      <BlogFetchStatusIndicator />
+      <BlogFetchStatusIndicator onCompleted={fetchBlogs} />
 
       {/* Main Layout Card */}
       <div className="rounded-3xl border border-gray-200 shadow-sm overflow-hidden bg-white">
@@ -476,10 +476,12 @@ export default function AdminBlogsPage() {
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
                           {blog.source_type === 'guardian' ? (
                             <Globe size={14} className="text-blue-500" />
+                          ) : blog.source_type === 'ai_rewrite' ? (
+                            <Sparkles size={14} className="text-purple-500" />
                           ) : (
                             <FileText size={14} className="text-green-500" />
                           )}
-                          {blog.source_type === 'guardian' ? 'Guardian' : 'Internal'}
+                          {blog.source_type === 'guardian' ? 'Guardian' : blog.source_type === 'ai_rewrite' ? 'AI Rewritten' : 'Internal'}
                         </span>
                         {blog.author_name && (
                           <span className="text-[10px] font-medium text-slate-400 mt-0.5">By {blog.author_name}</span>
@@ -547,7 +549,7 @@ export default function AdminBlogsPage() {
         {meta && meta.last_page > 1 && (
           <div className="p-6 border-t border-gray-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-              Showing <span className="text-slate-900">{blogs.length}</span> of <span className="text-slate-900">{meta.total}</span> posts
+              Showing <span className="text-slate-900">{meta.from || 0}–{meta.to || 0}</span> of <span className="text-slate-900">{meta.total}</span> posts
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -594,6 +596,7 @@ export default function AdminBlogsPage() {
       <BlogFetchDrawer 
         isOpen={isScraperOpen}
         onClose={() => setIsScraperOpen(false)}
+        onSuccess={fetchBlogs}
       />
 
       <AiRewriteModal 

@@ -22,8 +22,9 @@ class GuardianService
     public function searchArticles(array $params = [])
     {
         if (!$this->apiKey) {
-            Log::error('Guardian API Key is missing.');
-            return null;
+            $msg = 'Guardian API Key is missing.';
+            Log::error($msg);
+            throw new \Exception($msg);
         }
 
         try {
@@ -37,11 +38,12 @@ class GuardianService
                 return $response->json('response');
             }
 
-            Log::error('Guardian API request failed: ' . $response->body());
-            return null;
+            $msg = 'Guardian API request failed: ' . $response->body();
+            Log::error($msg);
+            throw new \Exception($msg);
         } catch (\Exception $e) {
             Log::error('Guardian API error: ' . $e->getMessage());
-            return null;
+            throw $e;
         }
     }
 }

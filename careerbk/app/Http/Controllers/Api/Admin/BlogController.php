@@ -22,7 +22,7 @@ class BlogController extends Controller
     {
         try {
             $query = BlogPost::with(['category', 'socialPosts', 'author'])
-                ->orderByDesc('created_at');
+                ->orderByDesc('updated_at');
 
             if ($search = $request->query('search')) {
                 $query->where('title', 'ILIKE', "%{$search}%");
@@ -141,6 +141,7 @@ class BlogController extends Controller
                 'reading_time' => 'nullable|integer',
                 'is_active' => 'boolean',
                 'image' => 'nullable|image|max:2048',
+                'source_type' => 'nullable|string',
                 'tags' => 'nullable|array',
                 'tags.*' => 'string|max:50',
             ]);
@@ -206,6 +207,7 @@ class BlogController extends Controller
         try {
             $query = $request->input('query', 'career');
             $tag = $request->input('tag');
+            $pages = $request->input('pages', 3);
  
             $session = ScrapingSession::create([
                 'type' => 'blog',
@@ -218,6 +220,7 @@ class BlogController extends Controller
             Artisan::queue('blog:ingest-guardian', [
                 '--query' => $query,
                 '--tag' => $tag,
+                '--pages' => $pages,
                 '--session-id' => $session->id
             ]);
  

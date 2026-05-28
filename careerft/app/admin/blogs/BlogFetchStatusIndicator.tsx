@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
 import { Loader2, CheckCircle2, AlertCircle, XCircle, X, Globe } from 'lucide-react';
 
-export default function BlogFetchStatusIndicator() {
+export default function BlogFetchStatusIndicator({ onCompleted }: { onCompleted?: () => void }) {
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -27,9 +27,21 @@ export default function BlogFetchStatusIndicator() {
         // Update sessions we already knew about with fresh data,
         // or keep the last known state if the API stopped returning them.
         // We never change a session's status ourselves — only the API can do that.
-        const merged = prev.map((s: any) =>
-          incomingMap.has(s.id) ? incomingMap.get(s.id) : s
-        );
+        let hasNewCompletion = false;
+        const merged = prev.map((s: any) => {
+          if (incomingMap.has(s.id)) {
+            const inc = incomingMap.get(s.id) as any;
+            if ((s.status === 'running' || s.status === 'pending') && (inc?.status === 'completed' || inc?.status === 'failed')) {
+              hasNewCompletion = true;
+            }
+            return inc;
+          }
+          return s;
+        });
+
+        if (hasNewCompletion && onCompleted) {
+          setTimeout(onCompleted, 100);
+        }
 
         // Add brand-new sessions from the API
         incoming.forEach((s: any) => {

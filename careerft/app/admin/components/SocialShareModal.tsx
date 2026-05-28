@@ -12,6 +12,7 @@ import {
 import { FaFacebook, FaLinkedin, FaXTwitter, FaInstagram } from "react-icons/fa6";
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
+import RichEditor from '@/app/components/shared/RichEditor';
 
 interface SocialShareModalProps {
   isOpen: boolean;
@@ -306,31 +307,32 @@ export default function SocialShareModal({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Post Content</label>
-                  <span className={`text-xs font-bold tabular-nums ${content.length > 3800 ? content.length >= 4000 ? 'text-red-600' : 'text-amber-500' : 'text-slate-400'}`}>
-                    {content.length} / 4,000
+                  <span className={`text-xs font-bold tabular-nums ${content.length > 3200 ? content.length >= 3500 ? 'text-red-600' : 'text-amber-500' : 'text-slate-400'}`}>
+                    {content.length} / 3,500
                   </span>
                 </div>
-                <textarea 
-                  value={content}
-                  onChange={e => {
-                    if (e.target.value.length <= 4000) setContent(e.target.value);
-                  }}
-                  rows={10}
-                  maxLength={4000}
-                  className={`w-full p-4 rounded-2xl border outline-none focus:ring-2 resize-none text-sm font-medium transition-colors ${
-                    content.length >= 4000
-                      ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
-                      : content.length > 3800
-                      ? 'border-amber-400 focus:border-amber-500 focus:ring-amber-100'
-                      : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
-                  }`}
-                  placeholder="Write your post here..."
-                />
-                {content.length >= 4000 && (
-                  <p className="text-xs font-bold text-red-500 mt-1.5">Maximum character limit reached (LinkedIn allows up to 4,000 characters).</p>
+                <div className={`rounded-2xl border transition-colors ${
+                    content.length >= 3500
+                      ? 'border-red-400 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100'
+                      : content.length > 3200
+                      ? 'border-amber-400 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-100'
+                      : 'border-gray-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100'
+                  }`}>
+                  <RichEditor 
+                    content={content}
+                    onChange={(newContent) => {
+                      if (newContent.length <= 3500) setContent(newContent);
+                    }}
+                    placeholder="Write your post here..."
+                    simple={true}
+                    height="250px"
+                  />
+                </div>
+                {content.length >= 3500 && (
+                  <p className="text-xs font-bold text-red-500 mt-1.5">Maximum character limit reached (LinkedIn allows up to 4,000 characters, but we limit to 3,500 to leave room for the URL).</p>
                 )}
-                {content.length > 3800 && content.length < 4000 && (
-                  <p className="text-xs font-bold text-amber-500 mt-1.5">{4000 - content.length} characters remaining before LinkedIn's limit.</p>
+                {content.length > 3200 && content.length < 3500 && (
+                  <p className="text-xs font-bold text-amber-500 mt-1.5">{3500 - content.length} characters remaining before the limit.</p>
                 )}
               </div>
 

@@ -22,6 +22,15 @@ function MainLayoutInner({ children }: { children: React.ReactNode }) {
   const isHomepage = pathname === '/';
   const isCleanPage = pathname?.includes('/resume-builder') || pathname?.includes('/resume');
 
+  const previousPathname = React.useRef(pathname);
+
+  React.useEffect(() => {
+    if (pathname !== previousPathname.current) {
+      setFilters(prev => ({ ...prev, q: undefined }));
+      previousPathname.current = pathname;
+    }
+  }, [pathname, setFilters]);
+
   const handleSearch = (q: string) => {
     setFilters(prev => ({ ...prev, q: q || undefined, page: 1 }));
     
@@ -51,7 +60,7 @@ function MainLayoutInner({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-0" style={{ background: 'var(--background)' }}>
       {/* Navbar */}
-      <Header onSearch={handleSearch} searchQuery={filters.q ?? ''} />
+      <Header onSearch={handleSearch} searchQuery={filters.q ?? ''} flow={flow} />
 
       {/* Main Container */}
       {isCleanPage ? (

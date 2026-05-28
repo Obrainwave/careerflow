@@ -62,7 +62,19 @@ class IngestGuardianArticles extends Command
                 $params['tag'] = $tag;
             }
 
-            $response = $guardian->searchArticles($params);
+            try {
+                $response = $guardian->searchArticles($params);
+            } catch (\Exception $e) {
+                Log::error('Guardian API search failed', [
+                    'params' => $params,
+                    'error' => $e->getMessage()
+                ]);
+                $this->error("API request failed on page {$page}: " . $e->getMessage());
+                if ($session) {
+                    $session->update(['status' => 'failed', 'completed_at' => now()]);
+                }
+                return;
+            }
 
             if (!$response || empty($response['results'])) {
                 $this->warn("No results on page {$page}, stopping pagination.");
@@ -101,7 +113,8 @@ class IngestGuardianArticles extends Command
         $failed     = 0;
 
         // Ensure we have a default blog category
-        $category = Category::where('type', 'blog')->first() ?? Category::first();
+        $defaultCategory = Category::where('type', 'blog')->first() ?? Category::first();
+        $blogCategories = Category::where('type', 'blog')->get();
 
         foreach ($allResults as $article) {
             $webUrl = $article['webUrl'];
@@ -126,9 +139,22 @@ class IngestGuardianArticles extends Command
                 $body       = $fields['body'] ?? '';
                 $trailText  = $fields['trailText'] ?? '';
                 $thumbnail  = $fields['thumbnail'] ?? null;
+                $sectionName = $article['sectionName'] ?? '';
+                
+                $matchedCategory = $defaultCategory;
+                if ($sectionName) {
+                    $match = $blogCategories->first(function($c) use ($sectionName) {
+                        return strtolower($c->name) === strtolower($sectionName) || 
+                               str_contains(strtolower($c->name), strtolower($sectionName)) ||
+                               str_contains(strtolower($sectionName), strtolower($c->name));
+                    });
+                    if ($match) {
+                        $matchedCategory = $match;
+                    }
+                }
 
                 BlogPost::create([
-                    'category_id' => $category->id,
+                    'category_id' => $matchedCategory->id,
                     'title'       => $title,
                     'slug'        => $slug,
                     'source_url'  => $webUrl,
@@ -169,6 +195,14 @@ class IngestGuardianArticles extends Command
         if ($session) {
             $session->update(['status' => 'completed', 'completed_at' => now()]);
         }
+
+        Log::info('Guardian ingestion completed', [
+            'query' => $this->option('query'),
+            'saved' => $saved,
+            'duplicates' => $duplicates,
+            'failed' => $failed,
+            'session_id' => $sessionId
+        ]);
 
         $this->info("Done. Saved: {$saved} | Duplicates skipped: {$duplicates} | Failed: {$failed}");
     }

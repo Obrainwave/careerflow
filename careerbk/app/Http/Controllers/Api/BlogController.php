@@ -80,7 +80,18 @@ class BlogController extends Controller
 
             // --- Category filter ---
             if ($categoryId = $request->query('category_id')) {
-                $query->where('category_id', $categoryId);
+                $allIds = [$categoryId];
+                $toCheck = [$categoryId];
+                while (!empty($toCheck)) {
+                    $children = \App\Models\Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                    if (!empty($children)) {
+                        $allIds = array_merge($allIds, $children);
+                        $toCheck = $children;
+                    } else {
+                        $toCheck = [];
+                    }
+                }
+                $query->whereIn('category_id', $allIds);
             }
 
             // --- Sorting ---
@@ -90,10 +101,11 @@ class BlogController extends Controller
                 $query->orderByDesc('relevance_score');
             }
 
-            match ($sort) {
-                'oldest' => $query->orderBy('created_at', 'asc'),
-                default  => $query->orderByDesc('created_at'),
-            };
+            if ($sort === 'oldest') {
+                $query->orderBy('updated_at', 'asc');
+            } else {
+                $query->orderBy('updated_at', 'desc');
+            }
 
             $results = $query->paginate(10);
 

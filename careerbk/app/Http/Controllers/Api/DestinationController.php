@@ -26,7 +26,19 @@ class DestinationController extends Controller
             }
 
             if ($request->filled('category_id')) {
-                $query->where('category_id', $request->category_id);
+                $categoryId = $request->category_id;
+                $allIds = [$categoryId];
+                $toCheck = [$categoryId];
+                while (!empty($toCheck)) {
+                    $children = \App\Models\Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                    if (!empty($children)) {
+                        $allIds = array_merge($allIds, $children);
+                        $toCheck = $children;
+                    } else {
+                        $toCheck = [];
+                    }
+                }
+                $query->whereIn('category_id', $allIds);
             }
 
             // Cost range filters if needed

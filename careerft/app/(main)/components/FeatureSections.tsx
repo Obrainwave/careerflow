@@ -69,7 +69,7 @@ export function DestinationSection() {
           ) : (
             displayData.map((dest, i) => (
               <Link 
-                href={`/travel?search=${dest.name}`}
+                href={dest.slug ? `/travel/${dest.slug}` : `/travel?search=${dest.name}`}
                 key={dest.id || i} 
                 className="relative min-w-[160px] md:min-w-[200px] aspect-[3/4] rounded-3xl overflow-hidden group/card cursor-pointer shadow-md hover:shadow-xl transition-all snap-start"
               >

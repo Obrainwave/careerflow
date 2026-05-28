@@ -28,6 +28,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
   const [blogStatus, setBlogStatus] = useState('draft');
   const [blogCategory, setBlogCategory] = useState<number | ''>('');
   const [blogAuthor, setBlogAuthor] = useState('');
+  const [blogAuthorId, setBlogAuthorId] = useState<number | ''>('');
+  const [authors, setAuthors] = useState<any[]>([]);
   const [blogTags, setBlogTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [aiProviders, setAiProviders] = useState<any[]>([]);
@@ -39,6 +41,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
     if (isOpen && blogId) {
       setShouldRender(true);
       fetchProviders();
+      fetchAuthors();
       fetchBlogDetails(blogId);
       setTimeout(() => setIsVisible(true), 10);
     } else {
@@ -66,6 +69,15 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const fetchAuthors = async () => {
+    try {
+      const res = await adminApi.getAuthors({ per_page: 100 });
+      setAuthors(res.data || res || []);
+    } catch (err) {
+      console.error('Failed to fetch authors:', err);
     }
   };
 
@@ -105,6 +117,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
       setBlogStatus(res.status || 'draft');
       setBlogCategory(res.category_id || '');
       setBlogAuthor(res.author_name || '');
+      setBlogAuthorId(res.author_id || '');
       setBlogTags(res.tags || []);
       setOriginalContent(res.content || '');
       setCurrentContent(res.content || '');
@@ -145,6 +158,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
         status: blogStatus,
         category_id: blogCategory === '' ? undefined : blogCategory,
         author_name: blogAuthor,
+        author_id: blogAuthorId === '' ? undefined : blogAuthorId,
+        source_type: 'ai_rewrite',
         tags: blogTags
       });
       toast.success('Content updated successfully!');
@@ -250,16 +265,28 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
 
                 <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Author Name</label>
+                    <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Author</label>
                     <div className="relative">
                       <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                      <input 
-                        type="text" 
-                        value={blogAuthor}
-                        onChange={(e) => setBlogAuthor(e.target.value)}
-                        placeholder="Editorial Team"
-                        className="w-full h-12 pl-12 pr-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
-                      />
+                      <select
+                        value={blogAuthorId}
+                        onChange={(e) => {
+                          const val = e.target.value === '' ? '' : Number(e.target.value);
+                          setBlogAuthorId(val);
+                          if (val) {
+                            const author = authors.find(a => a.id === val);
+                            if (author) setBlogAuthor(author.name);
+                          } else {
+                            setBlogAuthor('');
+                          }
+                        }}
+                        className="w-full h-12 pl-12 pr-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all appearance-none"
+                      >
+                        <option value="">Select Author</option>
+                        {authors.map(author => (
+                          <option key={author.id} value={author.id}>{author.name}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                   <div className="flex-1 space-y-2">
