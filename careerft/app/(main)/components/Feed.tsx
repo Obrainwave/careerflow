@@ -106,8 +106,9 @@ function formatSalary(meta: ApiJob['salary_metadata']): string {
     else typeSuffix = `/${t}`;
   }
 
-  if (min && max) return `${min}-${max}${typeSuffix}`;
+  if (min && max) return `${min}–${max}${typeSuffix}`;
   if (min) return `${min}+${typeSuffix}`;
+  if (max) return `Up to ${max}${typeSuffix}`;
   return 'Salary not listed';
 }
 
@@ -118,6 +119,98 @@ function timeAgo(dateStr: string): string {
   const d = Math.floor(h / 24);
   return `${d}d ago`;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PinnedCarousel
+// Shows pinned/featured jobs with a distinct indigo background.
+// Auto-slides every 1.5s. Pauses on hover.
+// ─────────────────────────────────────────────────────────────────────────────
+function PinnedCarousel({ jobs }: { jobs: ApiJob[] }) {
+  const [current, setCurrent]   = useState(0);
+  const [paused, setPaused]     = useState(false);
+  const timerRef                = useRef<ReturnType<typeof setInterval> | null>(null);
+  const total = jobs.length;
+  const next = useCallback(() => setCurrent(c => (c + 1) % total), [total]);
+  const prev = useCallback(() => setCurrent(c => (c - 1 + total) % total), [total]);
+
+  useEffect(() => {
+    if (total <= 1 || paused) return;
+    timerRef.current = setInterval(next, 2000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [total, paused, next, current]);
+
+  const job = jobs[current];
+
+  return (
+    <div
+      className="mb-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Section header */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center">
+            <span className="text-[13px]">📌</span>
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-widest text-indigo-700">
+            Pinned Opportunities
+          </span>
+          {total > 1 && (
+            <span className="text-[9px] font-bold text-slate-400 ml-1">
+              {current + 1} / {total}
+            </span>
+          )}
+        </div>
+
+        {total > 1 && (
+          <div className="flex items-center gap-1">
+            <button onClick={prev} className="w-6 h-6 rounded-lg bg-indigo-100 hover:bg-indigo-200 border border-indigo-200 flex items-center justify-center text-indigo-600 transition-colors">
+              <ChevronLeft size={13} />
+            </button>
+            <button onClick={next} className="w-6 h-6 rounded-lg bg-indigo-100 hover:bg-indigo-200 border border-indigo-200 flex items-center justify-center text-indigo-600 transition-colors">
+              <ChevronRight size={13} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="relative overflow-hidden rounded-xl">
+        <JobCard
+          key={`pinned-${job.slug || job.id}`}
+          title={job.title}
+          company={job.company?.name ?? 'Unknown Company'}
+          logo={job.company?.logo}
+          location={job.location ?? 'Remote'}
+          salary={formatSalary(job.salary_metadata)}
+          postedAt={timeAgo(job.created_at)}
+          type={job.type ?? 'Full-time'}
+          tags={[job.category?.name ?? 'General', job.type ?? 'Full-time'].filter(Boolean)}
+          slug={job.slug}
+          isPromoted={false}
+          isFeatured={false}
+        />
+      </div>
+
+      {total > 1 && (
+        <div className="flex items-center justify-center gap-1.5 mt-2.5">
+          {jobs.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`rounded-full transition-all duration-300 ${
+                i === current
+                  ? 'w-5 h-1.5 bg-indigo-500'
+                  : 'w-1.5 h-1.5 bg-indigo-200 hover:bg-indigo-400'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FeaturedCarousel
@@ -239,6 +332,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   const [jobs, setJobs] = useState<ApiJob[]>([]);
   const [blogs, setBlogs] = useState<ApiBlog[]>([]);
   const [destinations, setDestinations] = useState<ApiDestination[]>([]);
+  const [pinnedJobs, setPinnedJobs] = useState<ApiJob[]>([]);
   const [featuredJobs, setFeaturedJobs] = useState<ApiJob[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<number>(1);
@@ -276,13 +370,19 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         // Fetch homepage-featured jobs on the first page only (no filters active)
         if (currentPage === 1 && !activeFilters.q && !activeFilters.category_id) {
           try {
-            const featured = await jobBoardApi.getFeaturedJobs();
+            const [featured, pinned] = await Promise.all([
+              jobBoardApi.getFeaturedJobs(),
+              jobBoardApi.getPinnedJobs(),
+            ]);
             setFeaturedJobs(Array.isArray(featured) ? featured : []);
+            setPinnedJobs(Array.isArray(pinned) ? pinned : []);
           } catch {
             setFeaturedJobs([]);
+            setPinnedJobs([]);
           }
         } else if (currentPage === 1) {
           setFeaturedJobs([]);
+          setPinnedJobs([]);
         }
 
         if (!hideBlogs) {
@@ -442,6 +542,11 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
 
   return (
     <div className={isGridFlow ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "space-y-3"}>
+      {/* ── Pinned Jobs Carousel ─────────────────────────────────────────────── */}
+      {flow === 'jobs' && pinnedJobs.length > 0 && (
+        <PinnedCarousel jobs={pinnedJobs} />
+      )}
+
       {/* ── Featured Jobs Carousel ──────────────────────────────────────────── */}
       {flow === 'jobs' && featuredJobs.length > 0 && (
         <FeaturedCarousel jobs={featuredJobs} />

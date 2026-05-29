@@ -186,8 +186,14 @@ export const jobBoardApi = {
 
   // Returns up to 6 currently-active homepage-featured jobs
   getFeaturedJobs: () => apiRequest('/jobs/featured'),
+  getPinnedJobs: () => apiRequest('/jobs/pinned'),
 
   // Returns a live advert booking for the given placement (or null → house ad fallback)
+  // Location endpoints
+  getCountries: () => apiRequest('/countries'),
+  getStatesByCountry: (countryId: number) => apiRequest(`/countries/${countryId}/states`),
+  getCitiesByState: (stateId: number) => apiRequest(`/states/${stateId}/cities`),
+
   getActiveAdvert: (placement: string) => apiRequest(`/adverts/active?placement=${encodeURIComponent(placement)}`),
 
   // Returns all active advert slots with pricing for the /advertise page
@@ -526,17 +532,58 @@ export const adminApi = {
   deleteCompany: (id: number) => apiRequest(`/admin/companies/${id}`, { method: 'DELETE' }),
 
   // Jobs
-  getAdminJobs: (filters: { page?: number; category_id?: string | number; q?: string } = {}) => {
+  getAdminJobs: (filters: { page?: number; category_id?: string | number; q?: string; company_id?: string | number; status?: string; date_from?: string; date_to?: string } = {}) => {
     const params = new URLSearchParams();
     if (filters.page) params.set('page', String(filters.page));
     if (filters.category_id) params.set('category_id', String(filters.category_id));
     if (filters.q) params.set('q', String(filters.q));
+    if (filters.company_id) params.set('company_id', String(filters.company_id));
+    if (filters.status) params.set('status', filters.status);
+    if (filters.date_from) params.set('date_from', filters.date_from);
+    if (filters.date_to) params.set('date_to', filters.date_to);
     const qs = params.toString();
     return apiRequest(`/admin/jobs${qs ? `?${qs}` : ''}`);
   },
   createAdminJob: (data: any) => apiRequest('/admin/jobs', { method: 'POST', body: JSON.stringify(data) }),
   updateAdminJob: (id: number, data: any) => apiRequest(`/admin/jobs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAdminJob: (id: number) => apiRequest(`/admin/jobs/${id}`, { method: 'DELETE' }),
+
+  // Admin Locations
+  getAdminCountries: (filters: { q?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.page) params.set('page', String(filters.page));
+    const qs = params.toString();
+    return apiRequest(`/admin/countries${qs ? `?${qs}` : ''}`);
+  },
+  createAdminCountry: (data: any) => apiRequest('/admin/countries', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminCountry: (id: number, data: any) => apiRequest(`/admin/countries/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminCountry: (id: number) => apiRequest(`/admin/countries/${id}`, { method: 'DELETE' }),
+
+  getAdminStates: (filters: { q?: string; page?: number; country_id?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.country_id) params.set('country_id', String(filters.country_id));
+    const qs = params.toString();
+    return apiRequest(`/admin/states${qs ? `?${qs}` : ''}`);
+  },
+  createAdminState: (data: any) => apiRequest('/admin/states', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminState: (id: number, data: any) => apiRequest(`/admin/states/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminState: (id: number) => apiRequest(`/admin/states/${id}`, { method: 'DELETE' }),
+
+  getAdminCities: (filters: { q?: string; page?: number; state_id?: number; country_id?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.state_id) params.set('state_id', String(filters.state_id));
+    if (filters.country_id) params.set('country_id', String(filters.country_id));
+    const qs = params.toString();
+    return apiRequest(`/admin/cities${qs ? `?${qs}` : ''}`);
+  },
+  createAdminCity: (data: any) => apiRequest('/admin/cities', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminCity: (id: number, data: any) => apiRequest(`/admin/cities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminCity: (id: number) => apiRequest(`/admin/cities/${id}`, { method: 'DELETE' }),
   
   // Scraping
   getScrapingSessions: (type?: string) => apiRequest(`/admin/scraping-sources/sessions${type ? `?type=${type}` : ''}`),

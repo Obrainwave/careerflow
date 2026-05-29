@@ -56,6 +56,15 @@ export const NAV_ITEMS = [
       { href: '/admin/admins', label: 'Admins' },
     ]
   },
+    {
+    label: 'Locations',
+    icon: Globe,
+    children: [
+      { href: '/admin/locations/countries', label: 'Countries' },
+      { href: '/admin/locations/states', label: 'States' },
+      { href: '/admin/locations/cities', label: 'Cities' },
+    ]
+  },
   { href: '/admin/categories', icon: FileText, label: 'Categories' },
   { href: '/admin/companies', icon: Building2, label: 'Companies' },
   { href: '/admin/jobs', icon: Briefcase, label: 'Job Listings' },

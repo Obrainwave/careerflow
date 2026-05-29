@@ -64,6 +64,7 @@ export function formatSalary(meta: any): string {
 
     if (min && max) return `${min} – ${max}${typeSuffix}`;
     if (min) return `${min}+${typeSuffix}`;
+    if (max) return `Up to ${max}${typeSuffix}`;
     return 'Salary not listed';
 }
 

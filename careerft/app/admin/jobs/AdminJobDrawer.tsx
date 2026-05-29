@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, CheckCircle2, AlertCircle, Briefcase, DollarSign, Globe, Info, ToggleLeft, ToggleRight, ChevronDown, Building2, Clock, Layers, MousePointer2, Link as LinkIcon, FileText } from 'lucide-react';
-import { adminApi, employerApi } from '@/lib/api';
+import { adminApi, employerApi, jobBoardApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import RichEditor from '@/app/components/shared/RichEditor';
 
@@ -21,6 +21,11 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
   const [categories, setCategories] = useState<any[]>([]);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const [companySearch, setCompanySearch] = useState('');
+  const [countries, setCountries] = useState<any[]>([]);
+  const [states, setStates] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
+  const [loadingStates, setLoadingStates] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -40,6 +45,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
     status: 'pending',
     rejection_reason: '',
     resume_required: true,
+    country_id: '',
+    state_id: '',
+    city_id: '',
   });
 
   useEffect(() => {
@@ -65,6 +73,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           status: job.status || 'pending',
           rejection_reason: job.rejection_reason || '',
           resume_required: job.resume_required !== undefined ? !!job.resume_required : true,
+          country_id: job.country_id || '',
+          state_id: job.state_id || '',
+          city_id: job.city_id || '',
         });
       } else {
         setFormData({
@@ -85,6 +96,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           status: 'pending',
           rejection_reason: '',
           resume_required: true,
+          country_id: '',
+          state_id: '',
+          city_id: '',
         });
       }
       setTimeout(() => setIsVisible(true), 10);
@@ -99,16 +113,49 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
 
   const fetchMetadata = async () => {
     try {
-      const [compsRes, cats] = await Promise.all([
+      const [compsRes, cats, countriesRes] = await Promise.all([
         adminApi.getAdminCompanies({ per_page: 1000 }),
-        adminApi.getCategories({ type: 'job', per_page: 100 })
+        adminApi.getCategories({ type: 'job', per_page: 100 }),
+        jobBoardApi.getCountries(),
       ]);
       setCompanies(compsRes.data || []);
+      setCountries(Array.isArray(countriesRes) ? countriesRes : []);
       
       const flatCats = cats.data || cats;
       setCategories(formatCategoriesToTree(flatCats));
     } catch (err) {
       console.error('Failed to fetch metadata:', err);
+    }
+  };
+
+  const handleCountryChange = async (countryId: string) => {
+    setFormData(prev => ({ ...prev, country_id: countryId, state_id: '', city_id: '' }));
+    setStates([]);
+    setCities([]);
+    if (!countryId) return;
+    setLoadingStates(true);
+    try {
+      const res = await jobBoardApi.getStatesByCountry(Number(countryId));
+      setStates(Array.isArray(res) ? res : []);
+    } catch (err) {
+      console.error('Failed to fetch states:', err);
+    } finally {
+      setLoadingStates(false);
+    }
+  };
+
+  const handleStateChange = async (stateId: string) => {
+    setFormData(prev => ({ ...prev, state_id: stateId, city_id: '' }));
+    setCities([]);
+    if (!stateId) return;
+    setLoadingCities(true);
+    try {
+      const res = await jobBoardApi.getCitiesByState(Number(stateId));
+      setCities(Array.isArray(res) ? res : []);
+    } catch (err) {
+      console.error('Failed to fetch cities:', err);
+    } finally {
+      setLoadingCities(false);
     }
   };
 
@@ -168,7 +215,10 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
         max: formData.salary_max,
         period: formData.salary_period,
         currency: formData.currency,
-      }
+      },
+      country_id: formData.country_id || null,
+      state_id: formData.state_id || null,
+      city_id: formData.city_id || null,
     };
 
     try {
@@ -482,6 +532,60 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   </select>
                 </div>
               </div>
+
+              {/* Country / State / City — shown only for Hybrid or On-site */}
+              {(formData.location === 'hybrid' || formData.location === 'on-site') && (
+                <div className="col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Country */}
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Country</label>
+                    <select
+                      value={formData.country_id}
+                      onChange={e => handleCountryChange(e.target.value)}
+                      className="w-full h-12 pl-4 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
+                    >
+                      <option value="">Select Country</option>
+                      {countries.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* State */}
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                      State {loadingStates && <span className="text-blue-400 text-[9px]">loading...</span>}
+                    </label>
+                    <select
+                      value={formData.state_id}
+                      onChange={e => handleStateChange(e.target.value)}
+                      disabled={!formData.country_id || loadingStates}
+                      className="w-full h-12 pl-4 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none disabled:opacity-50"
+                    >
+                      <option value="">Select State</option>
+                      {states.map(s => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* City */}
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                      City {loadingCities && <span className="text-blue-400 text-[9px]">loading...</span>}
+                    </label>
+                    <select
+                      value={formData.city_id}
+                      onChange={e => setFormData(prev => ({ ...prev, city_id: e.target.value }))}
+                      disabled={!formData.state_id || loadingCities}
+                      className="w-full h-12 pl-4 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none disabled:opacity-50"
+                    >
+                      <option value="">Select City</option>
+                      {cities.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
 
               {/* Salary Period */}
               <div className="space-y-2">
