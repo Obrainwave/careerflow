@@ -15,13 +15,15 @@ export const getEchoInstance = (): any => {
 
   const host = window.location.hostname;
 
+  const isSecure = window.location.protocol === 'https:';
+
   const echo = new Echo({
     broadcaster: 'reverb',
-    key: 'careerflow-key-secret',
-    wsHost: host,
-    wsPort: 8080,
-    wssPort: 8080,
-    forceTLS: false,
+    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || 'careerflow-key-secret',
+    wsHost: process.env.NEXT_PUBLIC_REVERB_HOST || host,
+    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
+    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : (isSecure ? 443 : 8080),
+    forceTLS: isSecure,
     enabledTransports: ['ws', 'wss'],
     authEndpoint: '/api/backend/broadcasting/auth',
   });
