@@ -312,9 +312,8 @@ export default function SocialShareModal({
                 </div>
                 <textarea 
                   value={content}
-                  onChange={e => {
-                    if (e.target.value.length <= 3500) setContent(e.target.value);
-                  }}
+                  onChange={e => setContent(e.target.value)}
+                  maxLength={3500}
                   rows={10}
                   className={`w-full p-4 border rounded-2xl outline-none text-sm font-medium transition-colors ${
                     content.length >= 3500

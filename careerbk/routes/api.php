@@ -257,3 +257,9 @@ Route::prefix('admin')
         Route::post('/social/share', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'share']);
         Route::delete('/social/schedule/{id}', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'deleteSchedule']);
     });
+
+// Page Views Analytics routes
+use App\Http\Controllers\Api\AnalyticsController as PageViewAnalytics;
+Route::post('/analytics/pageview', [PageViewAnalytics::class, 'track']);
+Route::post('/analytics/broadcasting/auth', [PageViewAnalytics::class, 'broadcastingAuth']);
+Route::get('/admin/analytics/stats', [PageViewAnalytics::class, 'stats']);

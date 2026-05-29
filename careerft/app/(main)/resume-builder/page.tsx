@@ -301,7 +301,7 @@ export default function ResumeBuilderPage() {
           body: JSON.stringify({
             ...draft,
             template_id: selectedTemplateId,
-            resume_id: resumeId,
+            id: resumeId,
             auto_save: true
           }),
         });
@@ -309,9 +309,9 @@ export default function ResumeBuilderPage() {
         if (res.ok) {
           const data = await res.json();
           // Capture ID if this was a new resume created or switched
-          if (data.resume_id) {
-            setResumeId(data.resume_id);
-            localStorage.setItem('resume_builder_id', data.resume_id.toString());
+          if (data.id) {
+            setResumeId(data.id);
+            localStorage.setItem('resume_builder_id', data.id.toString());
           }
           setSavingStatus('saved');
           setValidationErrors({});
@@ -359,16 +359,16 @@ export default function ResumeBuilderPage() {
         body: JSON.stringify({
           ...draft,
           template_id: selectedTemplateId,
-          resume_id: resumeId,
+          id: resumeId,
           auto_save: true
         }),
       });
       
       if (res.ok) {
         const data = await res.json();
-        if (data.resume_id) {
-          setResumeId(data.resume_id);
-          localStorage.setItem('resume_builder_id', data.resume_id.toString());
+        if (data.id) {
+          setResumeId(data.id);
+          localStorage.setItem('resume_builder_id', data.id.toString());
         }
         setSavingStatus('saved');
         setValidationErrors({});
@@ -410,7 +410,7 @@ export default function ResumeBuilderPage() {
         body: JSON.stringify({
           ...draft,
           template_id: selectedTemplateId,
-          resume_id: resumeId
+          id: resumeId
         }),
       });
 
@@ -424,7 +424,7 @@ export default function ResumeBuilderPage() {
       }
       
       const data = await res.json();
-      setResumeId(data.resume_id);
+      setResumeId(data.id);
       setValidationErrors({});
       
       // Start polling

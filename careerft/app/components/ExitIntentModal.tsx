@@ -37,7 +37,7 @@ export function ExitIntentModal() {
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-6 animate-in fade-in duration-300">
       <div className="absolute inset-0 bg-[var(--primary)]/90 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
       
-      <div className="relative w-full max-w-lg bg-white rounded-[3rem] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+      <div className="relative w-full max-w-lg bg-white rounded-[2rem] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
         <button 
           onClick={() => setIsOpen(false)}
           className="absolute top-6 right-6 p-2 text-[var(--primary)]/20 hover:text-[var(--primary)] transition-colors"
