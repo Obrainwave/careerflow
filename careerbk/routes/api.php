@@ -64,6 +64,9 @@ Route::post('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::
 Route::post('/blog/{slug}/track', [\App\Http\Controllers\Api\BlogController::class, 'track']);
 Route::get('/categories',    [\App\Http\Controllers\Api\Admin\CategoryController::class, 'index']);
 Route::get('/locations',     [\App\Http\Controllers\Api\LocationController::class, 'index']);
+Route::get('/countries',              [\App\Http\Controllers\Api\CountryController::class, 'index']);
+Route::get('/countries/{id}/states',  [\App\Http\Controllers\Api\CountryController::class, 'states']);
+Route::get('/states/{id}/cities',     [\App\Http\Controllers\Api\CountryController::class, 'cities']);
 Route::get('/companies',     [\App\Http\Controllers\Api\CompanyController::class, 'index']);
 Route::get('/companies/{slug}', [\App\Http\Controllers\Api\CompanyController::class, 'show']);
 Route::post('/advert-requests', [\App\Http\Controllers\Api\AdvertRequestController::class, 'store']);
@@ -215,6 +218,9 @@ Route::prefix('admin')
         Route::post('/email-campaigns/{id}/send', [\App\Http\Controllers\Api\Admin\EmailCampaignController::class, 'sendCampaign']);
         Route::apiResource('email-campaigns',  \App\Http\Controllers\Api\Admin\EmailCampaignController::class);
         Route::apiResource('jobs',             \App\Http\Controllers\Api\Admin\JobController::class);
+        Route::apiResource('countries',        \App\Http\Controllers\Api\Admin\CountryController::class);
+        Route::apiResource('states',           \App\Http\Controllers\Api\Admin\StateController::class);
+        Route::apiResource('cities',           \App\Http\Controllers\Api\Admin\CityController::class);
         Route::apiResource('companies',        \App\Http\Controllers\Api\Admin\CompanyController::class);
         
         // Travel & Affiliate (Phase 7)

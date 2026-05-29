@@ -26,6 +26,9 @@ class JobPosting extends Model
         'is_homepage_featured',
         'is_advert_placed',
         'promotion_ends_at',
+        'country_id',
+        'state_id',
+        'city_id',
     ];
 
     protected $casts = [
@@ -62,6 +65,21 @@ class JobPosting extends Model
     public function activePromotions()
     {
         return $this->hasMany(JobPromotion::class)->where('status', 'active');
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
     }
 
     public function socialPosts()

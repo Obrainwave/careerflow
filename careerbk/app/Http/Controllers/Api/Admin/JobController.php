@@ -22,15 +22,31 @@ class JobController extends Controller
             if ($request->filled('q')) {
                 $q = $request->q;
                 $query->where(function($sq) use ($q) {
-                    $sq->where('title', 'like', "%{$q}%")
+                    $sq->where('title', 'ilike', "%{$q}%")
                        ->orWhereHas('company', function($cq) use ($q) {
-                           $cq->where('name', 'like', "%{$q}%");
+                           $cq->where('name', 'ilike', "%{$q}%");
                        });
                 });
             }
     
             if ($request->filled('category_id')) {
                 $query->where('category_id', $request->category_id);
+            }
+
+            if ($request->filled('company_id')) {
+                $query->where('company_id', $request->company_id);
+            }
+
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+
+            if ($request->filled('date_from')) {
+                $query->whereDate('created_at', '>=', $request->date_from);
+            }
+
+            if ($request->filled('date_to')) {
+                $query->whereDate('created_at', '<=', $request->date_to);
             }
     
             return response()->json(
@@ -69,7 +85,7 @@ class JobController extends Controller
                 'type'            => 'nullable|string|max:255',
                 'salary_metadata' => 'nullable|array',
                 'salary_metadata.min' => 'nullable|numeric',
-                'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
+                'salary_metadata.max' => 'nullable|numeric',
                 'salary_metadata.currency' => 'nullable|string',
                 'salary_metadata.period' => 'nullable|string',
                 'is_active'       => 'boolean',
@@ -79,8 +95,9 @@ class JobController extends Controller
                 'resume_required' => 'boolean',
                 'status'          => 'nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'nullable|string',
-            ], [
-                'salary_metadata.max.gte' => 'Maximum salary cannot be less than minimum salary.',
+                'country_id'      => 'nullable|exists:countries,id',
+                'state_id'        => 'nullable|exists:states,id',
+                'city_id'         => 'nullable|exists:cities,id',
             ]);
  
             $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
@@ -125,7 +142,7 @@ class JobController extends Controller
                 'type'            => 'sometimes|nullable|string|max:255',
                 'salary_metadata' => 'nullable|array',
                 'salary_metadata.min' => 'nullable|numeric',
-                'salary_metadata.max' => 'nullable|numeric|gte:salary_metadata.min',
+                'salary_metadata.max' => 'nullable|numeric',
                 'salary_metadata.currency' => 'nullable|string',
                 'salary_metadata.period' => 'nullable|string',
                 'is_active'       => 'boolean',
@@ -135,8 +152,9 @@ class JobController extends Controller
                 'resume_required' => 'boolean',
                 'status'          => 'sometimes|nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'sometimes|nullable|string',
-            ], [
-                'salary_metadata.max.gte' => 'Maximum salary cannot be less than minimum salary.',
+                'country_id'      => 'nullable|exists:countries,id',
+                'state_id'        => 'nullable|exists:states,id',
+                'city_id'         => 'nullable|exists:cities,id',
             ]);
  
             if (isset($validated['title']) && $validated['title'] !== $job->title) {
