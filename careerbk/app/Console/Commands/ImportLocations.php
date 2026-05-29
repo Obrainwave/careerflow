@@ -34,27 +34,10 @@ class ImportLocations extends Command
         $this->info('This may take a few minutes for large datasets...');
 
         try {
-            $config   = config('database.connections.pgsql');
-            $host     = $config['host'] ?? '127.0.0.1';
-            $port     = $config['port'] ?? 5432;
-            $database = $config['database'];
-            $username = $config['username'];
-            $password = $config['password'];
-
-            $escapedFile = escapeshellarg($file);
-            $cmd = "PGPASSWORD={$password} psql -h {$host} -p {$port} -U {$username} -d {$database} -f {$escapedFile} 2>&1";
-
-            $output   = [];
-            $exitCode = 0;
-            exec($cmd, $output, $exitCode);
-
-            if ($exitCode !== 0) {
-                $this->error('psql import failed:');
-                foreach ($output as $line) {
-                    $this->line($line);
-                }
-                return Command::FAILURE;
-            }
+            $sql = file_get_contents($file);
+            
+            // Execute the raw SQL using Laravel's PDO connection
+            DB::unprepared($sql);
 
             // Show summary counts
             $countries = DB::table('countries')->count();
