@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import ShareButtons from '@/app/components/ShareButtons';
 import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ExternalLink, ArrowLeft } from 'lucide-react';
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 
@@ -153,6 +154,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
               className="prose prose-slate max-w-none text-slate-600 leading-relaxed text-lg"
               dangerouslySetInnerHTML={{ __html: dest.description ?? 'No description available for this destination yet.' }}
             />
+            <ShareButtons title={dest.name} type="travel" />
           </div>
 
           {/* In-Travel Details Banner Placement */}

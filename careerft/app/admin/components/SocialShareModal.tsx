@@ -23,6 +23,68 @@ interface SocialShareModalProps {
   defaultImage: string | null;
 }
 
+function formatDefaultText(input: string): string {
+  if (!input) return '';
+
+  // 1. Convert block tags and break tags to actual newlines
+  let formatted = input
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+    .replace(/<\/li>\s*<li[^>]*>/gi, '\n- ')
+    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<\/div>\s*<div[^>]*>/gi, '\n')
+    .replace(/<\/h[1-6]>\s*<h[1-6][^>]*>/gi, '\n\n');
+
+  // 2. Strip any other HTML tags
+  formatted = formatted.replace(/<[^>]*>/g, '');
+
+  // 3. Unescape HTML entities
+  formatted = formatted
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+
+  // 4. Truncate to 3000 characters
+  if (formatted.length > 3000) {
+    formatted = formatted.substring(0, 3000) + '...';
+  }
+
+  // 5. Extract top 10 most frequent words as hashtags
+  const stopWords = new Set([
+    'this', 'that', 'with', 'from', 'your', 'their', 'them', 'they', 'have',
+    'about', 'would', 'could', 'should', 'there', 'their', 'these', 'those',
+    'which', 'where', 'when', 'who', 'what', 'some', 'other', 'many', 'more',
+    'most', 'very', 'only', 'also', 'than', 'then', 'into', 'over', 'under',
+    'above', 'below', 'been', 'were', 'does', 'doing', 'done', 'will', 'just',
+    'each', 'both', 'once', 'here', 'there', 'every', 'through', 'about', 'being'
+  ]);
+  
+  const words = formatted.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .split(/\s+/)
+    .filter(word => word.length > 3 && !stopWords.has(word));
+
+  const freqMap: Record<string, number> = {};
+  words.forEach(w => {
+    freqMap[w] = (freqMap[w] || 0) + 1;
+  });
+
+  const topKeywords = Object.entries(freqMap)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(entry => entry[0]);
+
+  if (topKeywords.length > 0) {
+    const hashtagStr = '\n\n' + topKeywords.map(k => `#${k}`).join(' ');
+    formatted += hashtagStr;
+  }
+
+  return formatted;
+}
+
 export default function SocialShareModal({ 
   isOpen, 
   onClose, 
@@ -56,7 +118,7 @@ export default function SocialShareModal({
 
   useEffect(() => {
     if (isOpen) {
-      setContent(defaultText);
+      setContent(formatDefaultText(defaultText));
       setImagePreview(defaultImage);
       setImageFile(null);
       setScheduledAt('');

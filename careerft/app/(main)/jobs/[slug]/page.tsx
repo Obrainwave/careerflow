@@ -131,6 +131,7 @@ function buildJsonLd(job: Job): string {
 import { formatSalary } from '@/lib/util';
 
 import Link from 'next/link';
+import ShareButtons from '@/app/components/ShareButtons';
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import MobileRelatedJobsDrawer from '@/app/(main)/jobs/components/MobileRelatedJobsDrawer';
 import JobAdPlaceholder from '@/app/(main)/jobs/components/JobAdPlaceholder';
@@ -307,6 +308,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 style={{ color: 'color-mix(in srgb, var(--primary) 75%, transparent)' }}
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
+              <ShareButtons title={job.title} type="job" />
             </div>
 
             {/* In-Job Details Banner Placement */}

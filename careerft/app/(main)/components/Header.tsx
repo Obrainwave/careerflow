@@ -70,20 +70,21 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     setIsSearchOpen(true);
 
     try {
-      let jobs: any[] = [];
-      let blogs: any[] = [];
-      let destinations: any[] = [];
+      const [jobsResult, blogsResult, travelResult] = await Promise.allSettled([
+        jobBoardApi.getJobs({ q, page: 1 }),
+        jobBoardApi.getBlogPosts({ q, page: 1 }),
+        jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 }),
+      ]);
 
-      if (flow === 'jobs') {
-        const res = await jobBoardApi.getJobs({ q, page: 1 });
-        jobs = (res.data || res || []).slice(0, 5);
-      } else if (flow === 'blog') {
-        const res = await jobBoardApi.getBlogPosts({ q, page: 1 });
-        blogs = (res.data || res || []).slice(0, 5);
-      } else if (flow === 'travel') {
-        const res = await jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 });
-        destinations = (res.data || res || []).slice(0, 5);
-      }
+      const jobs = jobsResult.status === 'fulfilled' 
+        ? ((jobsResult.value.data || jobsResult.value || []).slice(0, 5)) 
+        : [];
+      const blogs = blogsResult.status === 'fulfilled' 
+        ? ((blogsResult.value.data || blogsResult.value || []).slice(0, 5)) 
+        : [];
+      const destinations = travelResult.status === 'fulfilled' 
+        ? ((travelResult.value.data || travelResult.value || []).slice(0, 5)) 
+        : [];
 
       setResults({ jobs, blogs, destinations });
     } catch {
@@ -91,7 +92,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     } finally {
       setIsSearching(false);
     }
-  }, [flow]);
+  }, []);
 
   const getPlaceholder = () => {
     if (flow === 'jobs') return 'Search jobs, companies, skills...';

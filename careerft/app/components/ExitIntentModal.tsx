@@ -11,7 +11,7 @@ export function ExitIntentModal() {
 
   useEffect(() => {
     const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 0 && !hasShown) {
+      if (e.clientY <= 20 && !hasShown) {
         setIsOpen(true);
         setHasShown(true);
       }

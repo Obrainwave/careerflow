@@ -23,6 +23,7 @@ class ResumeController extends Controller
     {
         try {
             $resumes = Resume::where('user_id', $request->user()->id)
+                ->with('template')
                 ->orderBy('updated_at', 'desc')
                 ->get();
             return response()->json($resumes);

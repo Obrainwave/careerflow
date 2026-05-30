@@ -65,9 +65,6 @@ class JobController extends Controller
                 'application_type' => 'nullable|string|in:internal,external',
                 'external_url' => 'nullable|url',
                 'salary_metadata' => 'nullable|array',
-            ], [
-                'category_id.required' => 'The category field is required.',
-                'category_id.exists'   => 'The selected category is invalid.',
             ]);
 
             // Strictly pick the user's company from the backend
@@ -152,8 +149,6 @@ class JobController extends Controller
                 'external_url' => 'nullable|url',
                 'salary_metadata' => 'nullable|array',
                 'is_active' => 'sometimes|boolean',
-            ], [
-                'category_id.exists' => 'The selected category is invalid.',
             ]);
 
             // We explicitly EXCLUDE company_id from updates to prevent company-switching attacks
