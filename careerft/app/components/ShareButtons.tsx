@@ -10,10 +10,31 @@ import toast from 'react-hot-toast';
 
 interface ShareButtonsProps {
   title: string;
-  type?: 'job' | 'travel' | 'post';
+  excerpt?: string;
+  type?: 'job' | 'travel' | 'blog';
 }
 
-export default function ShareButtons({ title, type = 'post' }: ShareButtonsProps) {
+function getPublicShareUrl(currentUrl: string): string {
+  if (!currentUrl) return '';
+  try {
+    const urlObj = new URL(currentUrl);
+    const isLocal = 
+      urlObj.hostname === 'localhost' || 
+      urlObj.hostname === '127.0.0.1' || 
+      urlObj.hostname.endsWith('.local') || 
+      urlObj.hostname.endsWith('.test');
+      
+    if (isLocal) {
+      urlObj.protocol = 'https:';
+      urlObj.host = 'zuqolab.com';
+    }
+    return urlObj.toString();
+  } catch {
+    return currentUrl;
+  }
+}
+
+export default function ShareButtons({ title, excerpt = '', type = 'blog' }: ShareButtonsProps) {
   const [mounted, setMounted] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
 
@@ -22,22 +43,35 @@ export default function ShareButtons({ title, type = 'post' }: ShareButtonsProps
   }, []);
 
   const shareUrl = mounted && typeof window !== 'undefined' ? window.location.href : '';
-  const shareText = encodeURIComponent(title);
+  const publicUrl = getPublicShareUrl(shareUrl);
+  
+  const getBaseText = () => {
+    if (type === 'job') {
+      return `We are hiring: ${title}`;
+    }
+    if (type === 'blog') {
+      return excerpt || title;
+    }
+    return title;
+  };
+
+  const baseText = getBaseText();
+  const textWithUrl = `${baseText} ${publicUrl}`;
 
   const handleCopyLink = () => {
     if (typeof window === 'undefined') return;
-    navigator.clipboard.writeText(shareUrl);
+    navigator.clipboard.writeText(publicUrl);
     setIsCopied(true);
     toast.success('Link copied to clipboard!');
     setTimeout(() => setIsCopied(false), 2000);
   };
 
   const shareLinks = {
-    twitter: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${shareText}%20${encodeURIComponent(shareUrl)}`,
-    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${shareText}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(textWithUrl)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}&quote=${encodeURIComponent(baseText)}`,
+    linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}&summary=${encodeURIComponent(baseText)}`,
+    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(textWithUrl)}`,
+    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`,
   };
 
   const labelText = type === 'job' 

@@ -31,12 +31,12 @@ class GenerateResumePdf implements ShouldQueue
         $resume = $this->resume;
         $resume->update(['status' => 'processing']);
         
-        broadcast(new ResumePdfProgress($resume, 10, 'Initializing generation engine...'));
+        $this->safeBroadcast(new ResumePdfProgress($resume, 10, 'Initializing generation engine...'));
 
         try {
             // Build the HTML for the resume
             $html = $this->buildHtml($resume);
-            broadcast(new ResumePdfProgress($resume, 30, 'Templates applied. Rendering PDF...'));
+            $this->safeBroadcast(new ResumePdfProgress($resume, 30, 'Templates applied. Rendering PDF...'));
 
             $filename = "resumes/resume_{$resume->id}.pdf";
 
@@ -61,11 +61,11 @@ class GenerateResumePdf implements ShouldQueue
 
             if (!$response->successful()) {
                 throw new \RuntimeException(
-                    "Browserless returned HTTP {$response->status()}: " . $response->body()
+                     "Browserless returned HTTP {$response->status()}: " . $response->body()
                 );
             }
 
-            broadcast(new ResumePdfProgress($resume, 80, 'Render complete. Finalizing file...'));
+            $this->safeBroadcast(new ResumePdfProgress($resume, 80, 'Render complete. Finalizing file...'));
 
             if (Storage::exists($filename)) {
                 Storage::delete($filename);
@@ -97,16 +97,25 @@ class GenerateResumePdf implements ShouldQueue
                 Log::error("Failed to send resume ready email for #{$resume->id}: " . $e->getMessage());
             }
 
-            broadcast(new ResumePdfProgress($resume, 100, 'Ready for download!'));
+            $this->safeBroadcast(new ResumePdfProgress($resume, 100, 'Ready for download!'));
 
         } catch (\Throwable $e) {
             Log::error("Resume PDF generation failed for resume #{$resume->id}: " . $e->getMessage());
             $resume->update(['status' => 'failed']);
-            broadcast(new ResumePdfProgress($resume, 0, 'Generation failed. Please try again.'));
+            $this->safeBroadcast(new ResumePdfProgress($resume, 0, 'Generation failed. Please try again.'));
         }
 
         // Broadcast the final result
-        broadcast(new ResumePdfReady($resume->fresh()));
+        $this->safeBroadcast(new ResumePdfReady($resume->fresh()));
+    }
+
+    private function safeBroadcast($event): void
+    {
+        try {
+            broadcast($event);
+        } catch (\Throwable $e) {
+            Log::warning("WebSocket broadcasting failed: " . $e->getMessage());
+        }
     }
 
 

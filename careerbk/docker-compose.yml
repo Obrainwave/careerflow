@@ -189,9 +189,9 @@ services:
       dockerfile: Dockerfile
     container_name: careerflow_reverb
     restart: unless-stopped
-    command: php artisan reverb:start --host="0.0.0.0" --port=8080 --no-interaction
+    command: php artisan reverb:start --host="0.0.0.0" --port=8090 --no-interaction
     ports:
-      - "8090:8080"
+      - "8090:8090"
     volumes:
       - .:/var/www/html
     environment:

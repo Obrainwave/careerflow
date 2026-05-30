@@ -48,6 +48,26 @@ function unescapeHtml(text: string): string {
     .replace(/&#39;/g, "'");
 }
 
+function getPublicShareUrl(currentUrl: string): string {
+  if (!currentUrl) return '';
+  try {
+    const urlObj = new URL(currentUrl);
+    const isLocal = 
+      urlObj.hostname === 'localhost' || 
+      urlObj.hostname === '127.0.0.1' || 
+      urlObj.hostname.endsWith('.local') || 
+      urlObj.hostname.endsWith('.test');
+      
+    if (isLocal) {
+      urlObj.protocol = 'https:';
+      urlObj.host = 'careerflow.io';
+    }
+    return urlObj.toString();
+  } catch {
+    return currentUrl;
+  }
+}
+
 /** Pre-process HTML string to highlight code blocks synchronously */
 function highlightCodeBlocks(html: string): string {
   if (!html) return '';
@@ -249,11 +269,13 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
   const [isCopied, setIsCopied] = useState(false);
   const shareUrl = mounted && typeof window !== 'undefined' ? window.location.href : '';
-  const shareText = post ? encodeURIComponent(post.title) : '';
+  const publicUrl = getPublicShareUrl(shareUrl);
+  const baseText = post ? (post.excerpt || post.title) : '';
+  const textWithUrl = `${baseText} ${publicUrl}`;
 
   const handleCopyLink = () => {
     if (typeof window === 'undefined') return;
-    navigator.clipboard.writeText(shareUrl);
+    navigator.clipboard.writeText(publicUrl);
     setIsCopied(true);
     toast.success('Link copied to clipboard!');
     handleShareClick();
@@ -261,11 +283,11 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
   };
 
   const shareLinks = {
-    twitter: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${shareText}%20${encodeURIComponent(shareUrl)}`,
-    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${shareText}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(textWithUrl)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}&quote=${encodeURIComponent(baseText)}`,
+    linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}&summary=${encodeURIComponent(baseText)}`,
+    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(textWithUrl)}`,
+    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`,
   };
 
   if (loading) {
