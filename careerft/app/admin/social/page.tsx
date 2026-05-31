@@ -145,7 +145,7 @@ export default function SocialAccountsPage() {
     <div className="p-6 md:p-12 max-w-6xl mx-auto animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Social Accounts</h1>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Social Accounts</h1>
           <p className="text-slate-500 mt-2 text-sm font-medium">Manage your social media API credentials and synced pages.</p>
         </div>
       </div>

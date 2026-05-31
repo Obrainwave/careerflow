@@ -12,7 +12,7 @@ export default async function CompanyLayout({
 
   // Role check: Only 'company' role is allowed
   if (!user || user.role !== 'company') {
-    redirect('/login');
+    redirect('/login?error=access_denied');
   }
 
   return (

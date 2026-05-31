@@ -23,8 +23,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
   }
 
   if (path === 'logout') {
+    const token = req.cookies.get('cf_token')?.value;
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json',
+          },
+        });
+      } catch (err) {
+        console.error('Failed to notify backend on logout:', err);
+      }
+    }
     const response = NextResponse.json({ message: 'Logged out' });
-    response.cookies.set('cf_token', '', { maxAge: 0 });
+    response.cookies.delete('cf_token');
     return response;
   }
 
@@ -68,11 +82,10 @@ async function handleAuthAction(req: NextRequest, action: 'login' | 'register' |
       return NextResponse.json(data, { status: laravelRes.status });
     }
 
-    // Set cookie if token is returned
     const response = NextResponse.json({ 
       user: data.user, 
       message: data.message,
-      token: data.token // Optional: frontend might still want it if not using cookies only
+      token: data.token 
     });
     
     if (data.token) {
@@ -86,7 +99,8 @@ async function handleAuthAction(req: NextRequest, action: 'login' | 'register' |
     }
 
     return response;
-  } catch {
+  } catch (err: any) {
+    console.error(`Proxy ${action} exception:`, err);
     return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
   }
 }

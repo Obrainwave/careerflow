@@ -62,7 +62,7 @@ export default function AdminCountriesPage() {
     <div className="p-4 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Countries</h1>
+          <h1 className="text-2xl font-bold text-primary">Countries</h1>
           <p className="text-slate-500 text-sm mt-1">Manage countries for job locations.</p>
         </div>
         <button

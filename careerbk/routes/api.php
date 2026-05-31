@@ -55,6 +55,7 @@ Route::get('/jobs',              [\App\Http\Controllers\Api\JobController::class
 Route::get('/jobs/stats',        [\App\Http\Controllers\Api\JobController::class, 'stats']);
 Route::get('/jobs/pinned',       [\App\Http\Controllers\Api\JobController::class, 'pinned']);
 Route::get('/jobs/featured',     [\App\Http\Controllers\Api\JobController::class, 'featured']);
+Route::get('/jobs/featured-grouped', [\App\Http\Controllers\Api\JobController::class, 'featuredGrouped']);
 Route::get('/jobs/{slug}',       [\App\Http\Controllers\Api\JobController::class, 'show']);
 Route::get('/jobs/{slug}/related', [\App\Http\Controllers\Api\JobController::class, 'related']);
 Route::get('/blog',          [\App\Http\Controllers\Api\BlogController::class, 'index']);
@@ -128,6 +129,7 @@ Route::prefix('candidate')
 
 // Travel Flow (Phase 7)
 Route::get('/destinations',          [\App\Http\Controllers\Api\DestinationController::class, 'index']);
+Route::get('/testimonials',          [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
 Route::get('/destinations/{slug}',   [\App\Http\Controllers\Api\DestinationController::class, 'show']);
 Route::get('/affiliates',            [\App\Http\Controllers\Api\Admin\AffiliateController::class, 'index']);
 Route::get('/marketing/unsubscribe',  [\App\Http\Controllers\Api\Admin\EmailCampaignController::class, 'unsubscribe'])
@@ -225,6 +227,7 @@ Route::prefix('admin')
         
         // Travel & Affiliate (Phase 7)
         Route::apiResource('destinations',     \App\Http\Controllers\Api\Admin\DestinationController::class);
+        Route::apiResource('testimonials',     \App\Http\Controllers\Api\Admin\TestimonialController::class);
         Route::apiResource('affiliates',       \App\Http\Controllers\Api\Admin\AffiliateController::class);
         Route::apiResource('resume-templates', \App\Http\Controllers\Api\Admin\ResumeTemplateController::class);
         

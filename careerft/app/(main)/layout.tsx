@@ -20,7 +20,7 @@ function MainLayoutInner({ children }: { children: React.ReactNode }) {
   
   // Pages that should have a clean layout without sidebars
   const isHomepage = pathname === '/';
-  const isCleanPage = pathname?.includes('/resume-builder') || pathname?.includes('/resume');
+  const isCleanPage = pathname?.includes('/resume-builder') || pathname?.includes('/resume') || pathname === '/';
 
   const previousPathname = React.useRef(pathname);
 

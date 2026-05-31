@@ -62,7 +62,7 @@ export default function AdminContactsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Contact Messages</h1>
+          <h1 className="text-2xl font-bold text-primary">Contact Messages</h1>
           <p className="text-slate-500 text-sm mt-1">Manage messages sent from the Contact Us page</p>
         </div>
       </div>

@@ -85,7 +85,7 @@ export default function AdminCitiesPage() {
     <div className="p-4 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Cities</h1>
+          <h1 className="text-2xl font-bold text-primary">Cities</h1>
           <p className="text-slate-500 text-sm mt-1">Manage cities for job locations.</p>
         </div>
         <button

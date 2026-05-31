@@ -13,11 +13,19 @@ export interface AuthUser {
  * Client-side logout function — calls proxy route, clears cookie, redirects.
  */
 export async function logout(): Promise<void> {
-  await authApi.logout();
+  try {
+    await authApi.logout();
+  } catch (err) {
+    console.error('API logout failed:', err);
+  }
   localStorage.removeItem('user');
   localStorage.removeItem('auth_token');
   localStorage.removeItem('resume_builder_draft');
   localStorage.removeItem('resume_builder_id');
   localStorage.removeItem('resume_builder_template_id');
+  localStorage.removeItem('guest_comment_name');
+  localStorage.removeItem('guest_comment_email');
+  localStorage.removeItem('analytics_session_id');
+  sessionStorage.clear();
   window.location.href = '/login';
 }

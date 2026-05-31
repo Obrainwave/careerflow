@@ -40,7 +40,7 @@ class JobController extends Controller
             if ($q = $request->query('q')) {
                 $aiEnabled = Setting::get('ai_enabled', true);
                 $embedding = $aiEnabled ? $this->tryGetEmbedding($q) : null;
-                
+
                 // Sanitize for tsquery (prefix matching)
                 $terms = collect(explode(' ', $q))
                     ->filter()
@@ -62,13 +62,13 @@ class JobController extends Controller
                             )
                         ) AS relevance_score
                     ", [$vectorLiteral, $terms ?: $q])
-                    ->where(function($sub) use ($q, $terms) {
-                        $sub->whereNotNull('vector_description')
-                            ->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms ?: $q])
-                            ->orWhere('title', 'ILIKE', "%{$q}%");
-                    });
+                        ->where(function ($sub) use ($q, $terms) {
+                            $sub->whereNotNull('vector_description')
+                                ->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms ?: $q])
+                                ->orWhere('title', 'ILIKE', "%{$q}%");
+                        });
                 } else {
-                    $query->where(function($sub) use ($q, $terms) {
+                    $query->where(function ($sub) use ($q, $terms) {
                         if ($terms) {
                             $sub->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms]);
                         }
@@ -177,11 +177,11 @@ class JobController extends Controller
         } catch (\Exception $e) {
             Log::error('JobController@index failed: ' . $e->getMessage(), [
                 'filters' => $request->all(),
-                'trace'   => $e->getTraceAsString(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
-                'error'   => 'Failed to fetch jobs',
+                'error' => 'Failed to fetch jobs',
                 'details' => $e->getMessage(),
             ], 500);
         }
@@ -227,7 +227,7 @@ class JobController extends Controller
             Log::error('JobController@show failed: ' . $e->getMessage(), ['slug' => $slug]);
 
             return response()->json([
-                'error'   => 'Failed to fetch job',
+                'error' => 'Failed to fetch job',
                 'details' => $e->getMessage(),
             ], 500);
         }
@@ -248,7 +248,7 @@ class JobController extends Controller
                 ->where(function ($q) {
                     // Either no expiry set, or expiry is in the future
                     $q->whereNull('promotion_ends_at')
-                      ->orWhere('promotion_ends_at', '>', now());
+                        ->orWhere('promotion_ends_at', '>', now());
                 })
                 ->orderBy('promotion_ends_at', 'asc') // Jobs expiring soonest surface first (oldest payers keep position)
                 ->limit(6)
@@ -258,6 +258,150 @@ class JobController extends Controller
         } catch (\Exception $e) {
             Log::error('JobController@featured failed: ' . $e->getMessage());
             return response()->json(['error' => 'Failed to fetch featured jobs'], 500);
+        }
+    }
+
+    /**
+     * GET /api/jobs/featured-grouped
+     * Returns active featured jobs grouped into Tech, Finance, Marketing, and Others.
+     * Sorting is fully handled in the backend by promotion_ends_at ascending.
+     */
+    public function featuredGrouped()
+    {
+        try {
+            // Define keywords for the three main groups to match categories
+            $techKeywords = ['tech', 'dev', 'design', 'software', 'engineer', 'data', 'product', 'it', 'programming', 'develop'];
+            $financeKeywords = ['finance', 'account', 'bank', 'invest', 'tax', 'audit'];
+            $marketingKeywords = ['marketing', 'sales', 'growth', 'content', 'seo', 'brand', 'social'];
+
+            // 1. Gather all category IDs for Tech (matching keywords + recursive children lookup)
+            $techCategoryIds = Category::where(function ($q) use ($techKeywords) {
+                foreach ($techKeywords as $kw) {
+                    $q->orWhere('name', 'ILIKE', '%' . $kw . '%');
+                }
+            })->pluck('id')->toArray();
+            $allTechCategoryIds = $techCategoryIds;
+            $toCheck = $techCategoryIds;
+            while (!empty($toCheck)) {
+                $children = Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                if (!empty($children)) {
+                    $newChildren = array_diff($children, $allTechCategoryIds);
+                    if (!empty($newChildren)) {
+                        $allTechCategoryIds = array_merge($allTechCategoryIds, $newChildren);
+                        $toCheck = $newChildren;
+                    } else {
+                        $toCheck = [];
+                    }
+                } else {
+                    $toCheck = [];
+                }
+            }
+
+            // 2. Gather all category IDs for Finance (matching keywords + recursive children lookup)
+            $financeCategoryIds = Category::where(function ($q) use ($financeKeywords) {
+                foreach ($financeKeywords as $kw) {
+                    $q->orWhere('name', 'ILIKE', '%' . $kw . '%');
+                }
+            })->pluck('id')->toArray();
+            $allFinanceCategoryIds = $financeCategoryIds;
+            $toCheck = $financeCategoryIds;
+            while (!empty($toCheck)) {
+                $children = Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                if (!empty($children)) {
+                    $newChildren = array_diff($children, $allFinanceCategoryIds);
+                    if (!empty($newChildren)) {
+                        $allFinanceCategoryIds = array_merge($allFinanceCategoryIds, $newChildren);
+                        $toCheck = $newChildren;
+                    } else {
+                        $toCheck = [];
+                    }
+                } else {
+                    $toCheck = [];
+                }
+            }
+
+            // 3. Gather all category IDs for Marketing (matching keywords + recursive children lookup)
+            $marketingCategoryIds = Category::where(function ($q) use ($marketingKeywords) {
+                foreach ($marketingKeywords as $kw) {
+                    $q->orWhere('name', 'ILIKE', '%' . $kw . '%');
+                }
+            })->pluck('id')->toArray();
+            $allMarketingCategoryIds = $marketingCategoryIds;
+            $toCheck = $marketingCategoryIds;
+            while (!empty($toCheck)) {
+                $children = Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                if (!empty($children)) {
+                    $newChildren = array_diff($children, $allMarketingCategoryIds);
+                    if (!empty($newChildren)) {
+                        $allMarketingCategoryIds = array_merge($allMarketingCategoryIds, $newChildren);
+                        $toCheck = $newChildren;
+                    } else {
+                        $toCheck = [];
+                    }
+                } else {
+                    $toCheck = [];
+                }
+            }
+
+            // Base query for active, approved featured and pinned jobs
+            $baseFeaturedQuery = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->where('status', 'approved')
+                ->where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('is_homepage_featured', true)
+                      ->orWhere('is_pinned', true);
+                })
+                ->orderBy('promotion_ends_at', 'asc')
+                ->orderBy('created_at', 'desc');
+
+            // Fetch up to 50 jobs for each category group
+            $techJobs = (clone $baseFeaturedQuery)
+                ->whereIn('category_id', $allTechCategoryIds)
+                ->limit(50)
+                ->get();
+
+            $financeJobs = (clone $baseFeaturedQuery)
+                ->whereIn('category_id', $allFinanceCategoryIds)
+                ->limit(50)
+                ->get();
+
+            $marketingJobs = (clone $baseFeaturedQuery)
+                ->whereIn('category_id', $allMarketingCategoryIds)
+                ->limit(50)
+                ->get();
+
+            // Gather all grouped category IDs to exclude them from the Others tab
+            $allGroupedCategoryIds = array_merge($allTechCategoryIds, $allFinanceCategoryIds, $allMarketingCategoryIds);
+
+            // Fetch up to 50 featured jobs for "Others" (excluding already grouped ones)
+            $othersJobs = (clone $baseFeaturedQuery)
+                ->where(function ($q) use ($allGroupedCategoryIds) {
+                    $q->whereNotIn('category_id', $allGroupedCategoryIds)
+                        ->orWhereNull('category_id');
+                })
+                ->limit(50)
+                ->get();
+
+            $data = [
+                'tech' => $techJobs,
+                'finance' => $financeJobs,
+                'marketing' => $marketingJobs,
+                'others' => $othersJobs,
+            ];
+            \Log::info('Featured grouped jobs fetched successfully', [
+                'tech_count' => $techJobs->count(),
+                'finance_count' => $financeJobs->count(),
+                'marketing_count' => $marketingJobs->count(),
+                'others_count' => $othersJobs->count(),
+            ]);
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            Log::error('JobController@featuredGrouped failed: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Failed to fetch featured grouped jobs',
+                'details' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -316,7 +460,7 @@ class JobController extends Controller
         try {
             $job = JobPosting::where('slug', $slug)->firstOrFail();
             $categoryId = $job->category_id;
-            
+
             $parentId = null;
             if ($categoryId) {
                 $parentId = Category::find($categoryId)?->parent_id;
@@ -326,7 +470,7 @@ class JobController extends Controller
                 ->where('status', 'approved')
                 ->where('is_active', true)
                 ->where('id', '!=', $job->id)
-                ->where(function($q) use ($categoryId, $parentId) {
+                ->where(function ($q) use ($categoryId, $parentId) {
                     if ($categoryId) {
                         $q->where('category_id', $categoryId);
                     }

@@ -21,25 +21,40 @@ function LoginForm() {
   const [globalError, setGlobalError] = useState('');
 
   useEffect(() => {
-    const userStr = localStorage.getItem('user');
-    const token = localStorage.getItem('auth_token');
-    if (userStr && token) {
+    if (error === 'access_denied') {
+      localStorage.removeItem('user');
+      localStorage.removeItem('auth_token');
+      document.cookie = 'cf_token=; Max-Age=0; path=/;';
+      document.cookie = 'cf_token=; Max-Age=0; path=/; secure;';
+      return;
+    }
+
+    const checkSession = async () => {
+      const userStr = localStorage.getItem('user');
+      const token = localStorage.getItem('auth_token');
+      
+      if (!userStr || !token) return;
+
       try {
+        const res = await authApi.me();
+        if (!res) throw new Error('Invalid session');
+        
         const user = JSON.parse(userStr);
         const role = user?.role;
         if (role === 'admin' || role === 'superadmin') {
-          router.replace('/admin');
+          window.location.href = '/admin';
         } else if (role === 'company') {
-          router.replace('/company');
+          window.location.href = '/company';
         } else {
-          router.replace('/candidate');
+          window.location.href = '/candidate';
         }
       } catch (e) {
         localStorage.removeItem('user');
         localStorage.removeItem('auth_token');
       }
-    }
-  }, [router]);
+    };
+    checkSession();
+  }, [router, error]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,18 +75,18 @@ function LoginForm() {
 
       // If we have an intended destination, go there
       if (from && from.startsWith('/')) {
-        router.push(from);
+        window.location.href = from;
         return;
       }
 
       // Default role-based redirect
       const role = data.user?.role;
       if (role === 'admin' || role === 'superadmin') {
-        router.push('/admin');
+        window.location.href = '/admin';
       } else if (role === 'company') {
-        router.push('/company');
+        window.location.href = '/company';
       } else {
-        router.push('/candidate');
+        window.location.href = '/candidate';
       }
     } catch (err: any) {
       if (err.requires_verification) {

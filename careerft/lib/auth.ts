@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { AuthUser } from './auth-client';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8300/api';
 
 /**
  * Server-side helper for React Server Components.
@@ -12,7 +12,10 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get('cf_token')?.value;
 
-    if (!token) return null;
+    if (!token) {
+      console.log('[getCurrentUser] No cf_token cookie found');
+      return null;
+    }
 
     const res = await fetch(`${API_BASE}/auth/me`, {
       headers: {
@@ -22,10 +25,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       cache: 'no-store',
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error('[getCurrentUser] /auth/me failed with status', res.status, errText);
+      return null;
+    }
 
     return res.json() as Promise<AuthUser>;
-  } catch {
+  } catch (err: any) {
+    console.error('[getCurrentUser] fetch exception:', err);
     return null;
   }
 }

@@ -186,6 +186,7 @@ export const jobBoardApi = {
 
   // Returns up to 6 currently-active homepage-featured jobs
   getFeaturedJobs: () => apiRequest('/jobs/featured'),
+  getFeaturedGroupedJobs: () => apiRequest('/jobs/featured-grouped'),
   getPinnedJobs: () => apiRequest('/jobs/pinned'),
 
   // Returns a live advert booking for the given placement (or null → house ad fallback)
@@ -195,6 +196,9 @@ export const jobBoardApi = {
   getCitiesByState: (stateId: number) => apiRequest(`/states/${stateId}/cities`),
 
   getActiveAdvert: (placement: string) => apiRequest(`/adverts/active?placement=${encodeURIComponent(placement)}`),
+
+  // Returns all active testimonials
+  getTestimonials: () => apiRequest('/testimonials'),
 
   // Returns all active advert slots with pricing for the /advertise page
   getAdvertSlots: () => apiRequest('/advert-slots'),
@@ -388,6 +392,16 @@ export const adminApi = {
     return apiRequest(`/admin/contacts${qs ? `?${qs}` : ''}`);
   },
   deleteContactMessage: (id: number) => apiRequest(`/admin/contacts/${id}`, { method: 'DELETE' }),
+
+  // Testimonials (Dynamic CMS Testimonials)
+  getTestimonialsAdmin: () => apiRequest('/admin/testimonials'),
+  createTestimonial: (data: FormData) => apiRequest('/admin/testimonials', { method: 'POST', body: data }),
+  updateTestimonial: (id: number, data: FormData) => {
+    data.append('_method', 'PUT');
+    return apiRequest(`/admin/testimonials/${id}`, { method: 'POST', body: data });
+  },
+  deleteTestimonial: (id: number) => apiRequest(`/admin/testimonials/${id}`, { method: 'DELETE' }),
+
   getNewsletterSubscribers: (filters: { status?: string; page?: number } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {

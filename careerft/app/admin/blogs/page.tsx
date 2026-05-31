@@ -217,7 +217,7 @@ export default function AdminBlogsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">Blog Moderation</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">Blog Moderation</h1>
           <p className="text-sm mt-1 text-slate-500">
             Manage internal posts and approve Guardian articles.
           </p>

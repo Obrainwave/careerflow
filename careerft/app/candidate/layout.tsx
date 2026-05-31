@@ -19,12 +19,12 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (!savedUser) {
-      router.push('/login');
+      router.push('/login?error=access_denied');
       return;
     }
     const parsed = JSON.parse(savedUser);
-    if (parsed.role !== 'user') {
-      router.push('/login');
+    if (!['user', 'candidate'].includes(parsed.role)) {
+      router.push('/login?error=access_denied');
       return;
     }
     setUser(parsed);

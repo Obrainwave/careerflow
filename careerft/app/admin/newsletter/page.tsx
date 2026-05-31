@@ -62,7 +62,7 @@ export default function AdminNewsletterPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Newsletter Subscribers</h1>
+          <h1 className="text-2xl font-bold text-primary">Newsletter Subscribers</h1>
           <p className="text-slate-500 text-sm mt-1">Manage users who subscribed to the newsletter</p>
         </div>
       </div>

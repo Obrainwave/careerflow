@@ -73,9 +73,9 @@ function VerifyEmailForm() {
         localStorage.setItem('user', JSON.stringify(response.user));
         
         const role = response.user.role;
-        if (role === 'admin' || role === 'superadmin') router.push('/admin');
-        else if (role === 'company') router.push('/company');
-        else router.push('/candidate');
+        if (role === 'admin' || role === 'superadmin') window.location.href = '/admin';
+        else if (role === 'company') window.location.href = '/company';
+        else window.location.href = '/candidate';
       }
     } catch (err: any) {
       toast.error(err.error || 'Verification failed. Please try again.');
