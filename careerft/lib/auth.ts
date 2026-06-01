@@ -33,6 +33,9 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
     return res.json() as Promise<AuthUser>;
   } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') {
+      throw err;
+    }
     console.error('[getCurrentUser] fetch exception:', err);
     return null;
   }
