@@ -1,16 +1,14 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Your comment is approved</title>
-</head>
-<body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
-    <h2 style="color: #10b981;">Good news, {{ $comment->name }}!</h2>
-    <p>Your recent comment on the post <strong>"{{ $comment->post->title }}"</strong> has been approved by our moderation team and is now live.</p>
+@extends('layouts.email')
+
+@section('title', 'Your comment is approved')
+
+@section('content')
+    <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 20px; color: #0f172a;">Good news, {{ $comment->name }}!</h1>
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Your recent comment on the post <strong>"{{ $comment->post->title }}"</strong> has been approved by our moderation team and is now live.</p>
     
-    <div style="background: #f8fafc; padding: 15px; border-left: 4px solid #10b981; border-radius: 4px; margin: 20px 0;">
-        <p><em>{{ $comment->content }}</em></p>
+    <div style="background-color: #f1f5f9; padding: 24px; border-left: 4px solid #10b981; border-radius: 4px; margin: 32px 0;">
+        <p style="margin: 0; font-size: 15px; color: #334155; font-style: italic;">"{{ $comment->content }}"</p>
     </div>
 
-    <p>Thank you for contributing to the conversation!</p>
-</body>
-</html>
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Thank you for contributing to the conversation!</p>
+@endsection

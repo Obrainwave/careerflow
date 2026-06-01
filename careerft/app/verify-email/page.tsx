@@ -105,7 +105,7 @@ function VerifyEmailForm() {
           <Link href="/" className="inline-block mb-4">
             <img src="/logos/logo.png" alt="CareerFlow" className="h-10 mx-auto" />
           </Link>
-          <h1 className="text-3xl font-black text-[#071275]">Verify your email</h1>
+          <h1 className="text-3xl font-black text-[#061276]">Verify your email</h1>
           <p className="text-slate-500 text-sm">
             We've sent a 6-digit verification code to <br />
             <span className="font-bold text-slate-800">{email}</span>
@@ -132,7 +132,7 @@ function VerifyEmailForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-14 bg-[#1a45d0] hover:bg-[#071275] text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            className="w-full h-14 bg-[#1a45d0] hover:bg-[#061276] text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             {loading ? <Loader2 className="animate-spin" /> : <>Verify Account <ArrowRight size={18} /></>}
           </button>

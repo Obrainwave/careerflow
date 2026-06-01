@@ -7,7 +7,7 @@
 </head>
 <body style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; margin: 0; padding: 0; background-color: #f8fafc; color: #1e293b;">
     <div class="container" style="max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
-        <div class="header" style="background-color: #071275; padding: 40px 20px; text-align: center;">
+        <div class="header" style="background-color: #061276; padding: 40px 20px; text-align: center;">
             <a href="{{ config('services.frontend_url') }}" style="text-decoration: none;">
                 <img src="{{ asset('logos/wlogo.png') }}" alt="{{ config('app.name') }}" style="max-height: 40px; border: 0; outline: none;">
             </a>

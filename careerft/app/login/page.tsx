@@ -208,7 +208,7 @@ function LoginForm() {
                   required
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder="Enter your email address"
                   className="w-full h-11 pl-11 pr-4 rounded-xl outline-none font-medium text-sm transition-all"
                   style={{
                     background: 'color-mix(in srgb, var(--primary) 4%, transparent)',

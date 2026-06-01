@@ -135,7 +135,7 @@ Route::get('/destinations',          [\App\Http\Controllers\Api\DestinationContr
 Route::get('/testimonials',          [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
 Route::get('/destinations/{slug}',   [\App\Http\Controllers\Api\DestinationController::class, 'show']);
 Route::get('/affiliates',            [\App\Http\Controllers\Api\Admin\AffiliateController::class, 'index']);
-Route::get('/marketing/unsubscribe',  [\App\Http\Controllers\Api\Admin\EmailCampaignController::class, 'unsubscribe'])
+Route::get('/marketing/unsubscribe',  [\App\Http\Controllers\Api\Shared\MarketingController::class, 'unsubscribe'])
     ->name('api.marketing.unsubscribe');
 
 // -------------------------------------------------------------------------
