@@ -41,5 +41,40 @@ export default async function BlogPostServerPage({ params }: { params: Promise<{
   const { slug } = await params;
   const post = await getBlogPost(slug);
 
-  return <BlogClientPage slug={slug} initialPost={post} />;
+  if (!post) {
+    return <BlogClientPage slug={slug} initialPost={null} />;
+  }
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt || post.content?.replace(/<[^>]*>/g, '').substring(0, 160),
+    image: post.image || post.metadata?.thumbnail,
+    datePublished: post.created_at,
+    author: {
+      '@type': 'Person',
+      name: post.author?.name || post.author_name || 'CareerFlow Editorial Team',
+      url: post.author?.website || undefined,
+      description: post.author?.about || undefined,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'CareerFlow',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://zuqolab.com/images/hero_woman_transparent.png',
+      },
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <BlogClientPage slug={slug} initialPost={post} />
+    </>
+  );
 }

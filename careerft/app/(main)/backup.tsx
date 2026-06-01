@@ -157,7 +157,7 @@ export default function LandingPage() {
     ? (currentItem.avatar.startsWith('/') || currentItem.avatar.startsWith('http') 
         ? currentItem.avatar 
         : getImageUrl(currentItem.avatar)) 
-    : '/images/testimonial_man.png';
+    : '/images/collaboration.jpg';
 
   const GRADIENTS = [
     'from-blue-500 to-indigo-600',

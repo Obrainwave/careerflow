@@ -8,6 +8,7 @@ import {
   Loader2
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { jobBoardApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
 import toast from 'react-hot-toast';
@@ -157,7 +158,7 @@ export default function LandingPage() {
     ? (currentItem.avatar.startsWith('/') || currentItem.avatar.startsWith('http') 
         ? currentItem.avatar 
         : getImageUrl(currentItem.avatar)) 
-    : '/images/testimonial_man.png';
+    : '/images/collaboration.jpg';
 
   const GRADIENTS = [
     'from-blue-500 to-indigo-600',
@@ -184,14 +185,14 @@ export default function LandingPage() {
       {/* ========================================================================= */}
       {/* 1. HERO SECTION */}
       {/* ========================================================================= */}
-      <section className="relative w-full pt-4 pb-10 md:pb-18 lg:py-12 overflow-hidden bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30">
+      <section className="relative w-full pt-4 pb-10 md:pb-18 lg:py-8 overflow-hidden bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30">
         
         {/* Abstract Background Accents */}
         <div className="absolute right-0 top-0 w-[550px] h-[550px] bg-blue-400/10 rounded-full blur-[100px] -z-10 pointer-events-none" />
         <div className="absolute left-[-10%] bottom-[-10%] w-[350px] h-[350px] bg-[#2563EB]/5 rounded-full blur-[80px] -z-10 pointer-events-none" />
         
         {/* Radial Backdrop Graphics centered behind the lady but above backgrounds for visibility */}
-        <div className="absolute top-1/2 left-[65%] -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] sm:w-[450px] sm:h-[450px] lg:w-[650px] lg:h-[650px] flex items-center justify-center z-10 pointer-events-none opacity-100">
+        <div className="absolute top-[52%] left-[71%] -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[580px] lg:h-[580px] flex items-center justify-center z-10 pointer-events-none opacity-100">
           {/* Glow backdrop */}
           <div className="absolute w-[110%] h-[110%] rounded-full bg-blue-500/5 blur-3xl" />
 
@@ -241,7 +242,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center gap-4 max-w-xl">
                 <Link 
                   href="/jobs"
-                  className="w-full sm:w-auto bg-secondary text-white px-8 py-3 md:py-4 rounded-2xl font-black text-sm uppercase tracking-wider transition-all hover:bg-primary active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto bg-primary text-white hover:border hover:border-primary hover:bg-primary hover:text-white px-8 py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <Briefcase size={16} className="fill-current" />
                   <span>Explore Jobs</span>
@@ -249,7 +250,7 @@ export default function LandingPage() {
                 </Link>
                 <Link 
                   href="/resume-builder"
-                  className="w-full sm:w-auto bg-primary border border-primary text-white px-8 py-3 md:py-4 rounded-2xl font-black text-sm uppercase tracking-wider transition-all hover:bg-secondary hover:border-secondary hover:text-white active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto bg-white border border-primary text-primary hover:bg-secondary hover:border-secondary hover:text-white px-8 py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <FileText size={16} />
                   <span>Build Resume</span>
@@ -302,12 +303,18 @@ export default function LandingPage() {
               </div>
 
               {/* Image Frame */}
-              <div className="relative w-[340px] sm:w-[460px] min-h-[200px] flex justify-center items-center transform transition-transform hover:scale-[1.01] duration-300 z-10">
-                <img 
+              <div className="hidden md:block relative w-[340px] sm:w-[480px] aspect-[4/5] sm:aspect-[4.5/5] flex justify-center items-center transform transition-transform hover:scale-[1.01] duration-300 z-10">
+                <Image 
                   src="/images/hero_woman_trans.png" 
                   alt="Professional woman using laptop in blue blazer" 
-                  className="w-full h-auto object-contain -scale-x-100 hidden md:block" 
+                  priority
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-contain -scale-x-100" 
                 />
+                </div>
+                <div className="relative min-h-[50px] flex justify-items-center align-center hover:scale-[1.01] duration-300 z-10">
+                <div />
               </div>
 
             </div>
@@ -381,10 +388,12 @@ export default function LandingPage() {
               <div className="absolute w-24 h-24 bg-amber-200/40 rounded-full blur-xl -top-6 -right-6 -z-10" />
 
               <div className="relative w-[340px] sm:w-[480px] aspect-[4/3] sm:aspect-[4.5/3.5] rounded-[36px] overflow-hidden shadow-2xl border-4 border-white transition-transform hover:scale-[1.01] duration-300">
-                <img 
-                  src="/images/collaboration.png" 
+                <Image 
+                  src="/images/collaboration.jpg" 
                   alt="Colleagues collaborating on a digital tablet" 
-                  className="w-full h-full object-cover object-center"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
                 />
               </div>
             </div>
@@ -525,8 +534,8 @@ export default function LandingPage() {
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         {jobLogo ? (
-                          <div className="w-11 h-11 rounded-2xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
-                            <img src={jobLogo} alt={job.company?.name} className="w-full h-full object-contain" />
+                          <div className="relative w-11 h-11 rounded-2xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                            <Image src={jobLogo} alt={job.company?.name ?? 'Company'} fill sizes="44px" className="object-contain p-1.5" />
                           </div>
                         ) : (
                           <div className="w-11 h-11 rounded-2xl bg-blue-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
@@ -667,10 +676,12 @@ export default function LandingPage() {
               {/* Right Column: Large Photo */}
               <div className="lg:col-span-5 flex justify-center">
                 <div className="relative w-[300px] sm:w-[360px] aspect-[4/5] rounded-[48px] overflow-hidden shadow-2xl border-4 border-white transition-transform hover:scale-[1.01]">
-                  <img 
+                  <Image 
                     src={avatarSrc} 
                     alt={currentItem.name || "Smiling professional user"} 
-                    className="w-full h-full object-cover" 
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    className="object-cover" 
                   />
                 </div>
               </div>
@@ -708,10 +719,12 @@ export default function LandingPage() {
                     {/* Visual Image Cover Banner / Gradient Fallback */}
                     <div className={`h-48 w-full ${article.image ? 'bg-slate-100' : `bg-gradient-to-tr ${article.imageBg}`} p-6 flex flex-col justify-between relative overflow-hidden shrink-0`}>
                       {article.image && (
-                        <img 
+                        <Image 
                           src={article.image} 
                           alt={article.title} 
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       )}
                       <div className="absolute inset-0 bg-black/25 mix-blend-multiply z-10" />
@@ -801,6 +814,33 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "name": "CareerFlow",
+                "url": "https://zuqolab.com",
+                "logo": "https://zuqolab.com/images/hero_woman_transparent.png"
+              },
+              {
+                "@type": "WebSite",
+                "name": "CareerFlow",
+                "url": "https://zuqolab.com",
+                "potentialAction": {
+                  "@type": "SearchAction",
+                  "target": "https://zuqolab.com/jobs?q={search_term_string}",
+                  "query-input": "required name=search_term_string"
+                }
+              }
+            ]
+          })
+        }}
+      />
     </div>
   );
 }

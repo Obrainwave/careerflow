@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       'Discover top-paying remote jobs, niche career opportunities, and expert insights on CareerFlow.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'CareerFlow Job Board',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'CareerFlow — Trending Jobs & Remote Opportunities',
     description: 'Discover top-paying remote jobs, niche career opportunities, and expert insights.',
-    images: ['/og-image.png'],
+    images: ['/og-image.jpg'],
   },
   robots: {
     index: true,
