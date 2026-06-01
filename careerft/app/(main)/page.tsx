@@ -304,7 +304,7 @@ export default function LandingPage() {
               {/* Image Frame */}
               <div className="relative w-[340px] sm:w-[460px] min-h-[200px] flex justify-center items-center transform transition-transform hover:scale-[1.01] duration-300 z-10">
                 <img 
-                  src="/images/hero_woman_transparent.png" 
+                  src="/images/hero_woman_trans.png" 
                   alt="Professional woman using laptop in blue blazer" 
                   className="w-full h-auto object-contain -scale-x-100 hidden md:block" 
                 />
