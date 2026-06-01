@@ -35,6 +35,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/verify',              [\App\Http\Controllers\Api\Auth\VerificationController::class, 'verify'])->name('auth.verify');
     Route::post('/resend-verification', [\App\Http\Controllers\Api\Auth\VerificationController::class, 'resend'])->name('auth.resend');
 
+    Route::post('/forgot-password',     [\App\Http\Controllers\Api\Auth\ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password');
+    Route::post('/reset-password',      [\App\Http\Controllers\Api\Auth\ForgotPasswordController::class, 'resetPassword'])->name('auth.reset-password');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me',     \App\Http\Controllers\Api\Auth\MeController::class)->name('auth.me');
         Route::post('/logout', \App\Http\Controllers\Api\Auth\LogoutController::class)->name('auth.logout');

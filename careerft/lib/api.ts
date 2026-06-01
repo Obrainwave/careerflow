@@ -87,6 +87,20 @@ export const authApi = {
       body: JSON.stringify(data)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
+  forgotPassword: (data: { email: string }) => 
+    fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  resetPassword: (data: { email: string, code: string, password: string, password_confirmation: string }) => 
+    fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
   updateProfile: (body: FormData) => 
     apiRequest('/auth/profile', { method: 'POST', body }),
 

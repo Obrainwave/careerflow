@@ -43,7 +43,7 @@ function getPasswordStrength(pw: string): PasswordStrength {
 
 export default function RegisterPage() {
   const router = useRouter();
-  
+
   useEffect(() => {
     const userStr = localStorage.getItem('user');
     const token = localStorage.getItem('auth_token');
@@ -70,9 +70,9 @@ export default function RegisterPage() {
     password_confirmation: '', phone: '', website: '',
     role: 'user', // Default to individual
   });
-  const [showPw, setShowPw]           = useState(false);
+  const [showPw, setShowPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
-  const [loading, setLoading]         = useState(false);
+  const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [globalError, setGlobalError] = useState('');
 
@@ -111,7 +111,7 @@ export default function RegisterPage() {
   };
 
   const inputClass = (field: keyof FormData) =>
-    `w-full pl-11 pr-4 py-3.5 rounded-xl outline-none font-medium text-sm transition-all`;
+    `w-full pl-11 h-11 pr-4 py-3.5 rounded-xl outline-none font-medium text-sm transition-all`;
 
   const inputStyle = (field: keyof FormData) => ({
     background: 'color-mix(in srgb, var(--primary) 4%, transparent)',
@@ -139,10 +139,10 @@ export default function RegisterPage() {
         {/* Logo */}
         <div className="relative z-10">
           <Link href="/" className="inline-block transition-transform hover:scale-105">
-            <img 
-              src="/logos/logo.png" 
-              alt="CareerFlow Logo" 
-              className="h-12 w-auto" 
+            <img
+              src="/logos/logo.png"
+              alt="CareerFlow Logo"
+              className="h-12 w-auto"
               style={{ filter: 'brightness(0) invert(1)' }}
             />
           </Link>
@@ -155,7 +155,7 @@ export default function RegisterPage() {
               {form.role === 'company' ? 'Start hiring\nsmarter today.' : 'Find your\ndream career.'}
             </h2>
             <p className="text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
-              {form.role === 'company' 
+              {form.role === 'company'
                 ? 'Join thousands of companies posting jobs and finding qualified candidates on CareerFlow.'
                 : 'Connect with top-tier companies and discover opportunities that match your skills and passion.'}
             </p>
@@ -182,12 +182,12 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <p className="text-xs relative z-10" style={{ color: 'rgba(255,255,255,0.3)' }}>© 2026 CareerFlow. All rights reserved.</p>
+        <p className="text-xs relative z-10" style={{ color: 'rgba(255,255,255,0.3)' }}>© 2026 ZuqoLab CareerFlow. All rights reserved.</p>
       </div>
 
       {/* Right Panel — Registration Form */}
       <div className="flex-1 flex items-start justify-center p-6 sm:p-12 overflow-y-auto">
-        <div className="w-full max-w-lg space-y-7 py-6">
+        <div className="w-full max-w-lg space-y-6">
           {/* Mobile Logo */}
           <div className="lg:hidden">
             <Link href="/" className="inline-block transition-transform hover:scale-105">
@@ -207,18 +207,16 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setRole('user')}
-              className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                form.role === 'user' ? 'bg-white text-secondary shadow-md' : 'text-slate-400'
-              }`}
+              className={`flex-1 py-3 rounded-xl text-[9px] md:text-xs font-black uppercase tracking-widest transition-all ${form.role === 'user' ? 'bg-white text-secondary shadow-md' : 'text-slate-400'
+                }`}
             >
               I'm a Job Seeker
             </button>
             <button
               type="button"
               onClick={() => setRole('company')}
-              className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                form.role === 'company' ? 'bg-white text-secondary shadow-md' : 'text-slate-400'
-              }`}
+              className={`flex-1 py-3 rounded-xl text-[9px] md:text-xs font-black uppercase tracking-widest transition-all ${form.role === 'company' ? 'bg-white text-secondary shadow-md' : 'text-slate-400'
+                }`}
             >
               I'm an Employer
             </button>
@@ -293,53 +291,53 @@ export default function RegisterPage() {
                 </div>
               )}
             </div>
-              <div className="flex flex-col md:flex-row gap-2">
-            {/* Password */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>Password</label>
-              <div className="relative">
-                <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }} />
-                <input id="reg-password" type={showPw ? 'text' : 'password'} required autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="Min. 8 chars, upper, lower, number"
-                  className={`${inputClass('password')} pr-12`} style={inputStyle('password')} onFocus={focusStyle} onBlur={blurStyle('password')} />
-                <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }}>
-                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-              {/* Strength indicator */}
-              {form.password && (
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-300" style={{ width: `${strength.score * 25}%`, background: strength.color }} />
-                  </div>
-                  <span className="text-[10px] font-bold" style={{ color: strength.color }}>{strength.label}</span>
+            <div className="flex flex-col md:flex-row gap-2">
+              {/* Password */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>Password</label>
+                <div className="relative">
+                  <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }} />
+                  <input id="reg-password" type={showPw ? 'text' : 'password'} required autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="Min. 8 chars, upper, lower, number"
+                    className={`${inputClass('password')} pr-12`} style={inputStyle('password')} onFocus={focusStyle} onBlur={blurStyle('password')} />
+                  <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }}>
+                    {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
                 </div>
-              )}
-              {fieldErrors.password && <p className="text-xs text-red-500">{fieldErrors.password[0]}</p>}
-            </div>
-
-            {/* Confirm Password */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>Confirm Password</label>
-              <div className="relative">
-                <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }} />
-                <input id="reg-password-confirm" type={showConfirmPw ? 'text' : 'password'} required autoComplete="new-password" value={form.password_confirmation} onChange={set('password_confirmation')} placeholder="Repeat your password"
-                  className={`${inputClass('password_confirmation')} pr-12`} style={inputStyle('password_confirmation')} onFocus={focusStyle} onBlur={blurStyle('password_confirmation')} />
-                <button type="button" onClick={() => setShowConfirmPw(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }}>
-                  {showConfirmPw ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                {/* Strength indicator */}
+                {form.password && (
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full transition-all duration-300" style={{ width: `${strength.score * 25}%`, background: strength.color }} />
+                    </div>
+                    <span className="text-[10px] font-bold" style={{ color: strength.color }}>{strength.label}</span>
+                  </div>
+                )}
+                {fieldErrors.password && <p className="text-xs text-red-500">{fieldErrors.password[0]}</p>}
               </div>
-              {form.password_confirmation && form.password !== form.password_confirmation && (
-                <p className="text-xs text-red-500 font-medium">Passwords do not match.</p>
-              )}
-              {fieldErrors.password_confirmation && <p className="text-xs text-red-500">{fieldErrors.password_confirmation[0]}</p>}
+
+              {/* Confirm Password */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>Confirm Password</label>
+                <div className="relative">
+                  <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }} />
+                  <input id="reg-password-confirm" type={showConfirmPw ? 'text' : 'password'} required autoComplete="new-password" value={form.password_confirmation} onChange={set('password_confirmation')} placeholder="Repeat your password"
+                    className={`${inputClass('password_confirmation')} pr-12`} style={inputStyle('password_confirmation')} onFocus={focusStyle} onBlur={blurStyle('password_confirmation')} />
+                  <button type="button" onClick={() => setShowConfirmPw(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }}>
+                    {showConfirmPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                {form.password_confirmation && form.password !== form.password_confirmation && (
+                  <p className="text-xs text-red-500 font-medium">Passwords do not match.</p>
+                )}
+                {fieldErrors.password_confirmation && <p className="text-xs text-red-500">{fieldErrors.password_confirmation[0]}</p>}
+              </div>
             </div>
-</div>
             {/* Submit */}
             <button
               id="register-submit-btn"
               type="submit"
               disabled={loading}
-              className="w-full py-4 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+              className="w-full h-11 py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60"
               style={{ background: 'var(--secondary)', boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' }}
             >
               {loading ? (

@@ -22,6 +22,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
     return handleResendVerification(req);
   }
 
+  if (path === 'forgot-password' || path === 'reset-password') {
+    return handlePassThroughAction(req, path);
+  }
+
   if (path === 'logout') {
     const token = req.cookies.get('cf_token')?.value;
     if (token) {
@@ -120,3 +124,20 @@ async function handleResendVerification(req: NextRequest) {
     return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
   }
 }
+
+async function handlePassThroughAction(req: NextRequest, path: string) {
+  try {
+    const body = await req.json();
+    const laravelRes = await fetch(`${API_BASE}/auth/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const data = await laravelRes.json();
+    return NextResponse.json(data, { status: laravelRes.status });
+  } catch {
+    return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
+  }
+}
+

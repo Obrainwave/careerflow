@@ -156,13 +156,13 @@ function LoginForm() {
         </div>
 
         <p className="text-xs relative z-10" style={{ color: 'rgba(255,255,255,0.3)' }}>
-          © 2026 CareerFlow. All rights reserved.
+          © 2026 ZuqoLab CareerFlow. All rights reserved.
         </p>
       </div>
 
       {/* Right Panel — Form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md space-y-8">
+        <div className="w-full max-w-md space-y-6">
           {/* Mobile Logo */}
           <div className="lg:hidden">
             <Link href="/" className="inline-block transition-transform hover:scale-105">
@@ -209,7 +209,7 @@ function LoginForm() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full h-13 pl-11 pr-4 rounded-xl outline-none font-medium text-sm transition-all"
+                  className="w-full h-11 pl-11 pr-4 rounded-xl outline-none font-medium text-sm transition-all"
                   style={{
                     background: 'color-mix(in srgb, var(--primary) 4%, transparent)',
                     color: 'var(--primary)',
@@ -229,6 +229,9 @@ function LoginForm() {
                 <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>
                   Password
                 </label>
+                <Link href="/forgot-password" className="text-xs font-bold transition-colors hover:underline" style={{ color: 'var(--secondary)' }}>
+                  Forgot Password?
+                </Link>
               </div>
               <div className="relative">
                 <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'color-mix(in srgb, var(--primary) 35%, transparent)' }} />
@@ -240,7 +243,7 @@ function LoginForm() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-13 pl-11 pr-12 rounded-xl outline-none font-medium text-sm transition-all"
+                  className="w-full h-11 pl-11 pr-12 rounded-xl outline-none font-medium text-sm transition-all"
                   style={{
                     background: 'color-mix(in srgb, var(--primary) 4%, transparent)',
                     color: 'var(--primary)',
@@ -266,7 +269,7 @@ function LoginForm() {
               id="login-submit-btn"
               type="submit"
               disabled={loading}
-              className="w-full h-13 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+              className="w-full h-11 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60"
               style={{
                 background: 'var(--secondary)',
                 boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)',
