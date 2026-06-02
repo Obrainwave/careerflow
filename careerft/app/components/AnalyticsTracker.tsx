@@ -32,7 +32,8 @@ export default function AnalyticsTracker() {
           },
           body: JSON.stringify({
             url: currentUrl,
-            session_id: sessionId
+            session_id: sessionId,
+            referrer: document.referrer
           }),
           mode: 'cors'
         }).catch(err => console.error('Failed to track page view', err));
