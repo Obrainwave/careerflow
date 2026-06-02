@@ -846,6 +846,125 @@ class AnalyticsController extends Controller
     /**
      * Helper to extract country from location string
      */
+    /**
+     * Get website audience metrics for the admin portal.
+     */
+    public function audienceMetrics()
+    {
+        try {
+            // 1. Network Activities (Daily unique session_ids for current month)
+            $startOfMonth = Carbon::now()->startOfMonth();
+            $endOfMonth = Carbon::now()->endOfMonth();
+            
+            $dailySessions = DB::table('page_views')
+                ->selectRaw("DATE_TRUNC('day', created_at) as date, COUNT(DISTINCT session_id) as count")
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->groupBy('date')
+                ->orderBy('date')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'date' => Carbon::parse($item->date)->format('M d'),
+                        'sessions' => $item->count,
+                    ];
+                });
+
+            // Fill missing days of the month up to today (or end of month)
+            $networkActivities = [];
+            $daysInMonth = Carbon::now()->daysInMonth;
+            for ($i = 1; $i <= $daysInMonth; $i++) {
+                $dateString = Carbon::now()->startOfMonth()->addDays($i - 1)->format('M d');
+                $match = $dailySessions->firstWhere('date', $dateString);
+                $networkActivities[] = [
+                    'date' => $dateString,
+                    'sessions' => $match ? $match['sessions'] : 0,
+                ];
+            }
+
+            // 2. Traffic Source
+            $pageViews = DB::table('page_views')->select('referrer', 'device_type')->get();
+            
+            $trafficSources = [
+                'Facebook' => 0,
+                'Google' => 0,
+                'LinkedIn' => 0,
+                'Twitter' => 0,
+                'Robot' => 0,
+                'Other' => 0,
+            ];
+
+            foreach ($pageViews as $pv) {
+                if ($pv->device_type === 'bot') {
+                    $trafficSources['Robot']++;
+                    continue;
+                }
+
+                $ref = strtolower($pv->referrer ?? '');
+                
+                if (str_contains($ref, 'google.')) {
+                    $trafficSources['Google']++;
+                } elseif (str_contains($ref, 'facebook.com') || str_contains($ref, 'fb.com') || str_contains($ref, 'instagram.com')) {
+                    $trafficSources['Facebook']++;
+                } elseif (str_contains($ref, 'linkedin.com')) {
+                    $trafficSources['LinkedIn']++;
+                } elseif (str_contains($ref, 't.co') || str_contains($ref, 'twitter.com') || str_contains($ref, 'x.com')) {
+                    $trafficSources['Twitter']++;
+                } else {
+                    $trafficSources['Other']++;
+                }
+            }
+
+            $trafficSourceFormatted = [];
+            foreach ($trafficSources as $source => $count) {
+                if ($count > 0 || in_array($source, ['Facebook', 'Google', 'LinkedIn', 'Twitter', 'Robot'])) {
+                    $trafficSourceFormatted[] = [
+                        'name' => $source,
+                        'value' => $count
+                    ];
+                }
+            }
+
+            // 3. Website Audience Metrics (Monthly for last 12 months)
+            $audienceMetrics = [];
+            for ($i = 11; $i >= 0; $i--) {
+                $date = Carbon::now()->subMonths($i);
+                $monthName = $date->format('M');
+                $start = $date->copy()->startOfMonth();
+                $end = $date->copy()->endOfMonth();
+
+                $sessionsCount = DB::table('page_views')
+                    ->whereBetween('created_at', [$start, $end])
+                    ->distinct('session_id')
+                    ->count('session_id');
+
+                $pageViewsCount = DB::table('page_views')
+                    ->whereBetween('created_at', [$start, $end])
+                    ->count();
+
+                $newUsersCount = User::whereBetween('created_at', [$start, $end])->count();
+
+                $audienceMetrics[] = [
+                    'month' => $monthName,
+                    'sessions' => $sessionsCount,
+                    'page_views' => $pageViewsCount,
+                    'new_users' => $newUsersCount,
+                ];
+            }
+
+            return response()->json([
+                'network_activities' => $networkActivities,
+                'traffic_sources' => $trafficSourceFormatted,
+                'audience_metrics' => $audienceMetrics,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Failed to fetch audience metrics',
+                'details' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     private function parseCountry(?string $location): string
     {
         if (empty($location)) {

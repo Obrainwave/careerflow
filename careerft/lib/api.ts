@@ -248,6 +248,7 @@ export const candidateApi = {
 export const adminApi = {
   // Analytics
   getAnalytics: () => apiRequest('/admin/analytics/overview'),
+  getAudienceMetrics: () => apiRequest('/admin/analytics/audience'),
   getRecruitmentAnalytics: () => apiRequest('/admin/analytics/recruitment'),
   getUserAnalytics: () => apiRequest('/admin/analytics/users'),
   getRevenueAnalytics: () => apiRequest('/admin/analytics/revenue'),

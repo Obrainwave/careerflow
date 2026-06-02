@@ -13,12 +13,15 @@ class AnalyticsController extends Controller
         $request->validate([
             'url' => 'required|string',
             'session_id' => 'required|string',
+            'referrer' => 'nullable|string',
         ]);
 
         $ua = $request->header('User-Agent', '');
         
         $deviceType = 'desktop';
-        if (preg_match('/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i', $ua)) {
+        if (preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram/i', $ua)) {
+            $deviceType = 'bot';
+        } elseif (preg_match('/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i', $ua)) {
             $deviceType = 'tablet';
         } elseif (preg_match('/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/', $ua)) {
             $deviceType = 'mobile';
@@ -26,6 +29,7 @@ class AnalyticsController extends Controller
 
         DB::table('page_views')->insert([
             'url'         => substr($request->input('url'), 0, 500),
+            'referrer'    => substr($request->input('referrer') ?? '', 0, 500),
             'session_id'  => $request->input('session_id'),
             'ip_address'  => $request->ip(),
             'user_agent'  => $ua,

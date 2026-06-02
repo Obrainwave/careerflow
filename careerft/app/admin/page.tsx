@@ -16,6 +16,7 @@ import {
 import { motion } from 'framer-motion';
 import { adminApi } from '@/lib/api';
 import { useRouter } from 'next/navigation';
+import DashboardCharts from './components/DashboardCharts';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -72,7 +73,7 @@ export default function AdminDashboard() {
     {
       title: 'Current Users Online',
       value: onlineUsers.toLocaleString(),
-      description: 'Active Users Online',
+      description: 'Online Users',
       icon: Users,
       color: '#10b981',
       bg: 'rgba(16, 185, 129, 0.08)',
@@ -88,7 +89,7 @@ export default function AdminDashboard() {
       color: '#f59e0b',
       bg: 'rgba(245, 158, 11, 0.08)',
       glow: 'rgba(245, 158, 11, 0.15)',
-      trend: 'Page Views Overtime',
+      trend: 'Page Views',
       trendColor: 'text-amber-600',
     },
     {
@@ -110,36 +111,14 @@ export default function AdminDashboard() {
       color: '#1a45d0',
       bg: 'rgba(26, 69, 208, 0.08)',
       glow: 'rgba(26, 69, 208, 0.15)',
-      trend: '+4.8% this week',
+      trend: '+4.8% this wk',
       trendColor: 'text-green-600',
-    },
-    {
-      title: 'Active Companies',
-      value: stats?.active_companies !== undefined ? Number(stats.active_companies).toLocaleString() : '0',
-      description: 'Hiring Corporates',
-      icon: Building2,
-      color: '#8b5cf6',
-      bg: 'rgba(139, 92, 246, 0.08)',
-      glow: 'rgba(139, 92, 246, 0.15)',
-      trend: stats?.registered_companies !== undefined ? `${Number(stats.registered_companies).toLocaleString()} signed up` : '0 signed up',
-      trendColor: 'text-indigo-700',
-    },
-    {
-      title: 'Active Jobs',
-      value: stats?.active_jobs !== undefined ? Number(stats.active_jobs).toLocaleString() : '0',
-      description: 'Approved Jobs',
-      icon: Briefcase,
-      color: '#3b82f6',
-      bg: 'rgba(59, 130, 246, 0.08)',
-      glow: 'rgba(59, 130, 246, 0.15)',
-      trend: 'Recruiting now',
-      trendColor: 'text-blue-600',
     },
 
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Dynamic Header */}
       <div>
         <h2 className="text-2xl md:text-3xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
@@ -151,14 +130,14 @@ export default function AdminDashboard() {
       </div>
 
       {/* Top Row: Stat Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1 md:gap-2.5">
         {statItems.map((item, idx) => (
           <motion.div
             key={item.title}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.08 }}
-            className="relative overflow-hidden rounded-[1rem] px-6 py-4 md:px-8 md:py-6 border transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/40 hover:-translate-y-1.5 group cursor-pointer"
+            className="relative overflow-hidden rounded-[1rem] px-4 py-4 md:pt-5 md:pb-3 border transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/40 hover:-translate-y-1.5 group cursor-pointer"
             style={{
               background: 'var(--admin-card-bg)',
               borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)',
@@ -173,22 +152,22 @@ export default function AdminDashboard() {
 
             <div className="flex justify-between items-start gap-3">
               <div className="space-y-2">
-                <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                   {item.title}
                 </p>
-                <h3 className="text-2xl md:text-3xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
+                <h3 className="text-xl md:text-2xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
                   {item.value}
                 </h3>
               </div>
               <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 shrink-0 border"
+                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 shrink-0 border"
                 style={{
                   backgroundColor: item.bg,
                   color: item.color,
                   borderColor: 'color-mix(in srgb, var(--primary) 4%, transparent)'
                 }}
               >
-                <item.icon size={22} />
+                <item.icon size={18} />
               </div>
             </div>
 
@@ -204,6 +183,9 @@ export default function AdminDashboard() {
           </motion.div>
         ))}
       </div>
+
+      {/* Dashboard Analytics Charts */}
+      <DashboardCharts />
 
       {/* Compose New and Action Area */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
