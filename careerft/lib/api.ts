@@ -221,6 +221,14 @@ export const jobBoardApi = {
   getUserAdvertBookings: () => apiRequest('/advert-bookings/my-bookings'),
 };
 
+// --- Analytics Tracking API ---
+export const analyticsApi = {
+  trackPageview: (data: any) => 
+    apiRequest('/analytics/pageview', { method: 'POST', body: JSON.stringify(data) }),
+  authBroadcasting: (data: any) => 
+    apiRequest('/analytics/broadcasting/auth', { method: 'POST', body: JSON.stringify(data) }),
+};
+
 // --- Candidate API (Phase 10) ---
 export const candidateApi = {
   getDashboardStats: () => apiRequest('/candidate/dashboard'),

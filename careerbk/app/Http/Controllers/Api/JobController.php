@@ -34,7 +34,15 @@ class JobController extends Controller
         try {
             $query = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
                 ->where('status', 'approved')
-                ->where('is_active', true);
+                ->where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('is_homepage_featured', false)
+                      ->orWhereNull('is_homepage_featured');
+                })
+                ->where(function ($q) {
+                    $q->where('is_pinned', false)
+                      ->orWhereNull('is_pinned');
+                });
 
             // --- Hybrid Search ---
             if ($q = $request->query('q')) {

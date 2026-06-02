@@ -586,7 +586,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   </div>
                 </div>
               )}
-
+              
+            </div>
+<div className="grid grid-cols-2 gap-4">
               {/* Salary Period */}
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Salary Period</label>
@@ -604,10 +606,22 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   </select>
                 </div>
               </div>
-            </div>
-
+               <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Currency</label>
+                <select 
+                  value={formData.currency}
+                  onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
+                  className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
+                >
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="NGN">NGN</option>
+                </select>
+              </div>
+              </div>
             {/* Salary Range */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Min Salary</label>
                 <input 
@@ -628,19 +642,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Currency</label>
-                <select 
-                  value={formData.currency}
-                  onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
-                  className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
-                >
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
-                  <option value="GBP">GBP</option>
-                  <option value="NGN">NGN</option>
-                </select>
-              </div>
+             
             </div>
 
             {/* Description */}

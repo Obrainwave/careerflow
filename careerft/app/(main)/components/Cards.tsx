@@ -126,7 +126,7 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
             </div>
           )}
           {/* Mobile-only Salary (Hidden on desktop as it's on the right) */}
-          <div className="flex md:hidden items-center gap-1.5 bg-emerald-50 text-emerald-600 px-2 py-1 rounded-lg ml-auto">
+          <div className={`flex md:hidden items-center gap-1.5 ${salary === 'Salary not listed' ? 'bg-yellow-50 text-yellow-600' : 'bg-emerald-50 text-emerald-500'} px-2 py-1 rounded-lg ml-auto`}>
              <DollarSign size={12} />
              <span>{salary}</span>
           </div>

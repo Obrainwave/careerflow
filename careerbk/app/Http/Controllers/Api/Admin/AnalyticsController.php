@@ -882,7 +882,7 @@ class AnalyticsController extends Controller
             }
 
             // 2. Traffic Source
-            $pageViews = DB::table('page_views')->select('referrer', 'device_type')->get();
+            $pageViews = DB::table('page_views')->select('source', 'referrer', 'device_type')->get();
             
             $trafficSources = [
                 'Facebook' => 0,
@@ -890,7 +890,7 @@ class AnalyticsController extends Controller
                 'LinkedIn' => 0,
                 'Twitter' => 0,
                 'Robot' => 0,
-                'Other' => 0,
+                'Direct / Other' => 0,
             ];
 
             foreach ($pageViews as $pv) {
@@ -899,18 +899,19 @@ class AnalyticsController extends Controller
                     continue;
                 }
 
+                $src = strtolower($pv->source ?? '');
                 $ref = strtolower($pv->referrer ?? '');
                 
-                if (str_contains($ref, 'google.')) {
+                if (str_contains($src, 'google') || str_contains($ref, 'google.')) {
                     $trafficSources['Google']++;
-                } elseif (str_contains($ref, 'facebook.com') || str_contains($ref, 'fb.com') || str_contains($ref, 'instagram.com')) {
+                } elseif (str_contains($src, 'facebook') || str_contains($ref, 'facebook.com') || str_contains($ref, 'fb.com') || str_contains($ref, 'instagram.com')) {
                     $trafficSources['Facebook']++;
-                } elseif (str_contains($ref, 'linkedin.com')) {
+                } elseif (str_contains($src, 'linkedin') || str_contains($ref, 'linkedin.com')) {
                     $trafficSources['LinkedIn']++;
-                } elseif (str_contains($ref, 't.co') || str_contains($ref, 'twitter.com') || str_contains($ref, 'x.com')) {
+                } elseif (str_contains($src, 'twitter') || str_contains($ref, 't.co') || str_contains($ref, 'twitter.com') || str_contains($ref, 'x.com')) {
                     $trafficSources['Twitter']++;
                 } else {
-                    $trafficSources['Other']++;
+                    $trafficSources['Direct / Other']++;
                 }
             }
 

@@ -3,6 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { getEchoInstance } from '@/lib/echo';
+import { getTrafficSource } from '@/utils/analytics';
+import { analyticsApi } from '@/lib/api';
 
 export default function AnalyticsTracker() {
   const pathname = usePathname();
@@ -18,25 +20,22 @@ export default function AnalyticsTracker() {
     }
 
     // Ping pageview API
-        const currentUrl = window.location.pathname + window.location.search;
+    const currentUrl = window.location.pathname + window.location.search;
     if (trackedUrlRef.current !== currentUrl) {
       trackedUrlRef.current = currentUrl;
       
       // Do not track admin pages
       if (!currentUrl.startsWith('/admin')) {
-        fetch('/api/backend/analytics/pageview', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            url: currentUrl,
-            session_id: sessionId,
-            referrer: document.referrer
-          }),
-          mode: 'cors'
-        }).catch(err => console.error('Failed to track page view', err));
+        const trafficData = getTrafficSource() || { source: 'direct', medium: 'none', campaign: 'none' };
+        
+        analyticsApi.trackPageview({
+          url: currentUrl,
+          session_id: sessionId,
+          referrer: document.referrer,
+          source: trafficData.source,
+          medium: trafficData.medium,
+          campaign: trafficData.campaign
+        }).catch((err: any) => console.error('Failed to track page view', err));
       }
     }
 
@@ -58,18 +57,13 @@ export default function AnalyticsTracker() {
             authorizer: (channel: any, options: any) => {
               return {
                 authorize: (socketId: string, callback: Function) => {
-                  fetch('/api/backend/analytics/broadcasting/auth', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                      socket_id: socketId,
-                      channel_name: channel.name,
-                      session_id: sessionId
-                    })
+                  analyticsApi.authBroadcasting({
+                    socket_id: socketId,
+                    channel_name: channel.name,
+                    session_id: sessionId
                   })
-                  .then(response => response.json())
-                  .then(data => callback(false, data))
-                  .catch(error => callback(true, error));
+                  .then((data: any) => callback(false, data))
+                  .catch((error: any) => callback(true, error));
                 }
               };
             }

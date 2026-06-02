@@ -14,6 +14,9 @@ class AnalyticsController extends Controller
             'url' => 'required|string',
             'session_id' => 'required|string',
             'referrer' => 'nullable|string',
+            'source' => 'nullable|string',
+            'medium' => 'nullable|string',
+            'campaign' => 'nullable|string',
         ]);
 
         $ua = $request->header('User-Agent', '');
@@ -30,6 +33,9 @@ class AnalyticsController extends Controller
         DB::table('page_views')->insert([
             'url'         => substr($request->input('url'), 0, 500),
             'referrer'    => substr($request->input('referrer') ?? '', 0, 500),
+            'source'      => substr($request->input('source') ?? '', 0, 100),
+            'medium'      => substr($request->input('medium') ?? '', 0, 100),
+            'campaign'    => substr($request->input('campaign') ?? '', 0, 100),
             'session_id'  => $request->input('session_id'),
             'ip_address'  => $request->ip(),
             'user_agent'  => $ua,
