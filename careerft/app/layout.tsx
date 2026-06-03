@@ -17,13 +17,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zuqolab.com"),
-  title: "CareerFlow — Trending Jobs & Remote Opportunities",
+  title: "CareerFlow — Jobs & Remote Opportunities, Resumes, Travel & Career Insights",
   description: "Discover high-paying remote jobs, resume tools, travel work opportunities, and expert career insights to help you get hired faster and grow globally.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "CareerFlow — Trending Jobs & Remote Opportunities",
+    title: "CareerFlow — Jobs & Remote Opportunities, Resumes, Travel & Career Insights",
     description: "Discover high-paying remote jobs, resume tools, travel work opportunities, and expert career insights to help you get hired faster and grow globally.",
     url: "https://zuqolab.com",
     siteName: "CareerFlow",
