@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\JobPosting;
+use App\Models\BlogPost;
+use App\Models\Destination;
+use App\Models\Company;
+
+class SitemapController extends Controller
+{
+    public function index()
+    {
+        try {
+            // Fetch jobs (only active ones)
+            $jobs = JobPosting::where('status', 'active')
+                ->select('slug', 'updated_at')
+                ->get();
+
+            // Fetch blogs (only published ones)
+            $blogs = BlogPost::where('status', 'published')
+                ->select('slug', 'updated_at')
+                ->get();
+
+            // Fetch destinations (only active ones)
+            $destinations = Destination::where('is_active', true)
+                ->select('slug', 'updated_at')
+                ->get();
+
+            // Fetch companies
+            $companies = Company::select('slug', 'updated_at')->get();
+
+            return response()->json([
+                'jobs' => $jobs,
+                'blogs' => $blogs,
+                'destinations' => $destinations,
+                'companies' => $companies,
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('SitemapController@index failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to generate sitemap URLs'], 500);
+        }
+    }
+}

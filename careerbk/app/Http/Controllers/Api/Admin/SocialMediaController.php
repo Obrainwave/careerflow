@@ -268,7 +268,7 @@ class SocialMediaController extends Controller {
 
         $platformsArray = json_decode($request->platforms, true);
 
-        $content = $request->content;
+        $content = $request->input('content');
         $includeUrl = filter_var($request->input('include_url', 'true'), FILTER_VALIDATE_BOOLEAN);
 
         if ($includeUrl) {
@@ -328,5 +328,39 @@ class SocialMediaController extends Controller {
         $post->delete();
 
         return response()->json(['message' => 'Scheduled post removed successfully']);
+    }
+
+    public function aiRewrite(Request $request, \App\Services\AiService $ai) {
+        try {
+            $request->validate([
+                'content' => 'required|string',
+                'prompt' => 'nullable|string',
+            ]);
+
+            $customPrompt = $request->input('prompt', '');
+            
+            // Build the strict prompt
+            $systemPrompt = "Rewrite the following content for a highly engaging social media post. ";
+            if ($customPrompt) {
+                $systemPrompt .= "Follow these specific instructions: {$customPrompt}. ";
+            } else {
+                $systemPrompt .= "Make it catchy, professional, and concise. ";
+            }
+            $systemPrompt .= "You MUST append relevant #hashtags at the end. You MUST also append the exact phrase 'Please follow us for more updates.' at the very end. Keep the entire response strictly under 3000 characters. DO NOT use markdown formatting (like ** or # headings), return plain text only suitable for a text area.";
+
+            $rewritten = $ai->rewriteContent($request->input('content'), $systemPrompt);
+
+            if (!$rewritten) {
+                return response()->json(['error' => 'AI rewriting failed'], 500);
+            }
+
+            // Clean any stray HTML just in case
+            $cleaned = strip_tags($rewritten);
+            
+            return response()->json(['content' => $cleaned]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Admin\SocialMediaController@aiRewrite failed: ' . $e->getMessage());
+            return response()->json(['error' => 'AI service unavailable'], 500);
+        }
     }
 }

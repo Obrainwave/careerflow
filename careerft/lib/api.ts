@@ -779,6 +779,7 @@ export const adminApi = {
   syncSocialAccounts: (platform: string) => apiRequest('/admin/social/sync', { method: 'POST', body: JSON.stringify({ platform }) }),
   saveSocialToken: (platform: string, token: string) => apiRequest('/admin/social/token', { method: 'POST', body: JSON.stringify({ platform, token }) }),
   shareToSocial: (body: FormData) => apiRequest('/admin/social/share', { method: 'POST', body }),
+  socialAiRewrite: (data: { content: string; prompt?: string }) => apiRequest('/admin/social/ai-rewrite', { method: 'POST', body: JSON.stringify(data) }),
   getLinkedinConfig: () => apiRequest('/admin/social/linkedin/config'),
   handleLinkedinCallback: (code: string, redirect_uri: string) => apiRequest('/admin/social/linkedin/callback', { method: 'POST', body: JSON.stringify({ code, redirect_uri }) }),
   deleteSocialSchedule: (id: number) => apiRequest(`/admin/social/schedule/${id}`, { method: 'DELETE' }),

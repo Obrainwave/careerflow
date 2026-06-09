@@ -7,7 +7,8 @@ import {
   Image as ImageIcon, 
   RefreshCw, 
   Loader2, 
-  Send
+  Send,
+  Sparkles
 } from 'lucide-react';
 import { FaFacebook, FaLinkedin, FaXTwitter, FaInstagram } from "react-icons/fa6";
 import toast from 'react-hot-toast';
@@ -113,6 +114,8 @@ export default function SocialShareModal({
   const [loading, setLoading] = useState(false);
   const [fetchingPages, setFetchingPages] = useState(false);
   const [syncing, setSyncing] = useState<string | null>(null);
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -125,6 +128,7 @@ export default function SocialShareModal({
       setIncludeUrl(true);
       setPlatforms({ facebook: false, instagram: false, twitter: false, linkedin: false });
       setSelectedPages({});
+      setAiPrompt('');
       fetchAccounts();
     }
   }, [isOpen, defaultText, defaultImage]);
@@ -174,6 +178,25 @@ export default function SocialShareModal({
         setImagePreview(reader.result as string);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAiRewrite = async () => {
+    if (!content.trim()) return toast.error('Add some content first before using AI.');
+    
+    setIsGeneratingAi(true);
+    
+    try {
+      const res = await adminApi.socialAiRewrite({ content, prompt: aiPrompt });
+      if (res && res.content) {
+        setContent(res.content);
+        setAiPrompt('');
+        toast.success('Content rewritten successfully!');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to rewrite content');
+    } finally {
+      setIsGeneratingAi(false);
     }
   };
 
@@ -386,6 +409,27 @@ export default function SocialShareModal({
                   }`}
                   placeholder="Write your post here..."
                 />
+
+                {/* AI Rewrite Feature */}
+                <div className="flex items-center gap-2 mt-2 bg-indigo-50/50 p-2 rounded-xl border border-indigo-100">
+                  <input
+                    type="text"
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="Custom instructions (e.g. keep it under 500 characters, professional tone...)"
+                    className="flex-1 text-xs px-3 py-2 rounded-lg border border-indigo-200 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+                    disabled={isGeneratingAi}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAiRewrite}
+                    disabled={isGeneratingAi || loading}
+                    className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-sm"
+                  >
+                    {isGeneratingAi ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                    Rewrite
+                  </button>
+                </div>
                 {content.length >= 3500 && (
                   <p className="text-xs font-bold text-red-500 mt-1.5">Maximum character limit reached (LinkedIn allows up to 4,000 characters, but we limit to 3,500 to leave room for the URL).</p>
                 )}

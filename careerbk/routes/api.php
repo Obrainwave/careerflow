@@ -88,6 +88,7 @@ Route::get('/companies/{slug}', [\App\Http\Controllers\Api\CompanyController::cl
 Route::post('/advert-requests', [\App\Http\Controllers\Api\AdvertRequestController::class, 'store']);
 Route::get('/advert-slots', [\App\Http\Controllers\Api\AdvertBookingController::class, 'slots']);
 Route::get('/adverts/active', [\App\Http\Controllers\Api\AdvertBookingController::class, 'serve']);
+Route::get('/sitemap-urls', [\App\Http\Controllers\Api\SitemapController::class, 'index']);
 
 // Booking requires auth so user_id is never null on the transaction
 Route::middleware(['auth:sanctum'])->group(function () {
@@ -377,6 +378,7 @@ Route::prefix('admin')
         Route::post('/social/token', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'saveToken']);
         Route::post('/social/sync', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'syncAccounts']);
         Route::post('/social/share', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'share']);
+        Route::post('/social/ai-rewrite', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'aiRewrite']);
         Route::delete('/social/schedule/{id}', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'deleteSchedule']);
     });
 
