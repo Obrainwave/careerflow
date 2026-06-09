@@ -88,6 +88,7 @@ export default function ResumeBuilderPage() {
   const [activeSection, setActiveSection] = useState<Section>('Template');
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   
   // Map sections to steps
   const sectionToStep: Record<Section, number> = {
@@ -282,15 +283,27 @@ export default function ResumeBuilderPage() {
   const [resumeId, setResumeId] = useState<number | null>(null);
   const [validationErrors, setValidationErrors] = useState<Record<string, string[]>>({});
 
-
+  const isInitialMount = React.useRef(true);
+  const autoSaveModalShown = React.useRef(false);
 
   // --- Auto-Save Logic ---
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
     // Only auto-save if user is logged in
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
     
-    if (!user || user === 'null' || !token) return;
+    if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
+      if (!autoSaveModalShown.current) {
+        setShowAuthModal(true);
+        autoSaveModalShown.current = true;
+      }
+      return;
+    }
 
     const timer = setTimeout(async () => {
       setSavingStatus('saving');
@@ -346,8 +359,8 @@ export default function ResumeBuilderPage() {
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
     
-    if (!user || user === 'null' || !token) {
-      router.push('/login?redirect=/resume-builder');
+    if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
+      setShowAuthModal(true);
       return;
     }
 
@@ -392,11 +405,11 @@ export default function ResumeBuilderPage() {
   };
 
   const handleDownload = async () => {
-    const user = localStorage.getItem('user');
-    const token = localStorage.getItem('auth_token');
+    const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
 
-    if (!user || user === 'null' || !token || token === 'null') {
-      router.push('/login?redirect=/resume-builder');
+    if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
+      setShowAuthModal(true);
       return;
     }
 
@@ -428,7 +441,7 @@ export default function ResumeBuilderPage() {
       setValidationErrors({});
       
       // Start polling
-      startPolling(data.resume_id);
+      startPolling(data.id);
     } catch (error: any) {
       console.error('Download error:', error);
       setIsGenerating(false);
@@ -638,6 +651,48 @@ export default function ResumeBuilderPage() {
         resumeId={resumeId}
         onDownload={handleFinalDownload}
       />
+
+      {/* Auth Modal */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-premium relative animate-in fade-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => setShowAuthModal(false)}
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors"
+            >
+              <X size={20} />
+            </button>
+            
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Authentication Required</h3>
+              <p className="text-sm text-slate-500">
+                You need to log in to save and download your professional resume.
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              <button 
+                onClick={() => router.push('/login?redirect=/resume-builder')}
+                className="w-full py-3.5 bg-[var(--primary)] text-white rounded-xl font-bold hover:shadow-lg hover:-translate-y-0.5 transition-all"
+              >
+                Log In
+              </button>
+              <button 
+                onClick={() => router.push('/register?redirect=/resume-builder')}
+                className="w-full py-3.5 bg-slate-50 text-slate-700 rounded-xl font-bold hover:bg-slate-100 transition-colors"
+              >
+                Create Account
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

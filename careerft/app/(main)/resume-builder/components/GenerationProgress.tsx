@@ -90,7 +90,7 @@ export default function GenerationProgress({
 
           <div className="px-8 pt-4 space-y-4 pb-4">
             <div>
-              <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-2xl font-black text-primary tracking-tight">
                 {isReady ? 'Your Resume is Ready!' : isFailed ? 'Generation Failed' : 'Crafting Your Resume'}
               </h3>
               <p className="text-sm text-slate-500 mt-2 leading-relaxed">

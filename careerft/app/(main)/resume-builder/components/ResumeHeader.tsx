@@ -15,12 +15,6 @@ export default function ResumeHeader({ onDownload, onSave, savingStatus }: Resum
   const router = useRouter();
 
   const handleDownloadClick = () => {
-    const user = localStorage.getItem('user');
-    console.log('user', user);
-    if (!user || user === 'null') {
-      router.push('/login?redirect=/resume-builder');
-      return;
-    }
     if (onDownload) onDownload();
   };
   return (

@@ -41,6 +41,7 @@ export const metadata: Metadata = {
 import { WebVitalsReporter } from "./components/WebVitalsReporter";
 import { ExitIntentModal } from "./components/ExitIntentModal";
 import { ToastProvider } from "./components/ToastProvider";
+import CookieConsent from "./components/CookieConsent";
 
 import Script from 'next/script';
 
@@ -71,6 +72,7 @@ export default function RootLayout({
         <WebVitalsReporter />
         {/* <ExitIntentModal /> */}
         {children}
+        <CookieConsent />
       </body>
     </html>
   );

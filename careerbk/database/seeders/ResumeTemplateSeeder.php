@@ -119,6 +119,28 @@ class ResumeTemplateSeeder extends Seeder
     {{/references}}
   </section>
   {{/has_references}}
+
+  {{#has_social_links}}
+  <section>
+    <h2>Social Links</h2>
+    <div class="skills-grid">
+      {{#social_links}}
+      <span class="skill-tag"><a href="{{ url }}" style="text-decoration:none; color:inherit;">{{ platform }}</a></span>
+      {{/social_links}}
+    </div>
+  </section>
+  {{/has_social_links}}
+
+  {{#has_hobbies}}
+  <section>
+    <h2>Hobbies</h2>
+    <div class="skills-grid">
+      {{#hobbies}}
+      <span class="skill-tag">{{ . }}</span>
+      {{/hobbies}}
+    </div>
+  </section>
+  {{/has_hobbies}}
 </div>
 HTML,
                 'css_content' => <<<'CSS'
@@ -203,6 +225,24 @@ CSS,
       {{/references}}
     </div>
     {{/has_references}}
+
+    {{#has_social_links}}
+    <div class="skills-block">
+      <h2>Social Links</h2>
+      <ul>
+        {{#social_links}}<li><a href="{{ url }}" style="text-decoration:none; color:inherit;">{{ platform }}</a></li>{{/social_links}}
+      </ul>
+    </div>
+    {{/has_social_links}}
+
+    {{#has_hobbies}}
+    <div class="skills-block">
+      <h2>Hobbies</h2>
+      <ul>
+        {{#hobbies}}<li>{{ . }}</li>{{/hobbies}}
+      </ul>
+    </div>
+    {{/has_hobbies}}
   </div>
 
   <div class="main">
@@ -418,6 +458,26 @@ CSS,
     </div>
   </section>
   {{/has_references}}
+
+  {{#has_social_links}}
+  <section class="section">
+    <h2 class="section-title">Social Links</h2>
+    <div class="tags">
+      {{#social_links}}
+        <span class="tag"><a href="{{ url }}" style="text-decoration:none; color:inherit;"><strong>{{ platform }}</strong></a></span>
+      {{/social_links}}
+    </div>
+  </section>
+  {{/has_social_links}}
+
+  {{#has_hobbies}}
+  <section class="section">
+    <h2 class="section-title">Hobbies</h2>
+    <div class="tags">
+      {{#hobbies}}<span class="tag">{{ . }}</span>{{/hobbies}}
+    </div>
+  </section>
+  {{/has_hobbies}}
 </div>
 HTML,
                 'css_content' => <<<'CSS'
@@ -575,6 +635,24 @@ CSS,
         {{/references}}
       </section>
       {{/has_references}}
+
+      {{#has_social_links}}
+      <section>
+        <h2>Social Links</h2>
+        <div class="tag-list">
+          {{#social_links}}<span class="tag"><a href="{{ url }}" style="text-decoration:none; color:inherit;">{{ platform }}</a></span>{{/social_links}}
+        </div>
+      </section>
+      {{/has_social_links}}
+
+      {{#has_hobbies}}
+      <section>
+        <h2>Hobbies</h2>
+        <div class="tag-list">
+          {{#hobbies}}<span class="tag">{{ . }}</span>{{/hobbies}}
+        </div>
+      </section>
+      {{/has_hobbies}}
     </div>
   </div>
 </div>
