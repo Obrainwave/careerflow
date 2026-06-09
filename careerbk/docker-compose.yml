@@ -209,7 +209,8 @@ services:
     image: ghcr.io/engineer-man/piston:latest
     container_name: careerflow_piston
     restart: unless-stopped
-    privileged: true
+    privileged: false
+    runtime: runsc
     tmpfs:
       - /piston/jobs
     deploy:
