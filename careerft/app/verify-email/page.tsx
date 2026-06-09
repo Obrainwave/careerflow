@@ -108,7 +108,7 @@ function VerifyEmailForm() {
           <h1 className="text-3xl font-black text-[#061276]">Verify your email</h1>
           <p className="text-slate-500 text-sm">
             We've sent a 6-digit verification code to <br />
-            <span className="font-bold text-slate-800">{email}</span>
+            <span className="font-bold text-secondary">{email}</span>
           </p>
         </div>
 

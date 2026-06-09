@@ -23,7 +23,7 @@ class JobController extends Controller
             $companyIds = Company::where('user_id', $request->user()->id)->pluck('id');
             
             $query = JobPosting::whereIn('company_id', $companyIds)
-                ->with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->with(['category', 'company', 'activePromotions.promotionPackage', 'pipeline.stages'])
                 ->withCount('applications');
 
             if ($request->has('q')) {
@@ -60,11 +60,19 @@ class JobController extends Controller
                 'category_id' => 'required|exists:categories,id',
                 'title' => 'required|string|max:255',
                 'description' => 'required|string',
-                'location' => 'nullable|string',
+                'location' => 'required|string|in:remote,on-site,hybrid',
                 'type' => 'nullable|string',
                 'application_type' => 'nullable|string|in:internal,external',
                 'external_url' => 'nullable|url',
                 'salary_metadata' => 'nullable|array',
+                'pipeline_id' => 'nullable|required_if:application_type,internal|exists:recruitment_pipelines,id',
+                'resume_required' => 'nullable|boolean',
+                'country_id' => 'nullable|exists:countries,id',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cities,id',
+                'is_active' => 'nullable|boolean',
+            ], [
+                'pipeline_id.required_if' => 'The pipeline is required.',
             ]);
 
             // Strictly pick the user's company from the backend
@@ -96,9 +104,22 @@ class JobController extends Controller
                 'application_type' => $request->application_type ?? 'internal',
                 'external_url' => $request->external_url,
                 'salary_metadata' => $request->salary_metadata,
-                'is_active' => $instantJobPosting, // Auto-approve if subscription plan has instant_job_posting
+                'resume_required' => $request->boolean('resume_required', true),
+                'country_id' => $request->country_id,
+                'state_id' => $request->state_id,
+                'city_id' => $request->city_id,
+                'pipeline_id' => $request->pipeline_id,
+                'is_active' => $request->boolean('is_active', true),
                 'status' => $instantJobPosting ? 'approved' : 'pending',
             ]);
+
+            // Increment the feature usage explicitly to permanently record consumption
+            $subscriptionService->incrementFeatureUsage($company, 'max_job_posts');
+
+            if ($request->application_type !== 'external' && $request->pipeline_id) {
+                $template = \App\Models\RecruitmentPipeline::findOrFail($request->pipeline_id);
+                app(\App\Services\PipelineService::class)->applyTemplate($job, $template);
+            }
 
             return response()->json($job, 201);
         } catch (ValidationException $e) {
@@ -120,7 +141,7 @@ class JobController extends Controller
             $companyIds = Company::where('user_id', $request->user()->id)->pluck('id');
             
             $job = JobPosting::whereIn('company_id', $companyIds)
-                ->with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->with(['category', 'company', 'activePromotions.promotionPackage', 'pipeline.stages'])
                 ->findOrFail($id);
 
             return response()->json($job);
@@ -143,13 +164,22 @@ class JobController extends Controller
                 'category_id' => 'sometimes|exists:categories,id',
                 'title' => 'sometimes|string|max:255',
                 'description' => 'sometimes|string',
-                'location' => 'nullable|string',
+                'location' => 'required|string|in:remote,on-site,hybrid',
                 'type' => 'nullable|string',
                 'application_type' => 'nullable|string|in:internal,external',
                 'external_url' => 'nullable|url',
                 'salary_metadata' => 'nullable|array',
                 'is_active' => 'sometimes|boolean',
+                'resume_required' => 'nullable|boolean',
+                'country_id' => 'nullable|exists:countries,id',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cities,id',
+                'pipeline_id' => 'nullable|required_if:application_type,internal|exists:recruitment_pipelines,id',
+            ], [
+                'pipeline_id.required_if' => 'The pipeline is required.',
             ]);
+
+            $oldPipelineId = $job->pipeline_id;
 
             // We explicitly EXCLUDE company_id from updates to prevent company-switching attacks
             $job->update($request->only([
@@ -161,8 +191,20 @@ class JobController extends Controller
                 'application_type', 
                 'external_url', 
                 'salary_metadata',
-                'is_active'
+                'is_active',
+                'resume_required',
+                'country_id',
+                'state_id',
+                'city_id',
+                'pipeline_id'
             ]));
+
+            if ($request->application_type !== 'external' && $request->has('pipeline_id') && $request->pipeline_id != $oldPipelineId) {
+                $template = \App\Models\RecruitmentPipeline::find($request->pipeline_id);
+                if ($template && $template->is_template) {
+                    app(\App\Services\PipelineService::class)->applyTemplate($job, $template);
+                }
+            }
 
             return response()->json($job);
         } catch (ValidationException $e) {
@@ -186,7 +228,7 @@ class JobController extends Controller
 
             $job->delete();
 
-            return response()->json(null, 24);
+            return response()->json(null, 204);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to delete job'], 500);
         }

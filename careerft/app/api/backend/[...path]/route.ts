@@ -31,12 +31,19 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ path: s
   headers.delete('trailer');
 
   try {
-    const res = await fetch(url, {
+    const fetchOptions: RequestInit = {
       method: req.method,
       headers: headers,
-      body: req.method !== 'GET' && req.method !== 'HEAD' ? await req.blob() : null,
       cache: 'no-store',
-    });
+    };
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      fetchOptions.body = req.body;
+      // @ts-ignore
+      fetchOptions.duplex = 'half';
+    }
+
+    const res = await fetch(url, fetchOptions);
 
     if (res.status === 204) {
       return new NextResponse(null, { status: 204 });

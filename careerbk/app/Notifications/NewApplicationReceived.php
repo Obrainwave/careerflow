@@ -8,7 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewApplicationReceived extends Notification implements ShouldQueue
+class NewApplicationReceived extends Notification
 {
     use Queueable;
 
@@ -29,24 +29,7 @@ class NewApplicationReceived extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
-    }
-
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
-    {
-        $jobTitle = $this->application->jobPosting->title;
-        $candidateName = $this->application->user->name;
-
-        return (new MailMessage)
-            ->subject("New Application Received: $jobTitle")
-            ->greeting("Hello,")
-            ->line("You have received a new application for the position of **$jobTitle**.")
-            ->line("Candidate: **$candidateName**")
-            ->action('Review Applicant', url(config('app.frontend_url') . "/company/jobs/{$this->application->job_posting_id}/applications"))
-            ->line('Manage your pipeline on the CareerFlow Employer Dashboard.');
+        return ['database'];
     }
 
     /**

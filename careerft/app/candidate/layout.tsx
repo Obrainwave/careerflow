@@ -50,8 +50,9 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC]">
         <Loader2 className="animate-spin text-blue-600" size={40} />
+         <p className="text-xs font-bold text-slate-500 uppercase tracking-widest animate-pulse">Fetching your details...</p>
       </div>
     );
   }
@@ -63,6 +64,16 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
     { name: 'Adverts', icon: Megaphone, href: '/candidate/adverts' },
     { name: 'Settings', icon: Settings, href: '/candidate/settings' },
   ];
+
+  const isAssessmentPage = pathname.includes('/assessment/');
+
+  if (isAssessmentPage) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC]">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">

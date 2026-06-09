@@ -60,24 +60,51 @@ class ResumeController extends Controller
             ]);
 
             $data['user_id'] = $request->user()->id;
-            
+
             // Calculate completion rate based on filled sections
             $completionRate = 20; // 20% baseline for name/title/email
-            if (!empty($data['phone'])) $completionRate += 10;
-            if (!empty($data['summary'])) $completionRate += 15;
-            if (!empty($data['skills'])) $completionRate += 15;
-            if (!empty($data['experience'])) $completionRate += 20;
-            if (!empty($data['education'])) $completionRate += 10;
-            if (!empty($data['projects']) || !empty($data['languages'])) $completionRate += 10;
+            if (!empty($data['phone']))
+                $completionRate += 10;
+            if (!empty($data['summary']))
+                $completionRate += 15;
+            if (!empty($data['skills']))
+                $completionRate += 15;
+            if (!empty($data['experience']))
+                $completionRate += 20;
+            if (!empty($data['education']))
+                $completionRate += 10;
+            if (!empty($data['projects']) || !empty($data['languages']))
+                $completionRate += 10;
             $data['completion_rate'] = min(100, $completionRate);
 
             // Handle Template assignment
             $templateId = $request->input('template_id');
 
-            // If auto_save is true, save/update model but skip dispatching Horizon job
-            if ($request->input('id')) {
+            $resume = Resume::where('user_id', $request->user()->id)->where('template_id', $templateId)->first();
+
+            if ($resume) {
+
+                // If it's a manual save (not auto-save) or template changed, verify template is active
+                $template = ResumeTemplate::find($resume->template_id);
+                if ($template && !$template->is_active) {
+                    return response()->json([
+                        'error' => 'Cannot assign an inactive template to this resume.'
+                    ], 403);
+                }
+
+                $updateData = array_merge($data, [
+                    'status' => $request->input('auto_save') ? $resume->status : 'pending',
+                ]);
+
+                // Ensure PDF path remains untouched
+                if ($request->input('auto_save')) {
+                    unset($updateData['pdf_path']);
+                }
+
+                $resume->update($updateData);
+            } elseif ($request->input('id')) {
                 $resume = Resume::where('user_id', $request->user()->id)->findOrFail($request->input('id'));
-                
+
                 // If it's a manual save (not auto-save) or template changed, verify template is active
                 $templateChanged = $resume->template_id != $templateId;
                 if (!$request->input('auto_save') || $templateChanged) {
@@ -94,12 +121,12 @@ class ResumeController extends Controller
                 $updateData = array_merge($data, [
                     'status' => $request->input('auto_save') ? $resume->status : 'pending',
                 ]);
-                
+
                 // Ensure PDF path remains untouched
                 if ($request->input('auto_save')) {
                     unset($updateData['pdf_path']);
                 }
-                
+
                 $resume->update($updateData);
             } else {
                 // If template is set, check if active
@@ -136,7 +163,7 @@ class ResumeController extends Controller
                     'FIRSTNAME' => explode(' ', $resume->full_name)[0],
                     'LASTNAME' => explode(' ', $resume->full_name)[1] ?? '',
                     'JOB_TITLE' => $resume->job_title,
-                ], [2]); 
+                ], [2]);
             }
 
             return response()->json([
@@ -152,7 +179,7 @@ class ResumeController extends Controller
                 'auto_save' => $request->input('auto_save'),
             ]);
             return response()->json([
-                'error'  => 'Validation failed',
+                'error' => 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
@@ -222,7 +249,7 @@ class ResumeController extends Controller
                 'path' => isset($resume) ? $resume->pdf_path : 'N/A',
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             // Try fallback download method if it's a file exists issue
             try {
                 $path = Storage::disk('local')->path($resume->pdf_path);
@@ -244,12 +271,12 @@ class ResumeController extends Controller
     {
         try {
             $resume = Resume::where('user_id', auth()->id())->findOrFail($id);
-            
+
             // Delete associated PDF if it exists
             if ($resume->pdf_path) {
                 Storage::delete($resume->pdf_path);
             }
-            
+
             $resume->delete();
             return response()->json(['message' => 'Resume deleted successfully.']);
         } catch (\Exception $e) {

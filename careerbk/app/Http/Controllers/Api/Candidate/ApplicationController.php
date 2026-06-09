@@ -21,7 +21,7 @@ class ApplicationController extends Controller
     {
         try {
             $applications = JobApplication::where('user_id', $request->user()->id)
-                ->with(['jobPosting.company', 'jobPosting.category'])
+                ->with(['jobPosting.company', 'jobPosting.category', 'stage.assessment'])
                 ->latest()
                 ->paginate(15);
 
@@ -64,16 +64,7 @@ class ApplicationController extends Controller
                 return response()->json(['error' => 'You have already applied for this position.'], 422);
             }
 
-            // 4. Enforce Employer Subscription Applicant Limit
-            $company = $job->company;
-            if ($company) {
-                $subscriptionService = app(SubscriptionService::class);
-                if (!$subscriptionService->checkApplicantLimit($company, $job)) {
-                    return response()->json([
-                        'error' => 'This job listing is no longer accepting new applicants due to subscription limits.'
-                    ], 422);
-                }
-            }
+            // The limit logic is now handled by the `CheckPlanFeature` middleware on the route.
 
             $geoService = app(GeoLocationService::class);
             $ip = $geoService->getClientIp($request);
@@ -98,21 +89,58 @@ class ApplicationController extends Controller
                 }
             }
 
+            $firstStage = \App\Models\PipelineStage::where('pipeline_id', $job->pipeline_id)->orderBy('order')->first();
+          
             $application = JobApplication::create([
                 'job_posting_id' => $job->id,
                 'user_id'        => $request->user()->id,
                 'resume_id'      => $request->resume_id,
                 'cover_letter'   => $request->cover_letter,
-                'stage'          => JobApplication::STAGE_APPLIED,
+                'pipeline_stage_id' => $firstStage ? $firstStage->id : null,
                 'ip_address'     => $ip,
                 'country'        => $country,
                 'state'          => $state,
             ]);
+           
+            // Handle candidate progression and notification properly
+            if ($firstStage) {
+                if ($firstStage->progression_mode === 'automatic') {
+                    // Trigger auto-progression directly; this will evaluate the stage and notify if it lands somewhere new
+                    app(\App\Services\PipelineService::class)->autoProgressApplication($application);
+                } else {
+                    // It's manual. Just notify them that their application was received for this stage.
+                    app(\App\Services\NotificationService::class)->notifyCandidateOfStageUpdate($application);
+                }
+            }
 
             // Notify Employer
             $employer = $job->company->user;
             if ($employer) {
+                // In-App Database Notification
                 $employer->notify(new NewApplicationReceived($application));
+
+                // Explicit Brevo Email
+                try {
+                    $jobTitle = $job->title;
+                    $candidateName = $request->user()->name;
+                    $url = config('app.frontend_url') . "/company/jobs/{$job->id}/applications";
+                    
+                    $htmlContent = view('emails.new-application', [
+                        'employer_name' => $employer->name,
+                        'job_title' => $jobTitle,
+                        'candidate_name' => $candidateName,
+                        'url' => $url,
+                    ])->render();
+                    
+                    app(\App\Services\BrevoService::class)->sendEmail(
+                        $employer->email,
+                        $employer->name,
+                        "New Application Received: {$jobTitle}",
+                        $htmlContent
+                    );
+                } catch (\Exception $e) {
+                    Log::error("Failed to send Brevo email to employer for new application: " . $e->getMessage());
+                }
             }
 
             return response()->json($application, 201);
@@ -130,9 +158,8 @@ class ApplicationController extends Controller
     {
         try {
             $application = JobApplication::where('user_id', $request->user()->id)
-                ->with(['jobPosting.company', 'jobPosting.category', 'resume'])
+                ->with(['jobPosting.company', 'jobPosting.category', 'resume', 'stage.assessment', 'attempts'])
                 ->findOrFail($id);
-
             return response()->json($application);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Application not found'], 404);

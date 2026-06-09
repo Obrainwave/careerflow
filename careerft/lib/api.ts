@@ -144,6 +144,7 @@ export const jobBoardApi = {
   },
 
   getBlogPost: (slug: string) => apiRequest(`/blog/${slug}`),
+  getRelatedBlogPosts: (slug: string) => apiRequest(`/blog/${slug}/related`),
   trackBlogEngagement: (slug: string, payload: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
   getBlogComments: (slug: string) => apiRequest(`/blog/${slug}/comments`),
   submitBlogComment: (slug: string, payload: any) => apiRequest(`/blog/${slug}/comments`, { method: 'POST', body: JSON.stringify(payload) }),
@@ -240,6 +241,7 @@ export const candidateApi = {
 
   // Resumes for application picker
   getMyResumes: () => apiRequest(`/resume?t=${Date.now()}`),
+  saveResume: (data: object) => apiRequest(`/resume/save`, { method: 'POST', body: JSON.stringify(data) }),
   deleteResume: (id: number) => apiRequest(`/resume/${id}`, { method: 'DELETE' }),
   getResumeStatus: (id: number) => apiRequest(`/resume/${id}/status`),
 
@@ -249,6 +251,26 @@ export const candidateApi = {
     apiRequest('/candidate/saved-jobs', { method: 'POST', body: JSON.stringify({ job_posting_id: jobPostingId }) }),
   checkJobSaved: (jobPostingId: number) => 
     apiRequest(`/candidate/saved-jobs/${jobPostingId}/check`),
+
+  // Attempts
+  startAttempt: (data: { application_id: number, assessment_id: number }) => apiRequest('/candidate/attempts', { method: 'POST', body: JSON.stringify(data) }),
+  getAttempt: (id: number) => apiRequest(`/candidate/attempts/${id}?t=${Date.now()}`),
+  submitAttempt: (id: number, answers: any) => apiRequest(`/candidate/attempts/${id}/submit`, { method: 'POST', body: JSON.stringify({ answers }) }),
+  saveAnswer: (attemptId: number, questionId: number, answer: any) => apiRequest(`/candidate/attempts/${attemptId}/answer`, { method: 'PATCH', body: JSON.stringify({ question_id: questionId, answer }) }),
+  runCode: (attemptId: number, data: { question_id: number; code: string; language: string; test_case_id?: number; custom_input?: string }) =>
+    apiRequest(`/candidate/attempts/${attemptId}/run-code`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Proctoring
+  uploadSnapshot: (applicationId: number, attemptId: number, data: FormData) => 
+    apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/snapshot`, { method: 'POST', body: data }),
+  uploadVideoChunk: (applicationId: number, attemptId: number, data: FormData) => 
+    apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/chunk`, { method: 'POST', body: data }),
+  logProctoringEvent: (applicationId: number, attemptId: number, data: { event_type: string, metadata?: any }) => 
+    apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/event`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Assessment Errors
+  submitAssessmentError: (data: { assessment_id: number; question_id?: number | null; message: string }) => 
+    apiRequest('/candidate/assessment-errors', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 
@@ -669,6 +691,22 @@ export const adminApi = {
   toggleCandidateVerification: (id: number) => apiRequest(`/admin/candidates/${id}/toggle-verification`, { method: 'POST' }),
   toggleCandidateSuspension: (id: number) => apiRequest(`/admin/candidates/${id}/toggle-suspension`, { method: 'POST' }),
 
+  // Interviewer Management
+  getInterviewers: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/interviewers${qs ? `?${qs}` : ''}`);
+  },
+  updateInterviewer: (id: number, data: any) => apiRequest(`/admin/interviewers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteInterviewer: (id: number) => apiRequest(`/admin/interviewers/${id}`, { method: 'DELETE' }),
+  toggleInterviewerVerification: (id: number) => apiRequest(`/admin/interviewers/${id}/toggle-verification`, { method: 'POST' }),
+  toggleInterviewerSuspension: (id: number) => apiRequest(`/admin/interviewers/${id}/toggle-suspension`, { method: 'POST' }),
+
   // Employer Management
   getEmployers: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
     const params = new URLSearchParams();
@@ -744,6 +782,47 @@ export const adminApi = {
   getLinkedinConfig: () => apiRequest('/admin/social/linkedin/config'),
   handleLinkedinCallback: (code: string, redirect_uri: string) => apiRequest('/admin/social/linkedin/callback', { method: 'POST', body: JSON.stringify({ code, redirect_uri }) }),
   deleteSocialSchedule: (id: number) => apiRequest(`/admin/social/schedule/${id}`, { method: 'DELETE' }),
+
+  // ATS Pipelines
+  getPipelines: () => apiRequest('/admin/pipelines'),
+  getPipeline: (id: number) => apiRequest(`/admin/pipelines/${id}`),
+  createPipeline: (data: any) => apiRequest('/admin/pipelines', { method: 'POST', body: JSON.stringify(data) }),
+  updatePipeline: (id: number, data: any) => apiRequest(`/admin/pipelines/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePipeline: (id: number) => apiRequest(`/admin/pipelines/${id}`, { method: 'DELETE' }),
+  addPipelineStage: (id: number, data: any) => apiRequest(`/admin/pipelines/${id}/stages`, { method: 'POST', body: JSON.stringify(data) }),
+  updatePipelineStage: (id: number, stageId: number, data: any) => apiRequest(`/admin/pipelines/${id}/stages/${stageId}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePipelineStage: (id: number, stageId: number) => apiRequest(`/admin/pipelines/${id}/stages/${stageId}`, { method: 'DELETE' }),
+  reorderPipelineStages: (id: number, stages: any[]) => apiRequest(`/admin/pipelines/${id}/stages-reorder`, { method: 'POST', body: JSON.stringify({ stages }) }),
+
+  // Question Bank
+  getQuestionGroups: () => apiRequest('/admin/question-groups'),
+  getQuestionGroup: (id: number) => apiRequest(`/admin/question-groups/${id}`),
+  createQuestionGroup: (data: any) => apiRequest('/admin/question-groups', { method: 'POST', body: JSON.stringify(data) }),
+  updateQuestionGroup: (id: number, data: any) => apiRequest(`/admin/question-groups/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteQuestionGroup: (id: number) => apiRequest(`/admin/question-groups/${id}`, { method: 'DELETE' }),
+  getAssessmentQuestions: (groupId: number, filters: { page?: number, per_page?: number, search?: string, type?: string, difficulty?: string } = {}) => {
+    const params = new URLSearchParams({ group_id: String(groupId) });
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.append(key, String(val));
+      }
+    });
+    return apiRequest(`/admin/assessment-questions?${params.toString()}`);
+  },
+  getAssessmentQuestionStats: (groupId: number) => apiRequest(`/admin/assessment-questions/stats?group_id=${groupId}`),
+  createAssessmentQuestion: (data: any) => apiRequest('/admin/assessment-questions', { method: 'POST', body: JSON.stringify(data) }),
+  updateAssessmentQuestion: (id: number, data: any) => apiRequest(`/admin/assessment-questions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAssessmentQuestion: (id: number) => apiRequest(`/admin/assessment-questions/${id}`, { method: 'DELETE' }),
+
+  // Assessment Errors
+  getAssessmentErrors: (page: number = 1, status?: string) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    if (status) params.set('status', status);
+    return apiRequest(`/admin/assessment-errors?${params.toString()}`);
+  },
+  updateAssessmentErrorStatus: (id: number, status: string) => 
+    apiRequest(`/admin/assessment-errors/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
 };
 
 // --- Employer API ---
@@ -787,23 +866,134 @@ export const employerApi = {
   // Subscription info for the billing page
   getSubscription: () => apiRequest('/employer/subscription'),
 
+  // Pipelines
+  getPipelines: () => apiRequest('/employer/pipelines'),
+  getPipeline: (id: number) => apiRequest(`/employer/pipelines/${id}`),
+  createPipeline: (data: any) => apiRequest('/employer/pipelines', { method: 'POST', body: JSON.stringify(data) }),
+  updatePipeline: (id: number, data: any) => apiRequest(`/employer/pipelines/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePipeline: (id: number) => apiRequest(`/employer/pipelines/${id}`, { method: 'DELETE' }),
+  duplicatePipeline: (id: number) => apiRequest(`/employer/pipelines/${id}/duplicate`, { method: 'POST' }),
+  addPipelineStage: (id: number, data: any) => apiRequest(`/employer/pipelines/${id}/stages`, { method: 'POST', body: JSON.stringify(data) }),
+  updatePipelineStage: (id: number, stageId: number, data: any) => apiRequest(`/employer/pipelines/${id}/stages/${stageId}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePipelineStage: (id: number, stageId: number) => apiRequest(`/employer/pipelines/${id}/stages/${stageId}`, { method: 'DELETE' }),
+  reorderPipelineStages: (id: number, stages: any[]) => apiRequest(`/employer/pipelines/${id}/stages-reorder`, { method: 'POST', body: JSON.stringify({ stages }) }),
+
+  // Question Bank
+  getQuestionGroups: () => apiRequest('/employer/question-groups'),
+  getQuestionGroup: (id: number) => apiRequest(`/employer/question-groups/${id}`),
+  createQuestionGroup: (data: any) => apiRequest('/employer/question-groups', { method: 'POST', body: JSON.stringify(data) }),
+  updateQuestionGroup: (id: number, data: any) => apiRequest(`/employer/question-groups/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteQuestionGroup: (id: number) => apiRequest(`/employer/question-groups/${id}`, { method: 'DELETE' }),
+  getAssessmentQuestions: (groupId: number, filters: { page?: number, per_page?: number, search?: string, type?: string, difficulty?: string, status?: string } = {}) => {
+    const params = new URLSearchParams({ group_id: String(groupId) });
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.append(key, String(val));
+      }
+    });
+    return apiRequest(`/employer/assessment-questions?${params.toString()}`);
+  },
+  getAssessmentQuestionStats: (groupId: number) => apiRequest(`/employer/assessment-questions/stats?group_id=${groupId}`),
+  createAssessmentQuestion: (data: any) => apiRequest('/employer/assessment-questions', { method: 'POST', body: JSON.stringify(data) }),
+  updateAssessmentQuestion: (id: number, data: any) => apiRequest(`/employer/assessment-questions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAssessmentQuestion: (id: number) => apiRequest(`/employer/assessment-questions/${id}`, { method: 'DELETE' }),
+
+  // Assessments
+  getAssessments: (stageId?: number) => apiRequest(`/employer/assessments${stageId ? `?pipeline_stage_id=${stageId}` : ''}`),
+  getAssessment: (id: number) => apiRequest(`/employer/assessments/${id}`),
+  createAssessment: (data: any) => apiRequest('/employer/assessments', { method: 'POST', body: JSON.stringify(data) }),
+  updateAssessment: (id: number, data: any) => apiRequest(`/employer/assessments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAssessment: (id: number) => apiRequest(`/employer/assessments/${id}`, { method: 'DELETE' }),
+
   // ATS / Applications
   getJobApplications: (jobId: number) => apiRequest(`/employer/jobs/${jobId}/applications`),
   getApplication: (id: number) => apiRequest(`/employer/applications/${id}`),
-  updateApplication: (id: number, data: { stage?: string; employer_notes?: string }) => 
+  updateApplication: (id: number, data: { pipeline_stage_id?: number; employer_notes?: string }) => 
     apiRequest(`/employer/applications/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   deleteApplication: (id: number) => 
     apiRequest(`/employer/applications/${id}`, { method: 'DELETE' }),
+
+  // Candidates Management
+  getCandidates: (filters: { search?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.search) params.set('search', filters.search);
+    const qs = params.toString();
+    return apiRequest(`/employer/candidates${qs ? `?${qs}` : ''}`);
+  },
+  createCandidate: (data: any) => apiRequest('/employer/candidates', { method: 'POST', body: JSON.stringify(data) }),
+  importCandidates: (data: any) => apiRequest('/employer/candidates/import', { method: 'POST', body: JSON.stringify(data) }),
+  deleteCandidate: (id: number) => apiRequest(`/employer/candidates/${id}`, { method: 'DELETE' }),
+  // Template & Export are typically handled via direct window.open or fetch as blob, but we can define them if needed.
+
+  // Interviewers
+  getInterviewers: () => apiRequest('/employer/interviewers'),
+  createInterviewer: (data: any) => apiRequest('/employer/interviewers', { method: 'POST', body: JSON.stringify(data) }),
+  deleteInterviewer: (id: number) => apiRequest(`/employer/interviewers/${id}`, { method: 'DELETE' }),
+  resetInterviewerPassword: (id: number, data: any) => apiRequest(`/employer/interviewers/${id}/reset-password`, { method: 'PATCH', body: JSON.stringify(data) }),
+
+  // Interviews
+  getInterviews: () => apiRequest('/employer/interviews'),
+  getApplicationInterviews: (jobId: number, appId: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews`),
+  scheduleInterview: (jobId: number, appId: number, data: any) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews`, { method: 'POST', body: JSON.stringify(data) }),
+  updateInterview: (jobId: number, appId: number, id: number, data: any) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  cancelInterview: (jobId: number, appId: number, id: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}`, { method: 'DELETE' }),
+  completeInterview: (jobId: number, appId: number, id: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}/complete`, { method: 'POST' }),
+
+  // Attempts Review
+  getAttempts: (filters: { page?: number; search?: string; dateFilter?: string; jobId?: number | string; assessmentId?: number | string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.search) params.set('search', filters.search);
+    if (filters.dateFilter && filters.dateFilter !== 'all') params.set('date_filter', filters.dateFilter);
+    if (filters.jobId && filters.jobId !== 'all') params.set('job_id', String(filters.jobId));
+    if (filters.assessmentId) params.set('assessment_id', String(filters.assessmentId));
+    const qs = params.toString();
+    return apiRequest(`/employer/attempts${qs ? `?${qs}` : ''}`);
+  },
+  getAttemptReview: (id: number) => apiRequest(`/employer/attempts/${id}`),
+  gradeAttemptAnswer: (attemptId: number, answerId: number, data: { is_correct: boolean, score_awarded: number }) => 
+    apiRequest(`/employer/attempts/${attemptId}/answers/${answerId}/grade`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Proctoring (Phase 5)
+  getProctoringStats: (jobId: number) => apiRequest(`/employer/jobs/${jobId}/proctoring`),
+  getProctoringMonitor: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/monitor`),
+  forceSubmitAttempt: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/force-submit`, { method: 'POST' }),
+  flagAttempt: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/flag`, { method: 'POST' }),
 };
 
 // --- Realtime Chat API ---
 export const chatApi = {
-  getConversations: () => 
-    apiRequest('/conversations'),
+  getConversations: (options?: RequestInit) => 
+    apiRequest('/conversations', options),
   getMessages: (jobId: number, userId: number) => 
     apiRequest(`/messages/${jobId}/${userId}`),
   sendMessage: (data: { receiver_id: number; job_posting_id: number; message: string }) => 
     apiRequest('/messages', { method: 'POST', body: JSON.stringify(data) }),
   deleteMessage: (id: number) => 
     apiRequest(`/messages/${id}`, { method: 'DELETE' }),
+};
+
+// --- Interviewer API (Account = 3) ---
+export const portalInterviewerApi = {
+  getDashboard: () => apiRequest('/interviewer/dashboard'),
+  getInterview: (id: number) => apiRequest(`/interviewer/interviews/${id}`),
+  completeInterview: (id: number) => apiRequest(`/interviewer/interviews/${id}/complete`, { method: 'POST' }),
+};
+
+// --- Notifications API ---
+export const notificationsApi = {
+  getNotifications: (page: number = 1) => apiRequest(`/auth/notifications?page=${page}`),
+  getUnreadCount: () => apiRequest('/auth/notifications/unread-count'),
+  markAsRead: (id: string) => apiRequest(`/auth/notifications/${id}/read`, { method: 'POST' }),
+  markAllAsRead: () => apiRequest('/auth/notifications/mark-all-read', { method: 'POST' }),
+  clearNotification: (id: string) => apiRequest(`/auth/notifications/${id}`, { method: 'DELETE' }),
+  clearAllNotifications: () => apiRequest('/auth/notifications/clear-all', { method: 'DELETE' })
+};
+
+// --- Public Jobs API ---
+export const publicJobsApi = {
+  getJob: (companySlug: string, jobSlug: string) => 
+    apiRequest(`/public-jobs/${companySlug}/${jobSlug}`),
+  applyToJob: (companySlug: string, jobSlug: string, data: any) => 
+    apiRequest(`/public-jobs/${companySlug}/${jobSlug}/apply`, { method: 'POST', body: JSON.stringify(data) })
 };

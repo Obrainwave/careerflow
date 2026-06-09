@@ -1,45 +1,23 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Application Status Update</title>
-    <style>
-        body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #334155; }
-        .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-        .header { margin-bottom: 30px; }
-        .status-badge { display: inline-block; padding: 8px 16px; border-radius: 8px; font-weight: bold; text-transform: uppercase; font-size: 12px; }
-        .status-applied { background: #eff6ff; color: #2563eb; }
-        .status-shortlisted { background: #faf5ff; color: #9333ea; }
-        .status-interview { background: #fffbeb; color: #d97706; }
-        .status-offer { background: #ecfdf5; color: #059669; }
-        .status-hired { background: #059669; color: #ffffff; }
-        .status-rejected { background: #fef2f2; color: #dc2626; }
-        .footer { margin-top: 40px; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 20px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h2>Hello {{ $user_name }},</h2>
-            <p>Your application for <strong>{{ $job_title }}</strong> at <strong>{{ $company_name }}</strong> has an update.</p>
-        </div>
+@extends('layouts.email')
 
-        <div style="margin: 30px 0;">
-            <p>New Status:</p>
-            <div class="status-badge status-{{ $stage }}">
-                {{ ucfirst($stage) }}
-            </div>
-        </div>
+@section('title', 'Application Status Update')
 
-        <p>You can track your application progress in your dashboard.</p>
-
-        <a href="{{ $login_url }}" style="display: inline-block; background: #2563eb; color: white; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: bold; margin-top: 20px;">
-            Go to Dashboard
-        </a>
-
-        <div class="footer">
-            <p>Best regards,<br>The CareerFlow Team</p>
+@section('content')
+    <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 20px; color: #0f172a;">Hello {{ $user_name }},</h1>
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Your application for <strong>{{ $job_title }}</strong> at <strong>{{ $company_name }}</strong> has an update.</p>
+    
+    <div style="background-color: #f1f5f9; padding: 24px; border-radius: 12px; margin: 24px 0; border-left: 4px solid #1a45d0;">
+        <p style="font-size: 14px; color: #64748b; margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">New Status</p>
+        <div style="font-size: 18px; font-weight: 700; color: #0f172a;">
+            {{ ucfirst($stage) }}
         </div>
     </div>
-</body>
-</html>
+    
+    <p style="font-size: 16px; color: #475569; margin-bottom: 32px;">You can track your application progress in your dashboard.</p>
+
+    <div style="text-align: center; margin: 32px 0;">
+        <a href="{{ $login_url }}" style="display: inline-block; background-color: #1a45d0; color: #ffffff; text-decoration: none; font-weight: 600; padding: 14px 28px; border-radius: 8px; font-size: 16px;">
+            Go to Dashboard
+        </a>
+    </div>
+@endsection

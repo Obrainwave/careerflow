@@ -91,7 +91,7 @@ export default function ApplyButton({ job, user }: Props) {
             href={job.external_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 text-white py-3.5 rounded-xl font-bold text-sm md:text-base text-center transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center"
+            className="flex-1 text-white py-3 rounded-2xl font-bold text-sm md:text-base text-center transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center"
             style={{ 
               background: 'var(--secondary)', 
               boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' 
@@ -103,13 +103,13 @@ export default function ApplyButton({ job, user }: Props) {
           <button
             onClick={handleApply}
             disabled={hasApplied}
-            className={`flex-1 text-white py-3.5 rounded-xl font-bold text-sm md:text-base transition-all shadow-lg ${hasApplied ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:scale-[1.02] active:scale-[0.98]'}`}
+            className={`flex-1 text-white py-3 rounded-xl font-bold text-sm uppercase md:text-base transition-all shadow-lg ${hasApplied ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:scale-[1.02] active:scale-[0.98]'}`}
             style={{ 
               background: hasApplied ? '#64748b' : 'var(--secondary)', 
               boxShadow: hasApplied ? 'none' : '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' 
             }}
           >
-            {hasApplied ? '✓ Already Applied' : 'Apply for this Position'}
+            {hasApplied ? '✓ Already Applied' : 'Apply Now'}
           </button>
         )}
 

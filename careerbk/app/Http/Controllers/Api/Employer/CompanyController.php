@@ -121,6 +121,8 @@ class CompanyController extends Controller
                 $path = $file->storeAs('uploads/logos', $filename, 'public');
                 if ($path) {
                     $logoUrl = Storage::url($path);
+                } else {
+                    \Log::error("Failed to store file!");
                 }
             }
 

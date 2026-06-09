@@ -57,7 +57,6 @@ class LoginController extends Controller
             $abilities = ['read', 'write', $user->roleName()];
             if ($user->isAdmin()) {
                 $abilities[] = 'admin';
-                $abilities[] = 'company'; // Admins can do everything
             }
 
             $token = $user->createToken('auth-token', $abilities)->plainTextToken;

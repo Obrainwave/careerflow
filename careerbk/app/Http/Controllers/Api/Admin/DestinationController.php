@@ -13,7 +13,7 @@ class DestinationController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Destination::with(['category', 'socialPosts'])->orderBy('name');
+            $query = Destination::with(['category', 'socialPosts'])->orderBy('updated_at', 'desc');
 
             if ($request->has('search')) {
                 $query->where('name', 'ILIKE', '%' . $request->search . '%')
@@ -62,7 +62,7 @@ class DestinationController extends Controller
                 'external_link'   => 'nullable|string|max:255',
                 'metadata'        => 'nullable|array',
                 'is_active'       => 'boolean',
-                'category_id'     => 'nullable|exists:categories,id',
+                'category_id'     => 'required|exists:categories,id',
             ]);
 
             if ($request->hasFile('thumbnail')) {
@@ -108,7 +108,7 @@ class DestinationController extends Controller
                 'external_link'   => 'nullable|string|max:255',
                 'metadata'        => 'nullable|array',
                 'is_active'       => 'boolean',
-                'category_id'     => 'nullable|exists:categories,id',
+                'category_id'     => 'required|exists:categories,id',
             ]);
 
             if ($request->hasFile('thumbnail')) {

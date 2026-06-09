@@ -406,16 +406,19 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
           >
             <Bold size={18} />
           </MenuButton>
-          <MenuButton 
-            onClick={() => editor.commands.toggleItalic()} 
-            isActive={editor.isActive('italic')}
-            title="Italic"
-          >
-            <Italic size={18} />
-          </MenuButton>
+          {!simple && (
+            <MenuButton 
+              onClick={() => editor.commands.toggleItalic()} 
+              isActive={editor.isActive('italic')}
+              title="Italic"
+            >
+              <Italic size={18} />
+            </MenuButton>
+          )}
         </div>
 
         {/* Text Color */}
+        {!simple && (
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
           <div className="relative" ref={colorPickerRef}>
             <button
@@ -479,8 +482,10 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
             )}
           </div>
         </div>
+        )}
 
         {/* Inline Code & Code Block */}
+        {!simple && (
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
           <MenuButton 
             onClick={() => editor.commands.toggleCode()} 
@@ -497,6 +502,7 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
             <Code2 size={18} />
           </MenuButton>
         </div>
+        )}
 
         {/* Lists */}
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
@@ -517,6 +523,7 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
         </div>
 
         {/* Quotes */}
+        {!simple && (
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
           <MenuButton 
             onClick={() => editor.commands.toggleBlockquote()} 
@@ -533,8 +540,10 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
             <MessageSquareQuote size={18} />
           </MenuButton>
         </div>
+        )}
 
         {/* Table */}
+        {!simple && (
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">
           <MenuButton 
             onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} 
@@ -557,6 +566,7 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
             </>
           )}
         </div>
+        )}
 
         {/* Link & Media */}
         <div className="flex items-center gap-1.5 pr-3 mr-1.5 border-r border-slate-200">

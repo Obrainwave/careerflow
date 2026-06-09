@@ -16,7 +16,7 @@ class DestinationController extends Controller
         try {
             $query = Destination::with('category')
                 ->where('is_active', true)
-                ->orderBy('name');
+                ->orderBy('created_at', 'desc');
 
             if ($request->has('search')) {
                 $query->where(function($q) use ($request) {

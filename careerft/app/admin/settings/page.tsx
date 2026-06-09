@@ -87,6 +87,7 @@ export default function AdminSettingsPage() {
     { id: 'general', label: 'General', icon: Globe },
     { id: 'email', label: 'Email & Notifications', icon: Mail },
     { id: 'ai', label: 'AI & Search', icon: Cpu },
+    { id: 'ats', label: 'Proctoring & ATS', icon: ShieldCheck },
   ];
 
   if (loading) {
@@ -179,7 +180,7 @@ export default function AdminSettingsPage() {
                   <button 
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex items-center justify-center gap-2 px-10 py-5 bg-[#071275] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+                    className="flex items-center justify-center gap-2 px-10 py-4 bg-[#071275] text-white rounded-xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                     {saving ? 'Applying Changes...' : `Save ${tabs.find(t => t.id === activeTab)?.label} Settings`}

@@ -15,16 +15,19 @@ interface Job {
   application_type?: 'internal' | 'external';
   external_url?: string;
   has_applied?: boolean;
+  location: string;
   salary_metadata: {
     min?: number;
     max?: number;
     currency?: string;
-    location?: string;
     type?: string;
     period?: string;
   } | null;
   company: { name: string; logo?: string; website?: string; slug: string } | null;
   category: { name: string } | null;
+  country: { name: string } | null;
+  state: { name: string } | null;
+  city: { name: string } | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,7 +37,7 @@ async function getJob(slug: string): Promise<Job | null> {
   const token = cookieStore.get('cf_token')?.value;
 
   try {
-    const res = await fetch(`${API_BASE}/jobs/${slug}`, { 
+    const res = await fetch(`${API_BASE}/jobs/${slug}`, {
       cache: 'no-store',
       headers: token ? { 'Authorization': `Bearer ${token}` } : {}
     });
@@ -49,7 +52,7 @@ async function getPinnedJobs(excludeSlug?: string): Promise<Job[]> {
   try {
     const url = new URL(`${API_BASE}/jobs/pinned`);
     if (excludeSlug) url.searchParams.append('exclude_slug', excludeSlug);
-    
+
     const res = await fetch(url.toString(), { cache: 'no-store' });
     if (!res.ok) return [];
     return res.json();
@@ -76,7 +79,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: 'Job Not Found | CareerFlow' };
   }
 
-  const location = job.salary_metadata?.location ?? 'Remote';
+  const location = job?.location ?? 'Remote';
   const description = job.description.replace(/<[^>]*>/g, '').substring(0, 160);
 
   return {
@@ -94,15 +97,15 @@ function buildJsonLd(job: Job): string {
   const baseSalary =
     job.salary_metadata?.min || job.salary_metadata?.max
       ? {
-          '@type': 'MonetaryAmount',
-          currency: job.salary_metadata?.currency ?? 'USD',
-          value: {
-            '@type': 'QuantitativeValue',
-            minValue: job.salary_metadata?.min,
-            maxValue: job.salary_metadata?.max,
-            unitText: 'YEAR',
-          },
-        }
+        '@type': 'MonetaryAmount',
+        currency: job.salary_metadata?.currency ?? 'USD',
+        value: {
+          '@type': 'QuantitativeValue',
+          minValue: job.salary_metadata?.min,
+          maxValue: job.salary_metadata?.max,
+          unitText: 'YEAR',
+        },
+      }
       : undefined;
 
   const schema: Record<string, unknown> = {
@@ -115,7 +118,7 @@ function buildJsonLd(job: Job): string {
     employmentType: (job.salary_metadata?.type ?? 'FULL_TIME').toUpperCase().replace('-', '_'),
     jobLocation: {
       '@type': 'Place',
-      address: job.salary_metadata?.location ?? 'Remote',
+      address: job?.location ?? 'Remote',
     },
     hiringOrganization: {
       '@type': 'Organization',
@@ -128,7 +131,7 @@ function buildJsonLd(job: Job): string {
   return JSON.stringify(schema);
 }
 
-import { formatSalary } from '@/lib/util';
+import { formatSalary, getImageUrl } from '@/lib/util';
 
 import Link from 'next/link';
 import ShareButtons from '@/app/components/ShareButtons';
@@ -137,6 +140,7 @@ import MobileRelatedJobsDrawer from '@/app/(main)/jobs/components/MobileRelatedJ
 import JobAdPlaceholder from '@/app/(main)/jobs/components/JobAdPlaceholder';
 import PromoCard from '@/app/(main)/jobs/components/PromoCard';
 import { Briefcase, MapPin, DollarSign, Calendar, Star, Zap } from 'lucide-react';
+import { Children } from 'react';
 
 export default async function JobDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -164,26 +168,26 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         dangerouslySetInnerHTML={{ __html: buildJsonLd(job) }}
       />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 pb-20 lg:pb-8">
-        
+      <div className="max-w-[1440px] mx-auto px-0 lg:px-8 py-0 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 pb-20 lg:pb-8">
+
         {/* Mobile Discovery Bar (only visible on mobile) */}
-        <MobileRelatedJobsDrawer 
+        <MobileRelatedJobsDrawer
           pinnedJobs={displayPinned}
           relatedJobs={displayRelated}
         />
 
         {/* Left Sidebar: Pinned Jobs */}
         <aside className="hidden lg:block lg:col-span-3 space-y-3">
-          <div className="sticky top-24 space-y-6">
+          <div className="sticky top-24 space-y-2">
             <div className="flex items-center gap-2 mb-4">
               <Star className="text-yellow-500 fill-yellow-500" size={20} />
               <h3 className="font-black text-sm uppercase tracking-widest text-slate-800">Featured Jobs</h3>
             </div>
-            
+
             {pinnedJobs.length > 0 ? (
               pinnedJobs.map(pj => (
-                <Link 
-                  key={pj.id} 
+                <Link
+                  key={pj.id}
                   href={`/jobs/${pj.slug}`}
                   className="block p-4 rounded-2xl border border-secondary/40 bg-white hover:border-secondary hover:shadow-xl transition-all group"
                 >
@@ -201,7 +205,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     </div>
                   </div>
                   <div className="flex items-center justify-between text-[10px] font-bold">
-                    <span className="text-blue-600">{pj.salary_metadata?.location || 'Remote'}</span>
+                    <span className="text-blue-600">{pj?.location || 'Remote'}</span>
                     <span className="text-slate-400">{formatSalary(pj.salary_metadata)}</span>
                   </div>
                 </Link>
@@ -211,26 +215,26 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 <p className="text-xs text-slate-400 font-medium italic">No pinned jobs available</p>
               </div>
             )}
-            
+
             {/* Promo Card */}
             <PromoCard />
           </div>
         </aside>
 
         {/* Middle Column: Job Details */}
-        <main className="lg:col-span-6 space-y-8">
-          <article className="space-y-8">
+        <main className="lg:col-span-6 space-y-4">
+          <article className="space-y-4">
             {/* Header Card */}
             <div
               className="rounded-[1rem] p-5 md:p-8 border shadow-sm"
               style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
             >
               {/* Company + Category pill */}
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center flex-col md:flex-row md:justify-between mb-6">
                 {job.company ? (
                   <Link href={`/companies/${job.company.slug}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     {job.company.logo ? (
-                      <img src={job.company.logo} alt={job.company.name} className="w-14 h-14 rounded-xl object-cover border" />
+                      <img src={getImageUrl(job.company.logo)} alt={job.company.name} className="w-14 h-14 rounded-xl object-cover border" />
                     ) : (
                       <div
                         className="w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-2xl"
@@ -263,7 +267,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                   </div>
                 )}
                 <span
-                  className="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                  className="mt-3 md:mt-0 px-3 py-1.5 w-full md:w-auto text-center rounded-xl text-[10px] font-bold uppercase tracking-wider"
                   style={{ background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)' }}
                 >
                   Hiring
@@ -275,22 +279,33 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               </h1>
 
               {/* Meta chips */}
-              <div className="flex flex-wrap gap-3 mb-8">
+              <div className="flex flex-wrap gap-2 mb-8">
                 {[
-                  { label: job.salary_metadata?.location ?? 'Remote', icon: '📍' },
-                  { label: job.salary_metadata?.type ?? 'Full-time', icon: '🕒' },
-                  { label: formatSalary(job.salary_metadata), icon: '💰' },
-                  { label: `Posted ${postedDate}`, icon: '📅' },
-                ].map(({ label, icon }) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
-                    style={{ background: 'color-mix(in srgb, var(--primary) 4%, transparent)', color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}
-                  >
-                    <span>{icon}</span>
-                    {label}
-                  </div>
-                ))}
+                  { label: job?.location ?? 'Remote', icon: '📍', id: 'location' },
+                  { label: job.salary_metadata?.type ?? 'Full-time', icon: '🕒', id: 'type' },
+                  { label: job?.country ? `${job.country.name} ${job?.state?.name ? `, ${job.state.name}` : ''} ${job?.city?.name ? `, ${job.city.name}` : ''}` : '', icon: '🌍', id: 'country' },
+                  { label: formatSalary(job.salary_metadata), icon: '💰', id: 'salary' },
+                  { label: `Posted ${postedDate}`, icon: '📅', id: 'date' },
+                ].map(({ label, icon, id }) =>
+                  id === 'country' && label !== '' ? (
+                    <div
+                      key={label}
+                      className={`flex items-center gap-1 px-3 md:px-4 py-1 rounded-xl capitalize text-sm font-semibold bg-blue-50 text-blue-600`}
+                    >
+                      <span>{icon}</span>
+                      {label}
+                    </div>
+                  ) : (
+                    id !== 'country' && (
+                      <div
+                        key={label}
+                        className={`flex items-center gap-1 px-3 md:px-4 py-1 rounded-xl capitalize text-sm font-semibold ${id === 'salary' ? 'bg-green-50 text-green-600' : id === 'date' ? 'bg-slate-50 text-slate-400' : 'bg-blue-50 text-blue-600'}`}
+                      >
+                        <span>{icon}</span>
+                        {label}
+                      </div>
+                    )
+                  ))}
               </div>
 
               {/* Unified Apply & Bookmark Buttons */}
@@ -304,10 +319,12 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
             >
               <h2 className="text-lg font-bold mb-6" style={{ color: 'var(--primary)' }}>Job Description</h2>
               <div
-                className="prose prose-slate max-w-none text-sm leading-relaxed"
+                className="prose prose-slate max-w-none !text-sm md:!text-lg leading-relaxed"
                 style={{ color: 'color-mix(in srgb, var(--primary) 75%, transparent)' }}
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
+              {/* Unified Apply & Bookmark Buttons */}
+              <ApplyButton job={job} user={user} />
               <ShareButtons title={job.title} type="job" />
             </div>
 
@@ -322,8 +339,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               >
                 <h2 className="text-lg font-bold mb-4" style={{ color: 'var(--primary)' }}>
                   About{' '}
-                  <Link 
-                    href={`/companies/${job.company.slug}`} 
+                  <Link
+                    href={`/companies/${job.company.slug}`}
                     className="hover:underline"
                     style={{ color: 'var(--secondary)' }}
                   >
@@ -358,11 +375,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 <Briefcase className="text-blue-600" size={20} />
                 <h3 className="font-black text-xs md:text-sm uppercase tracking-widest text-slate-800">Related Jobs</h3>
               </div>
-              
+
               {displayRelated.length > 0 ? (
                 displayRelated.map(rj => (
-                  <Link 
-                    key={rj.id} 
+                  <Link
+                    key={rj.id}
                     href={`/jobs/${rj.slug}`}
                     className="flex items-start gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-500 hover:shadow-lg transition-all group"
                   >
@@ -377,7 +394,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                       <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">{rj.title}</h4>
                       <p className="text-xs text-slate-500 font-medium truncate">{rj.company?.name}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-black text-blue-600">{rj.salary_metadata?.location || 'Remote'}</span>
+                        <span className="text-[10px] font-black text-blue-600">{rj?.location || 'Remote'}</span>
                       </div>
                     </div>
                   </Link>

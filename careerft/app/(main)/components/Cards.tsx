@@ -38,16 +38,15 @@ const getImageUrl = (path: string | null) => {
 
 export function JobCard({ title, company, logo, location, type, salary, postedAt, tags, slug, isPromoted, isFeatured, promotionPackageName }: JobCardProps) {
   const inner = (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`rounded-2xl p-5 md:p-6 border shadow-sm group hover:shadow-xl transition-all cursor-pointer bg-white flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 relative overflow-hidden ${
-        isFeatured
+      className={`rounded-2xl p-5 md:p-6 border shadow-sm group hover:shadow-xl transition-all cursor-pointer bg-white flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 relative overflow-hidden ${isFeatured
           ? 'border-amber-300 hover:shadow-amber-100/60 ring-1 ring-amber-200'
           : isPromoted
             ? 'border-blue-200 hover:shadow-blue-100/60 ring-1 ring-blue-100'
             : 'hover:shadow-slate-200/50'
-      }`}
+        }`}
       style={isFeatured || isPromoted ? {} : { borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
       {/* Featured left-edge accent */}
@@ -74,16 +73,15 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
 
       {/* Logo & Basic Info Row (Mobile Optimization) */}
       <div className="flex items-start gap-4 w-full md:w-auto">
-        <div className={`w-12 h-12 md:w-16 md:h-16 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden shadow-sm ${
-          isFeatured ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-slate-100'
-        }`}>
+        <div className={`w-12 h-12 md:w-16 md:h-16 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden shadow-sm ${isFeatured ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-slate-100'
+          }`}>
           {logo ? (
             <img src={getImageUrl(logo)} alt={company} className="w-full h-full object-cover" />
           ) : (
             <Briefcase size={20} className={`md:w-6 md:h-6 ${isFeatured ? 'text-amber-300' : 'text-slate-300'}`} />
           )}
         </div>
-        
+
         {/* Mobile-only Title/Company (Hidden on desktop as it's in the main content area) */}
         <div className="flex-1 md:hidden">
           <h3 className="text-base font-black tracking-tight text-[#071275] line-clamp-1 mb-0.5 group-hover:text-secondary transition-colors">{title}</h3>
@@ -112,7 +110,7 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
           <h3 className="text-xl font-black tracking-tight text-[#071275] group-hover:text-secondary transition-colors mb-1">{title}</h3>
           <p className="text-sm font-bold text-slate-500 mb-4">{company}</p>
         </div>
-        
+
         {/* Metadata Grid */}
         <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-[11px] md:text-xs font-bold text-slate-400">
           <div className="flex items-center gap-1.5 bg-slate-50 md:bg-transparent px-2 py-1 md:p-0 rounded-lg">
@@ -127,17 +125,16 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
           )}
           {/* Mobile-only Salary (Hidden on desktop as it's on the right) */}
           <div className={`flex md:hidden items-center gap-1.5 ${salary === 'Salary not listed' ? 'bg-yellow-50 text-yellow-600' : 'bg-emerald-50 text-emerald-500'} px-2 py-1 rounded-lg ml-auto`}>
-             <DollarSign size={12} />
-             <span>{salary}</span>
+            <DollarSign size={12} />
+            <span>{salary}</span>
           </div>
         </div>
       </div>
 
       {/* Desktop-only Right Side: Salary & Time */}
       <div className="hidden md:flex flex-col items-end gap-2 shrink-0">
-        <span className={`text-lg font-black px-4 py-1 rounded-xl ${
-          isFeatured ? 'text-amber-700 bg-amber-50' : 'text-emerald-600 bg-emerald-50'
-        }`}>{salary}</span>
+        <span className={`text-lg font-black px-4 py-1 rounded-xl ${isFeatured ? 'text-amber-700 bg-amber-50' : 'text-emerald-600 bg-emerald-50'
+          }`}>{salary}</span>
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">{postedAt}</span>
       </div>
     </motion.div>
@@ -169,7 +166,7 @@ interface BlogCardProps {
 
 export function BlogCard({ title, category, readTime, date, excerpt, image, slug, tags, author, author_name }: BlogCardProps) {
   const inner = (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[200px]"
@@ -184,7 +181,7 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
           </span>
         </div>
       </div>
-      
+
       <div className="p-6 md:p-8 flex-1 flex flex-col justify-center">
         <div className="hidden md:flex flex-wrap items-center gap-2 mb-3">
           <span className="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-600">
@@ -196,9 +193,9 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
             </span>
           ))}
         </div>
-        
+
         <h3 className="text-base md:text-xl font-black tracking-tight leading-tight mb-2 md:mb-3 group-hover:text-secondary transition-colors text-primary">{title}</h3>
-        
+
         <p className="text-xs md:text-sm line-clamp-2 leading-relaxed text-slate-500 font-medium mb-4 md:mb-6">
           {excerpt}
         </p>
@@ -258,7 +255,7 @@ export function DestinationCard({ name, country, costOfLiving, internetSpeed, im
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       onClick={handleCardClick}
@@ -275,35 +272,41 @@ export function DestinationCard({ name, country, costOfLiving, internetSpeed, im
             </span>
           )}
           <div className="flex items-center gap-2 mb-1">
-             <Globe size={16} className="text-blue-400" />
-             <span className="text-[10px] font-bold uppercase tracking-widest text-blue-100">{country}</span>
+            <Globe size={16} className="text-blue-400" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-100">{country}</span>
           </div>
-          <h3 className="text-3xl font-extrabold tracking-tight leading-none">{name}</h3>
+          <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight leading-none">{name}</h3>
         </div>
-        <div className="absolute top-6 right-6 flex flex-col gap-2">
-           <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/30 text-white text-[10px] font-bold flex items-center gap-1.5">
-             <DollarSign size={12} /> {costOfLiving}
-           </div>
-           <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/30 text-white text-[10px] font-bold flex items-center gap-1.5">
-             <Wifi size={12} /> {internetSpeed}
-           </div>
-        </div>
+        {(costOfLiving || internetSpeed) && (
+          <div className="absolute top-6 right-6 flex flex-col gap-2">
+            {costOfLiving && (
+              <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/30 text-white text-[10px] font-bold flex items-center gap-1.5">
+                <DollarSign size={12} /> {costOfLiving}
+              </div>
+            )}
+            {internetSpeed && (
+              <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/30 text-white text-[10px] font-bold flex items-center gap-1.5">
+                <Wifi size={12} /> {internetSpeed}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="p-8 space-y-6">
-        <p className="text-sm italic leading-relaxed" style={{ color: 'color-mix(in srgb, var(--primary) 60%, transparent)' }}>
+        <p className="text-md md:text-lg leading-relaxed text-slate-600">
           {truncateWords(excerpt ?? '', 30) || truncateWords(description ?? '', 30)}
         </p>
 
         {externalLink && (
-          <a 
+          <a
             href={externalLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className="flex items-center justify-between p-4 rounded-2xl transition-all group/ext border"
-            style={{ 
-              background: 'color-mix(in srgb, var(--secondary) 10%, transparent)', 
+            style={{
+              background: 'color-mix(in srgb, var(--secondary) 10%, transparent)',
               color: 'var(--secondary)',
               borderColor: 'color-mix(in srgb, var(--secondary) 20%, transparent)'
             }}
@@ -330,7 +333,7 @@ interface TravelCardProps {
 
 export function TravelCard({ title, category, image, slug, externalLink }: TravelCardProps) {
   const inner = (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="group cursor-pointer"
@@ -346,14 +349,14 @@ export function TravelCard({ title, category, image, slug, externalLink }: Trave
           {title}
         </h3>
         {externalLink && (
-          <a 
+          <a
             href={externalLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className="flex items-center justify-between p-3 rounded-xl transition-all border mt-3"
-            style={{ 
-              background: 'color-mix(in srgb, var(--secondary) 8%, transparent)', 
+            style={{
+              background: 'color-mix(in srgb, var(--secondary) 8%, transparent)',
               color: 'var(--secondary)',
               borderColor: 'color-mix(in srgb, var(--secondary) 15%, transparent)'
             }}
@@ -424,10 +427,10 @@ export function AdUnit({ slot = 'default' }: { slot?: string }) {
 
   return (
     <>
-      <div 
+      <div
         onClick={() => setIsModalOpen(true)}
         className="rounded-[1rem] border border-dashed flex flex-col items-center justify-center relative overflow-hidden group min-h-[350px] cursor-pointer hover:bg-slate-50 hover:border-blue-200 transition-all"
-        style={{ 
+        style={{
           background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
           borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
         }}
@@ -444,8 +447,8 @@ export function AdUnit({ slot = 'default' }: { slot?: string }) {
       </div>
 
       {/* Pass the slot placement so AdvertModal can look up real pricing + dimensions */}
-      <AdvertModal 
-        isOpen={isModalOpen} 
+      <AdvertModal
+        isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         slotPlacement={slot}
       />

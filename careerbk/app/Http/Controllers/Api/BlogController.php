@@ -163,6 +163,32 @@ class BlogController extends Controller
         }
     }
 
+        /**
+     * GET /api/blog/{slug}/related
+     */
+    public function related(string $slug)
+    {
+        try {
+            $post = BlogPost::with('category')->where('slug', $slug)->firstOrFail();
+
+            $categoryIds = $post->category->getRelatedBranchIds();
+
+            $posts = BlogPost::select('id', 'title', 'slug', 'category_id')->with(['category'])
+               ->where('status', 'published')
+                ->where('id', '!=', $post->id)
+                ->whereIn('category_id', $categoryIds)
+                ->latest()
+                ->limit(10)
+                ->get();
+
+            // \Log::info($posts);
+
+            return response()->json($posts);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch related jobs'], 500);
+        }
+    }
+
     /**
      * GET /api/blog/{slug}/comments
      */

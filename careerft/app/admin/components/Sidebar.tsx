@@ -19,12 +19,14 @@ import {
   Megaphone,
   ChevronDown,
   ChevronRight,
+  GitMerge,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export const NAV_ITEMS = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/admin/pricing', icon: CreditCard, label: 'Pricing Plans' },
   {
     label: 'Analytics',
     icon: BarChart3,
@@ -51,8 +53,9 @@ export const NAV_ITEMS = [
     label: 'Manage Users',
     icon: Users,
     children: [
-      { href: '/admin/candidates', label: 'Candidates' },
       { href: '/admin/employers', label: 'Employers' },
+      { href: '/admin/candidates', label: 'Candidates' },
+      { href: '/admin/interviewers', label: 'Interviewers' },
       { href: '/admin/authors', label: 'Authors' },
       { href: '/admin/admins', label: 'Admins' },
     ]
@@ -69,13 +72,15 @@ export const NAV_ITEMS = [
   { href: '/admin/categories', icon: FileText, label: 'Categories' },
   { href: '/admin/companies', icon: Building2, label: 'Companies' },
   { href: '/admin/jobs', icon: Briefcase, label: 'Job Listings' },
-  { href: '/admin/advert-requests', icon: Megaphone, label: 'Advert Bookings' },
   { href: '/admin/blogs', icon: FileText, label: 'Blog Posts' },
   { href: '/admin/travel', icon: Plane, label: 'Travel Listings' },
+  { href: '/admin/advert-requests', icon: Megaphone, label: 'Advert Bookings' },
+  { href: '/admin/pipelines', icon: GitMerge, label: 'Pipeline Templates' },
+  { href: '/admin/question-bank', icon: FileText, label: 'Question Bank' },
+  { href: '/admin/assessment-errors', icon: FileText, label: 'Assessment Errors' },
   { href: '/admin/resume-templates', icon: FileText, label: 'Resume Templates' },
   { href: '/admin/scraping-sources', icon: Globe, label: 'Scraping Sources' },
   { href: '/admin/ai-providers', icon: Cpu, label: 'AI Providers' },
-  { href: '/admin/pricing', icon: CreditCard, label: 'Pricing Plans' },
   { href: '/admin/payment-gateways', icon: CreditCard, label: 'Payment Gateways' },
   { href: '/admin/mail', icon: Mail, label: 'Email Marketing' },
   { href: '/admin/logs', icon: Clock, label: 'System Logs' },

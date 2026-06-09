@@ -53,7 +53,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { label: 'Overview', icon: LayoutDashboard, href: '/candidate' },
-    { label: 'My Applications', icon: Briefcase, href: '/candidate/applications' },
+    { label: 'Applications', icon: Briefcase, href: '/candidate/applications' },
     { label: 'My Adverts', icon: Megaphone, href: '/candidate/adverts' },
     { label: 'My Resumes', icon: FileText, href: '/candidate/resumes' },
     { label: 'Saved Jobs', icon: Bookmark, href: '/candidate/saved' },

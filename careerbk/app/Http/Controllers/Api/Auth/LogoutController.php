@@ -18,8 +18,6 @@ class LogoutController extends Controller
             $user = $request->user();
             $request->user()->currentAccessToken()->delete();
 
-            Log::info("User {$user->email} logged out.");
-
             return response()->json(['message' => 'Logged out successfully.']);
         } catch (\Exception $e) {
             Log::error('Logout failed: ' . $e->getMessage());

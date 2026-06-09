@@ -89,7 +89,7 @@ Application
 ↓
 Aptitude Test
 ↓
-Video Interview
+Video Interview (This happens offline for now not on the system)
 ↓
 Final Interview
 ↓
@@ -106,12 +106,12 @@ When creating a job:
 
 ### Step 1
 
-Job Information
+Job Information (Like have currently)
 
 * Title
 * Description
-* Department
-* Employment Type
+* category
+* Job Type
 * Salary
 * Location
 
@@ -247,6 +247,7 @@ Candidates can be moved:
 * Through drag and drop
 
 All movements must be logged.
+Note: The current drag n drop should not be broken
 
 ---
 
@@ -311,6 +312,7 @@ Companies can:
 
 Questions are never visible to other companies.
 
+Note: This feature depends on employer subscription plan
 ---
 
 # 9. Coding Assessment Engine
@@ -347,7 +349,7 @@ Evaluate:
 
 Candidate may:
 
-* Run code during exam
+* Run code during exam (If it is algorithm/coding challenge)
 * View execution results
 * Submit final solution
 
@@ -392,6 +394,8 @@ Example:
 | Business     | Snapshot + Video |
 | Enterprise   | Full Access      |
 
+Plans are created by admin dynamically and the plans are feature-driven not hardcoded
+
 ---
 
 ## Proctoring Events
@@ -421,13 +425,14 @@ Recruiters can review evidence after completion.
 
 ### Virtual Interview
 
-Built-in meeting link.
+Built-in meeting link (This is for the future not now).
 
 ### External Meeting
 
 Zoom
 Microsoft Teams
 Google Meet
+etc
 
 ### Physical Interview
 
@@ -441,7 +446,8 @@ Recruiters can:
 
 * Select date
 * Select time
-* Select interviewer
+* Select interviewee
+* Select interviewers
 
 Candidates receive notifications.
 
@@ -457,7 +463,7 @@ Examples:
 Applied
 Completed Quiz
 Passed Assessment
-Scheduled Interview
+Scheduled Interview(s)
 Interview Completed
 Offer Issued
 ```
@@ -468,11 +474,10 @@ Provides complete audit history.
 
 # 13. Notifications
 
-Send notifications for:
+Send notifications for (all notifications are configurable in the employers settings page):
 
 * Application received
-* Assessment assigned
-* Assessment deadline
+* Assessment assigned & Assessment deadline
 * Assessment completed
 * Interview scheduled
 * Interview reminder
@@ -483,7 +488,7 @@ Channels:
 
 * Email
 * In-app
-* SMS (optional)
+* SMS & WhatsApp (future)
 
 ---
 
@@ -496,7 +501,7 @@ Hiring team members may:
 * Rate candidates
 * Share feedback
 
-Permissions based on role.
+We sould implement feature for employer to manage interviewers. These interviewers can login to the system, and must only be attached to their employer's account. There should be feature of number of interviewers that can be added on our plans feature.
 
 ---
 
@@ -511,6 +516,7 @@ Metrics include:
 * Time-to-hire
 * Offer acceptance rate
 
+Plans must have basic & advanced Analytics feature on/off
 ---
 
 # 16. Subscription & Feature Gating
@@ -521,11 +527,12 @@ Examples:
 
 * Number of active jobs
 * Custom pipelines
-* Coding assessments
+* No of Interviewers
+* Quiz assessments
+* Coding/Technical assessments
 * Question banks
 * Snapshot proctoring
 * Video proctoring
-* Team seats
 * Advanced analytics
 
 Locked features should remain visible with upgrade prompts.
@@ -548,6 +555,10 @@ Locked features should remain visible with upgrade prompts.
 * Output limits enforced
 * Network access restricted
 
+### Secured Tools
+* Docker + gVisor + Piston
+* Piston handles the variety of programming languages
+
 ### Auditing
 
 All critical actions must be logged.
@@ -567,5 +578,3 @@ The architecture should support future modules without redesign:
 * Custom workflow automation
 
 ---
-
-This specification gives you a foundation that is closer to a commercial ATS product than a simple recruitment board. The next document I would produce after this is a **Technical Architecture Specification** (database entities, Laravel modules, API contracts, queues, events, permissions, and service boundaries), because that's where most ATS projects succeed or fail.

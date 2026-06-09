@@ -57,4 +57,9 @@ class Company extends Model
     {
         return $this->hasOne(CompanySubscription::class)->where('status', 'active')->latestOfMany();
     }
+
+    public function interviewers()
+    {
+        return $this->belongsToMany(User::class, 'company_interviewers');
+    }
 }

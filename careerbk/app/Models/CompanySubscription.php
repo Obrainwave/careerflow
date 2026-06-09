@@ -57,12 +57,12 @@ class CompanySubscription extends Model
      */
     public function hasFeature(string $key): bool
     {
-        if (!$this->isActive()) {
+        if (!$this->isActive() || !$this->pricingPlan) {
             return false;
         }
 
         $features = $this->pricingPlan->features ?? [];
-        return (bool) ($features[$key] ?? false);
+        return isset($features[$key]) && filter_var($features[$key], FILTER_VALIDATE_BOOLEAN) === true;
     }
 
     /**
@@ -70,11 +70,11 @@ class CompanySubscription extends Model
      */
     public function getLimit(string $key, int $default = 0): int
     {
-        if (!$this->isActive()) {
+        if (!$this->isActive() || !$this->pricingPlan) {
             return 0;
         }
 
         $features = $this->pricingPlan->features ?? [];
-        return (int) ($features[$key] ?? $default);
+        return isset($features[$key]) ? (int) $features[$key] : $default;
     }
 }

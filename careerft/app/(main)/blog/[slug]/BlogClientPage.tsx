@@ -28,7 +28,7 @@ function hastToHtml(node: any): string {
     } else if (typeof props.class === 'string') {
       clsStr = props.class;
     }
-    
+
     const tag = clsStr ? `<span class="${clsStr}">` : '<span>';
     const inner = (node.children ?? []).map(hastToHtml).join('');
     return `${tag}${inner}</span>`;
@@ -52,12 +52,12 @@ function getPublicShareUrl(currentUrl: string): string {
   if (!currentUrl) return '';
   try {
     const urlObj = new URL(currentUrl);
-    const isLocal = 
-      urlObj.hostname === 'localhost' || 
-      urlObj.hostname === '127.0.0.1' || 
-      urlObj.hostname.endsWith('.local') || 
+    const isLocal =
+      urlObj.hostname === 'localhost' ||
+      urlObj.hostname === '127.0.0.1' ||
+      urlObj.hostname.endsWith('.local') ||
       urlObj.hostname.endsWith('.test');
-      
+
     if (isLocal) {
       urlObj.protocol = 'https:';
       urlObj.host = 'careerflow.io';
@@ -71,21 +71,21 @@ function getPublicShareUrl(currentUrl: string): string {
 /** Pre-process HTML string to highlight code blocks synchronously */
 function highlightCodeBlocks(html: string): string {
   if (!html) return '';
-  
+
   return html.replace(/<pre[^>]*><code(?:\s+class="language-([^"]+)")?[^>]*>([\s\S]*?)<\/code><\/pre>/g, (match, lang, codeContent) => {
     try {
       const unescaped = unescapeHtml(codeContent);
       let result;
-      
+
       if (lang && lowlight.registered(lang)) {
         result = lowlight.highlight(lang, unescaped);
       } else {
         result = lowlight.highlightAuto(unescaped);
       }
-      
+
       const highlightedHtml = hastToHtml(result);
       const langClass = lang ? ` class="language-${lang}"` : '';
-      
+
       return `<pre><code${langClass}>${highlightedHtml}</code></pre>`;
     } catch (err) {
       console.error("Highlight error:", err);
@@ -97,14 +97,14 @@ function highlightCodeBlocks(html: string): string {
 import { useParams } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
 import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
-import { 
-  Loader2, 
-  ArrowLeft, 
-  Calendar, 
-  User, 
-  Globe, 
-  Share2, 
-  Clock, 
+import {
+  Loader2,
+  ArrowLeft,
+  Calendar,
+  User,
+  Globe,
+  Share2,
+  Clock,
   Bookmark,
   ChevronRight,
   MessageSquare,
@@ -148,7 +148,7 @@ export interface BlogPost {
 }
 
 export default function BlogClientPage({ slug, initialPost }: { slug: string, initialPost: BlogPost | null }) {
-  
+
   const [post, setPost] = useState<BlogPost | null>(initialPost);
   const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(false);
@@ -175,17 +175,6 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
       .catch(err => console.error('Failed to load categories:', err));
   }, []);
 
-  useEffect(() => {
-    if (initialPost?.category?.id) {
-      jobBoardApi.getBlogPosts({ category_id: initialPost.category.id, page: 1 })
-        .then(relatedRes => {
-          const filtered = (relatedRes.data || []).filter((p: BlogPost) => p.id !== initialPost.id).slice(0, 3);
-          setRelatedPosts(filtered);
-        })
-        .catch(err => console.error('Failed to fetch related posts:', err));
-    }
-  }, [initialPost]);
-
   // Telemetry: track view and heartbeat logs
   useEffect(() => {
     if (!post) return;
@@ -195,7 +184,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     }
 
     const referrer = typeof document !== 'undefined' ? document.referrer : '';
-    
+
     // Log the initial view page view
     jobBoardApi.trackBlogEngagement(slug, {
       session_id: sessionIdRef.current,
@@ -216,6 +205,17 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     return () => clearInterval(interval);
   }, [post, slug]);
 
+  useEffect(() => {
+    if (post) {
+      jobBoardApi.getRelatedBlogPosts(post.slug)
+        .then(relatedRes => {
+          
+          setRelatedPosts(relatedRes);
+        })
+        .catch(err => console.error('Failed to fetch related posts:', err));
+    }
+  }, [post]);
+
   const handleAdClick = () => {
     if (!sessionIdRef.current) return;
     const randomRevenue = parseFloat((0.20 + Math.random() * 0.80).toFixed(2)); // estimated $0.20 - $1.00 EPMV share
@@ -224,8 +224,8 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
       action: 'ad_click',
       revenue: randomRevenue
     })
-    .then(() => toast.success('Ad interaction tracked!'))
-    .catch(err => console.error('Failed to track ad click:', err));
+      .then(() => toast.success('Ad interaction tracked!'))
+      .catch(err => console.error('Failed to track ad click:', err));
   };
 
   const handleShareClick = () => {
@@ -235,7 +235,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
       session_id: sessionIdRef.current,
       action: 'ad_click',
       revenue: 0.15
-    }).catch(err => {});
+    }).catch(err => { });
   };
 
   useEffect(() => {
@@ -320,16 +320,16 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     <div className="min-h-screen">
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1 z-[100] bg-slate-100">
-        <div 
-          className="h-full bg-secondary transition-all duration-150 ease-out shadow-[0_0_10px_rgba(37,99,235,0.5)]" 
+        <div
+          className="h-full bg-secondary transition-all duration-150 ease-out shadow-[0_0_10px_rgba(37,99,235,0.5)]"
           style={{ width: `${scrollProgress * 100}%` }}
         />
       </div>
 
       {/* Hero Section */}
-      <div className="bg-slate-50 pt-2 pb-24 px-4">
+      <div className="bg-slate-50 pt-0 pb-24 px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-1 gap-3">
             <Link href="/blog" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-secondary transition-colors group">
               <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-secondary group-hover:translate-x-[-4px] transition-all">
                 <ArrowLeft size={14} />
@@ -342,23 +342,23 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
             <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-4 pt-2 space-y-3 md:space-y-0">
               <div className="flex flex-col md:flex-row justify-between md:justify-start gap-4 md:gap-6">
-              <span className="inline-flex py-2 items-center justify-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
-                {getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).length > 0 ? (
-                  getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).map((name, idx) => (
-                    <React.Fragment key={name}>
-                      {idx > 0 && <ChevronRight size={15} className="mx-1.5 shrink-0 font-bold" />}
-                      <span>{name}</span>
-                    </React.Fragment>
-                  ))
-                ) : (
-                  post.category?.name || 'Perspective'
-                )}
-              </span>
-              <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                <Clock size={12} />
-                <span>{post.reading_time || 5} MIN READ</span>
+                <span className="inline-flex py-2 items-center justify-center px-4 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-secondary shadow-sm">
+                  {getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).length > 0 ? (
+                    getCategoryTaxonomyArray(post.category_id || post.category?.id, categories).map((name, idx) => (
+                      <React.Fragment key={name}>
+                        {idx > 0 && <ChevronRight size={15} className="mx-1.5 shrink-0 font-bold" />}
+                        <span>{name}</span>
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    post.category?.name || 'Perspective'
+                  )}
+                </span>
+                <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  <Clock size={12} />
+                  <span>{post.reading_time || 5} MIN READ</span>
+                </div>
               </div>
-            </div>
               <div className="flex justify-between md:justify-end gap-4 md:gap-6">
                 <div className="flex items-center gap-2 md:gap-3">
                   <div className="w-8 h-8 md:w-12 md:h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
@@ -377,7 +377,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                   <div>
                     <p className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">Published</p>
                     <p className="text-xs md:text-sm font-bold text-primary">
-                      {mounted 
+                      {mounted
                         ? new Date(post.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
                         : new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
                       }
@@ -385,7 +385,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
                   </div>
                 </div>
               </div>
-              
+
             </div>
           </div>
         </div>
@@ -411,63 +411,63 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           </div>
           <div className="w-px h-8 bg-slate-100" />
           <div className="flex flex-col gap-4">
-             <a 
-               href={shareLinks.twitter} 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               onClick={handleShareClick}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#000000] hover:bg-slate-100 transition-all cursor-pointer" 
-               title="Share on X (Twitter)"
-             >
-               <FaXTwitter size={18} />
-             </a>
-             <a 
-               href={shareLinks.facebook} 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               onClick={handleShareClick}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#1877F2] hover:bg-blue-50 transition-all cursor-pointer" 
-               title="Share on Facebook"
-             >
-               <FaFacebook size={18} />
-             </a>
-             <a 
-               href={shareLinks.linkedin} 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               onClick={handleShareClick}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 transition-all cursor-pointer" 
-               title="Share on LinkedIn"
-             >
-               <FaLinkedin size={18} />
-             </a>
-             <a 
-               href={shareLinks.whatsapp} 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               onClick={handleShareClick}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#25D366] hover:bg-emerald-50 transition-all cursor-pointer" 
-               title="Share on WhatsApp"
-             >
-               <FaWhatsapp size={18} />
-             </a>
-             <a 
-               href={shareLinks.reddit} 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               onClick={handleShareClick}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#FF4500] hover:bg-orange-50 transition-all cursor-pointer" 
-               title="Share on Reddit"
-             >
-               <FaReddit size={18} />
-             </a>
-             <button 
-               onClick={handleCopyLink}
-               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-secondary hover:bg-secondary/5 transition-all cursor-pointer" 
-               title="Copy Link"
-             >
-               {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
-             </button>
+            <a
+              href={shareLinks.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleShareClick}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#000000] hover:bg-slate-100 transition-all cursor-pointer"
+              title="Share on X (Twitter)"
+            >
+              <FaXTwitter size={18} />
+            </a>
+            <a
+              href={shareLinks.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleShareClick}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#1877F2] hover:bg-blue-50 transition-all cursor-pointer"
+              title="Share on Facebook"
+            >
+              <FaFacebook size={18} />
+            </a>
+            <a
+              href={shareLinks.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleShareClick}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 transition-all cursor-pointer"
+              title="Share on LinkedIn"
+            >
+              <FaLinkedin size={18} />
+            </a>
+            <a
+              href={shareLinks.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleShareClick}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#25D366] hover:bg-emerald-50 transition-all cursor-pointer"
+              title="Share on WhatsApp"
+            >
+              <FaWhatsapp size={18} />
+            </a>
+            <a
+              href={shareLinks.reddit}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleShareClick}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#FF4500] hover:bg-orange-50 transition-all cursor-pointer"
+              title="Share on Reddit"
+            >
+              <FaReddit size={18} />
+            </a>
+            <button
+              onClick={handleCopyLink}
+              className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-secondary hover:bg-secondary/5 transition-all cursor-pointer"
+              title="Copy Link"
+            >
+              {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
+            </button>
           </div>
         </aside>
 
@@ -539,34 +539,34 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="blog-content prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
             {/* The actual HTML content from the editor */}
             <div dangerouslySetInnerHTML={{ __html: highlightCodeBlocks(post.content) }} />
-             {post.tags && post.tags.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <span 
-                      key={tag} 
-                      className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <div />
-              )}
+            {post.tags && post.tags.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100/50 shadow-sm"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div />
+            )}
           </div>
 
           {/* Social Media Share Buttons */}
           <div className="mt-8 pt-8 border-t border-slate-100 flex items-center gap-3 flex-wrap md:no-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 mr-4">Share this post:</span>
             <div className="flex items-center gap-2">
-            <a href={shareLinks.twitter} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#000000] flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-all"><FaXTwitter size={18} /></a>
-            <a href={shareLinks.linkedin} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#0077B5] flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 transition-all"><FaLinkedin size={18} /></a>
-            <a href={shareLinks.whatsapp} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#25D366] flex items-center justify-center hover:bg-emerald-50 hover:text-emerald-500 transition-all"><FaWhatsapp size={18} /></a>
-            <a href={shareLinks.facebook} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#1877F2] flex items-center justify-center hover:bg-blue-50 hover:text-[#1877F2] transition-all"><FaFacebook size={18} /></a>
-            <a href={shareLinks.reddit} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#ff4501] flex items-center justify-center hover:bg-orange-50 hover:text-[#FF4500] transition-all"><FaReddit size={18} /></a>
-            <button onClick={handleCopyLink} className="w-10 h-10 rounded-full bg-slate-50 text-purple-700 flex items-center justify-center hover:bg-slate-100 hover:text-purple-600 transition-all shadow-sm">
-              {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
-            </button>
+              <a href={shareLinks.twitter} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#000000] flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-all"><FaXTwitter size={18} /></a>
+              <a href={shareLinks.linkedin} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#0077B5] flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 transition-all"><FaLinkedin size={18} /></a>
+              <a href={shareLinks.whatsapp} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#25D366] flex items-center justify-center hover:bg-emerald-50 hover:text-emerald-500 transition-all"><FaWhatsapp size={18} /></a>
+              <a href={shareLinks.facebook} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#1877F2] flex items-center justify-center hover:bg-blue-50 hover:text-[#1877F2] transition-all"><FaFacebook size={18} /></a>
+              <a href={shareLinks.reddit} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#ff4501] flex items-center justify-center hover:bg-orange-50 hover:text-[#FF4500] transition-all"><FaReddit size={18} /></a>
+              <button onClick={handleCopyLink} className="w-10 h-10 rounded-full bg-slate-50 text-purple-700 flex items-center justify-center hover:bg-slate-100 hover:text-purple-600 transition-all shadow-sm">
+                {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
+              </button>
             </div>
           </div>
 
@@ -574,64 +574,64 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           {post.author && (
             <div className="mt-12">
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4 w-full">The Author</h2>
-            <div className="px-4 py-6 rounded-[1.5rem] bg-slate-50 border border-slate-100 flex flex-col sm:flex-row gap-6 items-center md:items-start">
-              
-              {post.author.avatar ? (
-                <div className="relative w-20 h-20 shrink-0 shadow-md rounded-2xl overflow-hidden">
-                  <Image src={getImageUrl(post.author.avatar)} alt={post.author.name} fill className="object-cover" unoptimized={true} />
-                </div>
-              ) : (
-                <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-2xl uppercase shrink-0 shadow-sm">
-                  {post.author.name[0]}
-                </div>
-              )}
-              <div className="flex-1">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
-                  <div>
-                    <h3 className="text-xl font-black text-slate-900 text-center md:text-left">{post.author.name}</h3>
-                    {(post.author.title || post.author.specialty) && (
-                      <p className="text-sm font-bold text-slate-500 text-center md:text-left">
-                        {post.author.title} {post.author.title && post.author.specialty ? ' • ' : ''} {post.author.specialty}
-                      </p>
+              <div className="px-4 py-6 rounded-[1.5rem] bg-slate-50 border border-slate-100 flex flex-col sm:flex-row gap-6 items-center md:items-start">
+
+                {post.author.avatar ? (
+                  <div className="relative w-20 h-20 shrink-0 shadow-md rounded-2xl overflow-hidden">
+                    <Image src={getImageUrl(post.author.avatar)} alt={post.author.name} fill className="object-cover" unoptimized={true} />
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-2xl uppercase shrink-0 shadow-sm">
+                    {post.author.name[0]}
+                  </div>
+                )}
+                <div className="flex-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
+                    <div>
+                      <h3 className="text-xl font-black text-slate-900 text-center md:text-left">{post.author.name}</h3>
+                      {(post.author.title || post.author.specialty) && (
+                        <p className="text-sm font-bold text-slate-500 text-center md:text-left">
+                          {post.author.title} {post.author.title && post.author.specialty ? ' • ' : ''} {post.author.specialty}
+                        </p>
+                      )}
+                    </div>
+                    {(post.author.website || (post.author.social_media && post.author.social_media.length > 0)) && (
+                      <div className="flex items-center justify-center md:justify-end flex-wrap gap-2 mt-4 sm:mt-0">
+                        {post.author.website && (
+                          <a href={post.author.website} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title="Website">
+                            <Globe size={16} />
+                          </a>
+                        )}
+                        {post.author.social_media?.map((social: any, idx: number) => {
+                          const plat = social.platform.toLowerCase();
+                          let Icon: React.ElementType = LinkIcon;
+                          if (plat.includes('linkedin')) Icon = FaLinkedin;
+                          else if (plat.includes('twitter') || plat.includes('x')) Icon = FaXTwitter;
+                          else if (plat.includes('facebook')) Icon = FaFacebook;
+                          else if (plat.includes('instagram')) Icon = FaInstagram;
+                          else if (plat.includes('reddit')) Icon = FaReddit;
+                          else if (plat.includes('quora')) Icon = FaQuora;
+                          else if (plat.includes('medium')) Icon = FaMedium;
+                          else if (plat.includes('tiktok')) Icon = FaTiktok;
+                          else if (plat.includes('pinterest')) Icon = FaPinterest;
+
+                          return (
+                            <a key={idx} href={social.url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title={social.platform}>
+                              <Icon size={16} />
+                            </a>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
-                  {(post.author.website || (post.author.social_media && post.author.social_media.length > 0)) && (
-                    <div className="flex items-center justify-center md:justify-end flex-wrap gap-2 mt-4 sm:mt-0">
-                      {post.author.website && (
-                        <a href={post.author.website} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title="Website">
-                          <Globe size={16} />
-                        </a>
-                      )}
-                      {post.author.social_media?.map((social: any, idx: number) => {
-                        const plat = social.platform.toLowerCase();
-                        let Icon: React.ElementType = LinkIcon;
-                        if (plat.includes('linkedin')) Icon = FaLinkedin;
-                        else if (plat.includes('twitter') || plat.includes('x')) Icon = FaXTwitter;
-                        else if (plat.includes('facebook')) Icon = FaFacebook;
-                        else if (plat.includes('instagram')) Icon = FaInstagram;
-                        else if (plat.includes('reddit')) Icon = FaReddit;
-                        else if (plat.includes('quora')) Icon = FaQuora;
-                        else if (plat.includes('medium')) Icon = FaMedium;
-                        else if (plat.includes('tiktok')) Icon = FaTiktok;
-                        else if (plat.includes('pinterest')) Icon = FaPinterest;
-
-                        return (
-                          <a key={idx} href={social.url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title={social.platform}>
-                            <Icon size={16} />
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
+                  <p className="text-slate-600 text-sm leading-relaxed font-medium mt-3 text-center md:text-left">{post.author.about}</p>
                 </div>
-                <p className="text-slate-600 text-sm leading-relaxed font-medium mt-3 text-center md:text-left">{post.author.about}</p>
               </div>
-            </div>
             </div>
           )}
 
           <div className="pt-12 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
-             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
+            <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
           </div>
 
           <BlogComments slug={slug} />
@@ -641,21 +641,21 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
         {/* Right Sidebar (Read Next) */}
         <aside className="lg:w-80 shrink-0 space-y-12">
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Read Next</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Read Next</h3>
             <div className="space-y-8">
               {relatedPosts.length > 0 ? relatedPosts.map((rpost) => (
                 <Link href={`/blog/${rpost.slug}`} key={rpost.id} className="block group cursor-pointer">
                   <p className="inline-flex items-center text-[10px] font-black text-secondary uppercase tracking-widest mb-2">{getCategoryTaxonomyArray(rpost.category_id || rpost.category?.id, categories).length > 0 ? (
-                      getCategoryTaxonomyArray(rpost.category_id || rpost.category?.id, categories).map((name, idx) => (
-                        <React.Fragment key={name}>
-                          {idx > 0 && <ChevronRight size={8} className="mx-1 shrink-0" />}
-                          <span>{name}</span>
-                        </React.Fragment>
-                      ))
-                    ) : (
-                      rpost.category?.name || 'Perspective'
-                    )}</p>
-                  <h4 className="font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors">{rpost.title}</h4>
+                    getCategoryTaxonomyArray(rpost.category_id || rpost.category?.id, categories).map((name, idx) => (
+                      <React.Fragment key={name}>
+                        {idx > 0 && <ChevronRight size={8} className="mx-1 shrink-0" />}
+                        <span>{name}</span>
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    rpost.category?.name || 'Perspective'
+                  )}</p>
+                  <h4 className="font-bold text-slate-800 leading-snug group-hover:text-secondary transition-colors">{rpost.title}</h4>
                 </Link>
               )) : (
                 <p className="text-sm font-medium text-slate-400">More coming soon.</p>
@@ -664,25 +664,25 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           </div>
 
           <form onSubmit={handleNewsletterSubmit} className="p-8 rounded-[2rem] bg-primary text-white space-y-4">
-             <MessageSquare className="text-secondary" size={32} />
-             <h4 className="text-xl font-black leading-tight">Join the conversation.</h4>
-             <p className="text-white/50 text-sm font-medium leading-relaxed">Get weekly career signals and editorial deep-dives delivered to your inbox.</p>
-             <input 
-                type="email" 
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="Email address" 
-                required
-                className="w-full h-12 px-5 rounded-xl bg-white/10 border border-white/10 outline-none focus:border-secondary transition-all text-sm font-medium" 
-             />
-             <button 
-                type="submit" 
-                disabled={isSubscribing}
-                className="w-full py-3 bg-secondary text-white font-bold rounded-xl shadow-lg hover:brightness-110 transition-all flex justify-center items-center gap-2 disabled:opacity-70"
-             >
-               {isSubscribing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
-               {isSubscribing ? 'Subscribing...' : 'Subscribe'}
-             </button>
+            <MessageSquare className="text-secondary" size={32} />
+            <h4 className="text-xl font-black leading-tight">Join the conversation.</h4>
+            <p className="text-white/50 text-sm font-medium leading-relaxed">Get weekly career signals and editorial deep-dives delivered to your inbox.</p>
+            <input
+              type="email"
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Email address"
+              required
+              className="w-full h-12 px-5 rounded-xl bg-white/10 border border-white/10 outline-none focus:border-secondary transition-all text-sm font-medium"
+            />
+            <button
+              type="submit"
+              disabled={isSubscribing}
+              className="w-full py-3 bg-secondary text-white font-bold rounded-xl shadow-lg hover:brightness-110 transition-all flex justify-center items-center gap-2 disabled:opacity-70"
+            >
+              {isSubscribing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+              {isSubscribing ? 'Subscribing...' : 'Subscribe'}
+            </button>
           </form>
         </aside>
       </main>

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ResumeTemplateSeeder::class,
             CommercialSuiteSeeder::class,
+            PipelineTemplatesSeeder::class,
         ]);
 
         // User::factory(10)->create();

@@ -89,6 +89,32 @@ class SettingSeeder extends Seeder
                 'type' => 'number',
                 'label' => 'Vector Search Weight',
                 'description' => 'Influence of semantic matching (0.0 to 1.0) in hybrid search results.'
+            ],
+            
+            // Proctoring
+            [
+                'key' => 'proctoring_snapshot_interval',
+                'value' => '30',
+                'group' => 'ats',
+                'type' => 'number',
+                'label' => 'Snapshot Interval (seconds)',
+                'description' => 'Frequency at which webcam snapshots are taken during snapshot proctoring.'
+            ],
+            [
+                'key' => 'proctoring_video_chunk_interval',
+                'value' => '10',
+                'group' => 'ats',
+                'type' => 'number',
+                'label' => 'Video Chunk Length (seconds)',
+                'description' => 'Length of each video chunk recorded during video proctoring.'
+            ],
+            [
+                'key' => 'interview_reminder_hours_before',
+                'value' => '24',
+                'group' => 'ats',
+                'type' => 'number',
+                'label' => 'Interview Reminder Time (Hours)',
+                'description' => 'Number of hours before an interview to send reminder emails to candidates and interviewers.'
             ]
         ];
 

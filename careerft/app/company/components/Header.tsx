@@ -10,6 +10,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { logout, AuthUser } from '../../../lib/auth-client';
+import NotificationDropdown from '@/app/components/shared/NotificationDropdown';
 
 interface HeaderProps {
   expanded: boolean;
@@ -21,7 +22,7 @@ interface HeaderProps {
 export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps) {
   return (
     <header
-      className="h-20 flex items-center justify-between px-4 md:px-8 shrink-0 z-10"
+      className="h-18 flex items-center justify-between px-4 md:px-8 shrink-0 z-10"
       style={{
         background: 'color-mix(in srgb, var(--background) 80%, transparent)',
         backdropFilter: 'blur(12px)',
@@ -58,9 +59,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-4" style={{ color: 'color-mix(in srgb, var(--foreground) 50%, transparent)' }}>
           <div className="relative">
-            <Bell size={20} className="cursor-pointer hover:text-[var(--accent)] transition-colors" />
-            {/* Example notification indicator */}
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-[var(--background)]" />
+            <NotificationDropdown />
           </div>
         </div>
         

@@ -70,7 +70,13 @@ export default function AdminPricingPage() {
     technical_tests: false,
     job_analytics: false,
     priority_support: false,
-    instant_job_posting: false
+    instant_job_posting: false,
+    tab_monitoring: false,
+    snapshot_proctoring: false,
+    video_proctoring: false,
+    question_bank: false,
+    max_question_bank: '5',
+    interviewer_limit: '5'
   });
 
   const [pkgForm, setPkgForm] = useState({
@@ -142,7 +148,13 @@ export default function AdminPricingPage() {
         technical_tests: !!features.technical_tests,
         job_analytics: !!features.job_analytics,
         priority_support: !!features.priority_support,
-        instant_job_posting: !!features.instant_job_posting
+        instant_job_posting: !!features.instant_job_posting,
+        tab_monitoring: !!features.tab_monitoring,
+        snapshot_proctoring: !!features.snapshot_proctoring,
+        video_proctoring: !!features.video_proctoring,
+        question_bank: !!features.question_bank,
+        max_question_bank: (features.max_question_bank ?? '5').toString(),
+        interviewer_limit: (features.interviewer_limit ?? '5').toString()
       });
     } else {
       setEditingPlan(null);
@@ -160,7 +172,13 @@ export default function AdminPricingPage() {
         technical_tests: false,
         job_analytics: false,
         priority_support: false,
-        instant_job_posting: false
+        instant_job_posting: false,
+        tab_monitoring: false,
+        snapshot_proctoring: false,
+        video_proctoring: false,
+        question_bank: false,
+        max_question_bank: '5',
+        interviewer_limit: '5'
       });
     }
     setIsPlanDrawerOpen(true);
@@ -187,7 +205,13 @@ export default function AdminPricingPage() {
           technical_tests: planForm.technical_tests,
           job_analytics: planForm.job_analytics,
           priority_support: planForm.priority_support,
-          instant_job_posting: planForm.instant_job_posting
+          instant_job_posting: planForm.instant_job_posting,
+          tab_monitoring: planForm.tab_monitoring,
+          snapshot_proctoring: planForm.snapshot_proctoring,
+          video_proctoring: planForm.video_proctoring,
+          question_bank: planForm.question_bank,
+          max_question_bank: parseInt(planForm.max_question_bank) || 0,
+          interviewer_limit: parseInt(planForm.interviewer_limit) || 0
         }
       };
 
@@ -587,6 +611,14 @@ export default function AdminPricingPage() {
                         <span>Applicants per post limit:</span>
                         <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">{plan.features?.max_applicants_per_job || 0}</span>
                       </div>
+                      <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-300 pb-2.5">
+                        <span>Custom Questions limit:</span>
+                        <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">{plan.features?.max_question_bank || 0}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-300 pb-2.5">
+                        <span>Max Interviewers limit:</span>
+                        <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">{plan.features?.interviewer_limit || 0}</span>
+                      </div>
                       <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.instant_job_posting ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.instant_job_posting ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Instant Job Posting (No Approval)</span>
@@ -596,12 +628,28 @@ export default function AdminPricingPage() {
                         <span className={plan.features?.technical_tests ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Technical Testing Tools</span>
                       </div>
                       <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.question_bank ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.question_bank ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Custom Question Bank</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.job_analytics ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.job_analytics ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Analytics Dashboard per Job</span>
                       </div>
                       <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.priority_support ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.priority_support ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Priority Dedicated Support</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.tab_monitoring ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.tab_monitoring ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Tabs Monitoring</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.snapshot_proctoring ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.snapshot_proctoring ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Snapshot Proctoring</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.video_proctoring ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.video_proctoring ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Video Proctoring</span>
                       </div>
                     </div>
 
@@ -973,6 +1021,24 @@ export default function AdminPricingPage() {
                       className="w-full h-12 px-5 rounded-xl bg-white border border-soft outline-none font-bold text-sm"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-soft">Max Custom Questions</label>
+                    <input 
+                      type="number" required
+                      value={planForm.max_question_bank}
+                      onChange={e => setPlanForm({...planForm, max_question_bank: e.target.value})}
+                      className="w-full h-12 px-5 rounded-xl bg-white border border-soft outline-none font-bold text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-soft">Max Interviewers</label>
+                    <input 
+                      type="number" required
+                      value={planForm.interviewer_limit}
+                      onChange={e => setPlanForm({...planForm, interviewer_limit: e.target.value})}
+                      className="w-full h-12 px-5 rounded-xl bg-white border border-soft outline-none font-bold text-sm"
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-4 pt-2">
@@ -984,6 +1050,15 @@ export default function AdminPricingPage() {
                       className="w-5 h-5 accent-accent rounded"
                     />
                     <label htmlFor="technical_tests" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Can use online Technical Test & ATS Tools</label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="question_bank"
+                      checked={planForm.question_bank}
+                      onChange={e => setPlanForm({...planForm, question_bank: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="question_bank" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Can create custom screening questions</label>
                   </div>
                   <div className="flex items-center gap-3">
                     <input 
@@ -1012,6 +1087,33 @@ export default function AdminPricingPage() {
                     />
                     <label htmlFor="priority_support" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Has priority 24/7 dedicated support</label>
                   </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="tab_monitoring"
+                      checked={planForm.tab_monitoring}
+                      onChange={e => setPlanForm({...planForm, tab_monitoring: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="tab_monitoring" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Has Tabs Monitoring</label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="snapshot_proctoring"
+                      checked={planForm.snapshot_proctoring}
+                      onChange={e => setPlanForm({...planForm, snapshot_proctoring: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="snapshot_proctoring" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Has Snapshot Proctoring</label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="video_proctoring"
+                      checked={planForm.video_proctoring}
+                      onChange={e => setPlanForm({...planForm, video_proctoring: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="video_proctoring" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Has Video Proctoring</label>
+                  </div>
                 </div>
               </div>
 
@@ -1036,7 +1138,7 @@ export default function AdminPricingPage() {
               <button 
                 onClick={handlePlanSubmit}
                 disabled={loading}
-                className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
+                className="flex-[2] h-12 bg-[var(--secondary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
               >
                 {loading ? <Loader2 className="animate-spin" size={24} /> : editingPlan ? 'Update Plan' : 'Create Plan'}
               </button>
@@ -1167,7 +1269,7 @@ export default function AdminPricingPage() {
               <button 
                 onClick={handlePkgSubmit}
                 disabled={loading}
-                className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
+                className="flex-[2] h-12 bg-[var(--secondary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
               >
                 {loading ? <Loader2 className="animate-spin" size={24} /> : editingPkg ? 'Update Boost' : 'Create Boost'}
               </button>
@@ -1290,7 +1392,7 @@ export default function AdminPricingPage() {
               <button 
                 onClick={handleSlotSubmit}
                 disabled={loading}
-                className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
+                className="flex-[2] h-12 bg-[var(--secondary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"
               >
                 {loading ? <Loader2 className="animate-spin" size={24} /> : editingSlot ? 'Update Slot' : 'Create Slot'}
               </button>

@@ -27,9 +27,11 @@ class PricingPlan extends Model
         'price_ngn' => 'decimal:2',
         'price_usd' => 'decimal:4',
         'is_default' => 'boolean',
-        'features' => 'json',
         'is_active' => 'boolean',
+        'features' => 'json',
     ];
+
+    protected $with = [];
 
     public function transactions()
     {
@@ -39,5 +41,10 @@ class PricingPlan extends Model
     public function subscriptions()
     {
         return $this->hasMany(CompanySubscription::class);
+    }
+
+    public function planFeatures()
+    {
+        return $this->hasMany(PlanFeature::class);
     }
 }

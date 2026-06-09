@@ -24,12 +24,12 @@ export default function TravelPage() {
       </div>
 
       {/* Hero */}
-      <div className="mb-16 border-b border-slate-100 pb-6">
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#071275] mb-4 leading-[1.1]">
+      <div className="mb-8 border-b border-slate-100 pb-6">
+        <h1 className="text-2xl md:text-5xl font-black tracking-tight text-[#071275] mb-4 leading-[1.1]">
           Work from <span className="text-secondary">anywhere.</span>
         </h1>
         <p className="text-base text-slate-400 font-medium max-w-xl leading-relaxed">
-          Top destinations for remote workers and digital nomads — with cost of living, internet speeds, and curated essentials.
+          Top destinations for remote workers and digital nomads with cost of living, internet speeds, and curated essentials.
         </p>
       </div>
 

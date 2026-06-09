@@ -69,7 +69,7 @@ export default function RootLayout({
         </Suspense>
         <ToastProvider />
         <WebVitalsReporter />
-        <ExitIntentModal />
+        {/* <ExitIntentModal /> */}
         {children}
       </body>
     </html>

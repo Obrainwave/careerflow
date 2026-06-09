@@ -617,8 +617,8 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
               key={`dest-${dest.id}`}
               name={dest.name}
               country={dest.country ?? 'Global Hub'}
-              costOfLiving={dest.cost_of_living ?? 'Variable'}
-              internetSpeed={dest.internet_speed ?? 'Unknown'}
+              costOfLiving={dest.cost_of_living ?? ''}
+              internetSpeed={dest.internet_speed ?? ''}
               image={dest.thumbnail || `https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&q=80&w=1200&sig=${dest.id}`}
               description={dest.description ?? 'A popular destination for remote work and digital nomads.'}
               excerpt={dest.excerpt}

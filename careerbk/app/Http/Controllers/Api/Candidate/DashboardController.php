@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
 use App\Models\SavedJob;
+use App\Models\Resume;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -23,13 +24,15 @@ class DashboardController extends Controller
             // 1. Metric Counts
             $appliedCount = JobApplication::where('user_id', $userId)->count();
             $interviewingCount = JobApplication::where('user_id', $userId)
-                ->whereIn('stage', ['interview', 'shortlisted'])
+                ->whereHas('stage', function ($q) {
+                    $q->whereIn('type', ['interview', 'shortlisted', 'assessment', 'coding', 'review']);
+                })
                 ->count();
             $savedJobsCount = SavedJob::where('user_id', $userId)->count();
 
             // 2. Recent Applications / Activity
             $recentApplications = JobApplication::where('user_id', $userId)
-                ->with(['jobPosting.company'])
+                ->with(['jobPosting.company', 'stage'])
                 ->latest()
                 ->limit(3)
                 ->get()
@@ -38,18 +41,32 @@ class DashboardController extends Controller
                         'id' => $app->id,
                         'title' => $app->jobPosting->title ?? 'Untitled Job',
                         'company' => $app->jobPosting->company->name ?? 'Unknown Company',
-                        'status' => ucfirst($app->stage),
+                        'status' => $app->stage ? ucfirst($app->stage->name) : 'Pending',
                         'time' => $app->created_at->diffForHumans(),
                         'logo' => $app->jobPosting->company->logo ?? null,
                     ];
                 });
 
+            // $resume = Resume::where('user_id', $userId)->select('id', 'user_id', 'job_title', 'skills', 'summary', 'experience')->latest()->first();
+            // $searchText = implode(' ', [
+            //     $resume->job_title,
+            //     $resume->summary,
+            //     implode(' ', $resume->skills ?? []),
+            //     collect($resume->experience ?? [])
+            //         ->pluck('role')
+            //         ->implode(' ')
+            // ]);
+
+
             // 3. Recommended Jobs (fetch active & approved job postings)
             $recommendedJobs = JobPosting::where('is_active', true)
                 ->where('status', 'approved')
                 ->with(['company', 'category'])
+                // ->where(function($q) use($skills) {
+                //     $q->where('des')
+                // })
                 ->latest()
-                ->limit(3)
+                ->limit(10)
                 ->get()
                 ->map(function ($job) {
                     $salary = 'Salary Negotiable';

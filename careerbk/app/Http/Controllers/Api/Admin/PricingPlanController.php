@@ -21,11 +21,11 @@ class PricingPlanController extends Controller
                 $query->where('plan_type', $request->plan_type);
             }
 
-            return response()->json(
-                $query->orderBy('sort_order')
-                    ->orderBy('price_ngn')
-                    ->get()
-            );
+            $plans = $query->orderBy('sort_order')
+                ->orderBy('price_ngn')
+                ->get();
+
+            return response()->json($plans);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch pricing plans'], 500);
         }
@@ -68,6 +68,15 @@ class PricingPlanController extends Controller
             }
 
             $plan = PricingPlan::create($validated);
+
+            if ($request->has('features') && is_array($request->features)) {
+                foreach ($request->features as $key => $value) {
+                    $plan->planFeatures()->create([
+                        'key' => $key,
+                        'value' => $value
+                    ]);
+                }
+            }
 
             return response()->json($plan, 201);
         } catch (ValidationException $e) {
@@ -116,6 +125,16 @@ class PricingPlanController extends Controller
             }
 
             $plan->update($validated);
+
+            if ($request->has('features') && is_array($request->features)) {
+                $plan->planFeatures()->delete();
+                foreach ($request->features as $key => $value) {
+                    $plan->planFeatures()->create([
+                        'key' => $key,
+                        'value' => $value
+                    ]);
+                }
+            }
 
             return response()->json($plan);
         } catch (ValidationException $e) {

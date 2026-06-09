@@ -40,6 +40,9 @@ class CommercialSuiteSeeder extends Seeder
                     'job_analytics' => false,
                     'priority_support' => false,
                     'instant_job_posting' => false,
+                    'tab_monitoring' => false,
+                    'snapshot_proctoring' => false,
+                    'video_proctoring' => false,
                 ],
                 'is_active' => true,
             ]
@@ -65,6 +68,9 @@ class CommercialSuiteSeeder extends Seeder
                     'job_analytics' => true,
                     'priority_support' => false,
                     'instant_job_posting' => true,
+                    'tab_monitoring' => true,
+                    'snapshot_proctoring' => true,
+                    'video_proctoring' => false,
                 ],
                 'is_active' => true,
             ]
@@ -90,6 +96,9 @@ class CommercialSuiteSeeder extends Seeder
                     'job_analytics' => true,
                     'priority_support' => true,
                     'instant_job_posting' => true,
+                    'tab_monitoring' => true,
+                    'snapshot_proctoring' => true,
+                    'video_proctoring' => true,
                 ],
                 'is_active' => true,
             ]

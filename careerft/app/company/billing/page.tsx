@@ -378,33 +378,47 @@ export default function BillingPage() {
                   <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-100 pb-2">
                     <span>Job Posting Cap:</span>
                     <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">
-                      {features.max_job_posts >= 999 ? 'Unlimited' : features.max_job_posts}
+                      {features.max_job_posts == -1 || features.max_job_posts >= 999999 ? 'Unlimited' : features.max_job_posts}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-100 pb-2">
                     <span>Applicants per post cap:</span>
                     <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">
-                      {features.max_applicants_per_job >= 999 ? 'Unlimited' : features.max_applicants_per_job}
+                      {features.max_applicants_per_job == -1 || features.max_applicants_per_job >= 999999 ? 'Unlimited' : features.max_applicants_per_job}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-100 pb-2">
+                    <span>Question Bank Cap:</span>
+                    <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">
+                      {features.max_question_bank == -1 || features.max_question_bank >= 999999 ? 'Unlimited' : features.max_question_bank}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-100 pb-2">
+                    <span>Max Interviewers Cap:</span>
+                    <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">
+                      {features.interviewer_limit == -1 || features.interviewer_limit >= 999999 ? 'Unlimited' : features.interviewer_limit}
                     </span>
                   </div>
                   
-                  
-                  <div className="flex items-center gap-2.5 text-xs font-bold">
-                    <CheckCircle2 size={14} className={features.technical_tests ? "text-emerald-500" : "text-soft/45"} />
-                    <span className={features.technical_tests ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Technical Testing Tools</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-xs font-bold">
-                    <CheckCircle2 size={14} className={features.job_analytics ? "text-emerald-500" : "text-soft/45"} />
-                    <span className={features.job_analytics ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Analytics Dashboard</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-xs font-bold">
-                    <CheckCircle2 size={14} className={features.priority_support ? "text-emerald-500" : "text-soft/45"} />
-                    <span className={features.priority_support ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Priority 24/7 Dedicated Support</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-xs font-bold pt-1">
-                    <CheckCircle2 size={14} className={features.instant_job_posting ? "text-emerald-500" : "text-soft/45"} />
-                    <span className={features.instant_job_posting ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Instant Job Posting (No Approval)</span>
-                  </div>
+                  {[
+                    { key: 'question_bank', label: 'Custom Question Bank' },
+                    { key: 'technical_tests', label: 'Technical Testing Tools' },
+                    { key: 'tab_monitoring', label: 'Tab Out Monitoring' },
+                    { key: 'snapshot_proctoring', label: 'Photo Snapshot Proctoring' },
+                    { key: 'video_proctoring', label: 'Continuous Video Proctoring' },
+                    { key: 'job_analytics', label: 'Analytics Dashboard' },
+                    { key: 'priority_support', label: 'Priority 24/7 Dedicated Support' },
+                    { key: 'instant_job_posting', label: 'Instant Job Posting (No Approval)' },
+                  ].sort((a, b) => {
+                    const aEnabled = features[a.key] ? 1 : 0;
+                    const bEnabled = features[b.key] ? 1 : 0;
+                    return bEnabled - aEnabled;
+                  }).map((item, i) => (
+                    <div key={item.key} className={`flex items-center gap-2.5 text-xs font-bold ${i === 0 ? 'pt-1' : ''}`}>
+                      <CheckCircle2 size={14} className={features[item.key] ? "text-emerald-500" : "text-soft/45"} />
+                      <span className={features[item.key] ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>{item.label}</span>
+                    </div>
+                  ))}
                 </div>
 
                 {isCurrent ? (
@@ -433,7 +447,7 @@ export default function BillingPage() {
         <div className="border-b border-soft pb-4 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-[var(--primary)] flex items-center gap-2">
-              <Sparkles size={20} className="text-amber-500" />
+              <Sparkles size={20} className="text-secondary" />
               Active Job Promotions
             </h2>
             <p className="text-xs text-soft font-semibold mt-1">Jobs you've paid to promote across the platform. Each tier controls placement and visibility.</p>
@@ -448,14 +462,14 @@ export default function BillingPage() {
 
         {activePromotions.length === 0 ? (
           <div className="p-8 rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto">
-              <Sparkles size={22} className="text-amber-400" />
+            <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center mx-auto">
+              <Sparkles size={22} className="text-secondary" />
             </div>
             <p className="text-sm font-black text-slate-600">No active promotions</p>
             <p className="text-xs text-slate-400 font-semibold">Sponsor a job to boost its visibility across the platform and attract top talent faster.</p>
             <Link
               href="/company/jobs"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-secondary hover:bg-primary text-white text-xs font-black rounded-xl transition-all shadow-sm"
             >
               <Sparkles size={13} className="fill-white" />
               Sponsor a Job

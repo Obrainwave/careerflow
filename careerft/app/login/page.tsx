@@ -10,13 +10,13 @@ import toast from 'react-hot-toast';
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const from     = params.get('from') || params.get('redirect') || '';
-  const error    = params.get('error');
+  const from = params.get('from') || params.get('redirect') || '';
+  const error = params.get('error');
 
-  const [email, setEmail]       = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw]     = useState(false);
-  const [loading, setLoading]   = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState('');
 
@@ -32,27 +32,48 @@ function LoginForm() {
     const checkSession = async () => {
       const userStr = localStorage.getItem('user');
       const token = localStorage.getItem('auth_token');
-      
+
       if (!userStr || !token) return;
 
       try {
         const res = await authApi.me();
         if (!res) throw new Error('Invalid session');
-        
+
         const user = JSON.parse(userStr);
         const role = user?.role;
-        if (role === 'admin' || role === 'superadmin') {
-          window.location.href = '/admin';
-        } else if (role === 'company') {
-          window.location.href = '/company';
+        //   if (role === 'admin' || role === 'superadmin') {
+        //     window.location.href = '/admin';
+        //   } else if (role === 'company') {
+        //     window.location.href = '/company';
+        //   } else if (role === 'interviewer') {
+        //     window.location.href = '/interviewer';
+        //   } else {
+        //     window.location.href = '/candidate';
+        //   }
+
+        if (role) {
+          if (role === 'admin' || role === 'superadmin') {
+            // window.location.href = '/admin';
+            router.push('/admin')
+          } else if (role === 'company') {
+            // window.location.href = '/company';
+            router.push('/company')
+          } else if (role === 'interviewer') {
+            // window.location.href = '/interviewer';
+            router.push('/interviewer')
+          } else {
+            // window.location.href = '/candidate';
+            router.push('/candidate')
+          }
         } else {
-          window.location.href = '/candidate';
+          return;
         }
+
       } catch (e) {
         localStorage.removeItem('user');
         localStorage.removeItem('auth_token');
       }
-    };
+    }
     checkSession();
   }, [router, error]);
 
@@ -64,7 +85,7 @@ function LoginForm() {
 
     try {
       const data = await authApi.login({ email, password });
-      
+
       // Persist user for client-side checks
       localStorage.setItem('user', JSON.stringify(data.user));
       if (data.token) {
@@ -81,12 +102,22 @@ function LoginForm() {
 
       // Default role-based redirect
       const role = data.user?.role;
-      if (role === 'admin' || role === 'superadmin') {
-        window.location.href = '/admin';
-      } else if (role === 'company') {
-        window.location.href = '/company';
+      if (role) {
+        if (role === 'admin' || role === 'superadmin') {
+          // window.location.href = '/admin';
+          router.push('/admin')
+        } else if (role === 'company') {
+          // window.location.href = '/company';
+          router.push('/company')
+        } else if (role === 'interviewer') {
+          // window.location.href = '/interviewer';
+          router.push('/interviewer')
+        } else {
+          // window.location.href = '/candidate';
+          router.push('/candidate')
+        }
       } else {
-        window.location.href = '/candidate';
+        return;
       }
     } catch (err: any) {
       if (err.requires_verification) {
@@ -119,10 +150,10 @@ function LoginForm() {
         {/* Logo */}
         <div className="relative z-10">
           <Link href="/" className="inline-block transition-transform hover:scale-105">
-            <img 
-              src="/logos/logo.png" 
-              alt="CareerFlow Logo" 
-              className="h-12 w-auto" 
+            <img
+              src="/logos/logo.png"
+              alt="CareerFlow Logo"
+              className="h-12 w-auto"
               style={{ filter: 'brightness(0) invert(1)' }}
             />
           </Link>
@@ -193,7 +224,7 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form className="space-y-5">
             {/* Email */}
             <div className="space-y-2">
               <label htmlFor="email" className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--primary)' }}>
@@ -266,8 +297,9 @@ function LoginForm() {
 
             {/* Submit */}
             <button
-              id="login-submit-btn"
-              type="submit"
+              // id="login-submit-btn"
+              // type="submit"
+              onClick={handleSubmit}
               disabled={loading}
               className="w-full h-11 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60"
               style={{

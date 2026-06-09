@@ -53,6 +53,10 @@ class SettingController extends Controller
             // AI
             ['key' => 'ai_enabled', 'value' => 'true', 'group' => 'ai', 'type' => 'boolean', 'label' => 'Enable AI Features', 'description' => 'Toggle semantic search and automated job matching.'],
             ['key' => 'ai_provider', 'value' => 'gemini', 'group' => 'ai', 'type' => 'text', 'label' => 'AI Provider', 'description' => 'gemini, openai, etc.'],
+
+            // Proctoring
+            ['key' => 'snapshot_interval_seconds', 'value' => '30', 'group' => 'proctoring', 'type' => 'text', 'label' => 'Snapshot Interval (seconds)', 'description' => 'How often to capture a webcam snapshot.'],
+            ['key' => 'video_chunk_duration_seconds', 'value' => '60', 'group' => 'proctoring', 'type' => 'text', 'label' => 'Video Chunk Duration (seconds)', 'description' => 'Length of each video segment before uploading.'],
         ];
 
         foreach ($initialSettings as $s) {

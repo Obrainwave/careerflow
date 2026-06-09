@@ -95,20 +95,21 @@ class RegisterController extends Controller
                     'slug'    => $slug,
                     'website' => $data['website'] ?? null,
                 ]);
+            } else {
+                // Create the system Candidate record
+                \App\Models\Candidate::create([
+                    'user_id' => $user->id,
+                    'company_id' => null,
+                ]);
             }
 
             DB::commit();
 
-            // --- Send Verification Email ---
+            // --- Send Verification Email Asynchronously ---
             try {
-                $htmlContent = view('emails.verify-email', [
-                    'otp'  => $verificationCode,
-                    'user' => $user
-                ])->render();
-
-                $brevo->sendEmail($user->email, $user->name, 'Verify your CareerFlow Account', $htmlContent);
+                \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
             } catch (\Exception $e) {
-                Log::error("Failed to send verification email to {$user->email}: " . $e->getMessage());
+                Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
             }
 
             // --- Analytics: Log Conversion ---

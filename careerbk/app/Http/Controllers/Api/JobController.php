@@ -37,11 +37,11 @@ class JobController extends Controller
                 ->where('is_active', true)
                 ->where(function ($q) {
                     $q->where('is_homepage_featured', false)
-                      ->orWhereNull('is_homepage_featured');
+                        ->orWhereNull('is_homepage_featured');
                 })
                 ->where(function ($q) {
                     $q->where('is_pinned', false)
-                      ->orWhereNull('is_pinned');
+                        ->orWhereNull('is_pinned');
                 });
 
             // --- Hybrid Search ---
@@ -201,7 +201,7 @@ class JobController extends Controller
     public function show(Request $request, string $slug)
     {
         try {
-            $jobQuery = JobPosting::with(['category', 'company'])
+            $jobQuery = JobPosting::with(['category', 'company', 'country', 'state', 'city', 'activePromotions.promotionPackage'])
                 ->where('slug', $slug)
                 ->where('is_active', true);
 
@@ -357,7 +357,7 @@ class JobController extends Controller
                 ->where('is_active', true)
                 ->where(function ($q) {
                     $q->where('is_homepage_featured', true)
-                      ->orWhere('is_pinned', true);
+                        ->orWhere('is_pinned', true);
                 })
                 ->orderBy('promotion_ends_at', 'asc')
                 ->orderBy('created_at', 'desc');
@@ -466,28 +466,17 @@ class JobController extends Controller
     public function related(string $slug)
     {
         try {
-            $job = JobPosting::where('slug', $slug)->firstOrFail();
-            $categoryId = $job->category_id;
+            $job = JobPosting::with('category')->where('slug', $slug)->firstOrFail();
 
-            $parentId = null;
-            if ($categoryId) {
-                $parentId = Category::find($categoryId)?->parent_id;
-            }
+            $categoryIds = $job->category->getRelatedBranchIds();
 
             $jobs = JobPosting::with(['category', 'company'])
                 ->where('status', 'approved')
                 ->where('is_active', true)
                 ->where('id', '!=', $job->id)
-                ->where(function ($q) use ($categoryId, $parentId) {
-                    if ($categoryId) {
-                        $q->where('category_id', $categoryId);
-                    }
-                    if ($parentId) {
-                        $q->orWhereIn('category_id', Category::where('parent_id', $parentId)->pluck('id'));
-                    }
-                })
+                ->whereIn('category_id', $categoryIds)
                 ->latest()
-                ->limit(5)
+                ->limit(10)
                 ->get();
 
             return response()->json($jobs);

@@ -4,7 +4,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'superadmin' | 'company' | 'user';
+  role: 'admin' | 'superadmin' | 'company' | 'user' | 'interviewer';
   avatar: string | null;
   phone: string | null;
 }

@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             guests: '/api/auth/login', // Fallback for web, but for API we should ensure JSON
             users: '/dashboard'
         );
+        $middleware->alias([
+            'feature' => \App\Http\Middleware\CheckPlanFeature::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, $request) {

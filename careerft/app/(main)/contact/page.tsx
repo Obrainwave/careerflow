@@ -10,17 +10,17 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-[var(--background)] min-h-screen py-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="bg-[var(--background)] min-h-screen animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="max-w-6xl mx-auto px-6">
         
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-5xl font-bold text-[var(--primary)] mb-6">Get in Touch</h1>
+        <div className="text-center max-w-3xl mx-auto mb-8">
+          <h1 className="text-2xl md:text-4xl font-bold text-[var(--primary)] mb-4">Get in Touch</h1>
           <p className="text-xl text-soft font-medium">
             Have a question, feedback, or need support? We're here to help. Fill out the form below and our team will get back to you shortly.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* Contact Info */}
           <div className="lg:col-span-1 space-y-8">

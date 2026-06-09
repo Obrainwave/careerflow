@@ -123,21 +123,21 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-6 animate-in fade-in duration-300">
       {/* Welcome Card */}
       <div className="bg-primary rounded-[1.5rem] p-8 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
         <div className="relative z-10 space-y-4">
-          <h1 className="text-2xl md:text-3xl font-black text-white">Welcome back, {user.name.split(' ')[0]}! 👋</h1>
+          <h1 className="text-2xl md:text-3xl font-black text-white">Welcome, {user.name.split(' ')[0]}! 👋</h1>
           {recommendations.length > 0 && (
             <p className="text-white/80 font-medium max-w-md">
-              You have <Link href="/jobs" className="text-blue-600 hover:text-blue-400 font-bold transition-all hover:underline">{recommendations.length} new job matches</Link> based on your preferences and recent activity.
+              You have <Link href="/jobs" className="text-accent hover:text-blue-400 font-bold transition-all hover:underline">{recommendations.length} new job matches</Link> based on your preferences and recent activity.
             </p>
           )}
           <div className="flex flex-wrap gap-3 mt-3">
           <Link href="/jobs" className="inline-flex w-full md:w-auto justify-center items-center gap-2 bg-white text-primary px-6 py-2 md:py-3 rounded-xl md:rounded-2xl font-bold hover:bg-secondary hover:text-white transition-all">
             Explore Jobs <Briefcase size={18} />
           </Link>
-          <Link href="/jobs" className="inline-flex w-full md:w-auto justify-center items-center gap-2 bg-white text-secondary px-6 py-2 md:py-3 rounded-xl md:rounded-2xl font-bold hover:bg-secondary hover:text-white transition-all">
+          <Link href="/resume-builder" className="inline-flex w-full md:w-auto justify-center items-center gap-2 bg-white text-secondary px-6 py-2 md:py-3 rounded-xl md:rounded-2xl font-bold hover:bg-secondary hover:text-white transition-all">
             New Resume <FileText size={18} />
           </Link>
           </div>

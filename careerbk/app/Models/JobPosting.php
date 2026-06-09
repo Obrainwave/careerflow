@@ -29,6 +29,8 @@ class JobPosting extends Model
         'country_id',
         'state_id',
         'city_id',
+        'pipeline_id',
+        'pipeline_snapshot',
     ];
 
     protected $casts = [
@@ -40,6 +42,7 @@ class JobPosting extends Model
         'is_homepage_featured' => 'boolean',
         'is_advert_placed' => 'boolean',
         'promotion_ends_at' => 'datetime',
+        'pipeline_snapshot' => 'json',
     ];
 
     public function category()
@@ -80,6 +83,11 @@ class JobPosting extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function pipeline()
+    {
+        return $this->belongsTo(RecruitmentPipeline::class, 'pipeline_id');
     }
 
     public function socialPosts()

@@ -112,20 +112,45 @@ class SubscriptionService
     }
 
     /**
+     * Get the current usage count for a feature.
+     */
+    public function getFeatureUsage(Company $company, string $featureKey): int
+    {
+        $sub = $this->getActiveSubscription($company);
+        if (!$sub) return 0;
+
+        $usage = \App\Models\FeatureUsage::where('company_subscription_id', $sub->id)
+            ->where('feature_key', $featureKey)
+            ->first();
+
+        return $usage ? $usage->used_count : 0;
+    }
+
+    /**
+     * Increment the usage count for a feature.
+     */
+    public function incrementFeatureUsage(Company $company, string $featureKey, int $amount = 1): void
+    {
+        $sub = $this->getActiveSubscription($company);
+        if (!$sub) return;
+
+        $usage = \App\Models\FeatureUsage::firstOrCreate(
+            ['company_subscription_id' => $sub->id, 'feature_key' => $featureKey],
+            ['used_count' => 0]
+        );
+
+        $usage->increment('used_count', $amount);
+    }
+
+    /**
      * Check if company can post a new job.
      */
     public function checkJobPostingLimit(Company $company): bool
     {
         $limit = $this->getLimit($company, 'max_job_posts', 0);
-        
-        $sub = $this->getActiveSubscription($company);
-        $query = JobPosting::where('company_id', $company->id);
-        if ($sub && $sub->starts_at) {
-            $query->where('created_at', '>=', $sub->starts_at);
-        }
-        $createdJobs = $query->count();
+        $usedCount = $this->getFeatureUsage($company, 'max_job_posts');
 
-        return $createdJobs < $limit;
+        return $usedCount < $limit;
     }
 
     /**
@@ -133,14 +158,10 @@ class SubscriptionService
      */
     public function checkApplicantLimit(Company $company, JobPosting $job): bool
     {
+        // Applicants per job limit is not cumulative per subscription cycle, 
+        // it is a per-resource limit. So we still check the live count of applications on the job.
         $limit = $this->getLimit($company, 'max_applicants_per_job', 0);
-        
-        $sub = $this->getActiveSubscription($company);
-        $query = $job->applications();
-        if ($sub && $sub->starts_at) {
-            $query->where('job_applications.created_at', '>=', $sub->starts_at);
-        }
-        $applicationsCount = $query->count();
+        $applicationsCount = $job->applications()->count();
 
         return $applicationsCount < $limit;
     }

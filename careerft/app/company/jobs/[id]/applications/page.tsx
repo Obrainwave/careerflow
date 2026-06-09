@@ -19,23 +19,28 @@ import toast from 'react-hot-toast';
 import { Loader2, User, FileText, Calendar, MoreVertical, Search, Users, Sparkles, CheckCircle2, XCircle, X, MapPin, Phone, Globe, Briefcase, ExternalLink, Download, Mail, ArrowRight } from 'lucide-react';
 import ChatDrawer from '@/app/components/ChatDrawer';
 import SponsorJobModal from '@/app/company/jobs/components/SponsorJobModal';
+import Link from 'next/link';
 
-// Detects touch-only devices on first render — used to disable DnD on mobile
-// and show the tap-to-move pill tray instead.
+// Syncs with Tailwind's lg (1024px) breakpoint.
+// Disabling DnD based on touch points breaks touch-enabled Windows laptops (like HP or Surface).
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
-    setIsMobile(
-      typeof window !== 'undefined' &&
-      ('ontouchstart' in window || navigator.maxTouchPoints > 0)
-    );
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    // Initial check
+    checkMobile();
+    // Add resize listener
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
   return isMobile;
 }
 
 // --- Sub-components (could be moved to separate files later) ---
 
-function KanbanCard({ application, isDragging = false, isOverlay = false, onStageChange, onDelete, onChat, onViewResume }: any) {
+function KanbanCard({ application, stages, isDragging = false, isOverlay = false, onStageChange, onDelete, onChat, onViewResume }: any) {
   const isMobile = useIsMobile();
   const [showMenu, setShowMenu] = useState(false);
   const [showStageSubMenu, setShowStageSubMenu] = useState(false);
@@ -102,7 +107,7 @@ function KanbanCard({ application, isDragging = false, isOverlay = false, onStag
 
               {showStageSubMenu && (
                 <div className="border-t border-slate-50 bg-slate-50/50 py-1 px-1.5 space-y-0.5 max-h-40 overflow-y-auto">
-                  {STAGES.map(stage => (
+                  {stages.map((stage: any) => (
                     <button
                       key={stage.id}
                       type="button"
@@ -124,6 +129,17 @@ function KanbanCard({ application, isDragging = false, isOverlay = false, onStag
                   ))}
                 </div>
               )}
+
+              {/* View Profile & Assessments */}
+              <Link
+                href={`/company/applications/${application.id}`}
+                className="w-full px-4 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex"
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+              >
+                View Profile & Assessments
+              </Link>
 
               {/* Chat Applicant */}
               <button
@@ -192,7 +208,7 @@ function KanbanCard({ application, isDragging = false, isOverlay = false, onStag
       <div className="lg:hidden mt-4 pt-3 border-t border-slate-100">
         <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest mb-2">Move to stage</p>
         <div className="flex gap-1.5 overflow-x-auto pb-5">
-          {STAGES.map((stage) => {
+          {stages.map((stage: any) => {
             const isCurrentStage = application.stage === stage.id;
             // Map stage ids to Tailwind colour tokens
             const activeColors: Record<string, string> = {
@@ -301,17 +317,22 @@ function KanbanColumn({ stage, children, activeId }: any) {
   );
 }
 
-const STAGES = [
-  { id: 'applied', title: 'Applied', color: 'bg-blue-500' },
-  { id: 'shortlisted', title: 'Shortlisted', color: 'bg-purple-500' },
-  { id: 'interview', title: 'Interview', color: 'bg-amber-500' },
-  { id: 'offer', title: 'Offer', color: 'bg-emerald-500' },
-  { id: 'hired', title: 'Hired', color: 'bg-green-600' },
-  { id: 'rejected', title: 'Rejected', color: 'bg-red-500' },
+const STAGE_COLORS = [
+  'bg-blue-500',
+  'bg-purple-500',
+  'bg-amber-500',
+  'bg-emerald-500',
+  'bg-green-600',
+  'bg-red-500',
+  'bg-indigo-500',
+  'bg-pink-500',
+  'bg-cyan-500',
+  'bg-teal-500',
 ];
 
 export default function JobApplicationsKanban() {
   const params = useParams();
+  const [stages, setStages] = useState<any[]>([]);
   const jobId = params.id as string;
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -341,6 +362,26 @@ export default function JobApplicationsKanban() {
         if (jobData.title) {
           setJobTitle(jobData.title);
         }
+        if (jobData.pipeline && jobData.pipeline.stages && jobData.pipeline.stages.length > 0) {
+          const dynamicStages = jobData.pipeline.stages
+            .sort((a: any, b: any) => a.order - b.order)
+            .map((s: any, index: number) => ({
+              id: String(s.id),
+              title: s.name,
+              color: STAGE_COLORS[index % STAGE_COLORS.length]
+            }));
+          setStages(dynamicStages);
+          setMobileActiveStage(dynamicStages[0].id);
+        } else {
+          setStages([
+            { id: 'applied', title: 'Applied', color: 'bg-blue-500' },
+            { id: 'shortlisted', title: 'Shortlisted', color: 'bg-purple-500' },
+            { id: 'interview', title: 'Interview', color: 'bg-amber-500' },
+            { id: 'offer', title: 'Offer', color: 'bg-emerald-500' },
+            { id: 'hired', title: 'Hired', color: 'bg-green-600' },
+            { id: 'rejected', title: 'Rejected', color: 'bg-red-500' },
+          ]);
+        }
       }
     } catch (e) {
       console.error('Failed to load job details', e);
@@ -350,7 +391,11 @@ export default function JobApplicationsKanban() {
   const fetchApplications = async () => {
     try {
       const data = await employerApi.getJobApplications(Number(jobId));
-      setApplications(data);
+      const mappedData = data.map((app: any) => ({
+        ...app,
+        stage: app.pipeline_stage_id ? String(app.pipeline_stage_id) : (app.stage || 'applied')
+      }));
+      setApplications(mappedData);
     } catch (err) {
       toast.error('Failed to load applications');
     } finally {
@@ -385,11 +430,11 @@ export default function JobApplicationsKanban() {
     //   3. A card droppable          → look up the card's current stage
     let overStage: string | undefined;
 
-    if (STAGES.find(s => s.id === overId)) {
+    if (stages.find(s => s.id === overId)) {
       overStage = overId;
     } else if (overId.startsWith('mobile-drop-')) {
       const stageId = overId.replace('mobile-drop-', '');
-      if (STAGES.find(s => s.id === stageId)) overStage = stageId;
+      if (stages.find(s => s.id === stageId)) overStage = stageId;
     } else {
       overStage = applications.find(a => a.id === overId || a.id === over.id)?.stage;
     }
@@ -402,8 +447,10 @@ export default function JobApplicationsKanban() {
         setMobileActiveStage(overStage as string);
 
         try {
-          await employerApi.updateApplication(activeAppId, { stage: overStage });
-          toast.success(`Moved to ${overStage}`);
+          const payload: any = isNaN(Number(overStage)) ? { stage: overStage } : { pipeline_stage_id: Number(overStage) };
+          await employerApi.updateApplication(activeAppId, payload);
+          const stageName = stages.find(s => s.id === overStage)?.title || overStage;
+          toast.success(`Moved to ${stageName}`);
         } catch (err) {
           toast.error('Failed to update stage');
           fetchApplications(); // Revert
@@ -418,8 +465,10 @@ export default function JobApplicationsKanban() {
     setMobileActiveStage(newStage);
     
     try {
-      await employerApi.updateApplication(appId, { stage: newStage });
-      toast.success(`Moved to ${newStage}`);
+      const payload: any = isNaN(Number(newStage)) ? { stage: newStage } : { pipeline_stage_id: Number(newStage) };
+      await employerApi.updateApplication(appId, payload);
+      const stageName = stages.find(s => s.id === newStage)?.title || newStage;
+      toast.success(`Moved to ${stageName}`);
     } catch (err) {
       toast.error('Failed to update stage');
       fetchApplications(); // Revert
@@ -592,7 +641,7 @@ export default function JobApplicationsKanban() {
 
       {/* Mobile Stage Selector */}
       <div className="flex lg:hidden overflow-x-auto gap-2 pb-2 custom-scrollbar shrink-0">
-        {STAGES.map((stage) => {
+        {stages.map((stage: any) => {
           const count = filteredApplications.filter(a => a.stage === stage.id).length;
           const isActive = mobileActiveStage === stage.id;
           return (
@@ -622,7 +671,7 @@ export default function JobApplicationsKanban() {
         onDragEnd={handleDragEnd}
       >
         <div className="flex-1 flex gap-6 overflow-x-auto pb-8 custom-scrollbar">
-          {STAGES.map((stage) => {
+          {stages.map((stage: any) => {
             const stageApps = filteredApplications.filter(a => a.stage === stage.id);
             const isStageActive = mobileActiveStage === stage.id;
             return (
@@ -645,6 +694,7 @@ export default function JobApplicationsKanban() {
                     <KanbanCard 
                       key={app.id} 
                       application={app} 
+                      stages={stages}
                       onStageChange={handleManualStageChange}
                       onDelete={handleDeleteApplication}
                       onChat={setActiveChatApp}
@@ -671,6 +721,7 @@ export default function JobApplicationsKanban() {
             <div className="w-72 sm:w-80 cursor-grabbing">
               <KanbanCard 
                 application={activeApp} 
+                stages={stages}
                 isDragging 
                 isOverlay
                 onStageChange={handleManualStageChange}

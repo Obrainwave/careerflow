@@ -36,14 +36,14 @@ class DashboardController extends Controller
 
             // Get recent applicants (candidates)
             $recentApplicants = JobApplication::whereIn('job_posting_id', $jobIds)
-                ->with(['user', 'jobPosting'])
+                ->with(['user', 'jobPosting', 'stage'])
                 ->latest()
                 ->limit(5)
                 ->get()
                 ->map(function ($app) {
                     return [
                         'id'              => $app->id,
-                        'stage'           => $app->stage,
+                        'stage'           => $app->stage ? ucfirst($app->stage->name) : 'Pending',
                         'applied_at'      => $app->created_at->diffForHumans(),
                         'candidate_id'    => $app->user->id ?? null,
                         'candidate_name'  => $app->user->name ?? 'Unknown Candidate',

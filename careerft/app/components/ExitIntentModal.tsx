@@ -24,9 +24,7 @@ export function ExitIntentModal() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    
-    // In a real app, call Brevo API or your own endpoint
-    console.log('Subscribing:', email);
+  
     setSubmitted(true);
     setTimeout(() => setIsOpen(false), 2000);
   };

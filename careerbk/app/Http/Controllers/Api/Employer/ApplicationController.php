@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
 use App\Models\Company;
-use App\Notifications\ApplicationStageUpdated;
-use App\Services\BrevoService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -42,13 +41,38 @@ class ApplicationController extends Controller
         try {
             $companyIds = Company::where('user_id', $request->user()->id)->pluck('id');
             
-            $application = JobApplication::with(['user', 'resume', 'jobPosting'])
+            $application = JobApplication::with(['user', 'resume', 'jobPosting', 'stage', 'attempts.assessment'])
                 ->whereHas('jobPosting', function($query) use ($companyIds) {
                     $query->whereIn('company_id', $companyIds);
                 })
                 ->findOrFail($id);
+                
+            // Fetch candidate's other applications to this company
+            $otherApplications = JobApplication::with(['jobPosting', 'stage'])
+                ->where('user_id', $application->user_id)
+                ->where('id', '!=', $application->id)
+                ->whereHas('jobPosting', function($query) use ($companyIds) {
+                    $query->whereIn('company_id', $companyIds);
+                })
+                ->orderBy('created_at', 'desc')
+                ->get();
+                
+            // Fetch ALL attempts for this candidate across this company
+            $allCompanyApplicationIds = JobApplication::where('user_id', $application->user_id)
+                ->whereHas('jobPosting', function($query) use ($companyIds) {
+                    $query->whereIn('company_id', $companyIds);
+                })->pluck('id');
+                
+            $allAttempts = \App\Models\CandidateAttempt::with('assessment')
+                ->whereIn('application_id', $allCompanyApplicationIds)
+                ->orderBy('created_at', 'desc')
+                ->get();
+                
+            $response = $application->toArray();
+            $response['other_applications'] = $otherApplications;
+            $response['all_attempts'] = $allAttempts; // this avoids the need to iterate app->attempts on frontend if we want all
 
-            return response()->json($application);
+            return response()->json($response);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Application not found'], 404);
         }
@@ -61,7 +85,7 @@ class ApplicationController extends Controller
     {
         try {
             $request->validate([
-                'stage' => 'sometimes|string|in:' . implode(',', JobApplication::getStages()),
+                'pipeline_stage_id' => 'sometimes|exists:pipeline_stages,id',
                 'employer_notes' => 'sometimes|nullable|string',
             ]);
 
@@ -72,77 +96,27 @@ class ApplicationController extends Controller
                 })
                 ->findOrFail($id);
 
-            $oldStage = $application->stage;
+            $oldStageId = $application->pipeline_stage_id;
             
-            $application->update($request->only(['stage', 'employer_notes']));
+            $application->update($request->only(['pipeline_stage_id', 'employer_notes']));
 
-            if ($request->has('stage') && $request->stage !== $oldStage) {
+            if ($request->has('pipeline_stage_id') && $request->pipeline_stage_id != $oldStageId) {
                 $application->update(['stage_changed_at' => now()]);
-                
-                // Anti-spam & Brevo Email logic
-                $this->notifyCandidateOfStageUpdate($application);
+
+                app(\App\Services\TimelineService::class)->log(
+                    $application->id,
+                    'stage_moved',
+                    ['from_stage_id' => $oldStageId, 'to_stage_id' => $request->pipeline_stage_id],
+                    $request->user()->id
+                );
+                // Anti-spam & Brevo Email logic via NotificationService
+                app(NotificationService::class)->notifyCandidateOfStageUpdate($application);
             }
 
             return response()->json($application);
         } catch (\Exception $e) {
             Log::error("Failed to update application #{$id}: " . $e->getMessage());
             return response()->json(['error' => 'Failed to update application'], 500);
-        }
-    }
-
-    /**
-     * Handle Brevo Email notification with spam protection.
-     */
-    protected function notifyCandidateOfStageUpdate(JobApplication $application)
-    {
-        // 1. Abuse Control: Don't notify if the stage is the same as the last notified one
-        if ($application->last_notified_stage === $application->stage) {
-            return;
-        }
-
-        // 2. Cooldown Control: Don't notify if we notified within the last 5 minutes 
-        // (prevents flip-flopping spam while employer is deciding)
-        if ($application->last_notified_at && $application->last_notified_at->diffInMinutes(now()) < 5) {
-            return;
-        }
-
-        try {
-            $user = $application->user;
-            $job = $application->jobPosting;
-            $company = $job->company;
-            $brevo = app(BrevoService::class);
-
-            $htmlContent = view('emails.application-status', [
-                'user_name' => $user->name,
-                'job_title' => $job->title,
-                'company_name' => $company->name,
-                'stage' => $application->stage,
-                'login_url' => config('app.frontend_url') . '/candidate/applications'
-            ])->render();
-
-            $settings = $user->settings;
-            $prefs = $settings->preferences ?? [];
-            $receiveEmployerEmails = (bool) ($prefs['receive_employer_emails'] ?? true);
-
-            if ($receiveEmployerEmails) {
-                $brevo->sendEmail(
-                    $user->email, 
-                    $user->name, 
-                    "Update on your application for {$job->title}", 
-                    $htmlContent
-                );
-            }
-
-            // Update tracking info
-            $application->update([
-                'last_notified_stage' => $application->stage,
-                'last_notified_at' => now()
-            ]);
-
-            // Database notification (for in-app alerts)
-            $user->notify(new ApplicationStageUpdated($application));
-        } catch (\Exception $e) {
-            Log::error("Failed to send stage update email to {$application->user->email}: " . $e->getMessage());
         }
     }
 

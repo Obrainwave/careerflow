@@ -249,7 +249,7 @@ export default function ApplicationDrawer({ isOpen, onClose, job, onSuccess }: P
             <button
               type="submit"
               disabled={loading || (job.resume_required && !selectedResume)}
-              className="w-full py-4 bg-[var(--secondary)] text-white rounded-2xl font-black shadow-lg shadow-blue-200 flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100"
+              className="w-full py-3 bg-[var(--secondary)] text-white rounded-xl font-black shadow-lg shadow-blue-200 flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100"
             >
               {loading ? (
                 <Loader2 className="animate-spin" size={20} />

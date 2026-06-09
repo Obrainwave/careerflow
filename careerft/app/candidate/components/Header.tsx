@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Search, Bell, Menu } from 'lucide-react';
 import { toLower } from '@/lib/util';
+import NotificationDropdown from '@/app/components/shared/NotificationDropdown';
 
 interface HeaderProps {
   user: {
@@ -29,7 +30,7 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
           <img src="/logos/logo.png" alt="Logo" className="h-10 w-auto" />
         </Link>
         <div className="h-8 w-px bg-slate-100 hidden md:block" />
-        <h2 className="text-lg font-black text-[#071275] hidden md:block">My Dashboard</h2>
+        <h2 className="text-lg font-black text-primary hidden md:block">My Dashboard</h2>
       </div>
 
       <div className="flex items-center gap-6">
@@ -41,10 +42,7 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
             className="pl-10 pr-4 py-2 bg-slate-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 outline-none w-64"
           />
         </div>
-        <button className="p-2.5 bg-slate-50 text-slate-400 hover:text-[#1a45d0] hover:bg-blue-50 rounded-xl transition-all relative">
-          <Bell size={20} />
-          <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-        </button>
+        <NotificationDropdown />
         <div className="flex items-center gap-3 pl-4 border-l border-slate-100">
           <div className="text-right hidden sm:block">
             <p className="text-sm font-bold text-[#071275]">{user.name}</p>

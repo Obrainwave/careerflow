@@ -48,29 +48,35 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return in_array($this->account, [5, 9]);
+        return in_array((int)$this->account, [5, 9]);
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->account === 9;
+        return (int)$this->account === 9;
     }
 
     public function isCompany(): bool
     {
-        return $this->account === 2;
+        return (int)$this->account === 2;
     }
 
     public function isUser(): bool
     {
-        return $this->account === 1;
+        return (int)$this->account === 1;
+    }
+
+    public function isInterviewer(): bool
+    {
+        return (int)$this->account === 3;
     }
 
     public function roleName(): string
     {
-        return match ($this->account) {
+        return match ((int) $this->account) {
             9 => 'superadmin',
             5 => 'admin',
+            3 => 'interviewer',
             2 => 'company',
             default => 'user',
         };
@@ -96,6 +102,16 @@ class User extends Authenticatable
         return $this->hasMany(BlogComment::class);
     }
 
+    public function company()
+    {
+        return $this->hasOne(Company::class);
+    }
+
+    public function candidate()
+    {
+        return $this->hasOne(Candidate::class);
+    }
+
     /**
      * Get or create user settings dynamically.
      */
@@ -117,5 +133,10 @@ class User extends Authenticatable
             ]);
         }
         return $settings;
+    }
+
+    public function companyInterviewers()
+    {
+        return $this->belongsToMany(Company::class, 'company_interviewers');
     }
 }

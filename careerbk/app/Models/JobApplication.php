@@ -12,7 +12,7 @@ class JobApplication extends Model
         'user_id',
         'resume_id',
         'cover_letter',
-        'stage',
+        'pipeline_stage_id',
         'employer_notes',
         'stage_changed_at',
         'last_notified_stage',
@@ -20,31 +20,27 @@ class JobApplication extends Model
         'ip_address',
         'country',
         'state',
+        'status',
+        'applied_at',
+        'rejection_reason',
+        'source',
+        'notes',
+        'is_viewed',
+        'city_id',
+        'state_id',
+        'country_id',
+        'email_sent',
+        'email_opened',
     ];
 
     protected $casts = [
         'stage_changed_at' => 'datetime',
         'last_notified_at' => 'datetime',
+        'applied_at' => 'datetime',
+        'is_viewed' => 'boolean',
+        'email_sent' => 'boolean',
+        'email_opened' => 'boolean',
     ];
-
-    const STAGE_APPLIED = 'applied';
-    const STAGE_SHORTLISTED = 'shortlisted';
-    const STAGE_INTERVIEW = 'interview';
-    const STAGE_OFFER = 'offer';
-    const STAGE_HIRED = 'hired';
-    const STAGE_REJECTED = 'rejected';
-
-    public static function getStages(): array
-    {
-        return [
-            self::STAGE_APPLIED,
-            self::STAGE_SHORTLISTED,
-            self::STAGE_INTERVIEW,
-            self::STAGE_OFFER,
-            self::STAGE_HIRED,
-            self::STAGE_REJECTED,
-        ];
-    }
 
     public function jobPosting(): BelongsTo
     {
@@ -59,5 +55,15 @@ class JobApplication extends Model
     public function resume(): BelongsTo
     {
         return $this->belongsTo(Resume::class);
+    }
+
+    public function stage(): BelongsTo
+    {
+        return $this->belongsTo(PipelineStage::class, 'pipeline_stage_id');
+    }
+
+    public function attempts()
+    {
+        return $this->hasMany(CandidateAttempt::class, 'application_id');
     }
 }

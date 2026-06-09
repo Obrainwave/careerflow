@@ -7,6 +7,9 @@ import { Building2, Briefcase, Megaphone, CreditCard, Settings } from 'lucide-re
 import { Sidebar, Header } from './components';
 import { AuthUser } from '../../lib/auth-client';
 
+import { SubscriptionProvider } from '../../lib/contexts/SubscriptionContext';
+import { UpgradeModalProvider } from '../../components/employer/UpgradeModalContext';
+
 interface CompanyLayoutClientProps {
   children: React.ReactNode;
   user: AuthUser;
@@ -36,28 +39,30 @@ export default function CompanyLayoutClient({
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden transition-colors duration-300" style={{ background: 'var(--background)', color: 'var(--foreground)' }}>
-      {/* Sidebar as drawer on mobile, collapsible on desktop */}
-      <Sidebar 
-        expanded={expanded} 
-        isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)} 
-      />
+    <SubscriptionProvider>
+      <UpgradeModalProvider>
+        <div className="flex h-screen overflow-hidden transition-colors duration-300" style={{ background: 'var(--background)', color: 'var(--foreground)' }}>
+          {/* Sidebar as drawer on mobile, collapsible on desktop */}
+          <Sidebar 
+            expanded={expanded} 
+            isOpen={isSidebarOpen} 
+            onClose={() => setIsSidebarOpen(false)} 
+          />
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header 
-          expanded={expanded} 
-          setExpanded={setExpanded} 
-          onMenuClick={() => setIsSidebarOpen(true)}
-          user={user} 
-        />
+          <div className="flex-1 flex flex-col min-w-0">
+            <Header 
+              expanded={expanded} 
+              setExpanded={setExpanded} 
+              onMenuClick={() => setIsSidebarOpen(true)}
+              user={user} 
+            />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20 lg:pb-8 custom-scrollbar">
-          {children}
-        </main>
-      </div>
+            <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20 lg:pb-8 custom-scrollbar">
+              {children}
+            </main>
+          </div>
 
-      {/* Bottom Nav for Mobile / Tablet */}
+          {/* Bottom Nav for Mobile / Tablet */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-100 shadow-2xl px-1 py-1.5 flex justify-around items-center pb-safe">
         {employerNav.map((item) => {
           const Icon = item.icon;
@@ -84,5 +89,7 @@ export default function CompanyLayoutClient({
         })}
       </div>
     </div>
+      </UpgradeModalProvider>
+    </SubscriptionProvider>
   );
 }

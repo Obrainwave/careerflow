@@ -18,13 +18,21 @@ import {
   Lock,
   Archive,
   Clock,
-  Sparkles
+  Sparkles,
+  Layers,
+  ClipboardCheck,
+  MoreVertical,
+  FileCheck,
+  Video,
+  Copy
 } from 'lucide-react';
 import { employerApi, jobBoardApi } from '@/lib/api';
-import CompanyJobDrawer from './CompanyJobDrawer';
+
 import SponsorJobModal from './components/SponsorJobModal';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { useSubscription } from '@/lib/contexts/SubscriptionContext';
+import { useFeatureGuard } from '@/lib/hooks/useFeatureGuard';
 
 export default function CompanyJobsPage() {
   const [jobs, setJobs] = useState<any[]>([]);
@@ -34,16 +42,49 @@ export default function CompanyJobsPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [editingJob, setEditingJob] = useState<any | null>(null);
+
 
   // Sponsorship State
   const [isSponsorOpen, setIsSponsorOpen] = useState(false);
   const [sponsoringJob, setSponsoringJob] = useState<any | null>(null);
 
+  // Deletion State
+  const [jobToDelete, setJobToDelete] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
+  const [dropdownPos, setDropdownPos] = useState({ bottom: 0, right: 0 });
+
+  useEffect(() => {
+    if (openDropdownId) {
+      const handleScroll = () => setOpenDropdownId(null);
+      window.addEventListener('scroll', handleScroll, true);
+      return () => window.removeEventListener('scroll', handleScroll, true);
+    }
+  }, [openDropdownId]);
+
+  const toggleDropdown = (e: React.MouseEvent, id: number) => {
+    if (openDropdownId === id) {
+      setOpenDropdownId(null);
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setDropdownPos({ bottom: window.innerHeight - rect.top, right: window.innerWidth - rect.right });
+      setOpenDropdownId(id);
+    }
+  };
+
   const handleOpenSponsorModal = (job: any) => {
     setSponsoringJob(job);
     setIsSponsorOpen(true);
+  };
+
+  const handleCopyLink = (job: any) => {
+    if (!job.company?.slug || !job.slug) {
+      toast.error('Unable to generate link. Missing slugs.');
+      return;
+    }
+    const url = `${window.location.origin}/jobs/${job.slug}/${job.company.slug}`;
+    navigator.clipboard.writeText(url);
+    toast.success('Public job link copied to clipboard!');
   };
 
   // Category & Status State
@@ -51,6 +92,9 @@ export default function CompanyJobsPage() {
   const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0, closed: 0 });
+
+  const [noCompanyProfile, setNoCompanyProfile] = useState(false);
+  const { checkLimit } = useFeatureGuard();
 
   useEffect(() => {
     fetchCategories();
@@ -85,8 +129,14 @@ export default function CompanyJobsPage() {
     try {
       const data = await employerApi.getJobStats();
       setStats(data);
-    } catch (err) {
-      console.error('Failed to fetch stats:', err);
+    } catch (err: any) {
+      if (err.status === 403 && err.message?.includes('Company profile required')) {
+        setNoCompanyProfile(true);
+      }
+      // Suppress console error if it's a feature permission error or missing profile
+      if (err.status !== 403 && !err.message?.includes('Company profile required')) {
+        console.error('Failed to fetch stats:', err);
+      }
     }
   };
 
@@ -100,8 +150,10 @@ export default function CompanyJobsPage() {
   }, [search]);
 
   useEffect(() => {
-    fetchJobs();
-  }, [page, debouncedSearch, selectedCategory, selectedStatus]);
+    if (!noCompanyProfile) {
+      fetchJobs();
+    }
+  }, [page, debouncedSearch, selectedCategory, selectedStatus, noCompanyProfile]);
 
   const fetchJobs = async () => {
     setLoading(true);
@@ -114,29 +166,57 @@ export default function CompanyJobsPage() {
       });
       setJobs(data.data);
       setMeta(data);
-    } catch (error) {
-      console.error('Failed to fetch jobs:', error);
+    } catch (error: any) {
+      if (error.status === 403 && error.message?.includes('Company profile required')) {
+        setNoCompanyProfile(true);
+      }
+      if (error.status !== 403 && !error.message?.includes('Company profile required')) {
+        console.error('Failed to fetch jobs:', error);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleOpenDrawer = (job: any | null = null) => {
-    setEditingJob(job);
-    setIsDrawerOpen(true);
-  };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this job?')) return;
+
+  const confirmDelete = async () => {
+    if (!jobToDelete) return;
+    setIsDeleting(true);
     try {
-      await employerApi.deleteJob(id);
-      toast.success('Job deleted');
+      await employerApi.deleteJob(jobToDelete);
+      toast.success('Job deleted successfully');
+      setJobToDelete(null);
       fetchJobs();
       fetchStats();
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete');
+    } finally {
+      setIsDeleting(false);
     }
   };
+
+  if (noCompanyProfile) {
+    return (
+      <div className="py-16 text-center max-w-xl mx-auto space-y-6">
+        <div className="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto shadow-md">
+          <Briefcase size={44} />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-black text-slate-800">Create Business Profile First</h2>
+          <p className="text-slate-500 font-medium">
+            You must create your Company Profile under Settings before you can manage jobs, pipelines, and track applicants.
+          </p>
+        </div>
+        <a 
+          href="/company/settings" 
+          className="inline-block px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all text-sm"
+        >
+          Go to Settings
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -146,24 +226,31 @@ export default function CompanyJobsPage() {
           <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">Job Listings</h1>
           <p className="text-sm md:text-base mt-1 text-slate-500 font-medium">Manage and monitor your company's career opportunities.</p>
         </div>
-        <button 
-          onClick={() => handleOpenDrawer()}
+        <Link 
+          href="/company/jobs/create"
           className="flex items-center justify-center text-center gap-2 px-6 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
         >
           <Plus size={18} />
           <span>Post New Job</span>
-        </button>
+        </Link>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {[
-          { label: 'Total Jobs', value: stats.total, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100', dot: 'bg-blue-400' },
-          { label: 'Pending Approval', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100', dot: 'bg-amber-400' },
-          { label: 'Live Listings', value: stats.approved, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100', dot: 'bg-emerald-400' },
-          { label: 'Rejected', value: stats.rejected, icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-100', dot: 'bg-rose-400' },
-          { label: 'Closed', value: stats.closed, icon: Archive, color: 'text-slate-600', bg: 'bg-slate-50', border: 'border-slate-100', dot: 'bg-slate-400' },
-        ].map((stat, idx) => (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+        {(() => {
+          const jobLimit = checkLimit('max_job_posts');
+          const jobUsageText = jobLimit.limit === -1 || jobLimit.limit >= 999999 
+            ? `${jobLimit.used} / Unlimited` 
+            : `${jobLimit.used} / ${jobLimit.limit}`;
+
+          return [
+            { label: 'Total Jobs', value: stats.total, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100', dot: 'bg-blue-400', usageText: jobUsageText },
+            { label: 'Pending Approval', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100', dot: 'bg-amber-400' },
+            { label: 'Live Listings', value: stats.approved, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100', dot: 'bg-emerald-400' },
+            { label: 'Rejected', value: stats.rejected, icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-100', dot: 'bg-rose-400' },
+            { label: 'Closed', value: stats.closed, icon: Archive, color: 'text-slate-600', bg: 'bg-slate-50', border: 'border-slate-100', dot: 'bg-slate-400' },
+          ];
+        })().map((stat, idx) => (
           <div 
             key={idx}
             className={`relative overflow-hidden bg-white rounded-2xl border ${stat.border} px-5 pt-5 pb-3 shadow-sm hover:shadow-md transition-all group`}
@@ -175,13 +262,20 @@ export default function CompanyJobsPage() {
               <div className={`w-1.5 h-1.5 rounded-full ${stat.dot} ${stat.value > 0 && stat.label === 'Live Listings' ? 'animate-pulse' : ''}`} />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{stat.label}</p>
-              <h3 className="text-2xl font-black text-slate-700">{stat.value}</h3>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{stat.label}</p>
+              <div className="flex items-end justify-between">
+                <h3 className="text-2xl font-black text-slate-700">{stat.value}</h3>
+                {stat.usageText && (
+                  <span className="text-[10px] font-black text-secondary flex-end">
+                    Monthly Usage: {stat.usageText}
+                  </span>
+                )}
+              </div>
             </div>
             
             {/* Subtle background decoration */}
             <div className={`absolute -right-2 -bottom-2 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity`}>
-              <stat.icon size={60} />
+              <stat.icon size={45} />
             </div>
           </div>
         ))}
@@ -205,8 +299,8 @@ export default function CompanyJobsPage() {
                 onClick={() => setSelectedStatus(status.id)}
                 className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
                   selectedStatus === status.id
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-md scale-105'
-                    : 'bg-white text-slate-400 border-gray-100 hover:border-gray-200 hover:bg-slate-50'
+                    ? 'bg-blue-600 text-white border-secondary shadow-md scale-105'
+                    : 'bg-white text-slate-500 border-gray-100 hover:border-gray-200 hover:bg-slate-50'
                 }`}
               >
                 {status.label}
@@ -264,7 +358,7 @@ export default function CompanyJobsPage() {
                   <tr className="bg-slate-50/20 border-b border-gray-50">
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Job Details</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Status</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Admin Review</th>
+                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Review</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Applicants</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
                   </tr>
@@ -304,6 +398,9 @@ export default function CompanyJobsPage() {
                                     Sponsored
                                   </span>
                                 )}
+                                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider shrink-0 border ${job.application_type === 'external' ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                  {job.application_type === 'external' ? 'External Link' : 'Internal ATS'}
+                                </span>
                                 <Link href={`/jobs/${job.slug}`} target="_blank">
                                   <ExternalLink size={14} className="text-slate-300 hover:text-blue-600 transition-colors" />
                                 </Link>
@@ -352,35 +449,56 @@ export default function CompanyJobsPage() {
                           </Link>
                         </td>
                         <td className="px-8 py-5 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="relative flex justify-end">
                             <button 
-                              onClick={() => handleOpenSponsorModal(job)}
-                              className="p-2 rounded-xl border border-gray-100 text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-all"
-                              title="Sponsor / Promote Job"
+                              onClick={(e) => toggleDropdown(e, job.id)}
+                              className="p-2 rounded-xl border border-transparent hover:border-slate-200 hover:bg-slate-50 text-slate-400 transition-all relative z-50"
                             >
-                              <Sparkles size={16} />
+                              <MoreVertical size={18} />
                             </button>
-                            <button 
-                              onClick={() => handleOpenDrawer(job)}
-                              className="p-2 rounded-xl border border-gray-100 text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
-                              title="Edit Job"
-                            >
-                              <Edit2 size={16} />
-                            </button>
-                            <Link
-                              href={`/company/jobs/${job.id}/applications`}
-                              className="p-2 rounded-xl border border-gray-100 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
-                              title="View Applications"
-                            >
-                              <Users size={16} />
-                            </Link>
-                            <button 
-                              onClick={() => handleDelete(job.id)}
-                              className="p-2 rounded-xl border border-gray-100 text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                              title="Delete Job"
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                            
+                            {openDropdownId === job.id && (
+                              <>
+                                <div className="fixed inset-0 z-40" onClick={() => setOpenDropdownId(null)} />
+                                <div 
+                                  className="fixed w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-[60] flex flex-col text-left"
+                                  style={{ bottom: dropdownPos.bottom + 8, right: dropdownPos.right }}
+                                >
+                                <button onClick={() => { setOpenDropdownId(null); handleOpenSponsorModal(job); }} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-amber-600 hover:bg-amber-50 flex items-center gap-3">
+                                  <Sparkles size={16} /> Sponsor Job
+                                </button>
+                                <button onClick={() => { setOpenDropdownId(null); handleCopyLink(job); }} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50 flex items-center gap-3">
+                                  <Copy size={16} /> Copy Public Link
+                                </button>
+                                <Link onClick={() => setOpenDropdownId(null)} href={`/company/jobs/${job.id}/edit`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50 flex items-center gap-3">
+                                  <Edit2 size={16} /> Edit Job
+                                </Link>
+                                <Link onClick={() => setOpenDropdownId(null)} href={`/company/jobs/${job.id}/pipeline`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 flex items-center gap-3">
+                                  <Layers size={16} /> Manage Pipeline
+                                </Link>
+                                {job.pipeline?.stages?.find((s: any) => ['quiz', 'coding'].includes(s.type)) && (
+                                  <Link onClick={() => setOpenDropdownId(null)} href={`/company/pipelines/${job.pipeline_id}/assessments/${job.pipeline.stages.find((s: any) => ['quiz', 'coding'].includes(s.type)).id}`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-purple-600 hover:bg-purple-50 flex items-center gap-3">
+                                    <ClipboardCheck size={16} /> Configure Assessment
+                                  </Link>
+                                )}
+                                <Link onClick={() => setOpenDropdownId(null)} href={`/company/jobs/${job.id}/applications`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 flex items-center gap-3">
+                                  <Users size={16} /> View Applications
+                                </Link>
+                                <Link onClick={() => setOpenDropdownId(null)} href={`/company/attempts?jobId=${job.id}`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-3">
+                                  <FileCheck size={16} /> Assessment Results
+                                </Link>
+                                {job.pipeline?.stages?.find((s: any) => ['quiz', 'coding'].includes(s.type)) && (
+                                  <Link onClick={() => setOpenDropdownId(null)} href={`/company/jobs/${job.id}/proctoring`} className="w-full px-4 py-2 text-left text-sm font-medium text-slate-600 hover:text-cyan-600 hover:bg-cyan-50 flex items-center gap-3">
+                                    <Video size={16} /> Proctoring Logs
+                                  </Link>
+                                )}
+                                <div className="h-px bg-slate-100 my-1 mx-2" />
+                                <button onClick={() => { setOpenDropdownId(null); setJobToDelete(job.id); }} className="w-full px-4 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-3">
+                                  <Trash2 size={16} /> Delete Job
+                                </button>
+                              </div>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -418,22 +536,46 @@ export default function CompanyJobsPage() {
         </div>
       </div>
 
-      <CompanyJobDrawer 
-        isOpen={isDrawerOpen} 
-        onClose={() => setIsDrawerOpen(false)} 
-        onSuccess={fetchJobs} 
-        job={editingJob} 
-        onPromote={(job) => {
-          setIsDrawerOpen(false);
-          handleOpenSponsorModal(job);
-        }}
-      />
+
 
       <SponsorJobModal 
         isOpen={isSponsorOpen} 
         onClose={() => setIsSponsorOpen(false)} 
         job={sponsoringJob} 
       />
+
+      {/* Delete Confirmation Modal */}
+      {jobToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" onClick={() => !isDeleting && setJobToDelete(null)} />
+          <div className="relative bg-white rounded-3xl shadow-xl max-w-sm w-full p-6 animate-scale text-center">
+            <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-red-500">
+              <Trash2 size={32} />
+            </div>
+            <h3 className="text-xl font-black text-slate-900 mb-2">Delete Job?</h3>
+            <p className="text-sm font-medium text-slate-500 mb-8 leading-relaxed">
+              Are you sure you want to permanently delete this job listing? This action cannot be undone and will remove all associated applications.
+            </p>
+            <div className="flex gap-3">
+              <button
+                disabled={isDeleting}
+                onClick={() => setJobToDelete(null)}
+                className="flex-1 h-12 rounded-xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={isDeleting}
+                onClick={confirmDelete}
+                className="flex-1 h-12 rounded-xl font-bold text-sm bg-red-500 hover:bg-red-600 text-white transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -52,3 +52,5 @@ Schedule::call(function () {
 
 Schedule::command('social:process-scheduled')->everyMinute();
 Schedule::command('social:check-token-expiry')->daily();
+Schedule::command('subscriptions:check-expired')->daily();
+Schedule::command('ats:send-interview-reminders')->hourly();

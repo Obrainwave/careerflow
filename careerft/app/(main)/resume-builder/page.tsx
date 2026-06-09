@@ -9,7 +9,7 @@ import ResumeForm from '@/app/(main)/resume-builder/components/ResumeForm';
 import ResumePreview from '@/app/(main)/resume-builder/components/ResumePreview';
 import TemplateSelector from '@/app/(main)/resume-builder/components/TemplateSelector';
 import GenerationProgress from '@/app/(main)/resume-builder/components/GenerationProgress';
-import { apiRequest, authApi } from '@/lib/api';
+import { apiRequest, authApi, candidateApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { Sliders, X } from 'lucide-react';
 
@@ -295,7 +295,7 @@ export default function ResumeBuilderPage() {
     const timer = setTimeout(async () => {
       setSavingStatus('saving');
       try {
-        const res = await fetch('/api/backend/resume', {
+        const res = await fetch('/api/backend/resume/save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -305,7 +305,7 @@ export default function ResumeBuilderPage() {
             auto_save: true
           }),
         });
-        
+
         if (res.ok) {
           const data = await res.json();
           // Capture ID if this was a new resume created or switched
@@ -353,7 +353,7 @@ export default function ResumeBuilderPage() {
 
     setSavingStatus('saving');
     try {
-      const res = await fetch('/api/backend/resume', {
+      const res = await fetch('/api/backend/resume/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -404,7 +404,7 @@ export default function ResumeBuilderPage() {
       setIsGenerating(true);
       setGenerationStatus('pending');
       
-      const res = await fetch('/api/backend/resume', {
+      const res = await fetch('/api/backend/resume/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

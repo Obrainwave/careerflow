@@ -22,26 +22,23 @@ import {
   Clock, 
   XCircle, 
   Loader2,
-  ChevronDown
+  ChevronDown,
+  RefreshCw,
+  Upload,
+  Plus,
+  AlertCircle
 } from 'lucide-react';
 import { employerApi, authApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import ChatDrawer from '@/app/components/ChatDrawer';
 import Link from 'next/link';
 
-const STAGES = [
-  { id: 'applied', title: 'Applied', color: 'bg-blue-500', text: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
-  { id: 'shortlisted', title: 'Shortlisted', color: 'bg-purple-500', text: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-100' },
-  { id: 'interview', title: 'Interview', color: 'bg-amber-500', text: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
-  { id: 'offer', title: 'Offer', color: 'bg-emerald-500', text: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-  { id: 'hired', title: 'Hired', color: 'bg-green-600', text: 'text-green-600', bg: 'bg-green-50', border: 'border-green-100' },
-  { id: 'rejected', title: 'Rejected', color: 'bg-red-500', text: 'text-red-600', bg: 'bg-red-50', border: 'border-red-100' },
-];
-
+// Removed hardcoded STAGES
 export default function CandidatesDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState<any[]>([]);
-  const [applications, setApplications] = useState<any[]>([]);
+  const [candidates, setCandidates] = useState<any[]>([]);
+  const [pipelineStages, setPipelineStages] = useState<any[]>([]);
   
   // Search & filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -52,7 +49,12 @@ export default function CandidatesDashboardPage() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [activeChatApp, setActiveChatApp] = useState<any>(null);
   const [activeResume, setActiveResume] = useState<any>(null);
-  const [isDeleteOpen, setIsDeleteOpen] = useState<any>(null); // app object
+  const [isDeleteOpen, setIsDeleteOpen] = useState<any>(null); // candidate object
+
+  // New Modals
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   useEffect(() => {
     fetchInitialData();
@@ -64,11 +66,10 @@ export default function CandidatesDashboardPage() {
   const fetchInitialData = async () => {
     setLoading(true);
     try {
-      // 1. Fetch first page of jobs
+      // Fetch Jobs for dropdowns
       const jobsRes = await employerApi.getJobs({ page: 1 });
       let allJobs = [...(jobsRes.data || [])];
       
-      // Fetch rest of job pages if they exist
       if (jobsRes.last_page > 1) {
         const promises = [];
         for (let i = 2; i <= jobsRes.last_page; i++) {
@@ -83,18 +84,17 @@ export default function CandidatesDashboardPage() {
       }
       setJobs(allJobs);
 
-      // 2. Fetch applications for each job in parallel
-      const appsPromises = allJobs.map(job => 
-        employerApi.getJobApplications(job.id)
-          .then(apps => apps.map((app: any) => ({ ...app, job })))
-          .catch(err => {
-            console.error(`Failed to load applications for job ${job.id}`, err);
-            return [];
-          })
-      );
+      // Fetch Unique Candidates
+      const candidatesRes = await employerApi.getCandidates();
+      setCandidates(candidatesRes.data || []);
+
+      // Fetch Pipeline Stages
+      const pipelinesRes = await employerApi.getPipelines();
+      const allStages = (pipelinesRes || []).flatMap((p: any) => p.stages || []);
+      // deduplicate by stage name or id
+      const uniqueStages = Array.from(new Map(allStages.map((item: any) => [item.name, item])).values());
+      setPipelineStages(uniqueStages as any[]);
       
-      const appsResults = await Promise.all(appsPromises);
-      setApplications(appsResults.flat());
     } catch (err) {
       toast.error('Failed to load candidates data');
     } finally {
@@ -102,59 +102,53 @@ export default function CandidatesDashboardPage() {
     }
   };
 
-  const handleStageChange = async (appId: number, newStage: string) => {
+  const handleDeleteCandidate = async (candidateId: number) => {
     // Optimistic Update
-    setApplications(prev => prev.map(a => a.id === appId ? { ...a, stage: newStage } : a));
+    setCandidates(prev => prev.filter(c => c.id !== candidateId));
     
     try {
-      await employerApi.updateApplication(appId, { stage: newStage });
-      toast.success(`Candidate status updated to ${newStage}`);
-    } catch (err) {
-      toast.error('Failed to update stage');
+      await employerApi.deleteCandidate(candidateId);
+      toast.success('Candidate deleted successfully');
+      setIsDeleteOpen(null);
+      fetchInitialData();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete candidate');
       fetchInitialData(); // Revert
     }
   };
 
-  const handleDeleteApplication = async (appId: number) => {
-    // Optimistic Update
-    setApplications(prev => prev.filter(a => a.id !== appId));
-    
-    try {
-      await employerApi.deleteApplication(appId);
-      toast.success('Application deleted successfully');
-      setIsDeleteOpen(null);
-    } catch (err) {
-      toast.error('Failed to delete application');
-      fetchInitialData(); // Revert
-    }
+  const handleExportClick = () => {
+    setIsExportModalOpen(true);
+  };
+
+  const handleConfirmExport = () => {
+    window.location.href = '/api/backend/employer/candidates/export';
+    setIsExportModalOpen(false);
   };
 
   // Filtering Logic
-  const filteredApps = applications.filter(app => {
-    const name = app.user?.name?.toLowerCase() || '';
-    const email = app.user?.email?.toLowerCase() || '';
-    const jobTitle = app.job?.title?.toLowerCase() || '';
+  const filteredCandidates = candidates.filter(candidate => {
+    const name = candidate.user?.name?.toLowerCase() || '';
+    const email = candidate.user?.email?.toLowerCase() || '';
+    const jobTitle = candidate.latest_application?.job_posting?.title?.toLowerCase() || '';
     const q = searchQuery.toLowerCase();
     
     const matchesSearch = name.includes(q) || email.includes(q) || jobTitle.includes(q);
-    const matchesJob = selectedJobId === 'all' || String(app.job?.id) === selectedJobId;
-    const matchesStage = selectedStage === 'all' || app.stage === selectedStage;
+    const matchesJob = selectedJobId === 'all' || String(candidate.latest_application?.job_posting_id) === selectedJobId;
+    
+    const candidateStage = candidate.latest_application?.pipeline_stage_id || candidate.latest_application?.stage || 'applied';
+    const matchesStage = selectedStage === 'all' || String(candidateStage) === String(selectedStage);
 
     return matchesSearch && matchesJob && matchesStage;
   });
 
-  // Calculate high-level stats for candidates dashboard
-  const totalCount = filteredApps.length;
-  const newCount = filteredApps.filter(a => a.stage === 'applied').length;
-  const shortlistCount = filteredApps.filter(a => a.stage === 'shortlisted').length;
-  const interviewCount = filteredApps.filter(a => a.stage === 'interview').length;
-  const hireCount = filteredApps.filter(a => a.stage === 'hired' || a.stage === 'offer').length;
+  const totalCount = filteredCandidates.length;
 
   if (loading) {
     return (
       <div className="h-96 flex flex-col items-center justify-center gap-4">
         <Loader2 className="animate-spin text-blue-600" size={40} />
-        <p className="text-xs font-black uppercase tracking-widest text-slate-400">Assembling pipeline...</p>
+        <p className="text-xs font-black uppercase tracking-widest text-slate-400">Assembling candidates...</p>
       </div>
     );
   }
@@ -165,38 +159,45 @@ export default function CandidatesDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">Candidates</h1>
-          <p className="text-sm md:text-base mt-1 text-slate-400 font-bold">
-            Manage all active applicants, screen resumes, and move them through your hiring stages.
+          <p className="text-xs md:text-sm mt-1 text-slate-400 font-bold">
+            Manage your unique candidates, applications, and sourced talent.
           </p>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <button 
+            onClick={fetchInitialData}
+            title="Refresh Candidates"
+            className="w-full md:w-auto flex justify-center gap-1 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 font-bold rounded-xl text-sm hover:bg-slate-100 hover:text-blue-600 transition-colors"
+          >
+            <RefreshCw size={16} />
+            <span className="hidden md:inline">Refresh</span>
+          </button>
+          <button 
+            onClick={handleExportClick}
+            className="w-full md:w-auto flex justify-center gap-1 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 font-bold rounded-xl text-sm hover:bg-slate-100 transition-colors"
+          >
+            <Download size={16} />
+            Export Sourced
+          </button>
+          <button 
+            onClick={() => setIsImportModalOpen(true)}
+            className="w-full md:w-auto flex justify-center gap-1 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 font-bold rounded-xl text-sm hover:bg-slate-100 transition-colors"
+          >
+            <Upload size={16} />
+            Import CSV
+          </button>
+          <button 
+            onClick={() => setIsAddModalOpen(true)}
+            className="w-full md:w-auto flex justify-center gap-1 px-3 py-2 bg-blue-600 text-white font-bold rounded-xl text-sm hover:bg-blue-700 transition-colors"
+          >
+            <Plus size={16} />
+            Add Candidate
+          </button>
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        {[
-          { label: 'Total Candidates', value: totalCount, icon: Users, bg: 'bg-slate-50/50', border: 'border-slate-200/60', text: 'text-slate-600' },
-          { label: 'New Applied', value: newCount, icon: Clock, bg: 'bg-blue-50/40', border: 'border-blue-100', text: 'text-blue-600' },
-          { label: 'Shortlisted', value: shortlistCount, icon: Sparkles, bg: 'bg-purple-50/40', border: 'border-purple-100', text: 'text-purple-600' },
-          { label: 'Interviews', value: interviewCount, icon: Calendar, bg: 'bg-amber-50/40', border: 'border-amber-100', text: 'text-amber-600' },
-          { label: 'Offers & Hires', value: hireCount, icon: CheckCircle2, bg: 'bg-emerald-50/40', border: 'border-emerald-100', text: 'text-emerald-600' }
-        ].map((stat, idx) => (
-          <div 
-            key={idx}
-            className={`p-4 md:p-5 rounded-2xl border ${stat.border} ${stat.bg} flex items-center justify-between shadow-sm hover:shadow-md transition-all hover:scale-[1.02] duration-300`}
-          >
-            <div className="space-y-1 overflow-hidden min-w-0">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">{stat.label}</p>
-              <p className="text-2xl font-black text-slate-700">{stat.value}</p>
-            </div>
-            <div className={`w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center shadow-sm shrink-0 ml-2 ${stat.text}`}>
-              <stat.icon size={18} />
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* Filter and Search Bar */}
-      <div className="rounded-3xl border border-slate-100 shadow-sm overflow-hidden bg-white">
+      <div className="rounded-2xl border border-slate-100 shadow-sm overflow-hidden bg-white">
         <div className="p-6 border-b border-slate-50 bg-slate-50/30">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             
@@ -208,57 +209,42 @@ export default function CandidatesDashboardPage() {
                 placeholder="Search by name, email, or job..." 
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full h-12 pl-12 pr-6 rounded-2xl bg-white border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-400 outline-none text-xs font-bold text-slate-700 transition-all placeholder:text-slate-400"
+                className="w-full h-12 pl-12 pr-6 rounded-xl bg-white border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-400 outline-none text-xs font-bold text-slate-700 transition-all placeholder:text-slate-400"
               />
             </div>
 
             {/* Filter by Job posting */}
-            <div className="relative">
-              <select 
-                value={selectedJobId}
-                onChange={e => setSelectedJobId(e.target.value)}
-                className="w-full h-12 px-5 rounded-2xl bg-white border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-400 outline-none text-xs font-bold text-slate-750 appearance-none cursor-pointer"
-              >
-                <option value="all">All Job Postings</option>
-                {jobs.map(job => (
-                  <option key={job.id} value={job.id}>{job.title}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
-            </div>
+            <CustomSelect
+              value={selectedJobId}
+              onChange={setSelectedJobId}
+              options={jobs.map(j => ({ id: String(j.id), label: j.title }))}
+              placeholder="All Job Postings"
+            />
 
             {/* Filter by Stage */}
-            <div className="relative">
-              <select 
-                value={selectedStage}
-                onChange={e => setSelectedStage(e.target.value)}
-                className="w-full h-12 px-5 rounded-2xl bg-white border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-400 outline-none text-xs font-bold text-slate-750 appearance-none cursor-pointer"
-              >
-                <option value="all">All Stages</option>
-                {STAGES.map(stage => (
-                  <option key={stage.id} value={stage.id}>{stage.title}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
-            </div>
+            <CustomSelect
+              value={selectedStage}
+              onChange={setSelectedStage}
+              options={pipelineStages.map(s => ({ id: String(s.id), label: s.name }))}
+              placeholder="All Stages"
+            />
 
           </div>
         </div>
 
         {/* Candidates Table */}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto mb-5">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/20 border-b border-slate-50">
                 <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Candidate</th>
-                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Applied For</th>
-                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Status</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Latest Application</th>
                 <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Applied Date</th>
                 <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {filteredApps.length === 0 ? (
+              {filteredCandidates.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-8 py-20 text-center">
                     <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
@@ -268,60 +254,58 @@ export default function CandidatesDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                filteredApps.map((app) => {
-                  const currentStageObj = STAGES.find(s => s.id === app.stage) || STAGES[0];
+                filteredCandidates.map((candidate) => {
+                  const latestApp = candidate.latest_application;
+                  const currentStage = latestApp ? (latestApp.pipeline_stage_id || latestApp.stage) : 'applied';
+
                   return (
-                    <tr key={app.id} className="group hover:bg-slate-50/30 transition-colors">
+                    <tr key={candidate.id} className="group hover:bg-slate-50/30 transition-colors">
                       {/* Candidate Avatar, Name, Email */}
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 font-black text-sm uppercase shrink-0">
-                            {app.user?.name?.charAt(0) || <User size={18} />}
+                            {candidate.user?.name?.charAt(0) || <User size={18} />}
                           </div>
                           <div>
-                            <h4 className="font-black text-slate-700 text-sm">{app.user?.name}</h4>
-                            <p className="text-[10px] font-medium text-slate-400 lowercase">{app.user?.email}</p>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-black text-slate-700 text-sm">{candidate.user?.name}</h4>
+                              {candidate.is_employer_created && (
+                                <span className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest bg-blue-100 text-blue-700">Sourced</span>
+                              )}
+                            </div>
+                            <div className="flex flex-col">
+                              <p className="text-[10px] font-medium text-slate-400 lowercase">{candidate.user?.email}</p>
+                              {candidate.user?.phone && <p className="text-[10px] font-medium text-slate-400">{candidate.user.phone}</p>}
+                            </div>
                           </div>
                         </div>
                       </td>
 
                       {/* Applied Job Info */}
                       <td className="px-8 py-5">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-700 text-sm line-clamp-1">{app.job?.title}</span>
-                            <Link href={`/jobs/${app.job?.slug}`} target="_blank" title="View Job Page">
-                              <ExternalLink size={13} className="text-slate-350 hover:text-blue-600 transition-colors" />
-                            </Link>
+                        {latestApp ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-slate-700 text-sm line-clamp-1">{latestApp.job_posting?.title || latestApp.job?.title}</span>
+                              <Link href={`/jobs/${latestApp.job_posting?.slug || latestApp.job?.slug}`} target="_blank" title="View Job Page">
+                                <ExternalLink size={13} className="text-slate-350 hover:text-blue-600 transition-colors" />
+                              </Link>
+                            </div>
+                            {candidate.applications_count > 1 && (
+                              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mt-0.5">
+                                + {candidate.applications_count - 1} other applications
+                              </p>
+                            )}
                           </div>
-                          <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mt-0.5">
-                            {app.job?.category?.name}
-                          </p>
-                        </div>
-                      </td>
-
-                      {/* Hiring Stage / Status Dropdown */}
-                      <td className="px-8 py-5">
-                        <div className="relative inline-block group/stage">
-                          <select 
-                            value={app.stage}
-                            onChange={e => handleStageChange(app.id, e.target.value)}
-                            className={`pl-3 pr-8 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border appearance-none cursor-pointer outline-none transition-all ${currentStageObj.bg} ${currentStageObj.text} ${currentStageObj.border} hover:shadow-sm`}
-                          >
-                            {STAGES.map(stage => (
-                              <option key={stage.id} value={stage.id} className="bg-white text-slate-700 uppercase font-black tracking-widest text-[10px]">
-                                {stage.title}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${currentStageObj.text} pointer-events-none`} size={11} />
-                        </div>
+                        ) : (
+                          <span className="text-[10px] font-bold text-slate-400">No applications</span>
+                        )}
                       </td>
 
                       {/* Applied Date */}
                       <td className="px-8 py-5">
                         <span className="text-xs font-bold text-slate-500">
-                          {new Date(app.created_at).toLocaleDateString(undefined, { 
+                          {new Date(candidate.created_at).toLocaleDateString(undefined, { 
                             year: 'numeric', 
                             month: 'short', 
                             day: 'numeric' 
@@ -334,22 +318,24 @@ export default function CandidatesDashboardPage() {
                         <div className="flex items-center justify-end gap-2">
                           
                           {/* Messages */}
-                          <button 
-                            onClick={() => setActiveChatApp(app)}
-                            className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
-                            title="Chat Candidate"
-                          >
-                            <MessageSquare size={15} />
-                          </button>
+                          {latestApp && (
+                            <button 
+                              onClick={() => setActiveChatApp({ ...latestApp, user: candidate.user, job: latestApp.job_posting || latestApp.job })}
+                              className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                              title="Chat Candidate"
+                            >
+                              <MessageSquare size={15} />
+                            </button>
+                          )}
 
                           {/* View Resume */}
-                          {(app.resume || app.resume_id) && (
+                          {latestApp && (latestApp.resume || latestApp.resume_id) && (
                             <button 
                               onClick={() => {
-                                if (app.resume) {
-                                  setActiveResume(app.resume);
+                                if (latestApp.resume) {
+                                  setActiveResume({ ...latestApp.resume, full_name: candidate.user?.name, email: candidate.user?.email });
                                 } else {
-                                  window.open(`/api/backend/resume/${app.resume_id}/download`, '_blank');
+                                  window.open(`/api/backend/resume/${latestApp.resume_id}/download`, '_blank');
                                 }
                               }}
                               className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all"
@@ -359,14 +345,16 @@ export default function CandidatesDashboardPage() {
                             </button>
                           )}
 
-                          {/* Delete Application */}
-                          <button 
-                            onClick={() => setIsDeleteOpen(app)}
-                            className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                            title="Delete candidate"
-                          >
-                            <Trash2 size={15} />
-                          </button>
+                          {/* Delete Candidate */}
+                          {candidate.is_employer_created && (
+                            <button 
+                              onClick={() => setIsDeleteOpen(candidate)}
+                              className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                              title="Delete Candidate"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
 
                         </div>
                       </td>
@@ -378,6 +366,23 @@ export default function CandidatesDashboardPage() {
           </table>
         </div>
       </div>
+
+      {/* Modals */}
+      {isAddModalOpen && (
+        <AddCandidateModal 
+          onClose={() => setIsAddModalOpen(false)} 
+          onSuccess={() => { setIsAddModalOpen(false); fetchInitialData(); }} 
+          jobs={jobs} 
+        />
+      )}
+
+      {isImportModalOpen && (
+        <ImportCandidateModal 
+          onClose={() => setIsImportModalOpen(false)} 
+          onSuccess={() => { setIsImportModalOpen(false); fetchInitialData(); }} 
+          jobs={jobs} 
+        />
+      )}
 
       {/* Realtime Chat Drawer Integration */}
       {activeChatApp && currentUser && (
@@ -416,7 +421,7 @@ export default function CandidatesDashboardPage() {
                 <XCircle size={24} />
               </div>
               <div className="space-y-1">
-                <h3 className="text-lg font-black text-slate-700 leading-tight">Delete Candidate Application</h3>
+                <h3 className="text-lg font-black text-slate-700 leading-tight">Delete Candidate</h3>
                 <p className="text-xs font-medium text-slate-500">
                   This action is permanent and cannot be undone.
                 </p>
@@ -425,7 +430,7 @@ export default function CandidatesDashboardPage() {
 
             {/* Modal Content */}
             <p className="text-sm font-semibold text-slate-600 leading-relaxed">
-              Are you sure you want to permanently delete the application from <span className="font-black text-slate-700">{isDeleteOpen.user?.name}</span> for the <span className="font-black text-slate-700">{isDeleteOpen.job?.title}</span> position?
+              Are you sure you want to permanently delete <span className="font-black text-slate-700">{isDeleteOpen.user?.name}</span>'s profile?
             </p>
 
             {/* Modal Actions */}
@@ -440,7 +445,7 @@ export default function CandidatesDashboardPage() {
               <button
                 type="button"
                 className="px-5 py-2.5 rounded-xl bg-red-600 text-xs font-black uppercase tracking-wider text-white hover:bg-red-700 hover:shadow-lg hover:shadow-red-500/20 active:scale-95 transition-all"
-                onClick={() => handleDeleteApplication(isDeleteOpen.id)}
+                onClick={() => handleDeleteCandidate(isDeleteOpen.id)}
               >
                 Delete Profile
               </button>
@@ -448,6 +453,438 @@ export default function CandidatesDashboardPage() {
           </div>
         </div>
       )}
+      
+      {/* Export Confirmation Modal */}
+      {isExportModalOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setIsExportModalOpen(false)}
+        >
+          <div 
+            className="w-full max-w-md bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 md:p-8 space-y-6 animate-in zoom-in-95 duration-200"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                <Download size={24} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-primary leading-tight">Export Candidates</h3>
+                <p className="text-xs font-medium text-slate-500">
+                  Export your sourced candidates to CSV.
+                </p>
+              </div>
+            </div>
+
+            {/* Modal Content */}
+            <div className="bg-blue-50 text-secondary border border-blue-100 rounded-2xl p-4">
+               <p className="text-sm font-semibold leading-relaxed">
+                 You are about to export <span className="font-black text-primary">{candidates.filter(c => c.is_employer_created).length}</span> candidates. 
+               </p>
+               <p className="text-xs mt-2 font-medium">
+                 Note: Only candidates that you have explicitly created or imported will be exported. Organic applicants are protected by privacy rules and cannot be exported.
+               </p>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center gap-3 justify-end pt-2">
+              <button
+                type="button"
+                className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-black uppercase tracking-wider text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors"
+                onClick={() => setIsExportModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="px-5 py-2.5 rounded-xl bg-blue-600 text-xs font-black uppercase tracking-wider text-white hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all"
+                onClick={handleConfirmExport}
+              >
+                Export CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Add Candidate Modal Component ---
+function AddCandidateModal({ onClose, onSuccess, jobs }: { onClose: () => void, onSuccess: () => void, jobs: any[] }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    job_id: ''
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.job_id) {
+      toast.error('Please select a job');
+      return;
+    }
+    setLoading(true);
+    try {
+      await employerApi.createCandidate(formData);
+      toast.success('Candidate created successfully!');
+      onSuccess();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to create candidate');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in">
+      <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 md:p-8 animate-in zoom-in-95">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-black text-primary">Add Candidate</h2>
+          <button onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-100 rounded-xl transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Assign to Job *</label>
+            <select 
+              required
+              value={formData.job_id}
+              onChange={e => setFormData({...formData, job_id: e.target.value})}
+              className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+            >
+              <option value="">Select a job...</option>
+              {jobs.map(j => <option key={j.id} value={j.id}>{j.title}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Full Name *</label>
+            <input 
+              required type="text"
+              value={formData.name}
+              onChange={e => setFormData({...formData, name: e.target.value})}
+              className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Email Address *</label>
+            <input 
+              required type="email"
+              value={formData.email}
+              onChange={e => setFormData({...formData, email: e.target.value})}
+              className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div>
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Set Default Password *</label>
+            <input 
+              required type="text" minLength={8}
+              value={formData.password}
+              onChange={e => setFormData({...formData, password: e.target.value})}
+              className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+            />
+            <p className="text-[10px] text-slate-400 mt-1">Candidate will receive this via email and should change it on first login.</p>
+          </div>
+          <div>
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Phone (Optional)</label>
+            <input 
+              type="tel"
+              value={formData.phone}
+              onChange={e => setFormData({...formData, phone: e.target.value})}
+              className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+            />
+          </div>
+          </div>
+
+          <div className="pt-4 flex gap-3 justify-end">
+            <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">Cancel</button>
+            <button type="submit" disabled={loading} className="px-5 py-2.5 rounded-xl bg-blue-600 text-sm font-bold text-white hover:bg-blue-700 transition-colors disabled:opacity-50">
+              {loading ? 'Creating...' : 'Create Candidate'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// --- Import Candidate Modal Component ---
+// --- Import Candidate Modal Component ---
+function ImportCandidateModal({ onClose, onSuccess, jobs }: { onClose: () => void, onSuccess: () => void, jobs: any[] }) {
+  const [jobId, setJobId] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [parsedRows, setParsedRows] = useState<any[]>([]);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0] || null;
+    setFile(selectedFile);
+    if (!selectedFile) {
+      setParsedRows([]);
+      setIsPreviewMode(false);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+      if (!text) {
+        toast.error("CSV file appears to be empty.");
+        return;
+      }
+
+      const parseCSVRow = (line: string) => {
+        const result: string[] = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += char;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      };
+
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length < 2) {
+        toast.error("CSV file appears to be empty or missing data rows.");
+        return;
+      }
+
+      const rows = lines.map(parseCSVRow);
+      const header = rows[0];
+
+      if (header.length < 4 || header[1].toLowerCase().trim() !== 'email') {
+        toast.error("Invalid CSV format. Please ensure Name, Email, Phone, Password headers.");
+        return;
+      }
+
+      // Validate rows
+      const parsed = rows.slice(1).map((row, index) => {
+        if (row.length < 2 && !row[0]) return null; // skip completely empty rows
+        const name = (row[0] || '').trim();
+        const email = (row[1] || '').trim();
+        const phone = (row[2] || '').trim();
+        const password = (row[3] || '').trim();
+        const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const isValid = name.length > 0 && isValidEmail;
+        let error = '';
+        if (!name) error = 'Missing Name';
+        else if (!email) error = 'Missing Email';
+        else if (!isValidEmail) error = 'Invalid Email';
+
+        return { name, email, phone, password, isValid, error, rowNum: index + 1 };
+      }).filter(Boolean);
+
+      setParsedRows(parsed);
+      setIsPreviewMode(true);
+    };
+    reader.readAsText(selectedFile);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!jobId || !file) {
+      toast.error('Please select a job and a file.');
+      return;
+    }
+    
+    // Check if there are valid rows
+    const validCount = parsedRows.filter(r => r.isValid).length;
+    if (validCount === 0) {
+      toast.error('No valid candidates found to import.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const validCandidates = parsedRows.filter(r => r.isValid).map(r => ({
+        name: r.name,
+        email: r.email,
+        phone: r.phone,
+        password: r.password
+      }));
+
+      const payload = {
+        job_id: jobId,
+        candidates: validCandidates
+      };
+      
+      const res = await employerApi.importCandidates(payload);
+      toast.success(res.message || 'Import process queued.');
+      onSuccess();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to import candidates');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const validCount = parsedRows.filter(r => r?.isValid).length;
+  const invalidCount = parsedRows.filter(r => !r?.isValid).length;
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in">
+      <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-100 shadow-2xl p-6 md:p-8 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-black text-primary">Import Candidates CSV</h2>
+          <button onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-100 rounded-xl transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {!isPreviewMode ? (
+            <>
+              <div className="p-4 bg-blue-50 border border-blue-100 rounded-2xl flex items-start gap-3">
+                <Download className="text-blue-600 shrink-0 mt-0.5" size={20} />
+                <div>
+                  <h4 className="text-sm font-bold text-blue-900">Need the template?</h4>
+                  <p className="text-xs text-blue-700 mt-1 mb-2">Download our CSV template to ensure your data is formatted correctly.</p>
+                  <a href="/api/backend/employer/candidates/template" download className="text-xs font-black uppercase tracking-wider text-blue-600 hover:text-blue-800 underline">Download Template</a>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Assign to Job *</label>
+                <select 
+                  required
+                  value={jobId}
+                  onChange={e => setJobId(e.target.value)}
+                  className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm font-semibold transition-all"
+                >
+                  <option value="">Select a job...</option>
+                  {jobs.map(j => <option key={j.id} value={j.id}>{j.title}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">Upload CSV *</label>
+                <div className="relative border-2 border-dashed border-slate-200 rounded-2xl p-8 hover:bg-slate-50 hover:border-blue-400 transition-all group">
+                  <input 
+                    required type="file" accept=".csv"
+                    onChange={handleFileChange}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                  />
+                  <div className="flex flex-col items-center justify-center text-center pointer-events-none">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-colors ${file ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500'}`}>
+                      {file ? <FileText size={24} /> : <Upload size={24} />}
+                    </div>
+                    <h4 className="text-sm font-black text-slate-700">
+                      {file ? file.name : 'Click or drag CSV here'}
+                    </h4>
+                    <p className="text-xs font-semibold text-slate-400 mt-1">
+                      {file ? `${(file.size / 1024).toFixed(1)} KB` : 'Maximum file size 5MB'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Preview Mode */}
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-sm font-black text-slate-700">CSV Preview & Validation</h3>
+                  <button 
+                    type="button" 
+                    onClick={() => { setFile(null); setIsPreviewMode(false); }}
+                    className="text-xs font-bold text-blue-600 hover:text-blue-700"
+                  >
+                    Change File
+                  </button>
+                </div>
+                
+                <div className="flex gap-4 mb-4">
+                  <div className="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-center">
+                    <div className="text-2xl font-black text-emerald-600">{validCount}</div>
+                    <div className="text-[10px] font-black uppercase text-slate-400 mt-1">Valid Rows</div>
+                  </div>
+                  <div className="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-center">
+                    <div className="text-2xl font-black text-red-600">{invalidCount}</div>
+                    <div className="text-[10px] font-black uppercase text-slate-400 mt-1">Invalid Rows</div>
+                  </div>
+                </div>
+
+                <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl bg-white">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
+                      <tr>
+                        <th className="px-4 py-2 font-bold text-slate-600">Row</th>
+                        <th className="px-4 py-2 font-bold text-slate-600">Name</th>
+                        <th className="px-4 py-2 font-bold text-slate-600">Email</th>
+                        <th className="px-4 py-2 font-bold text-slate-600">Phone</th>
+                        <th className="px-4 py-2 font-bold text-slate-600 flex justify-end">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {parsedRows.slice(0, 50).map((r, i) => (
+                        <tr key={i} className={r.isValid ? '' : 'bg-red-50/50'}>
+                          <td className="px-4 py-2 text-slate-500">{r.rowNum}</td>
+                          <td className="px-4 py-2 text-slate-700">{r.name || '-'}</td>
+                          <td className="px-4 py-2 text-slate-700">{r.email || '-'}</td>
+                          <td className="px-4 py-2 text-slate-700">{r.phone || '-'}</td>
+                          <td className="px-4 py-2 flex items-center justify-end">
+                            {r.isValid ? (
+                              <span className="text-emerald-600 font-bold flex items-center gap-1 text-xs">
+                                <CheckCircle2 size={14} />
+                              </span>
+                            ) : (
+                              <span className="text-red-600 font-bold flex items-center gap-1 text-xs">
+                                <AlertCircle size={14} /> {r.error}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {parsedRows.length > 50 && (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-3 text-center text-xs text-slate-500 font-bold">
+                            ... and {parsedRows.length - 50} more rows
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {invalidCount > 0 && (
+                  <div className="mt-3 text-xs text-amber-600 font-semibold flex items-center gap-2">
+                    <AlertCircle size={14} />
+                    Invalid rows will be skipped during import.
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="pt-2 flex gap-3 justify-end">
+            <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">Cancel</button>
+            <button 
+              type="submit" 
+              disabled={loading || (isPreviewMode && validCount === 0)} 
+              className="px-5 py-2.5 rounded-xl bg-blue-600 text-sm font-bold text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
+            >
+              {loading ? 'Importing...' : isPreviewMode ? 'Confirm & Queue Import' : 'Continue'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
@@ -760,6 +1197,69 @@ function ResumePreviewModal({ resume, onClose }: { resume: any; onClose: () => v
         </div>
 
       </div>
+    </div>
+  );
+}
+
+// --- Custom Select Component ---
+function CustomSelect({ 
+  value, 
+  onChange, 
+  options, 
+  placeholder 
+}: { 
+  value: string, 
+  onChange: (val: string) => void, 
+  options: {id: string, label: string}[], 
+  placeholder: string 
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const selectedOption = options.find(o => String(o.id) === String(value));
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full h-12 px-5 rounded-xl bg-white border focus:ring-4 focus:ring-blue-50 focus:border-blue-400 outline-none text-xs font-bold flex items-center justify-between transition-all group ${isOpen ? 'border-blue-400 ring-4 ring-blue-50 text-blue-700' : 'border-slate-200 text-slate-700 hover:border-blue-300'}`}
+      >
+        <span className="truncate pr-4">{selectedOption ? selectedOption.label : placeholder}</span>
+        <ChevronDown className={`text-slate-400 group-hover:text-blue-500 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-500' : ''}`} size={16} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-50 w-full mt-2 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-slate-100 py-2 max-h-60 overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+          <button
+            type="button"
+            className={`w-full text-left px-5 py-3 text-xs font-bold transition-colors ${value === 'all' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}
+            onClick={() => { onChange('all'); setIsOpen(false); }}
+          >
+            {placeholder}
+          </button>
+          {options.map(option => (
+            <button
+              key={option.id}
+              type="button"
+              className={`w-full text-left px-5 py-3 text-xs font-bold transition-colors ${String(value) === String(option.id) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}
+              onClick={() => { onChange(option.id); setIsOpen(false); }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

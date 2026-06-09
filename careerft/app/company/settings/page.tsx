@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { employerApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -164,7 +165,7 @@ export default function SettingsPage() {
   }
 
   // Resolve active logo preview src
-  const activeLogoPreview = imagePreviewUrl || (formData.logo ? (formData.logo.startsWith('/') ? `http://localhost:8300${formData.logo}` : formData.logo) : '');
+  const activeLogoPreview = imagePreviewUrl || (formData.logo ? (formData.logo.startsWith('/') ? getImageUrl(formData.logo) : formData.logo) : '');
 
   return (
     <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -335,7 +336,7 @@ export default function SettingsPage() {
                     <input
                       type="text"
                       name="logo"
-                      value={formData.logo}
+                      value={formData.logo ? (formData.logo.startsWith('/') ? '': formData.logo) : ''}
                       onChange={handleInputChange}
                       placeholder="Or enter logo URL address directly..."
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-soft text-xs font-bold text-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--secondary)] transition-all bg-soft/5"
@@ -557,14 +558,15 @@ export default function SettingsPage() {
         )}
 
         {/* Submit Actions */}
-        <div className="flex justify-end gap-3.5 pt-2">
+        <div className="flex justify-between md:justify-end gap-3.5 pt-0">
           <button
             type="button"
             onClick={loadSettingsProfile}
             disabled={saving}
             className="px-6 py-3 rounded-xl border border-soft hover:bg-soft/10 text-soft text-xs font-bold transition-all disabled:opacity-50"
           >
-            Reset Fields
+            <span className="hidden md:block">Reset Fields</span>
+            <span className="block md:hidden">Reset</span>
           </button>
           
           <button
@@ -577,7 +579,8 @@ export default function SettingsPage() {
             ) : (
               <Save size={16} />
             )}
-            Save Configuration
+            <span className="hidden md:block">Save Configuration</span>
+            <span className="block md:hidden">Save</span>
           </button>
         </div>
 

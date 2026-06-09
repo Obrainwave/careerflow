@@ -11,7 +11,11 @@ import {
   CreditCard,
   MessageSquare,
   User,
-  Megaphone
+  Megaphone,
+  Layers,
+  FileText,
+  UserCheck,
+  Calendar
 } from 'lucide-react';
 import { chatApi } from '@/lib/api';
 
@@ -30,32 +34,41 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
   const displayedUnreadCount = isOnMessagesPage ? 0 : unreadCount;
 
   useEffect(() => {
+    const controller = new AbortController();
+    
     const fetchUnreadCount = async () => {
       try {
-        const threads = await chatApi.getConversations();
+        const threads = await chatApi.getConversations({ signal: controller.signal } as any);
         if (threads && Array.isArray(threads)) {
           const count = threads.reduce((acc, t) => acc + (t.unread_count || 0), 0);
           setUnreadCount(count);
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (err.name === 'AbortError') return;
         console.error('Failed to fetch unread count for sidebar:', err);
       }
     };
 
     fetchUnreadCount();
 
-    // Poll every 15 seconds to keep unread badges updated
     const interval = setInterval(fetchUnreadCount, 15000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      controller.abort();
+    };
   }, []);
 
   const menuItems = [
-    { name: 'Overview', icon: Building2, href: '/company' },
-    { name: 'My Job Listings', icon: Briefcase, href: '/company/jobs' },
-    { name: 'Advert Campaigns', icon: Megaphone, href: '/company/adverts' },
-    { name: 'All Candidates', icon: Users, href: '/company/candidates' },
-    { name: 'All Messages', icon: MessageSquare, href: '/company/messages' },
+    { name: 'Dashboard', icon: Building2, href: '/company' },
     { name: 'Billing & Subscriptions', icon: CreditCard, href: '/company/billing' },
+    { name: 'Job Listings', icon: Briefcase, href: '/company/jobs' },
+    { name: 'Pipeline Library', icon: Layers, href: '/company/pipelines' },
+    { name: 'All Candidates', icon: Users, href: '/company/candidates' },
+    { name: 'Interviews', icon: Calendar, href: '/company/interviews' },
+    { name: 'Interviewers', icon: UserCheck, href: '/company/interviewers' },
+    { name: 'Advert Campaigns', icon: Megaphone, href: '/company/adverts' },
+    { name: 'Question Bank', icon: FileText, href: '/company/question-bank' },
+    { name: 'All Messages', icon: MessageSquare, href: '/company/messages' },
     { name: 'My Profile', icon: User, href: '/company/profile' },
   ];
 
@@ -83,7 +96,7 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
         }}
       >
       {/* Logo Section - Fixed */}
-      <div className="p-6 flex items-center justify-center h-20 border-b border-white/10 shrink-0">
+      <div className="p-6 flex items-center justify-center h-18 border-b border-white/10 shrink-0">
         <Link href="/" className="flex items-center gap-3">
           <img 
             src="/logos/logo.png" 
@@ -106,11 +119,7 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
               key={item.name}
               href={item.href}
               onClick={onClose}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative overflow-hidden`}
-              style={{ 
-                background: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
-                color: isActive ? 'white' : 'rgba(255,255,255,0.6)'
-              }}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative overflow-hidden ${isActive ? 'bg-[rgba(255,255,255,0.1)] text-white' : 'text-[rgba(255,255,255,0.6)] hover:text-white'}`}
               title={!expanded ? item.name : undefined}
             >
               {isActive && (
