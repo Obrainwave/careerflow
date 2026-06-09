@@ -16,23 +16,26 @@ class CommercialSuiteSeeder extends Seeder
     {
         // Truncate existing plans first
         \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+        \App\Models\PlanFeature::truncate();
         PricingPlan::truncate();
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
 
-        // 1. Subscription Plans
-        PricingPlan::updateOrCreate(
-            ['name' => 'Free'],
+        $plansData = [
             [
-                'price' => 0,
-                'currency' => 'NGN',
-                'type' => 'subscription',
-                'plan_type' => 'subscription',
-                'is_default' => true,
-                'sort_order' => 1,
-                'price_ngn' => 0,
-                'price_usd' => 0,
-                'duration_days' => 365,
-                'description' => 'Perfect for small businesses starting out.',
+                'name' => 'Free',
+                'data' => [
+                    'price' => 0,
+                    'currency' => 'NGN',
+                    'type' => 'subscription',
+                    'plan_type' => 'subscription',
+                    'is_default' => true,
+                    'sort_order' => 1,
+                    'price_ngn' => 0,
+                    'price_usd' => 0,
+                    'duration_days' => 365,
+                    'description' => 'Perfect for small businesses starting out.',
+                    'is_active' => true,
+                ],
                 'features' => [
                     'max_job_posts' => 3,
                     'max_applicants_per_job' => 10,
@@ -43,24 +46,23 @@ class CommercialSuiteSeeder extends Seeder
                     'tab_monitoring' => false,
                     'snapshot_proctoring' => false,
                     'video_proctoring' => false,
-                ],
-                'is_active' => true,
-            ]
-        );
-
-        PricingPlan::updateOrCreate(
-            ['name' => 'Pro'],
+                ]
+            ],
             [
-                'price' => 25000,
-                'currency' => 'NGN',
-                'type' => 'subscription',
-                'plan_type' => 'subscription',
-                'is_default' => false,
-                'sort_order' => 2,
-                'price_ngn' => 25000,
-                'price_usd' => 30,
-                'duration_days' => 30,
-                'description' => 'Designed for scaling companies and heavy hiring.',
+                'name' => 'Pro',
+                'data' => [
+                    'price' => 25000,
+                    'currency' => 'NGN',
+                    'type' => 'subscription',
+                    'plan_type' => 'subscription',
+                    'is_default' => false,
+                    'sort_order' => 2,
+                    'price_ngn' => 25000,
+                    'price_usd' => 30,
+                    'duration_days' => 30,
+                    'description' => 'Designed for scaling companies and heavy hiring.',
+                    'is_active' => true,
+                ],
                 'features' => [
                     'max_job_posts' => 15,
                     'max_applicants_per_job' => 100,
@@ -71,24 +73,23 @@ class CommercialSuiteSeeder extends Seeder
                     'tab_monitoring' => true,
                     'snapshot_proctoring' => true,
                     'video_proctoring' => false,
-                ],
-                'is_active' => true,
-            ]
-        );
-
-        PricingPlan::updateOrCreate(
-            ['name' => 'Enterprise'],
+                ]
+            ],
             [
-                'price' => 90000,
-                'currency' => 'NGN',
-                'type' => 'subscription',
-                'plan_type' => 'subscription',
-                'is_default' => false,
-                'sort_order' => 3,
-                'price_ngn' => 90000,
-                'price_usd' => 120,
-                'duration_days' => 30,
-                'description' => 'Unlimited limits and dedicated developer support.',
+                'name' => 'Enterprise',
+                'data' => [
+                    'price' => 90000,
+                    'currency' => 'NGN',
+                    'type' => 'subscription',
+                    'plan_type' => 'subscription',
+                    'is_default' => false,
+                    'sort_order' => 3,
+                    'price_ngn' => 90000,
+                    'price_usd' => 120,
+                    'duration_days' => 30,
+                    'description' => 'Unlimited limits and dedicated developer support.',
+                    'is_active' => true,
+                ],
                 'features' => [
                     'max_job_posts' => 999,
                     'max_applicants_per_job' => 9999,
@@ -99,10 +100,25 @@ class CommercialSuiteSeeder extends Seeder
                     'tab_monitoring' => true,
                     'snapshot_proctoring' => true,
                     'video_proctoring' => true,
-                ],
-                'is_active' => true,
+                ]
             ]
-        );
+        ];
+
+        // 1. Subscription Plans
+        foreach ($plansData as $planInfo) {
+            $plan = PricingPlan::updateOrCreate(
+                ['name' => $planInfo['name']],
+                $planInfo['data']
+            );
+
+            foreach ($planInfo['features'] as $key => $value) {
+                $valueStr = is_bool($value) ? ($value ? 'true' : 'false') : (string)$value;
+                \App\Models\PlanFeature::updateOrCreate(
+                    ['pricing_plan_id' => $plan->id, 'key' => $key],
+                    ['value' => $valueStr]
+                );
+            }
+        }
 
         // 2. Job Promotion Packages
         JobPromotionPackage::updateOrCreate(
