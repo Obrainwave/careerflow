@@ -396,12 +396,12 @@ class JobController extends Controller
                 'marketing' => $marketingJobs,
                 'others' => $othersJobs,
             ];
-            \Log::info('Featured grouped jobs fetched successfully', [
-                'tech_count' => $techJobs->count(),
-                'finance_count' => $financeJobs->count(),
-                'marketing_count' => $marketingJobs->count(),
-                'others_count' => $othersJobs->count(),
-            ]);
+            // \Log::info('Featured grouped jobs fetched successfully', [
+            //     'tech_count' => $techJobs->count(),
+            //     'finance_count' => $financeJobs->count(),
+            //     'marketing_count' => $marketingJobs->count(),
+            //     'others_count' => $othersJobs->count(),
+            // ]);
 
             return response()->json($data);
         } catch (\Exception $e) {
