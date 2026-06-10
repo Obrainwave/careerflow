@@ -27,22 +27,22 @@ class RegisterController extends Controller
     {
         try {
             $data = $request->validate([
-                'name'                  => 'required|string|max:255',
-                'role'                  => 'nullable|string|in:user,company',
-                'company_name'          => 'required_if:role,company|nullable|string|max:255',
-                'email'                 => 'required|email|unique:users,email',
-                'password'              => [
+                'name' => 'required|string|max:255',
+                'role' => 'nullable|string|in:user,company',
+                'company_name' => 'required_if:role,company|nullable|string|max:255',
+                'email' => 'required|email|unique:users,email',
+                'password' => [
                     'required',
                     'string',
                     'min:8',
                     'confirmed',
                     'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
                 ],
-                'phone'                 => 'nullable|string|max:30',
-                'website'               => 'nullable|url|max:255',
+                'phone' => 'nullable|string|max:30',
+                'website' => 'nullable|url|max:255',
             ], [
                 'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, and one number.',
-                'email.unique'   => 'An account with this email already exists.',
+                'email.unique' => 'An account with this email already exists.',
                 'company_name.required_if' => 'The company name field is required when registering as a company.',
             ]);
 
@@ -75,10 +75,10 @@ class RegisterController extends Controller
 
             // Create the User record
             $user = User::create([
-                'name'    => $data['name'],
-                'email'   => $data['email'],
+                'name' => $data['name'],
+                'email' => $data['email'],
                 'password' => Hash::make($data['password']),
-                'phone'   => $data['phone'] ?? null,
+                'phone' => $data['phone'] ?? null,
                 'account' => $accountType,
                 'verification_code' => $verificationCode,
                 'verification_expires_at' => $expiresAt,
@@ -91,8 +91,8 @@ class RegisterController extends Controller
 
                 Company::create([
                     'user_id' => $user->id,
-                    'name'    => $data['company_name'],
-                    'slug'    => $slug,
+                    'name' => $data['company_name'],
+                    'slug' => $slug,
                     'website' => $data['website'] ?? null,
                 ]);
             } else {
@@ -106,10 +106,25 @@ class RegisterController extends Controller
             DB::commit();
 
             // --- Send Verification Email Asynchronously ---
+            // try {
+            //     \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
+            // } catch (\Exception $e) {
+            //     Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
+            // }
             try {
-                \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
+                $htmlContent = view('emails.verify-email', [
+                    'otp' => $verificationCode,
+                    'user' => $user
+                ])->render();
+
+                $brevo->sendEmail(
+                    $user->email,
+                    $user->name,
+                    'Verify your CareerFlow Account',
+                    $htmlContent
+                );
             } catch (\Exception $e) {
-                Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
+                Log::error("Failed to send queued verification email to {$user->email}: " . $e->getMessage());
             }
 
             // --- Analytics: Log Conversion ---
@@ -126,12 +141,12 @@ class RegisterController extends Controller
 
             return response()->json([
                 'message' => 'Registration successful. Please check your email for the verification code.',
-                'email'   => $user->email,
+                'email' => $user->email,
                 'requires_verification' => true
             ], 201);
         } catch (ValidationException $e) {
             return response()->json([
-                'error'  => 'Validation failed',
+                'error' => 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
