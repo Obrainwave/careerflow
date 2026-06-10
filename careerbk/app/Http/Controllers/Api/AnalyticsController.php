@@ -84,7 +84,7 @@ class AnalyticsController extends Controller
             ['is_guest' => true]
         );
 
-        return response($auth);
+        return response()->json(json_decode($auth));
     }
 
     public function logVital(Request $request)
