@@ -2,11 +2,11 @@ import React from 'react';
 
 export default function TermsPage() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="max-w-4xl mx-auto px-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <h1 className="text-5xl font-black text-[var(--primary)] mb-6">Terms of Service</h1>
-      <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-10">Last Updated: {new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+      <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-10">Last Updated: June 10, 2026</p>
       
-      <div className="prose prose-lg max-w-none text-slate-600 font-medium space-y-10 [&>section>h2]:text-2xl [&>section>h2]:font-black [&>section>h2]:text-[var(--primary)] [&>section>h2]:mb-4 [&>section>p]:mb-4">
+      <div className="prose prose-lg max-w-none text-slate-600 font-medium space-y-8 [&>section>h2]:text-2xl [&>section>h2]:font-black [&>section>h2]:text-[var(--primary)] [&>section>h2]:mb-4 [&>section>p]:mb-4">
         
         <section>
           <h2>1. Agreement to Terms</h2>
@@ -82,10 +82,8 @@ export default function TermsPage() {
           <h2>11. Contact Us</h2>
           <p>In order to resolve a complaint regarding the Site or to receive further information regarding use of the Site, please contact us at:</p>
           <address className="not-italic text-slate-500 mt-2 bg-slate-50 p-4 rounded-xl inline-block border border-slate-100">
-            <strong>CareerFlow Inc.</strong><br />
-            123 Innovation Drive<br />
-            Tech Hub, CA 94105<br />
-            Email: legal@careerflow.com
+            <strong>ZuqoLab CareerFlow Inc.</strong><br />
+            Email: legal@zuqolab.com
           </address>
         </section>
 

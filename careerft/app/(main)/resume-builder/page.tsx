@@ -573,7 +573,7 @@ export default function ResumeBuilderPage() {
             {activeSection === 'Template' ? (
               <div>
                 <div className="mb-8">
-                   <h2 className="text-xl font-bold text-slate-900">Choose your design</h2>
+                   <h2 className="text-xl font-black text-primary">Choose your design</h2>
                    <p className="text-slate-500 text-sm mt-1">Select a template to start building your professional resume</p>
                 </div>
                 <TemplateSelector 

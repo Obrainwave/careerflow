@@ -138,7 +138,7 @@ import ShareButtons from '@/app/components/ShareButtons';
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import MobileRelatedJobsDrawer from '@/app/(main)/jobs/components/MobileRelatedJobsDrawer';
 import JobAdPlaceholder from '@/app/(main)/jobs/components/JobAdPlaceholder';
-import PromoCard from '@/app/(main)/jobs/components/PromoCard';
+import ResumePromoCard from '@/app/(main)/jobs/components/ResumePromoCard';
 import { Briefcase, MapPin, DollarSign, Calendar, Star, Zap } from 'lucide-react';
 import { Children } from 'react';
 
@@ -178,10 +178,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
         {/* Left Sidebar: Pinned Jobs */}
         <aside className="hidden lg:block lg:col-span-3 space-y-3">
-          <div className="sticky top-24 space-y-2">
+          <div className="sticky top-24 space-y-1">
             <div className="flex items-center gap-2 mb-4">
               <Star className="text-yellow-500 fill-yellow-500" size={20} />
-              <h3 className="font-black text-sm uppercase tracking-widest text-slate-800">Featured Jobs</h3>
+              <h3 className="font-black text-sm uppercase tracking-widest text-primary">Featured Jobs</h3>
             </div>
 
             {pinnedJobs.length > 0 ? (
@@ -189,7 +189,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 <Link
                   key={pj.id}
                   href={`/jobs/${pj.slug}`}
-                  className="block p-4 rounded-2xl border border-secondary/40 bg-white hover:border-secondary hover:shadow-xl transition-all group"
+                  className="block p-4 rounded-xl border border-secondary/40 bg-white hover:border-secondary hover:shadow-xl transition-all group"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     {pj.company?.logo ? (
@@ -217,7 +217,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
             )}
 
             {/* Promo Card */}
-            <PromoCard />
+            <ResumePromoCard />
           </div>
         </aside>
 
@@ -366,14 +366,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         {/* Right Sidebar: Ads & Related Jobs */}
         <aside className="hidden lg:block lg:col-span-3 space-y-8">
           <div className="sticky top-24 space-y-8">
-            {/* Ads Placeholder */}
-            <JobAdPlaceholder />
-
             {/* Related Jobs */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-4">
                 <Briefcase className="text-blue-600" size={20} />
-                <h3 className="font-black text-xs md:text-sm uppercase tracking-widest text-slate-800">Related Jobs</h3>
+                <h3 className="font-black text-xs md:text-sm uppercase tracking-widest text-primary">Related Jobs</h3>
               </div>
 
               {displayRelated.length > 0 ? (
@@ -405,6 +402,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 </div>
               )}
             </div>
+
+            {/* Ads Placeholder */}
+            <JobAdPlaceholder />
           </div>
         </aside>
 

@@ -3,11 +3,11 @@ import React from 'react';
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="max-w-4xl mx-auto px-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <h1 className="text-5xl font-black text-[var(--primary)] mb-6">Privacy Policy</h1>
-      <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-10">Last Updated: {new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+      <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-10">Last Updated: June 10, 2026</p>
       
-      <div className="prose prose-lg max-w-none text-slate-600 font-medium space-y-10 [&>section>h2]:text-2xl [&>section>h2]:font-black [&>section>h2]:text-[var(--primary)] [&>section>h2]:mb-4 [&>section>p]:mb-4">
+      <div className="prose prose-lg max-w-none text-slate-600 font-medium space-y-8 [&>section>h2]:text-2xl [&>section>h2]:font-black [&>section>h2]:text-[var(--primary)] [&>section>h2]:mb-4 [&>section>p]:mb-4">
         
         <section>
           <h2>1. Introduction</h2>

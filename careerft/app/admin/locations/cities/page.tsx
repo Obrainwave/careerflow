@@ -165,7 +165,7 @@ export default function AdminCitiesPage() {
         </div>
         
         {hasMore && !loading && (
-          <div className="p-6 border-t border-gray-100 text-center">
+          <div className="px-6 py-3 border-t border-gray-100 text-center">
             <button onClick={() => { const nextPage = page + 1; setPage(nextPage); fetchCities(false, nextPage); }} className="px-6 py-2 rounded-xl border border-gray-200 text-sm font-bold hover:bg-slate-50 transition-colors">
               Load More
             </button>

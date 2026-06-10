@@ -307,7 +307,7 @@ export default function AdvertModal({
         {/* Header */}
         <div className="px-8 pt-6 pb-4 border-b border-slate-50 flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-black tracking-tight text-slate-900">
+            <h2 className="text-xl font-black tracking-tight text-primary">
               {step === 'auth-gate'   && 'Advertise Here'}
               {step === 'select-slot' && 'Select Available Slot'}
               {step === 'form'        && 'Book This Ad Slot'}

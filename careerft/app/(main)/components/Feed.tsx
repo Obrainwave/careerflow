@@ -646,11 +646,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         <div className="pt-4 flex justify-center">
           <button
             onClick={loadMore}
-            className="px-8 py-4 rounded-2xl font-bold border-2 transition-all hover:bg-slate-50"
-            style={{ 
-              borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-              color: 'color-mix(in srgb, var(--primary) 60%, transparent)'
-            }}
+            className="px-8 py-3 rounded-xl font-bold border border-secondary text-secondary transition-all hover:bg-slate-50"
           >
             Load More {flow === 'jobs' ? 'Roles' : flow === 'travel' ? 'Destinations' : 'Posts'}
           </button>

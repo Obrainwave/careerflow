@@ -33,7 +33,7 @@ export default function Footer() {
           <ul className="space-y-4">
             <li><Link href="/privacy" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Privacy Policy</Link></li>
             <li><Link href="/terms" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Terms of Service</Link></li>
-            <li><Link href="/cookies" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Cookie Policy</Link></li>
+            <li><Link href="/privacy" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Cookie Policy</Link></li>
           </ul>
         </div>
 
@@ -52,9 +52,9 @@ export default function Footer() {
           © 2026 CareerFlow. All Rights Reserved.
         </p>
         <div className="flex gap-8">
-           <a href="https://x.com/thebrainwave1" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
-           <a href="https://www.linkedin.com/company/brainwave-technology-and-it-solutions/" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
-           <a href="https://web.facebook.com/zuqolabcareerflow" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Facebook</span></a>
+           <a href="https://x.com/thebrainwave1" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
+           <a href="https://www.linkedin.com/company/brainwave-technology-and-it-solutions/" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
+           <a href="https://web.facebook.com/zuqolabcareerflow" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Facebook</span></a>
         </div>
       </div>
     </footer>

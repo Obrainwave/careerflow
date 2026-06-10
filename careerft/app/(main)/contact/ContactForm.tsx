@@ -95,7 +95,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full sm:w-auto px-8 py-4 bg-[var(--primary)] hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-70"
+          className="w-full sm:w-auto px-8 py-3 bg-[var(--primary)] hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-70"
         >
           {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           <span>{loading ? 'Sending...' : 'Send Message'}</span>
