@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use App\Services\BrevoService;
@@ -23,7 +24,7 @@ class RegisterController extends Controller
      * Registers a new Company user (account=2).
      * Creates a matching entry in the companies table.
      */
-    public function __invoke(Request $request, BrevoService $brevo)
+    public function __invoke(Request $request)
     {
         try {
             $data = $request->validate([
@@ -112,19 +113,15 @@ class RegisterController extends Controller
             //     Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
             // }
             try {
-                $htmlContent = view('emails.verify-email', [
+                Mail::send('emails.verify-email', [
                     'otp' => $verificationCode,
                     'user' => $user
-                ])->render();
-
-                $brevo->sendEmail(
-                    $user->email,
-                    $user->name,
-                    'Verify your CareerFlow Account',
-                    $htmlContent
-                );
+                ], function ($message) use ($user) {
+                    $message->to($user->email, $user->name)
+                        ->subject('Verify your CareerFlow Account');
+                });
             } catch (\Exception $e) {
-                Log::error("Failed to send queued verification email to {$user->email}: " . $e->getMessage());
+                Log::error("Failed to send verification email to {$user->email}: " . $e->getMessage());
             }
 
             // --- Analytics: Log Conversion ---

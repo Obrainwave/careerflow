@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class ForgotPasswordController extends Controller
@@ -16,7 +16,7 @@ class ForgotPasswordController extends Controller
      * POST /api/auth/forgot-password
      * Generates an OTP and sends it via email.
      */
-    public function sendOtp(Request $request, BrevoService $brevo)
+    public function sendOtp(Request $request)
     {
         try {
             $request->validate([
@@ -29,7 +29,6 @@ class ForgotPasswordController extends Controller
 
             $verificationCode = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $expiresAt = now()->addMinutes(60);
-            \Log::info("Generated OTP for {$user->email}: {$verificationCode} (expires at {$expiresAt})");
 
             $user->update([
                 'verification_code' => $verificationCode,
@@ -37,12 +36,13 @@ class ForgotPasswordController extends Controller
             ]);
 
             try {
-                $htmlContent = view('emails.forgot-password', [
+                Mail::send('emails.forgot-password', [
                     'otp'  => $verificationCode,
                     'user' => $user
-                ])->render();
-
-                $brevo->sendEmail($user->email, $user->name, 'Reset your CareerFlow Password', $htmlContent);
+                ], function ($message) use ($user) {
+                    $message->to($user->email, $user->name)
+                        ->subject('Reset your CareerFlow Password');
+                });
             } catch (\Exception $e) {
                 Log::error("Failed to send forgot password email to {$user->email}: " . $e->getMessage());
                 return response()->json(['error' => 'Failed to send reset email. Please try again later.'], 500);
