@@ -144,7 +144,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
       if (user.role === 'admin' || user.role === 'superadmin') {
         router.push('/admin');
       } else if (user.role === 'company') {
-        router.push('/company');
+        router.push('/company/jobs/create');
       } else if (user.role === 'user') {
         router.push('/jobs');
       } else {
