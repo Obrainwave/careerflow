@@ -5,7 +5,8 @@ import {
   Search, Briefcase, UploadCloud, Compass, FileText,
   Sparkles, Star, ChevronRight, ArrowRight, UserPlus,
   Send, ShieldCheck, TrendingUp, Users, CheckCircle2, Bookmark,
-  Loader2
+  Loader2,
+  BriefcaseBusiness
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -223,7 +224,7 @@ export default function LandingPage() {
         <div className="absolute left-[-10%] bottom-[-10%] w-[350px] h-[350px] bg-[#2563EB]/5 rounded-full blur-[80px] -z-10 pointer-events-none" />
 
         {/* Radial Backdrop Graphics centered behind the lady but above backgrounds for visibility */}
-        <div className="absolute top-[52%] left-[71%] -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[580px] lg:h-[580px] flex items-center justify-center z-10 pointer-events-none opacity-100">
+        <div className="hidden md:block absolute top-[52%] left-[71%] -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[580px] lg:h-[580px] flex items-center justify-center z-10 pointer-events-none opacity-100">
           {/* Glow backdrop */}
           <div className="absolute w-[110%] h-[110%] rounded-full bg-blue-500/5 blur-3xl" />
 
@@ -273,18 +274,18 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center gap-4 max-w-xl">
                 <Link
                   href="/jobs"
-                  className="w-full sm:w-auto bg-primary text-white hover:border hover:border-primary hover:bg-primary hover:text-white px-8 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto bg-primary text-white hover:border hover:border-secondary hover:bg-secondary hover:text-white px-8 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <Briefcase size={16} className="fill-current" />
-                  <span>Explore Jobs</span>
+                  <span>Find a Job</span>
                   <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                 </Link>
                 <Link
-                  href="/resume-builder"
+                  href="/company/jobs/create"
                   className="w-full sm:w-auto bg-white border border-primary text-primary hover:bg-secondary hover:border-secondary hover:text-white px-8 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2 group"
                 >
-                  <FileText size={16} />
-                  <span>Build Resume</span>
+                  <BriefcaseBusiness size={16} />
+                  <span>Post a Job for Free</span>
                   <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
@@ -472,7 +473,7 @@ export default function LandingPage() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-row overflow-x-auto gap-6 pb-6 pt-2 scrollbar-hide scroll-smooth snap-x snap-mandatory -mx-6 px-6 md:-mx-12 md:px-12 lg:-mx-16 lg:px-16">
+            <div className="flex flex-row overflow-x-auto gap-6 pb-3.5 pt-2 scrollbar-hide scroll-smooth snap-x snap-mandatory -mx-6 px-6 md:-mx-12 md:px-12 lg:-mx-16 lg:px-16">
               {groupedJobs[activeTab].map((job) => {
                 const logoLetter = job.company?.name?.[0] || 'C';
                 const jobLogo = job.company?.logo ? getImageUrl(job.company.logo) : null;
@@ -556,12 +557,12 @@ export default function LandingPage() {
           )}
 
           {/* Bottom Call to Action */}
-          <div className="pt-2">
+          <div className="text-center">
             <Link
               href="/jobs"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-[#071275] text-white hover:bg-[#1a45d0] transition-all font-bold text-xs uppercase tracking-wider shadow-lg shadow-blue-900/10 active:scale-95 group"
+              className="inline-flex items-center justify-content-center gap-2 px-8 py-3 rounded-xl bg-primary text-white hover:bg-secondary transition-all font-bold text-xs uppercase tracking-wider shadow-lg shadow-blue-900/10 active:scale-95 group"
             >
-              <span>Explore All Jobs</span>
+              <span>Explore More Jobs</span>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -718,6 +719,15 @@ export default function LandingPage() {
 
                   </div>
                 ))}
+              </div>
+              <div className="text-center">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white hover:bg-secondary transition-all font-bold text-xs uppercase tracking-wider shadow-lg shadow-blue-900/10 active:scale-95 group"
+                >
+                  <span>See More Articles</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
             </>
           )}
