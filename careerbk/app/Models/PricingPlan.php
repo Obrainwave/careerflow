@@ -30,6 +30,7 @@ class PricingPlan extends Model
     ];
 
     protected $with = [];
+    protected $appends = ['features'];
 
     public function transactions()
     {
@@ -44,5 +45,33 @@ class PricingPlan extends Model
     public function planFeatures()
     {
         return $this->hasMany(PlanFeature::class);
+    }
+
+    // Provide a `features` virtual attribute reconstructed from the plan_features table
+    public function getFeaturesAttribute()
+    {
+        $features = [];
+        if ($this->relationLoaded('planFeatures')) {
+            $items = $this->planFeatures;
+        } else {
+            $items = $this->planFeatures()->get();
+        }
+
+        foreach ($items as $item) {
+            $val = $item->value;
+            if ($val === 'true') {
+                $cast = true;
+            } elseif ($val === 'false') {
+                $cast = false;
+            } elseif (is_numeric($val)) {
+                // Decide between int and float
+                $cast = (strpos($val, '.') !== false) ? (float)$val : (int)$val;
+            } else {
+                $cast = $val;
+            }
+            $features[$item->key] = $cast;
+        }
+
+        return $features;
     }
 }

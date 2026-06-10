@@ -21,7 +21,8 @@ class PricingPlanController extends Controller
                 $query->where('plan_type', $request->plan_type);
             }
 
-            $plans = $query->orderBy('sort_order')
+            $plans = $query->with('planFeatures')
+                ->orderBy('sort_order')
                 ->orderBy('price_ngn')
                 ->get();
 
@@ -125,7 +126,7 @@ class PricingPlanController extends Controller
             }
 
             $plan->update($validated);
-            \Log::info($request->features);
+            
             if ($request->has('features') && is_array($request->features)) {
                 $plan->planFeatures()->delete();
                 foreach ($request->features as $key => $value) {
