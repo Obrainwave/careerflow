@@ -30,6 +30,20 @@ function JobsPageInner() {
       .catch(err => console.error('Failed to fetch job stats:', err));
   }, [searchParams]);
 
+  const focusSearchInput = () => {
+    if (window.innerWidth < 1024 && !isSidebarOpen) {
+      setIsSidebarOpen(true);
+    }
+    
+    setTimeout(() => {
+      const input = document.getElementById('job-search-input');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 300);
+      }
+    }, window.innerWidth < 1024 ? 300 : 50);
+  };
+
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
       {/* Navigation Breadcrumbs */}
@@ -41,30 +55,50 @@ function JobsPageInner() {
 
       {/* Hero Section */}
       <div className="mb-8 border-b border-slate-100 pb-3">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#071275] mb-4 leading-tight">
+        <div className="flex flex-col gap-4">
+          {/* Top Row: Title + Buttons */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#071275] leading-tight max-w-2xl">
               Find your next <span className="text-secondary">career milestone</span>
             </h1>
-            <p className="text-sm md:text-lg text-slate-500 font-medium leading-relaxed">
+            
+            <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
+              <button 
+                onClick={focusSearchInput}
+                className="flex-1 md:flex-none px-6 py-3.5 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-[#071275]/90 transition-all shadow-lg shadow-[#071275]/20 flex items-center justify-center gap-2"
+              >
+                Find a Job
+              </button>
+              <Link 
+                href="/company" 
+                className="flex-1 md:flex-none px-6 py-3.5 bg-secondary text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-secondary/20 text-center flex items-center justify-center gap-2"
+              >
+                Post a Job
+              </Link>
+            </div>
+          </div>
+
+          {/* Bottom Row: Paragraph + Stats */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mt-2">
+            <p className="text-sm md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl">
               Explore thousands of verified job listings from industry-leading companies. 
               Our platform connects top talent with the most innovative workplaces.
             </p>
-          </div>
-          
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <div className="text-2xl font-black text-[#071275]">
-                {stats ? (stats.total >= 1000 ? `${(stats.total / 1000).toFixed(1)}k+` : stats.total) : '...'}
+            
+            <div className="flex items-center gap-6 self-start md:self-end">
+              <div className="text-right">
+                <div className="text-2xl font-black text-[#071275]">
+                  {stats ? (stats.total >= 1000 ? `${(stats.total / 1000).toFixed(1)}k+` : stats.total) : '...'}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Postings</div>
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Postings</div>
-            </div>
-            <div className="w-px h-10 bg-slate-100" />
-            <div className="text-right">
-              <div className="text-2xl font-black text-secondary">
-                {stats ? stats.new_today : '...'}
+              <div className="w-px h-10 bg-slate-100" />
+              <div className="text-right">
+                <div className="text-2xl font-black text-secondary">
+                  {stats ? stats.new_today : '...'}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">New Today</div>
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">New Today</div>
             </div>
           </div>
         </div>

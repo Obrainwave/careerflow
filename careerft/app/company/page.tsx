@@ -121,7 +121,7 @@ export default async function CompanyDashboardPage() {
             </Link>
           )}
           <Link 
-            href="/company/jobs" 
+            href="/company/jobs/create" 
             className="px-6 py-3 rounded-xl font-bold text-sm text-white shadow-lg transition-all hover:scale-105 inline-block text-center"
             style={{ 
               background: 'var(--secondary)',
@@ -135,41 +135,28 @@ export default async function CompanyDashboardPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {statsItems.map((stat) => (
-          <div 
-            key={stat.label} 
-            className="relative overflow-hidden rounded-2xl p-4 md:p-5 border transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/40 hover:-translate-y-1.5 group cursor-pointer"
-            style={{ 
-              background: 'var(--admin-card-bg)',
-              borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)',
-              boxShadow: '0 10px 30px -10px color-mix(in srgb, var(--primary) 4%, transparent)'
-            }}
+          <div
+            key={stat.label}
+            className={`relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm p-5 flex flex-col gap-3 group hover:shadow-md transition-all duration-300`}
           >
-            <div className="flex justify-between items-center">
-              <h3 className="text-2xl md:text-3xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
-                {stat.value}
-              </h3>
-              <div 
-                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 shrink-0"
-                style={{ backgroundColor: stat.bg, color: stat.color }}
-              >
-                <stat.icon size={18} />
-              </div>
-            </div>
-            
-            <div className="mt-3">
-              <p className="text-[10px] md:text-xs font-black uppercase tracking-wider text-slate-500 mb-0.5">
+            {/* Gradient accent bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl" style={{ background: `linear-gradient(90deg, ${stat.color}, ${stat.glow || stat.color})` }} />
+
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-widest text-slate-400">
                 {stat.label}
-              </p>
-              <p className={`text-[10px] md:text-xs font-medium ${stat.trendColor}`}>
-                {stat.trend}
-              </p>
+              </span>
+              <span className="p-2 rounded-xl border transition-transform group-hover:scale-110" style={{ background: stat.bg, color: stat.color, borderColor: 'rgba(0,0,0,0.03)' }}>
+                <stat.icon size={18} />
+              </span>
             </div>
 
-            {/* Glowing Corner Background Element */}
-            <div 
-              className="absolute -right-6 -bottom-6 w-20 h-20 rounded-full blur-2xl opacity-10 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none"
-              style={{ backgroundColor: stat.color }}
-            />
+            <div>
+              <div className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">
+                {stat.value}
+              </div>
+              <div className="text-xs font-medium text-slate-400 mt-0.5">{stat.trend}</div>
+            </div>
           </div>
         ))}
       </div>

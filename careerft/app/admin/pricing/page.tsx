@@ -24,6 +24,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { adminApi, apiRequest } from '@/lib/api';
+import toast from 'react-hot-toast';
 
 export default function AdminPricingPage() {
   const [activeTab, setActiveTab] = useState<'subscriptions' | 'promotions' | 'advert_slots' | 'bookings'>('subscriptions');
@@ -229,7 +230,7 @@ export default function AdminPricingPage() {
       setIsPlanDrawerOpen(false);
       loadData();
     } catch (err) {
-      alert('Failed to save subscription plan');
+      toast.error('Failed to save subscription plan');
     } finally {
       setLoading(false);
     }
@@ -387,7 +388,7 @@ export default function AdminPricingPage() {
       setIsSlotDrawerOpen(false);
       loadData();
     } catch (err) {
-      alert('Failed to save advert slot');
+       toast.error('Failed to save advert slot');
     } finally {
       setLoading(false);
     }
@@ -419,7 +420,7 @@ export default function AdminPricingPage() {
       setDeleteName('');
       loadData();
     } catch (err: any) {
-      alert(err.message || `Failed to delete ${deleteType}`);
+       toast.error(err.message || `Failed to delete ${deleteType}`);
     } finally {
       setLoading(false);
     }
@@ -432,8 +433,8 @@ export default function AdminPricingPage() {
     try {
       await apiRequest(`/admin/advert-bookings/${id}/approve`, { method: 'POST' });
       loadData();
-    } catch (err) {
-      alert('Failed to approve creative.');
+    } catch (err) {      
+       toast.error('Failed to approve creative.');
     } finally {
       setLoading(false);
     }
@@ -457,7 +458,7 @@ export default function AdminPricingPage() {
       setIsRejectModalOpen(false);
       loadData();
     } catch (err) {
-      alert('Failed to reject creative.');
+      toast.error('Failed to reject creative.');
     } finally {
       setLoading(false);
     }

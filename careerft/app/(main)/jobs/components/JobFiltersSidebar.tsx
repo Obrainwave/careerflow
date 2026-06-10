@@ -155,6 +155,7 @@ export default function JobFiltersSidebar({ filters, onFiltersChange }: JobFilte
           <div className="relative group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={16} />
             <input 
+              id="job-search-input"
               type="text"
               placeholder="Search jobs..."
               value={filters.q ?? ''}

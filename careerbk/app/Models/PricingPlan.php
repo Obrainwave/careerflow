@@ -18,7 +18,6 @@ class PricingPlan extends Model
         'price_usd',
         'duration_days',
         'description',
-        'features',
         'is_active',
     ];
 
@@ -28,7 +27,6 @@ class PricingPlan extends Model
         'price_usd' => 'decimal:4',
         'is_default' => 'boolean',
         'is_active' => 'boolean',
-        'features' => 'json',
     ];
 
     protected $with = [];

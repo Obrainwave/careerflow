@@ -38,7 +38,7 @@ class CommercialSuiteSeeder extends Seeder
                 ],
                 'features' => [
                     'max_job_posts' => 3,
-                    'max_applicants_per_job' => 10,
+                    'max_applicants_per_job' => 20,
                     'technical_tests' => false,
                     'job_analytics' => false,
                     'priority_support' => false,
@@ -46,53 +46,59 @@ class CommercialSuiteSeeder extends Seeder
                     'tab_monitoring' => false,
                     'snapshot_proctoring' => false,
                     'video_proctoring' => false,
+                    'question_bank' => false,
+                    'max_question_bank' => 0,
+                    'interviewer_limit' => 0,
                 ]
             ],
             [
                 'name' => 'Pro',
                 'data' => [
-                    'price' => 25000,
+                    'price' => 15000,
                     'currency' => 'NGN',
                     'type' => 'subscription',
                     'plan_type' => 'subscription',
                     'is_default' => false,
                     'sort_order' => 2,
-                    'price_ngn' => 25000,
-                    'price_usd' => 30,
+                    'price_ngn' => 15000,
+                    'price_usd' => 20,
                     'duration_days' => 30,
-                    'description' => 'Designed for scaling companies and heavy hiring.',
+                    'description' => 'Designed for scaling companies and light hiring.',
                     'is_active' => true,
                 ],
                 'features' => [
-                    'max_job_posts' => 15,
-                    'max_applicants_per_job' => 100,
+                    'max_job_posts' => 20,
+                    'max_applicants_per_job' => 50,
                     'technical_tests' => true,
                     'job_analytics' => true,
                     'priority_support' => false,
-                    'instant_job_posting' => true,
+                    'instant_job_posting' => false,
                     'tab_monitoring' => true,
-                    'snapshot_proctoring' => true,
+                    'snapshot_proctoring' => false,
                     'video_proctoring' => false,
+                    'question_bank' => true,
+                    'max_question_bank' => 500,
+                    'interviewer_limit' => 5,
                 ]
             ],
             [
                 'name' => 'Enterprise',
                 'data' => [
-                    'price' => 90000,
+                    'price' => 45000,
                     'currency' => 'NGN',
                     'type' => 'subscription',
                     'plan_type' => 'subscription',
                     'is_default' => false,
                     'sort_order' => 3,
-                    'price_ngn' => 90000,
-                    'price_usd' => 120,
+                    'price_ngn' => 45000,
+                    'price_usd' => 60,
                     'duration_days' => 30,
                     'description' => 'Unlimited limits and dedicated developer support.',
                     'is_active' => true,
                 ],
                 'features' => [
-                    'max_job_posts' => 999,
-                    'max_applicants_per_job' => 9999,
+                    'max_job_posts' => 500,
+                    'max_applicants_per_job' => 1000,
                     'technical_tests' => true,
                     'job_analytics' => true,
                     'priority_support' => true,
@@ -100,6 +106,9 @@ class CommercialSuiteSeeder extends Seeder
                     'tab_monitoring' => true,
                     'snapshot_proctoring' => true,
                     'video_proctoring' => true,
+                    'question_bank' => true,
+                    'max_question_bank' => 2000,
+                    'interviewer_limit' => 50,
                 ]
             ]
         ];
@@ -112,7 +121,7 @@ class CommercialSuiteSeeder extends Seeder
             );
 
             foreach ($planInfo['features'] as $key => $value) {
-                $valueStr = is_bool($value) ? ($value ? 'true' : 'false') : (string)$value;
+                $valueStr = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
                 \App\Models\PlanFeature::updateOrCreate(
                     ['pricing_plan_id' => $plan->id, 'key' => $key],
                     ['value' => $valueStr]
@@ -173,14 +182,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'homepage-top-leaderboard'],
             [
-                'name'             => 'Homepage Top Leaderboard',
-                'placement'        => 'homepage_banner',
-                'dimensions'       => '728x90',
+                'name' => 'Homepage Top Leaderboard',
+                'placement' => 'homepage_banner',
+                'dimensions' => '728x90',
                 'price_ngn_per_day' => 15000,
                 'price_usd_per_day' => 20,
-                'description'      => 'Renders at the top of the job search board. Maximum visual impact.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Renders at the top of the job search board. Maximum visual impact.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -188,14 +197,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'sidebar-premium-banner'],
             [
-                'name'             => 'Sidebar Premium Banner',
-                'placement'        => 'right_sidebar_top',
-                'dimensions'       => '300x250',
+                'name' => 'Sidebar Premium Banner',
+                'placement' => 'right_sidebar_top',
+                'dimensions' => '300x250',
                 'price_ngn_per_day' => 8000,
                 'price_usd_per_day' => 10,
-                'description'      => 'Renders on the right sidebar of job listing pages. High-intent audience.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Renders on the right sidebar of job listing pages. High-intent audience.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -203,14 +212,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'infeed-job-listing-banner'],
             [
-                'name'             => 'In-Feed Banner',
-                'placement'        => 'infeed',
-                'dimensions'       => '600x160',
+                'name' => 'In-Feed Banner',
+                'placement' => 'infeed',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between job listings in the main feed. Seen by every active job seeker.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between job listings in the main feed. Seen by every active job seeker.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -218,14 +227,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'infeed-blog-post-banner'],
             [
-                'name'             => 'In-Feed Blog Post Banner',
-                'placement'        => 'infeed-blog',
-                'dimensions'       => '600x160',
+                'name' => 'In-Feed Blog Post Banner',
+                'placement' => 'infeed-blog',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between blog posts in the main feed. Seen by every active blog reader.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between blog posts in the main feed. Seen by every active blog reader.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -233,14 +242,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'infeed-travel-deals-banner'],
             [
-                'name'             => 'In-Feed Travel Deals Banner',
-                'placement'        => 'infeed-travel-deals',
-                'dimensions'       => '600x160',
+                'name' => 'In-Feed Travel Deals Banner',
+                'placement' => 'infeed-travel-deals',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between travel deals in the main feed. Seen by every active travel deal reader.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between travel deals in the main feed. Seen by every active travel deal reader.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -248,14 +257,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'in-blog-details-banner'],
             [
-                'name'             => 'In-Blog Details Banner',
-                'placement'        => 'inblog-details',
-                'dimensions'       => '600x160',
+                'name' => 'In-Blog Details Banner',
+                'placement' => 'inblog-details',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between blog post details in the view page. Seen by every user that read our blog post.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between blog post details in the view page. Seen by every user that read our blog post.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -263,14 +272,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'in-job-details-banner'],
             [
-                'name'             => 'In-Job Details Banner',
-                'placement'        => 'injob-details',
-                'dimensions'       => '600x160',
+                'name' => 'In-Job Details Banner',
+                'placement' => 'injob-details',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between job details in the view page. Seen by every user that read our job details.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between job details in the view page. Seen by every user that read our job details.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
 
@@ -278,14 +287,14 @@ class CommercialSuiteSeeder extends Seeder
         AdvertSlot::updateOrCreate(
             ['slug' => 'in-travel-details-banner'],
             [
-                'name'             => 'In-Travel Details Banner',
-                'placement'        => 'intravel-details',
-                'dimensions'       => '600x160',
+                'name' => 'In-Travel Details Banner',
+                'placement' => 'intravel-details',
+                'dimensions' => '600x160',
                 'price_ngn_per_day' => 5000,
                 'price_usd_per_day' => 6,
-                'description'      => 'Appears between travel details in the view page. Seen by every user that read our travel details.',
-                'is_active'        => true,
-                'is_vacant'        => true,
+                'description' => 'Appears between travel details in the view page. Seen by every user that read our travel details.',
+                'is_active' => true,
+                'is_vacant' => true,
             ]
         );
     }

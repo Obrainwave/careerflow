@@ -125,7 +125,7 @@ class PricingPlanController extends Controller
             }
 
             $plan->update($validated);
-
+            \Log::info($request->features);
             if ($request->has('features') && is_array($request->features)) {
                 $plan->planFeatures()->delete();
                 foreach ($request->features as $key => $value) {
