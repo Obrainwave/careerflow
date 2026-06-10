@@ -42,7 +42,7 @@ export default function Footer() {
           <ul className="space-y-4">
             <li><Link href="/about" className="text-white/60 hover:text-white text-sm font-medium transition-colors">About Us</Link></li>
             <li><Link href="/contact" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Contact</Link></li>
-            <li><Link href="/careers" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Join Our Team</Link></li>
+            <li><Link href="/jobs" className="text-white/60 hover:text-white text-sm font-medium transition-colors">Join Our Team</Link></li>
           </ul>
         </div>
       </div>
@@ -52,9 +52,9 @@ export default function Footer() {
           © 2026 CareerFlow. All Rights Reserved.
         </p>
         <div className="flex gap-8">
-           <a href="#" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
-           <a href="#" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
-           <a href="#" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Instagram</span></a>
+           <a href="https://x.com/thebrainwave1" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
+           <a href="https://www.linkedin.com/company/brainwave-technology-and-it-solutions/" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
+           <a href="https://web.facebook.com/zuqolabcareerflow" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Facebook</span></a>
         </div>
       </div>
     </footer>
