@@ -14,16 +14,25 @@ export const getEchoInstance = (): any => {
   }
 
   const host = window.location.hostname;
-
   const isSecure = window.location.protocol === 'https:';
+
+  // Strip any protocol prefix (e.g. 'https://') from the host env var — wsHost must be a bare hostname
+  const rawHost = process.env.NEXT_PUBLIC_REVERB_HOST || host;
+  const wsHost = rawHost.replace(/^https?:\/\//, '');
+
+  // Honour the scheme env var if set, otherwise fall back to page protocol
+  const scheme = process.env.NEXT_PUBLIC_REVERB_SCHEME || (isSecure ? 'https' : 'http');
+  const forceTLS = scheme === 'https';
+
+  const port = process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : (forceTLS ? 443 : 8090);
 
   const echo = new Echo({
     broadcaster: 'reverb',
     key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || 'careerflow-key-secret',
-    wsHost: process.env.NEXT_PUBLIC_REVERB_HOST || host,
-    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
-    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : (isSecure ? 443 : 8080),
-    forceTLS: isSecure,
+    wsHost,
+    wsPort: port,
+    wssPort: port,
+    forceTLS,
     enabledTransports: ['ws', 'wss'],
     authEndpoint: '/api/backend/broadcasting/auth',
   });
