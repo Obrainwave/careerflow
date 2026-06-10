@@ -285,7 +285,7 @@ export default function LandingPage() {
                   className="w-full sm:w-auto bg-white border border-primary text-primary hover:bg-secondary hover:border-secondary hover:text-white px-8 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <BriefcaseBusiness size={16} />
-                  <span>Post a Job for Free</span>
+                  <span>Post a Job</span>
                   <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
