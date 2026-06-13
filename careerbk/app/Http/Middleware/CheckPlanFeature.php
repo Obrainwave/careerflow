@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\JobLimitReachedMail;
 
 class CheckPlanFeature
 {
@@ -61,17 +63,11 @@ class CheckPlanFeature
                             if ($employer) {
                                 $employer->notify(new \App\Notifications\JobLimitReached($job));
                                 
-                                $htmlContent = view('emails.job-limit-reached', [
-                                    'employer_name' => $employer->name,
-                                    'job_title' => $job->title,
-                                ])->render();
                                 
-                                app(\App\Services\BrevoService::class)->sendEmail(
-                                    $employer->email,
+                                Mail::to($employer->email)->queue(new JobLimitReachedMail(
                                     $employer->name,
-                                    "Job Closed: Applicant Limit Reached",
-                                    $htmlContent
-                                );
+                                    $job->title
+                                ));
                             }
                         } catch (\Exception $e) {
                             \Illuminate\Support\Facades\Log::error("Failed to notify employer of job limit: " . $e->getMessage());

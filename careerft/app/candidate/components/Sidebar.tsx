@@ -87,7 +87,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        <nav className="bg-secondary/10 rounded-2xl p-4 border border-slate-100 space-y-1">
+        <nav className="bg-secondary/10 rounded-3xl p-4 border border-slate-100 space-y-1">
           {menuItems.map(item => {
             const isActive = pathname === item.href;
             return (

@@ -406,9 +406,10 @@ export default function BillingPage() {
                     { key: 'tab_monitoring', label: 'Tab Out Monitoring' },
                     { key: 'snapshot_proctoring', label: 'Photo Snapshot Proctoring' },
                     { key: 'video_proctoring', label: 'Continuous Video Proctoring' },
-                    { key: 'job_analytics', label: 'Analytics Dashboard' },
+                    { key: 'advanced_analytics', label: 'Advanced ATS Analytics Dashboard' },
                     { key: 'priority_support', label: 'Priority 24/7 Dedicated Support' },
                     { key: 'instant_job_posting', label: 'Instant Job Posting (No Approval)' },
+                    { key: 'offer_letters', label: 'Generate Offer Letters' },
                   ].sort((a, b) => {
                     const aEnabled = features[a.key] ? 1 : 0;
                     const bEnabled = features[b.key] ? 1 : 0;
@@ -421,7 +422,7 @@ export default function BillingPage() {
                   ))}
                 </div>
 
-                {isCurrent ? (
+                {isCurrent && parseFloat(currency === 'USD' ? plan.price_usd : plan.price_ngn) === 0 ? (
                   <button 
                     disabled 
                     className="w-full h-11 bg-soft/50 text-soft rounded-xl font-black text-xs uppercase tracking-widest cursor-not-allowed"
@@ -431,9 +432,9 @@ export default function BillingPage() {
                 ) : (
                   <button 
                     onClick={() => handleUpgradeClick(plan)}
-                    className="w-full h-11 bg-[var(--primary)] text-white rounded-xl font-black text-xs uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md"
+                    className={`w-full h-11 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md ${isCurrent ? 'bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/90' : 'bg-[var(--primary)] text-white hover:scale-[1.02] active:scale-[0.98]'}`}
                   >
-                    {plan.price_ngn == 0 ? 'Downgrade to Free' : 'Upgrade Plan'}
+                    {isCurrent ? 'Extend Plan' : (parseFloat(currency === 'USD' ? plan.price_usd : plan.price_ngn) === 0 ? 'Downgrade to Free' : 'Upgrade Plan')}
                   </button>
                 )}
               </div>

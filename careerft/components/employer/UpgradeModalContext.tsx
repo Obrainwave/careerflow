@@ -55,7 +55,7 @@ export const UpgradeModalProvider = ({ children }: { children: React.ReactNode }
             </p>
             
             <Link 
-              href="/company/subscription"
+              href="/company/billing"
               onClick={hideUpgradeModal}
               className="w-full flex items-center justify-center gap-2 h-11 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white rounded-xl font-black uppercase text-[12px] tracking-wider transition-all"
             >

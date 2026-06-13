@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { logout, AuthUser } from '../../../lib/auth-client';
 import NotificationDropdown from '@/app/components/shared/NotificationDropdown';
+import ChatUnreadBadge from '@/app/components/shared/ChatUnreadBadge';
 
 interface HeaderProps {
   expanded: boolean;
@@ -58,6 +59,9 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
 
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-4" style={{ color: 'color-mix(in srgb, var(--foreground) 50%, transparent)' }}>
+          <div className="relative">
+            <ChatUnreadBadge messagesHref="/company/messages" />
+          </div>
           <div className="relative">
             <NotificationDropdown />
           </div>

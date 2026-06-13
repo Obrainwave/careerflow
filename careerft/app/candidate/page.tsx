@@ -143,18 +143,18 @@ export default function CandidateDashboard() {
           </div>
         </div>
         <div className="relative z-10 w-full md:w-auto flex md:grid md:grid-cols-3 gap-3 md:gap-4 overflow-x-auto md:overflow-visible pb-2 md:pb-0 scrollbar-none snap-x snap-mandatory">
-          <div className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0">
-            <p className="text-2xl md:text-3xl font-black text-primary">{stats.applied}</p>
-            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Applications</p>
-          </div>
-          <div className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0">
-            <p className="text-2xl md:text-3xl font-black text-secondary">{stats.interviewing}</p>
-            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Interviews</p>
-          </div>
-          <div className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0">
-            <p className="text-2xl md:text-3xl font-black text-blue-600">{stats.saved}</p>
-            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Saved Jobs</p>
-          </div>
+          <Link href="/candidate/applications" className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 hover:bg-blue-50/50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0 transition-colors border border-transparent hover:border-blue-100 group">
+            <p className="text-2xl md:text-3xl font-black text-primary group-hover:text-white group-hover:scale-105 transition-transform">{stats.applied}</p>
+            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 group-hover:text-white transition-colors">Applications</p>
+          </Link>
+          <Link href="/candidate/applications?stage=interview" className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 hover:bg-amber-50/50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0 transition-colors border border-transparent hover:border-amber-100 group">
+            <p className="text-2xl md:text-3xl font-black text-secondary group-hover:text-white group-hover:scale-105 transition-transform">{stats.interviewing}</p>
+            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 group-hover:text-white transition-colors">Interviews</p>
+          </Link>
+          <Link href="/candidate/saved" className="flex-1 min-w-[100px] md:min-w-0 bg-slate-50 hover:bg-blue-50/50 p-3 md:p-6 rounded-xl md:rounded-2xl text-center snap-start shrink-0 transition-colors border border-transparent hover:border-blue-100 group">
+            <p className="text-2xl md:text-3xl font-black text-blue-600 group-hover:text-white group-hover:scale-105 transition-transform">{stats.saved}</p>
+            <p className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 group-hover:text-white transition-colors">Saved Jobs</p>
+          </Link>
         </div>
         {/* Decoration */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full -mr-20 -mt-20 opacity-50" />

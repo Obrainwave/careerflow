@@ -116,6 +116,11 @@ class JobController extends Controller
             // Increment the feature usage explicitly to permanently record consumption
             $subscriptionService->incrementFeatureUsage($company, 'max_job_posts');
 
+            if ($job->status === 'pending') {
+                $adminEmail = \App\Models\Setting::get('notification_email') ?? 'admin@zuqolab.com';
+                \Illuminate\Support\Facades\Mail::to($adminEmail)->queue(new \App\Mail\AdminJobAlertMail($job, $company));
+            }
+
             if ($request->application_type !== 'external' && $request->pipeline_id) {
                 $template = \App\Models\RecruitmentPipeline::findOrFail($request->pipeline_id);
                 app(\App\Services\PipelineService::class)->applyTemplate($job, $template);

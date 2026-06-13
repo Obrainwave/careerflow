@@ -147,6 +147,8 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
         router.push('/company/jobs/create');
       } else if (user.role === 'user') {
         router.push('/jobs');
+      } else if (user.role === 'interviewer') {
+        router.push('/interviewer');
       } else {
         router.push('/candidate');
       }
@@ -432,7 +434,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
             <div className="flex items-center gap-1">
               {user && (
                 <Link
-                  href={user.role === 'company' ? '/company' : user.role === 'user' ? '/candidate' : '/admin'}
+                  href={user.role === 'company' ? '/company' : user.role === 'user' ? '/candidate' : user.role === 'interviewer' ? '/interviewer' : '/admin'}
                   className="p-2.5 rounded-xl text-slate-400 hover:text-[#1a45d0] hover:bg-slate-50 transition-all active:scale-95"
                   title="My Dashboard"
                 >

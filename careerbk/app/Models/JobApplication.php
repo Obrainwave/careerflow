@@ -62,8 +62,33 @@ class JobApplication extends Model
         return $this->belongsTo(PipelineStage::class, 'pipeline_stage_id');
     }
 
+    public function notes()
+    {
+        return $this->hasMany(ApplicationNote::class, 'application_id');
+    }
+
     public function attempts()
     {
         return $this->hasMany(CandidateAttempt::class, 'application_id');
+    }
+
+    public function timelineEvents()
+    {
+        return $this->hasMany(CandidateTimelineEvent::class, 'application_id');
+    }
+
+    public function ratings()
+    {
+        return $this->hasMany(ApplicationRating::class, 'application_id');
+    }
+
+    public function offer()
+    {
+        return $this->hasOne(OfferLetter::class, 'application_id');
+    }
+
+    public function interviews()
+    {
+        return $this->hasMany(Interview::class, 'application_id');
     }
 }

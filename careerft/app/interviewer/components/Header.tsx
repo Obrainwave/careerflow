@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { logout, AuthUser } from '@/lib/auth-client';
 import NotificationDropdown from '@/app/components/shared/NotificationDropdown';
+import { getImageUrl } from '@/lib/util';
 
 interface HeaderProps {
   expanded: boolean;
@@ -71,7 +72,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
           </Link>
           <Link href="/interviewer/profile" className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[var(--background)] shadow-sm hover:opacity-80 transition-opacity">
             <img 
-              src={user.avatar ? (user.avatar.startsWith('http') ? user.avatar : `http://localhost:8300${user.avatar}`) : `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} 
+              src={user.avatar ? getImageUrl(user.avatar) : `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} 
               alt="Profile" 
               className="w-full h-full object-cover"
             />

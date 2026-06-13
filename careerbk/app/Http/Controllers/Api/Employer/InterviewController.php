@@ -23,16 +23,50 @@ class InterviewController extends Controller
      */
     public function index(Request $request)
     {
-        $company = $request->user()->company;
-        
-        $interviews = Interview::with(['application.candidate', 'application.jobPosting', 'interviewers'])
+        try {
+            $company = $request->user()->company;
+            
+            $interviews = Interview::with(['application.user', 'application.jobPosting', 'interviewers'])
+                ->whereHas('application.jobPosting', function ($query) use ($company) {
+                    $query->where('company_id', $company->id);
+                })
+                ->orderBy('scheduled_date', 'asc')
+                ->orderBy('scheduled_time', 'asc')
+                ->get();
+
+            return response()->json($interviews);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to fetch interviews: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch interviews'], 500);
+        }
+    }
+
+    /**
+     * Show interview details.
+     */
+    public function show(Request $request, $id)
+    {
+        try {
+            $company = $request->user()->company;
+            
+            $interview = Interview::with([
+                'application.user', 
+                'application.jobPosting', 
+                'interviewers',
+                'application.notes.author',
+                'application.timelineEvents',
+                'application.attempts.assessment'
+            ])
             ->whereHas('application.jobPosting', function ($query) use ($company) {
                 $query->where('company_id', $company->id);
             })
-            ->orderBy('scheduled_at', 'asc')
-            ->get();
+            ->findOrFail($id);
 
-        return response()->json($interviews);
+            return response()->json($interview);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to fetch interview details: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch interview details'], 500);
+        }
     }
 
     /**
@@ -40,13 +74,18 @@ class InterviewController extends Controller
      */
     public function applicationInterviews(Request $request, $jobId, $appId)
     {
-        $application = JobApplication::where('job_posting_id', $jobId)
-            ->where('id', $appId)
-            ->firstOrFail();
+        try {
+            $application = JobApplication::where('job_posting_id', $jobId)
+                ->where('id', $appId)
+                ->firstOrFail();
 
-        $interviews = $application->interviews()->with('interviewers')->get();
+            $interviews = $application->interviews()->with('interviewers')->get();
 
-        return response()->json($interviews);
+            return response()->json($interviews);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to fetch application interviews: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch application interviews'], 500);
+        }
     }
 
     /**
@@ -54,25 +93,33 @@ class InterviewController extends Controller
      */
     public function store(Request $request, $jobId, $appId)
     {
-        $application = JobApplication::where('job_posting_id', $jobId)
-            ->where('id', $appId)
-            ->firstOrFail();
+        try {
+            $application = JobApplication::where('job_posting_id', $jobId)
+                ->where('id', $appId)
+                ->firstOrFail();
 
-        $validated = $request->validate([
-            'pipeline_stage_id' => 'required|exists:pipeline_stages,id',
-            'type' => 'required|in:external,physical,video_offline',
-            'scheduled_at' => 'required|date',
-            'duration_minutes' => 'nullable|integer|min:1',
-            'meeting_link' => 'nullable|url',
-            'physical_address' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'interviewer_ids' => 'nullable|array',
-            'interviewer_ids.*' => 'exists:users,id',
-        ]);
+            $validated = $request->validate([
+                'pipeline_stage_id' => 'nullable|exists:pipeline_stages,id',
+                'type' => 'nullable|in:external,physical,video_offline',
+                'scheduled_date' => 'nullable|date',
+                'scheduled_time' => 'nullable|date_format:H:i',
+                'duration_minutes' => 'nullable|integer|min:1',
+                'meeting_link' => 'nullable|url',
+                'physical_address' => 'nullable|string',
+                'notes' => 'nullable|string',
+                'interviewer_ids' => 'nullable|array',
+                'interviewer_ids.*' => 'exists:users,id',
+            ]);
 
-        $interview = $this->interviewService->schedule($application, $validated);
+            $validated['pipeline_stage_id'] = $validated['pipeline_stage_id'] ?? $application->pipeline_stage_id;
 
-        return response()->json($interview->load('interviewers'), 201);
+            $interview = $this->interviewService->schedule($application, $validated);
+
+            return response()->json($interview->load('interviewers'), 201);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to schedule interview: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to schedule interview'], 500);
+        }
     }
 
     /**
@@ -80,23 +127,29 @@ class InterviewController extends Controller
      */
     public function update(Request $request, $jobId, $appId, $id)
     {
-        $interview = Interview::where('application_id', $appId)->findOrFail($id);
+        try {
+            $interview = Interview::where('application_id', $appId)->findOrFail($id);
+            // \Log::info($request->all());
+            $validated = $request->validate([
+                'pipeline_stage_id' => 'sometimes|exists:pipeline_stages,id',
+                'type' => 'nullable|in:external,physical,video_offline',
+                'scheduled_date' => 'nullable|date',
+                'scheduled_time' => 'nullable|date_format:H:i',
+                'duration_minutes' => 'nullable|integer|min:1',
+                'meeting_link' => 'nullable|url',
+                'physical_address' => 'nullable|string',
+                'notes' => 'nullable|string',
+                'interviewer_ids' => 'nullable|array',
+                'interviewer_ids.*' => 'exists:users,id',
+            ]);
 
-        $validated = $request->validate([
-            'pipeline_stage_id' => 'sometimes|exists:pipeline_stages,id',
-            'type' => 'sometimes|in:external,physical,video_offline',
-            'scheduled_at' => 'sometimes|date',
-            'duration_minutes' => 'nullable|integer|min:1',
-            'meeting_link' => 'nullable|url',
-            'physical_address' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'interviewer_ids' => 'nullable|array',
-            'interviewer_ids.*' => 'exists:users,id',
-        ]);
+            $interview = $this->interviewService->update($interview, $validated);
 
-        $interview = $this->interviewService->update($interview, $validated);
-
-        return response()->json($interview->load('interviewers'));
+            return response()->json($interview->load('interviewers'));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to update interview: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to update interview'], 500);
+        }
     }
 
     /**
@@ -104,10 +157,31 @@ class InterviewController extends Controller
      */
     public function destroy(Request $request, $jobId, $appId, $id)
     {
-        $interview = Interview::where('application_id', $appId)->findOrFail($id);
-        $this->interviewService->cancel($interview);
+        try {
+            $interview = Interview::where('application_id', $appId)->findOrFail($id);
+            $this->interviewService->cancel($interview);
 
-        return response()->json(null, 204);
+            return response()->json(null, 204);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to cancel interview: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to cancel interview'], 500);
+        }
+    }
+
+    /**
+     * Resend reminder for an interview.
+     */
+    public function remind(Request $request, $jobId, $appId, $id)
+    {
+        try {
+            $interview = Interview::where('application_id', $appId)->findOrFail($id);
+            $this->interviewService->resendReminder($interview);
+
+            return response()->json(['message' => 'Reminder sent successfully']);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to resend interview reminder: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage() ?: 'Failed to resend interview reminder'], 500);
+        }
     }
 
     /**
@@ -115,9 +189,14 @@ class InterviewController extends Controller
      */
     public function complete(Request $request, $jobId, $appId, $id)
     {
-        $interview = Interview::where('application_id', $appId)->findOrFail($id);
-        $this->interviewService->complete($interview);
+        try {
+            $interview = Interview::where('application_id', $appId)->findOrFail($id);
+            $this->interviewService->complete($interview);
 
-        return response()->json($interview);
+            return response()->json($interview);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to complete interview: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to complete interview'], 500);
+        }
     }
 }

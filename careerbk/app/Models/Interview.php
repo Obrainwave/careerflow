@@ -10,7 +10,8 @@ class Interview extends Model
         'application_id',
         'pipeline_stage_id',
         'type',
-        'scheduled_at',
+        'scheduled_date',
+        'scheduled_time',
         'duration_minutes',
         'meeting_link',
         'physical_address',
@@ -20,7 +21,6 @@ class Interview extends Model
     ];
 
     protected $casts = [
-        'scheduled_at' => 'datetime',
         'completed_at' => 'datetime',
         'duration_minutes' => 'integer',
     ];

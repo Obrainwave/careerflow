@@ -3,16 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import { employerApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { UserCheck, Plus, Trash2, KeyRound, Loader2, Search, Mail, Building } from 'lucide-react';
+import { UserCheck, Plus, Trash2, KeyRound, Loader2, Search, Mail, Building, Edit2 } from 'lucide-react';
 import { formatDate } from '@/lib/formatDate';
 
 export default function InterviewersPage() {
   const [interviewers, setInterviewers] = useState<any[]>([]);
+  const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   
@@ -20,13 +22,32 @@ export default function InterviewersPage() {
   const [selectedInterviewer, setSelectedInterviewer] = useState<any>(null);
 
   // Form states
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', job_ids: [] as number[] });
   const [resetPassword, setResetPassword] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     fetchInterviewers();
+    fetchJobs();
   }, []);
+
+  const fetchJobs = async () => {
+    try {
+      const res = await employerApi.getJobs({ page: 1 });
+      setJobs(res.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const toggleJob = (jobId: number) => {
+    setFormData(prev => ({
+      ...prev,
+      job_ids: prev.job_ids.includes(jobId) 
+        ? prev.job_ids.filter(id => id !== jobId)
+        : [...prev.job_ids, jobId]
+    }));
+  };
 
   const fetchInterviewers = async () => {
     try {
@@ -46,10 +67,28 @@ export default function InterviewersPage() {
       await employerApi.createInterviewer(formData);
       toast.success('Interviewer added successfully!');
       setIsCreateOpen(false);
-      setFormData({ name: '', email: '', password: '' });
+      setFormData({ name: '', email: '', password: '', job_ids: [] });
       fetchInterviewers();
     } catch (err: any) {
       toast.error(err?.error || 'Failed to add interviewer. Limit reached?');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedInterviewer) return;
+    setActionLoading(true);
+    try {
+      await employerApi.updateInterviewer(selectedInterviewer.id, formData);
+      toast.success('Interviewer updated successfully!');
+      setIsEditOpen(false);
+      setSelectedInterviewer(null);
+      setFormData({ name: '', email: '', password: '', job_ids: [] });
+      fetchInterviewers();
+    } catch (err: any) {
+      toast.error(err?.error || 'Failed to update interviewer.');
     } finally {
       setActionLoading(false);
     }
@@ -101,7 +140,10 @@ export default function InterviewersPage() {
           <p className="text-slate-500 mt-2 font-medium">Manage your team members who conduct interviews.</p>
         </div>
         <button
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => {
+            setFormData({ name: '', email: '', password: '', job_ids: [] });
+            setIsCreateOpen(true);
+          }}
           className="h-11 px-5 rounded-xl font-bold text-sm bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/80 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[var(--primary)]/20"
         >
           <Plus size={18} /> Add Interviewer
@@ -143,6 +185,7 @@ export default function InterviewersPage() {
                 <tr className="bg-slate-50/50 text-[10px] uppercase tracking-widest text-slate-400 font-black border-b border-slate-100">
                   <th className="p-4 pl-6 font-bold whitespace-nowrap">Name</th>
                   <th className="p-4 font-bold whitespace-nowrap">Email</th>
+                  <th className="p-4 font-bold whitespace-nowrap">Assigned Jobs</th>
                   <th className="p-4 font-bold whitespace-nowrap">Added On</th>
                   <th className="p-4 pr-6 text-right font-bold whitespace-nowrap">Actions</th>
                 </tr>
@@ -154,9 +197,38 @@ export default function InterviewersPage() {
                       <div className="font-bold text-slate-900">{interviewer.name}</div>
                     </td>
                     <td className="p-4 text-slate-500 font-medium">{interviewer.email}</td>
+                    <td className="p-4 text-slate-500 font-medium">
+                      {interviewer.assigned_jobs?.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {interviewer.assigned_jobs.map((job: any) => (
+                            <span key={job.id} className="inline-block px-2 py-1 bg-[var(--primary)]/10 text-[var(--primary)] rounded text-[10px] font-bold">
+                              {job.title}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-400 font-bold italic">None</span>
+                      )}
+                    </td>
                     <td className="p-4 text-slate-500 font-medium">{formatDate(interviewer.created_at)}</td>
                     <td className="p-4 pr-6 text-right">
                       <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedInterviewer(interviewer);
+                            setFormData({
+                              name: interviewer.name,
+                              email: interviewer.email,
+                              password: '',
+                              job_ids: interviewer.assigned_jobs?.map((j: any) => j.id) || []
+                            });
+                            setIsEditOpen(true);
+                          }}
+                          className="p-2 text-slate-400 hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 rounded-lg transition-colors"
+                          title="Edit Interviewer"
+                        >
+                          <Edit2 size={18} />
+                        </button>
                         <button
                           onClick={() => { setSelectedInterviewer(interviewer); setIsResetOpen(true); }}
                           className="p-2 text-slate-400 hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 rounded-lg transition-colors"
@@ -234,6 +306,27 @@ export default function InterviewersPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Assigned Jobs</label>
+                <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+                  {jobs.length === 0 ? (
+                    <div className="text-sm text-slate-500">No jobs available to assign.</div>
+                  ) : (
+                    jobs.map(job => (
+                      <label key={job.id} className="flex items-center gap-3 cursor-pointer">
+                        <input 
+                          type="checkbox" 
+                          checked={formData.job_ids.includes(job.id)}
+                          onChange={() => toggleJob(job.id)}
+                          className="w-4 h-4 rounded border-slate-300 text-[var(--primary)] focus:ring-[var(--primary)]"
+                        />
+                        <span className="text-sm font-medium text-slate-700">{job.title}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+              </div>
+
               <div className="flex gap-3 pt-4">
                 <button
                   type="button"
@@ -249,6 +342,85 @@ export default function InterviewersPage() {
                   className="flex-1 h-11 rounded-xl font-bold text-sm bg-[var(--primary)] text-white hover:bg-[var(--secondary)] transition-colors flex items-center justify-center"
                 >
                   {actionLoading ? <Loader2 size={18} className="animate-spin" /> : 'Create'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {isEditOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => !actionLoading && setIsEditOpen(false)} />
+          <div className="relative bg-white rounded-3xl shadow-xl w-full max-w-md p-6 animate-scale">
+            <h3 className="text-xl font-black text-primary mb-2">Edit Interviewer</h3>
+            <p className="text-sm text-slate-500 font-medium mb-6">Update details and job assignments.</p>
+            
+            <form onSubmit={handleEdit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Full Name</label>
+                <div className="relative">
+                  <UserCheck size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[var(--primary)] transition-all font-medium text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Address</label>
+                <div className="relative">
+                  <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={e => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[var(--primary)] transition-all font-medium text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Assigned Jobs</label>
+                <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+                  {jobs.length === 0 ? (
+                    <div className="text-sm text-slate-500">No jobs available to assign.</div>
+                  ) : (
+                    jobs.map(job => (
+                      <label key={job.id} className="flex items-center gap-3 cursor-pointer">
+                        <input 
+                          type="checkbox" 
+                          checked={formData.job_ids.includes(job.id)}
+                          onChange={() => toggleJob(job.id)}
+                          className="w-4 h-4 rounded border-slate-300 text-[var(--primary)] focus:ring-[var(--primary)]"
+                        />
+                        <span className="text-sm font-medium text-slate-700">{job.title}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsEditOpen(false)}
+                  disabled={actionLoading}
+                  className="flex-1 h-11 rounded-xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="flex-1 h-11 rounded-xl font-bold text-sm bg-[var(--primary)] text-white hover:bg-[var(--secondary)] transition-colors flex items-center justify-center"
+                >
+                  {actionLoading ? <Loader2 size={18} className="animate-spin" /> : 'Save'}
                 </button>
               </div>
             </form>

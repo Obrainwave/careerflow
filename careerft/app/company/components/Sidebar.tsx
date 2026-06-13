@@ -15,7 +15,8 @@ import {
   Layers,
   FileText,
   UserCheck,
-  Calendar
+  Calendar,
+  BarChart3
 } from 'lucide-react';
 import { chatApi } from '@/lib/api';
 
@@ -60,6 +61,7 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { name: 'Dashboard', icon: Building2, href: '/company' },
+    { name: 'Analytics', icon: BarChart3, href: '/company/analytics' },
     { name: 'Billing & Subscriptions', icon: CreditCard, href: '/company/billing' },
     { name: 'Job Listings', icon: Briefcase, href: '/company/jobs' },
     { name: 'Pipeline Library', icon: Layers, href: '/company/pipelines' },

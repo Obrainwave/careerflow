@@ -167,6 +167,24 @@ class MessageController extends Controller
     }
 
     /**
+     * Get the total count of unread messages for the authenticated user.
+     * Used by the in-app header badge.
+     */
+    public function unreadCount(Request $request)
+    {
+        try {
+            $count = Message::where('receiver_id', $request->user()->id)
+                ->where('is_read', false)
+                ->count();
+
+            return response()->json(['count' => $count]);
+        } catch (\Exception $e) {
+            Log::error("Failed to fetch unread message count: " . $e->getMessage());
+            return response()->json(['count' => 0]);
+        }
+    }
+
+    /**
      * Soft delete a message.
      */
     public function destroy(Request $request, $id)

@@ -22,7 +22,8 @@ export default function ScheduleInterviewDrawer({
   const [interviewers, setInterviewers] = useState<any[]>([]);
   
   const [formData, setFormData] = useState({
-    scheduled_at: '',
+    scheduled_date: '',
+    scheduled_time: '',
     duration_minutes: 60,
     type: 'external',
     meeting_link: '',
@@ -83,15 +84,29 @@ export default function ScheduleInterviewDrawer({
             
             {/* Date & Time */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Date & Time</label>
+              <div className="col-span-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Date</label>
+                <div className="relative">
+                  <Calendar size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="date"
+                    required
+                    value={formData.scheduled_date}
+                    onChange={e => setFormData({ ...formData, scheduled_date: e.target.value })}
+                    className="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[var(--primary)] transition-all font-medium text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="col-span-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Time</label>
                 <div className="relative">
                   <Clock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
-                    type="datetime-local"
+                    type="time"
                     required
-                    value={formData.scheduled_at}
-                    onChange={e => setFormData({ ...formData, scheduled_at: e.target.value })}
+                    value={formData.scheduled_time}
+                    onChange={e => setFormData({ ...formData, scheduled_time: e.target.value })}
                     className="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[var(--primary)] transition-all font-medium text-sm"
                   />
                 </div>

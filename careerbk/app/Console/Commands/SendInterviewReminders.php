@@ -26,14 +26,24 @@ class SendInterviewReminders extends Command
 
         $interviews = Interview::with(['application.candidate', 'interviewers', 'application.jobPosting'])
             ->where('status', 'scheduled')
-            ->whereBetween('scheduled_at', [$targetStart, $targetEnd])
+            ->where('scheduled_date', $targetStart->toDateString())
+            ->whereBetween('scheduled_time', [$targetStart->toTimeString(), $targetEnd->toTimeString()])
             ->get();
 
         foreach ($interviews as $interview) {
-            // TODO: Call Brevo API / Mail Service to send reminder to candidate
-            // TODO: Call Brevo API / Mail Service to send reminder to each interviewer
-            
-            Log::info("Interview reminder sent for Interview ID: {$interview->id}");
+            try {
+                if ($interview->application->user && $interview->application->user->email) {
+                    \Illuminate\Support\Facades\Mail::to($interview->application->user->email)
+                        ->send(new \App\Mail\InterviewReminder($interview, 'candidate'));
+                }
+                foreach ($interview->interviewers as $interviewer) {
+                    \Illuminate\Support\Facades\Mail::to($interviewer->email)
+                        ->send(new \App\Mail\InterviewReminder($interview, 'interviewer'));
+                }
+                Log::info("Interview reminder sent for Interview ID: {$interview->id}");
+            } catch (\Exception $e) {
+                Log::error("Failed to send interview reminder for Interview ID: {$interview->id} - " . $e->getMessage());
+            }
         }
 
         $this->info("Sent reminders for {$interviews->count()} interviews.");

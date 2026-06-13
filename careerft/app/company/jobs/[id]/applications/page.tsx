@@ -20,6 +20,7 @@ import { Loader2, User, FileText, Calendar, MoreVertical, Search, Users, Sparkle
 import ChatDrawer from '@/app/components/ChatDrawer';
 import SponsorJobModal from '@/app/company/jobs/components/SponsorJobModal';
 import Link from 'next/link';
+import JobActivityLogs from '@/app/components/JobActivityLogs';
 
 // Syncs with Tailwind's lg (1024px) breakpoint.
 // Disabling DnD based on touch points breaks touch-enabled Windows laptops (like HP or Surface).
@@ -130,7 +131,7 @@ function KanbanCard({ application, stages, isDragging = false, isOverlay = false
                 </div>
               )}
 
-              {/* View Profile & Assessments */}
+              {/* View Candidate Details */}
               <Link
                 href={`/company/applications/${application.id}`}
                 className="w-full px-4 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex"
@@ -138,7 +139,7 @@ function KanbanCard({ application, stages, isDragging = false, isOverlay = false
                   e.stopPropagation();
                 }}
               >
-                View Profile & Assessments
+                View Candidate Details
               </Link>
 
               {/* Chat Applicant */}
@@ -345,6 +346,7 @@ export default function JobApplicationsKanban() {
   const [jobTitle, setJobTitle] = useState<string>('Job Application');
   const [job, setJob] = useState<any | null>(null);
   const [isSponsorOpen, setIsSponsorOpen] = useState(false);
+  const [refreshLogs, setRefreshLogs] = useState(0);
 
   useEffect(() => {
     fetchApplications();
@@ -451,6 +453,7 @@ export default function JobApplicationsKanban() {
           await employerApi.updateApplication(activeAppId, payload);
           const stageName = stages.find(s => s.id === overStage)?.title || overStage;
           toast.success(`Moved to ${stageName}`);
+          setRefreshLogs(prev => prev + 1);
         } catch (err) {
           toast.error('Failed to update stage');
           fetchApplications(); // Revert
@@ -469,6 +472,7 @@ export default function JobApplicationsKanban() {
       await employerApi.updateApplication(appId, payload);
       const stageName = stages.find(s => s.id === newStage)?.title || newStage;
       toast.success(`Moved to ${stageName}`);
+      setRefreshLogs(prev => prev + 1);
     } catch (err) {
       toast.error('Failed to update stage');
       fetchApplications(); // Revert
@@ -482,6 +486,7 @@ export default function JobApplicationsKanban() {
     try {
       await employerApi.deleteApplication(appId);
       toast.success('Application deleted successfully');
+      setRefreshLogs(prev => prev + 1);
     } catch (err) {
       toast.error('Failed to delete application');
       fetchApplications(); // Revert
@@ -507,11 +512,22 @@ export default function JobApplicationsKanban() {
   });
 
   const totalApps = filteredApplications.length;
-  const appliedApps = filteredApplications.filter(a => a.stage === 'applied').length;
-  const shortlistedApps = filteredApplications.filter(a => a.stage === 'shortlisted').length;
-  const interviewApps = filteredApplications.filter(a => a.stage === 'interview').length;
-  const hireApps = filteredApplications.filter(a => a.stage === 'hired' || a.stage === 'offer').length;
-  const rejectedApps = filteredApplications.filter(a => a.stage === 'rejected').length;
+  const dynamicStats = stages.slice(0, 5).map((stage, idx) => {
+    const count = filteredApplications.filter(a => a.stage === stage.id).length;
+    const bgColors = ['bg-blue-50/40', 'bg-purple-50/40', 'bg-amber-50/40', 'bg-emerald-50/40', 'bg-red-50/40'];
+    const borderColors = ['border-blue-100', 'border-purple-100', 'border-amber-100', 'border-emerald-100', 'border-red-100'];
+    const iconColors = ['text-blue-600', 'text-purple-600', 'text-amber-600', 'text-emerald-600', 'text-red-600'];
+    const icons = [FileText, Sparkles, Calendar, CheckCircle2, XCircle];
+    return {
+      label: stage.title,
+      value: count,
+      icon: icons[idx % icons.length],
+      bgColor: bgColors[idx % bgColors.length],
+      borderColor: borderColors[idx % borderColors.length],
+      iconColor: iconColors[idx % iconColors.length],
+      desc: `Candidates in ${stage.title}`
+    };
+  });
 
   const stats = [
     {
@@ -523,51 +539,7 @@ export default function JobApplicationsKanban() {
       iconColor: 'text-slate-600',
       desc: 'All received profiles'
     },
-    {
-      label: 'Applied',
-      value: appliedApps,
-      icon: FileText,
-      bgColor: 'bg-blue-50/40',
-      borderColor: 'border-blue-100',
-      iconColor: 'text-blue-600',
-      desc: 'New applications'
-    },
-    {
-      label: 'Shortlisted',
-      value: shortlistedApps,
-      icon: Sparkles,
-      bgColor: 'bg-purple-50/40',
-      borderColor: 'border-purple-100',
-      iconColor: 'text-purple-600',
-      desc: 'Top talent group'
-    },
-    {
-      label: 'Interviews',
-      value: interviewApps,
-      icon: Calendar,
-      bgColor: 'bg-amber-50/40',
-      borderColor: 'border-amber-100',
-      iconColor: 'text-amber-600',
-      desc: 'Scheduled meetings'
-    },
-    {
-      label: 'Hires & Offers',
-      value: hireApps,
-      icon: CheckCircle2,
-      bgColor: 'bg-emerald-50/40',
-      borderColor: 'border-emerald-100',
-      iconColor: 'text-emerald-600',
-      desc: 'Hired & active offers'
-    },
-    {
-      label: 'Rejected',
-      value: rejectedApps,
-      icon: XCircle,
-      bgColor: 'bg-red-50/40',
-      borderColor: 'border-red-100',
-      iconColor: 'text-red-600',
-      desc: 'Archived profiles'
-    }
+    ...dynamicStats
   ];
 
   return (
@@ -618,7 +590,7 @@ export default function JobApplicationsKanban() {
       </div>
 
       {/* Stats Cards */}
-      <div className="flex lg:grid lg:grid-cols-6 overflow-x-auto lg:overflow-x-visible gap-4 pb-4 lg:pb-0 custom-scrollbar snap-x snap-mandatory">
+      <div className="flex lg:grid lg:grid-cols-6 overflow-x-auto lg:overflow-x-visible gap-2 pb-4 lg:pb-0 custom-scrollbar snap-x snap-mandatory">
         {stats.map((stat, idx) => {
           const Icon = stat.icon;
           return (
@@ -631,9 +603,7 @@ export default function JobApplicationsKanban() {
                 <p className="text-xl md:text-2xl font-black text-slate-700">{stat.value}</p>
                 <p className="text-[9px] font-semibold text-slate-500 truncate">{stat.desc}</p>
               </div>
-              <div className={`w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center shadow-sm shrink-0 ml-2 ${stat.iconColor}`}>
-                <Icon size={18} />
-              </div>
+              <Icon size={18} className={stat.iconColor} />
             </div>
           );
         })}
@@ -757,6 +727,12 @@ export default function JobApplicationsKanban() {
         isOpen={isSponsorOpen} 
         onClose={() => setIsSponsorOpen(false)} 
         job={job} 
+      />
+
+      {/* Activity Logs Component */}
+      <JobActivityLogs 
+        fetchLogs={(params) => employerApi.getJobActivityLogs(Number(jobId), params)} 
+        refreshTrigger={refreshLogs} 
       />
 
     </div>

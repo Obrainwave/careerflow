@@ -21,47 +21,31 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
-        $interviewer = $request->user();
+        try {
+            $interviewer = $request->user();
 
-        $interviews = Interview::with(['application.candidate', 'application.jobPosting'])
-            ->whereHas('interviewers', function ($query) use ($interviewer) {
-                $query->where('user_id', $interviewer->id);
-            })
-            ->orderBy('scheduled_at', 'asc')
-            ->get();
+            $assignedJobIds = $interviewer->assignedJobs()->pluck('job_postings.id');
 
-        return response()->json($interviews);
+            $interviews = Interview::with(['application.user', 'application.jobPosting', 'interviewers'])
+                ->whereHas('application', function ($query) use ($assignedJobIds) {
+                    $query->whereIn('job_posting_id', $assignedJobIds);
+                })
+                ->orderBy('scheduled_date', 'asc')
+                ->orderBy('scheduled_time', 'asc')
+                ->get();
+
+            $totalJobs = $assignedJobIds->count();
+            $totalApplications = \App\Models\JobApplication::whereIn('job_posting_id', $assignedJobIds)->count();
+
+            return response()->json([
+                'interviews' => $interviews,
+                'total_assigned_jobs' => $totalJobs,
+                'total_applications' => $totalApplications
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to fetch interviewer dashboard: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch dashboard'], 500);
+        }
     }
 
-    /**
-     * Show interview details.
-     */
-    public function show(Request $request, $id)
-    {
-        $interviewer = $request->user();
-
-        $interview = Interview::with(['application.candidate', 'application.jobPosting', 'application.notes.author'])
-            ->whereHas('interviewers', function ($query) use ($interviewer) {
-                $query->where('user_id', $interviewer->id);
-            })
-            ->findOrFail($id);
-
-        return response()->json($interview);
-    }
-
-    /**
-     * Complete an interview.
-     */
-    public function complete(Request $request, $id)
-    {
-        $interviewer = $request->user();
-
-        $interview = Interview::whereHas('interviewers', function ($query) use ($interviewer) {
-            $query->where('user_id', $interviewer->id);
-        })->findOrFail($id);
-
-        $this->interviewService->complete($interview);
-
-        return response()->json($interview);
-    }
 }

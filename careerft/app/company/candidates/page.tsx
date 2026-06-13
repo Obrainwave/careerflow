@@ -18,11 +18,11 @@ import {
   Globe, 
   X, 
   CheckCircle2, 
-  Sparkles, 
   Clock, 
   XCircle, 
   Loader2,
   ChevronDown,
+  Eye,
   RefreshCw,
   Upload,
   Plus,
@@ -317,6 +317,17 @@ export default function CandidatesDashboardPage() {
                       <td className="px-8 py-5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           
+                          {/* View Details */}
+                          {latestApp && (
+                            <Link
+                              href={`/company/applications/${latestApp.id}`}
+                              className="p-2 rounded-xl border border-slate-100 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
+                              title="View Application Details"
+                            >
+                              <Eye size={15} />
+                            </Link>
+                          )}
+
                           {/* Messages */}
                           {latestApp && (
                             <button 

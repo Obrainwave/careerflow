@@ -13,7 +13,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ResumeReadyMail;
 
 class GenerateResumePdf implements ShouldQueue
 {
@@ -77,22 +78,15 @@ class GenerateResumePdf implements ShouldQueue
                 'status'   => 'ready',
             ]);
 
-            // --- Brevo: Send Success Email ---
+            // --- Send Success Email ---
             try {
-                $brevo = app(BrevoService::class);
                 $downloadUrl = config('app.url') . "/api/resume/{$resume->id}/download";
                 
-                $htmlContent = view('emails.resume-ready', [
-                    'user_name' => $resume->full_name,
-                    'download_url' => $downloadUrl
-                ])->render();
-
-                $brevo->sendEmail(
-                    $resume->email, 
-                    $resume->full_name, 
-                    'Your Professional Resume is Ready!', 
-                    $htmlContent
-                );
+                Mail::to($resume->email)->send(new ResumeReadyMail(
+                    $resume->full_name,
+                    $resume->title ?? 'Untitled Resume',
+                    $downloadUrl
+                ));
             } catch (\Exception $e) {
                 Log::error("Failed to send resume ready email for #{$resume->id}: " . $e->getMessage());
             }

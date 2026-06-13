@@ -6,14 +6,15 @@ use App\Models\JobApplication;
 use App\Models\PipelineStage;
 use App\Notifications\ApplicationStageUpdated;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\AssessmentAssignedMail;
+use App\Mail\ApplicationStatusMail;
+use App\Mail\OfferResponseMail;
 
 class NotificationService
 {
-    protected $brevo;
-
-    public function __construct(BrevoService $brevo)
+    public function __construct()
     {
-        $this->brevo = $brevo;
     }
 
     /**
@@ -47,36 +48,38 @@ class NotificationService
             if ($receiveEmployerEmails) {
                 // If there is an assessment attached to this stage, send the assessment email
                 if ($stage && $stage->assessment) {
-                    $htmlContent = view('emails.assessment-assigned', [
-                        'candidate_name' => $user->name,
-                        'job_title' => $job->title,
-                        'company_name' => $company->name,
-                        'assessment_title' => $stage->assessment->title,
-                        'assessment_url' => config('app.frontend_url') . '/candidate/applications/' . $application->id . '/assessment'
-                    ])->render();
+                    $link = config('app.frontend_url') . '/candidate/applications/' . $application->id . '/assessment';
 
-                    $this->brevo->sendEmail(
-                        $user->email, 
-                        $user->name, 
-                        "Assessment Assigned: {$job->title}", 
-                        $htmlContent
-                    );
+                    Mail::to($user->email)->queue(new AssessmentAssignedMail(
+                        $user->name,
+                        $company->name,
+                        $job->title,
+                        $stage->assessment->title,
+                        $link
+                    ));
+
+                    // Timeline: Assessment assigned
+                    try {
+                        app(\App\Services\TimelineService::class)->log(
+                            $application->id,
+                            'assessment_assigned',
+                            [
+                                'assessment_id' => $stage->assessment->id,
+                                'assessment_title' => $stage->assessment->title
+                            ],
+                            null // system action since it's driven by a stage change
+                        );
+                    } catch (\Exception $te) {
+                        Log::warning('Timeline log failed (assessment_assigned): ' . $te->getMessage());
+                    }
                 } else {
                     // Otherwise send normal stage update email
-                    $htmlContent = view('emails.application-status', [
-                        'user_name' => $user->name,
-                        'job_title' => $job->title,
-                        'company_name' => $company->name,
-                        'stage' => $stageName,
-                        'login_url' => config('app.frontend_url') . '/candidate/applications'
-                    ])->render();
-
-                    $this->brevo->sendEmail(
-                        $user->email, 
-                        $user->name, 
-                        "Update on your application for {$job->title}", 
-                        $htmlContent
-                    );
+                    Mail::to($user->email)->queue(new ApplicationStatusMail(
+                        $user->name,
+                        $company->name,
+                        $job->title,
+                        $stageName
+                    ));
                 }
             }
 
@@ -90,6 +93,50 @@ class NotificationService
             $user->notify(new ApplicationStageUpdated($application));
         } catch (\Exception $e) {
             Log::error("Failed to send stage update email to {$application->user->email}: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Send email to candidate when an offer is issued.
+     */
+    public function sendOfferIssuedEmail(JobApplication $application, \App\Models\OfferLetter $offer)
+    {
+        try {
+            $user = $application->user;
+            
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(
+                new \App\Mail\OfferIssuedMail($application, $offer)
+            );
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Failed to send offer issued email to {$application->user->email}: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Send email to employer when candidate responds to offer.
+     */
+    public function sendOfferResponseEmail(JobApplication $application, \App\Models\OfferLetter $offer)
+    {
+        try {
+            $user = $application->user;
+            $job = $application->jobPosting;
+            $company = $job->company;
+            $employer = $offer->issuer ?? $company->user; // Fallback to company owner if issuer is not set
+            $employerEmail = $employer ? $employer->email : null;
+            $employerName = $employer ? $employer->name : 'Employer';
+
+            if ($employerEmail) {
+                $statusText = ucfirst($offer->status); // 'accepted' or 'rejected'
+
+                Mail::to($employerEmail)->queue(new OfferResponseMail(
+                    $employerName,
+                    $user->name,
+                    $job->title,
+                    $statusText
+                ));
+            }
+        } catch (\Exception $e) {
+            Log::error("Failed to send offer response email for application {$application->id}: " . $e->getMessage());
         }
     }
 }

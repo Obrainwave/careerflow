@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, Briefcase, Megaphone, CreditCard, Settings } from 'lucide-react';
+import { Building2, Briefcase, Megaphone, CreditCard, Settings, BarChart3 } from 'lucide-react';
 import { Sidebar, Header } from './components';
 import { AuthUser } from '../../lib/auth-client';
 
@@ -34,6 +34,7 @@ export default function CompanyLayoutClient({
     { name: 'Dashboard', icon: Building2, href: '/company' },
     { name: 'Jobs', icon: Briefcase, href: '/company/jobs' },
     { name: 'Adverts', icon: Megaphone, href: '/company/adverts' },
+    { name: 'Analytics', icon: BarChart3, href: '/company/analytics' },
     { name: 'Billings', icon: CreditCard, href: '/company/billing' },
     { name: 'Settings', icon: Settings, href: '/company/settings' },
   ];

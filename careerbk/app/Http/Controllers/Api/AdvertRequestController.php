@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AdvertRequest;
 use App\Models\Setting;
 use Illuminate\Http\Request;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\AdminAdvertRequestMail;
 use Illuminate\Validation\ValidationException;
 
 class AdvertRequestController extends Controller
@@ -24,27 +25,14 @@ class AdvertRequestController extends Controller
 
             $advertRequest = AdvertRequest::create($validated);
 
-            // Send email to admin using Brevo
-            $brevo = app(BrevoService::class);
-            
-            // Fetch settings
+            // Send email to admin using queued mailable
             $adminEmail = Setting::get('admin_email', env('ADMIN_EMAIL', 'admin@careerflow.com'));
             $frontendUrl = Setting::get('frontend_url', env('FRONTEND_URL', 'http://localhost:3000'));
             
-            $htmlContent = view('emails.admin.advert-request', [
-                'advertRequest' => $advertRequest,
-                'frontendUrl' => $frontendUrl
-            ])->render();
-
             try {
-                $brevo->sendEmail(
-                    $adminEmail,
-                    'CareerFlow Admin',
-                    'New Advertisement Inquiry: ' . $advertRequest->name,
-                    $htmlContent
-                );
+                Mail::to($adminEmail)->queue(new AdminAdvertRequestMail($advertRequest, $frontendUrl));
             } catch (\Exception $e) {
-                \Log::error("Failed to send advert inquiry email via Brevo: " . $e->getMessage());
+                \Log::error("Failed to send advert inquiry email: " . $e->getMessage());
             }
 
             return response()->json([

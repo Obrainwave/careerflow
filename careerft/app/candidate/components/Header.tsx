@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, Bell, Menu } from 'lucide-react';
 import { toLower } from '@/lib/util';
 import NotificationDropdown from '@/app/components/shared/NotificationDropdown';
+import ChatUnreadBadge from '@/app/components/shared/ChatUnreadBadge';
 
 interface HeaderProps {
   user: {
@@ -42,6 +43,7 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
             className="pl-10 pr-4 py-2 bg-slate-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 outline-none w-64"
           />
         </div>
+        <ChatUnreadBadge messagesHref="/candidate" />
         <NotificationDropdown />
         <div className="flex items-center gap-3 pl-4 border-l border-slate-100">
           <div className="text-right hidden sm:block">

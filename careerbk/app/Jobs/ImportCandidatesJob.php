@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Services\SubscriptionService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\EmployerCandidateCreatedMail;
 
 class ImportCandidatesJob implements ShouldQueue
 {
@@ -129,19 +131,12 @@ class ImportCandidatesJob implements ShouldQueue
 
                 // 4. Send email if it's a newly created user
                 if ($isNewUser && $employerUser) {
-                    $htmlContent = view('emails.employer-candidate-created', [
-                        'user' => $user,
-                        'password' => $password ?: 'Secret123!',
-                        'job' => $jobPosting,
-                        'company' => $company
-                    ])->render();
-
-                    app(\App\Services\BrevoService::class)->sendEmail(
-                        $user->email,
-                        $user->name,
-                        "You've been invited to apply for {$jobPosting->title} at {$company->name}",
-                        $htmlContent
-                    );
+                    Mail::to($user->email)->send(new EmployerCandidateCreatedMail(
+                        $user,
+                        $password ?: 'Secret123!',
+                        $jobPosting,
+                        $company
+                    ));
                 }
 
             } catch (\Exception $e) {

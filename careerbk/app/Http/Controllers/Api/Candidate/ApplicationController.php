@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Api\Candidate;
 use App\Http\Controllers\Controller;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\CandidateTimelineEvent;
 use App\Notifications\NewApplicationReceived;
 use App\Services\SubscriptionService;
 use App\Services\GeoLocationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\NewApplicationMail;
 
 class ApplicationController extends Controller
 {
@@ -20,10 +23,16 @@ class ApplicationController extends Controller
     public function index(Request $request)
     {
         try {
-            $applications = JobApplication::where('user_id', $request->user()->id)
-                ->with(['jobPosting.company', 'jobPosting.category', 'stage.assessment'])
-                ->latest()
-                ->paginate(15);
+            $query = JobApplication::where('user_id', $request->user()->id)
+                ->with(['jobPosting.company', 'jobPosting.category', 'stage.assessment']);
+
+            if ($request->has('stage') && $request->stage !== '') {
+                $query->whereHas('stage', function ($q) use ($request) {
+                    $q->where('type', $request->stage);
+                });
+            }
+
+            $applications = $query->latest()->paginate(15);
 
             return response()->json($applications);
         } catch (\Exception $e) {
@@ -125,19 +134,12 @@ class ApplicationController extends Controller
                     $candidateName = $request->user()->name;
                     $url = config('app.frontend_url') . "/company/jobs/{$job->id}/applications";
                     
-                    $htmlContent = view('emails.new-application', [
-                        'employer_name' => $employer->name,
-                        'job_title' => $jobTitle,
-                        'candidate_name' => $candidateName,
-                        'url' => $url,
-                    ])->render();
-                    
-                    app(\App\Services\BrevoService::class)->sendEmail(
-                        $employer->email,
+                    Mail::to($employer->email)->queue(new NewApplicationMail(
                         $employer->name,
-                        "New Application Received: {$jobTitle}",
-                        $htmlContent
-                    );
+                        $jobTitle,
+                        $candidateName,
+                        $url
+                    ));
                 } catch (\Exception $e) {
                     Log::error("Failed to send Brevo email to employer for new application: " . $e->getMessage());
                 }
@@ -181,6 +183,26 @@ class ApplicationController extends Controller
             return response()->json(['message' => 'Application withdrawn successfully']);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to withdraw application'], 500);
+        }
+    }
+
+    /**
+     * Return the timeline events for a specific application (candidate-scoped).
+     */
+    public function timeline(Request $request, $id)
+    {
+        try {
+            $application = JobApplication::where('user_id', $request->user()->id)->findOrFail($id);
+
+            $events = CandidateTimelineEvent::with('user:id,name')
+                ->where('application_id', $application->id)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return response()->json($events);
+        } catch (\Exception $e) {
+            Log::error("Failed to fetch candidate timeline for application #{$id}: " . $e->getMessage());
+            return response()->json(['error' => 'Failed to fetch timeline'], 500);
         }
     }
 }

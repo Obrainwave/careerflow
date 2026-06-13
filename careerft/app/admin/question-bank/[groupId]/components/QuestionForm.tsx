@@ -98,9 +98,15 @@ export default function QuestionForm({ formData, setFormData, editingQuestion, s
                 className="w-full h-11 px-4 rounded-lg border border-slate-200 outline-none text-sm text-slate-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
               >
                 <option value="python">Python</option>
+                <option value="php">PHP</option>
                 <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="golang">Golang</option>
+                <option value="rust">Rust</option>
+                <option value="ruby">Ruby</option>
                 <option value="java">Java</option>
                 <option value="cpp">C++</option>
+                <option value="csharp">C#</option>
               </select>
             </div>
             <div>

@@ -77,7 +77,9 @@ export default function AdminPricingPage() {
     video_proctoring: false,
     question_bank: false,
     max_question_bank: '5',
-    interviewer_limit: '5'
+    interviewer_limit: '5',
+    offer_letters: false,
+    advanced_analytics: false
   });
 
   const [pkgForm, setPkgForm] = useState({
@@ -155,7 +157,9 @@ export default function AdminPricingPage() {
         video_proctoring: !!features.video_proctoring,
         question_bank: !!features.question_bank,
         max_question_bank: (features.max_question_bank ?? '5').toString(),
-        interviewer_limit: (features.interviewer_limit ?? '5').toString()
+        interviewer_limit: (features.interviewer_limit ?? '5').toString(),
+        offer_letters: !!features.offer_letters,
+        advanced_analytics: !!features.advanced_analytics
       });
     } else {
       setEditingPlan(null);
@@ -179,7 +183,9 @@ export default function AdminPricingPage() {
         video_proctoring: false,
         question_bank: false,
         max_question_bank: '5',
-        interviewer_limit: '5'
+        interviewer_limit: '5',
+        offer_letters: false,
+        advanced_analytics: false
       });
     }
     setIsPlanDrawerOpen(true);
@@ -212,7 +218,9 @@ export default function AdminPricingPage() {
           video_proctoring: planForm.video_proctoring,
           question_bank: planForm.question_bank,
           max_question_bank: parseInt(planForm.max_question_bank) || 0,
-          interviewer_limit: parseInt(planForm.interviewer_limit) || 0
+          interviewer_limit: parseInt(planForm.interviewer_limit) || 0,
+          offer_letters: planForm.offer_letters,
+          advanced_analytics: planForm.advanced_analytics
         }
       };
 
@@ -633,10 +641,6 @@ export default function AdminPricingPage() {
                         <span className={plan.features?.question_bank ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Custom Question Bank</span>
                       </div>
                       <div className="flex items-center gap-3 text-xs font-bold">
-                        <CheckCircle2 size={16} className={plan.features?.job_analytics ? "text-emerald-500" : "text-soft/45"} />
-                        <span className={plan.features?.job_analytics ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Analytics Dashboard per Job</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.priority_support ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.priority_support ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Priority Dedicated Support</span>
                       </div>
@@ -651,6 +655,14 @@ export default function AdminPricingPage() {
                       <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.video_proctoring ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.video_proctoring ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Video Proctoring</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.offer_letters ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.offer_letters ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Offer Letters</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.advanced_analytics ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.advanced_analytics ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Advanced ATS Analytics Dashboard</span>
                       </div>
                     </div>
 
@@ -1063,15 +1075,6 @@ export default function AdminPricingPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <input 
-                      type="checkbox" id="job_analytics"
-                      checked={planForm.job_analytics}
-                      onChange={e => setPlanForm({...planForm, job_analytics: e.target.checked})}
-                      className="w-5 h-5 accent-accent rounded"
-                    />
-                    <label htmlFor="job_analytics" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Can see granular applicant analytics per job post</label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <input 
                       type="checkbox" id="instant_job_posting"
                       checked={planForm.instant_job_posting}
                       onChange={e => setPlanForm({...planForm, instant_job_posting: e.target.checked})}
@@ -1114,6 +1117,24 @@ export default function AdminPricingPage() {
                       className="w-5 h-5 accent-accent rounded"
                     />
                     <label htmlFor="video_proctoring" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Has Video Proctoring</label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="offer_letters"
+                      checked={planForm.offer_letters}
+                      onChange={e => setPlanForm({...planForm, offer_letters: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="offer_letters" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Can issue Official Offer Letters</label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="checkbox" id="advanced_analytics"
+                      checked={planForm.advanced_analytics}
+                      onChange={e => setPlanForm({...planForm, advanced_analytics: e.target.checked})}
+                      className="w-5 h-5 accent-accent rounded"
+                    />
+                    <label htmlFor="advanced_analytics" className="text-xs font-bold text-[var(--primary)] cursor-pointer">Advanced ATS Analytics Dashboard</label>
                   </div>
                 </div>
               </div>

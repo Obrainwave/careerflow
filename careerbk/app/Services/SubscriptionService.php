@@ -171,12 +171,19 @@ class SubscriptionService
      */
     public function activateSubscription(Company $company, PricingPlan $plan, ?int $transactionId = null): CompanySubscription
     {
+        $activeSub = $company->activeSubscription;
+        $baseDate = Carbon::now();
+
+        if ($activeSub && $activeSub->expires_at && Carbon::parse($activeSub->expires_at)->isFuture()) {
+            $baseDate = Carbon::parse($activeSub->expires_at);
+        }
+
         // Deactivate existing active subscriptions
         CompanySubscription::where('company_id', $company->id)
             ->where('status', 'active')
             ->update(['status' => 'expired']);
 
-        // Create new active subscription
+        // Create new active subscription with reset quotas, but extended expiry date
         $duration = $plan->duration_days ?: 30;
         
         return CompanySubscription::create([
@@ -184,7 +191,7 @@ class SubscriptionService
             'pricing_plan_id' => $plan->id,
             'status' => 'active',
             'starts_at' => Carbon::now(),
-            'expires_at' => Carbon::now()->addDays($duration),
+            'expires_at' => $baseDate->addDays($duration),
             'transaction_id' => $transactionId,
         ]);
     }

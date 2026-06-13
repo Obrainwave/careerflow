@@ -94,4 +94,9 @@ class JobPosting extends Model
     {
         return $this->morphMany(SocialPost::class, 'entity');
     }
+
+    public function assignedInterviewers()
+    {
+        return $this->belongsToMany(User::class, 'interviewer_job_posting');
+    }
 }

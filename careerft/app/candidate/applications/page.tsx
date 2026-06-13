@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Briefcase, Clock, ChevronRight, MapPin, ExternalLink, Trash2, Loader2, Search, Filter, AlertTriangle, MessageSquare } from 'lucide-react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Briefcase, Clock, ChevronRight, MapPin, ExternalLink, Trash2, Loader2, Search, Filter, AlertTriangle, MessageSquare, Eye } from 'lucide-react';
 import { candidateApi, authApi } from '@/lib/api';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -9,6 +10,17 @@ import ChatDrawer from '@/app/components/ChatDrawer';
 import { getImageUrl } from '@/lib/util';
 
 export default function CandidateApplicationsPage() {
+  return (
+    <Suspense fallback={<div className="p-12 text-center"><Loader2 className="animate-spin text-blue-600 mx-auto" size={32} /></div>}>
+      <CandidateApplicationsContent />
+    </Suspense>
+  );
+}
+
+function CandidateApplicationsContent() {
+  const searchParams = useSearchParams();
+  const stageFilter = searchParams.get('stage') || undefined;
+
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -20,7 +32,7 @@ export default function CandidateApplicationsPage() {
 
   useEffect(() => {
     fetchApplications();
-  }, [page]);
+  }, [page, stageFilter]);
 
   useEffect(() => {
     authApi.me().then(user => {
@@ -33,7 +45,7 @@ export default function CandidateApplicationsPage() {
   const fetchApplications = async () => {
     setLoading(true);
     try {
-      const data = await candidateApi.getApplications(page);
+      const data = await candidateApi.getApplications(page, stageFilter);
       setApplications(data.data);
       setMeta(data);
     } catch (err) {
@@ -169,8 +181,16 @@ export default function CandidateApplicationsPage() {
                     <MessageSquare size={16} />
                   </button>
                   <Link
+                    href={`/candidate/applications/${app.id}`}
+                    className="p-2 rounded-xl text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
+                    title="View Timeline & Details"
+                  >
+                    <Eye size={16} />
+                  </Link>
+                  <Link
                     href={`/jobs/${app.job_posting?.slug}`}
                     className="p-2 rounded-xl text-slate-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                    title="View Job Posting"
                   >
                     <ExternalLink size={16} />
                   </Link>

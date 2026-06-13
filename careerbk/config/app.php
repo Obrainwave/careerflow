@@ -14,6 +14,8 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'description' => env('APP_DESC', 'Find Jobs, and Grow Your Career to new Horizons'),
+    
 
     /*
     |--------------------------------------------------------------------------

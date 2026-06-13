@@ -12,6 +12,11 @@ import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import ScheduleInterviewDrawer from '../components/ScheduleInterviewDrawer';
 import { formatDayMonthDate, formatTime } from '@/lib/formatDate';
+import NotesTab from '@/app/components/shared/NotesTab';
+import RatingsTab from '@/app/components/shared/RatingsTab';
+import OfferTab from '@/app/components/company/OfferTab';
+import CandidateTimeline from '@/components/employer/CandidateTimeline';
+import type { TimelineEvent } from '@/components/employer/CandidateTimeline';
 
 export default function CandidateDetailPage() {
   const params = useParams();
@@ -24,9 +29,11 @@ export default function CandidateDetailPage() {
   const [gradingAnswerId, setGradingAnswerId] = useState<number | null>(null);
   const [scoreAwarded, setScoreAwarded] = useState<number | ''>('');
   
-  const [activeTab, setActiveTab] = useState<'assessments' | 'interviews'>('assessments');
+  const [activeTab, setActiveTab] = useState<'assessments' | 'interviews' | 'notes' | 'ratings' | 'offer' | 'timeline'>('assessments');
   const [interviews, setInterviews] = useState<any[]>([]);
   const [isScheduleDrawerOpen, setIsScheduleDrawerOpen] = useState(false);
+  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [timelineLoading, setTimelineLoading] = useState(false);
 
   useEffect(() => {
     fetchApplication();
@@ -56,6 +63,7 @@ export default function CandidateDetailPage() {
       setInterviews(interviewsData);
 
     } catch (error) {
+
       toast.error('Failed to load application');
     } finally {
       setLoading(false);
@@ -75,6 +83,26 @@ export default function CandidateDetailPage() {
       fetchApplication(); // Refresh
     } catch (error) {
       toast.error('Failed to grade answer');
+    }
+  };
+
+  const fetchTimeline = async () => {
+    if (timelineLoading) return;
+    setTimelineLoading(true);
+    try {
+      const events = await employerApi.getApplicationTimeline(applicationId);
+      setTimelineEvents(events || []);
+    } catch {
+      // silently fail — timeline is non-critical
+    } finally {
+      setTimelineLoading(false);
+    }
+  };
+
+  const handleTabChange = (tab: typeof activeTab) => {
+    setActiveTab(tab);
+    if (tab === 'timeline' && timelineEvents.length === 0) {
+      fetchTimeline();
     }
   };
 
@@ -205,18 +233,18 @@ export default function CandidateDetailPage() {
 
         {/* Right Col: Assessments & Interviews */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="flex border-b border-slate-200 gap-8 mb-4">
+          <div className="flex overflow-x-auto border-b border-slate-200 gap-6 md:gap-8 mb-4 custom-scrollbar">
             <button
-              onClick={() => setActiveTab('assessments')}
-              className={`pb-3 font-black text-lg transition-colors border-b-2 flex items-center gap-2 ${
+              onClick={() => handleTabChange('assessments')}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
                 activeTab === 'assessments' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
               }`}
             >
               Assessments
             </button>
             <button
-              onClick={() => setActiveTab('interviews')}
-              className={`pb-3 font-black text-lg transition-colors border-b-2 flex items-center gap-2 ${
+              onClick={() => handleTabChange('interviews')}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
                 activeTab === 'interviews' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
               }`}
             >
@@ -226,6 +254,49 @@ export default function CandidateDetailPage() {
                   {interviews.length}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => handleTabChange('notes')}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
+                activeTab === 'notes' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              Notes
+              {application?.notes?.length > 0 && (
+                <span className={`px-2 py-0.5 rounded-md text-xs ${activeTab === 'notes' ? 'bg-[var(--primary)]/10 text-[var(--primary)]' : 'bg-slate-100 text-slate-500'}`}>
+                  {application.notes.length}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => handleTabChange('ratings')}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
+                activeTab === 'ratings' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              Ratings
+              {application?.ratings?.length > 0 && (
+                <span className={`px-2 py-0.5 rounded-md text-xs ${activeTab === 'ratings' ? 'bg-[var(--primary)]/10 text-[var(--primary)]' : 'bg-slate-100 text-slate-500'}`}>
+                  {application.ratings.length}
+                </span>
+              )}
+            </button>
+             <button
+              onClick={() => handleTabChange('timeline')}
+              id="application-timeline-tab"
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
+                activeTab === 'timeline' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              Timeline
+            </button>
+            <button
+              onClick={() => handleTabChange('offer')}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
+                activeTab === 'offer' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              Offer Letter
             </button>
           </div>
           
@@ -371,12 +442,14 @@ export default function CandidateDetailPage() {
                       <div className="flex flex-col md:flex-row justify-between gap-6">
                         <div className="shrink-0 md:w-48">
                           <div className="text-sm font-bold text-[var(--primary)] mb-1">
-                            {formatDayMonthDate(interview.scheduled_at)}
+                            {interview.scheduled_date ? formatDayMonthDate(interview.scheduled_date + "T00:00:00") : "Unscheduled"}
                           </div>
-                          <div className="flex items-center gap-2 text-slate-900 font-black text-xl">
-                            <Clock size={18} className="text-slate-400" />
-                            {formatTime(interview.scheduled_at)}
-                          </div>
+                          {interview.scheduled_time && (
+                            <div className="flex items-center gap-2 text-slate-900 font-black text-xl">
+                              <Clock size={18} className="text-slate-400" />
+                              {formatTime("1970-01-01T" + interview.scheduled_time)}
+                            </div>
+                          )}
                           {interview.duration_minutes && (
                             <div className="text-xs font-medium text-slate-500 mt-1 pl-6">
                               Duration: {interview.duration_minutes} mins
@@ -462,6 +535,45 @@ export default function CandidateDetailPage() {
               )}
             </div>
           )}
+
+          {activeTab === 'notes' && (
+            <NotesTab 
+              applicationId={application.id} 
+              notes={application.notes || []} 
+              onUpdate={fetchApplication}
+              baseEndpoint="/employer/applications"
+            />
+          )}
+
+          {activeTab === 'ratings' && (
+            <RatingsTab 
+              applicationId={application.id} 
+              ratings={application.ratings || []} 
+              onUpdate={fetchApplication}
+              baseEndpoint="/employer/applications"
+            />
+          )}
+
+          {activeTab === 'timeline' && (
+            <div className="animate-in fade-in duration-300">
+              {timelineLoading ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="animate-spin text-[var(--secondary)]" size={32} />
+                </div>
+              ) : (
+                <CandidateTimeline events={timelineEvents} />
+              )}
+            </div>
+          )}
+          {activeTab === 'offer' && (
+            <OfferTab 
+              applicationId={application.id} 
+              offer={application.offer} 
+              onUpdate={fetchApplication}
+              candidateName={application.user?.name}
+            />
+          )}
+
         </div>
       </div>
 

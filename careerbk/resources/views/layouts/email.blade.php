@@ -19,7 +19,7 @@
         </div>
         <div class="footer" style="padding: 24px 40px; background-color: #f8fafc; text-align: center; font-size: 14px; color: #64748b; border-top: 1px solid #e2e8f0;">
             &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.<br>
-            Trending Jobs & Remote Opportunities
+            {{ config('app.description') }}
         </div>
     </div>
 </body>

@@ -49,6 +49,7 @@ class CommercialSuiteSeeder extends Seeder
                     'question_bank' => false,
                     'max_question_bank' => 0,
                     'interviewer_limit' => 0,
+                    'offer_letters' => false,
                 ]
             ],
             [
@@ -79,6 +80,7 @@ class CommercialSuiteSeeder extends Seeder
                     'question_bank' => true,
                     'max_question_bank' => 500,
                     'interviewer_limit' => 5,
+                    'offer_letters' => true,
                 ]
             ],
             [
@@ -109,6 +111,7 @@ class CommercialSuiteSeeder extends Seeder
                     'question_bank' => true,
                     'max_question_bank' => 2000,
                     'interviewer_limit' => 50,
+                    'offer_letters' => true,
                 ]
             ]
         ];

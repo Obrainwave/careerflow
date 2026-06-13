@@ -107,21 +107,10 @@ class RegisterController extends Controller
             DB::commit();
 
             // --- Send Verification Email Asynchronously ---
-            // try {
-            //     \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
-            // } catch (\Exception $e) {
-            //     Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
-            // }
             try {
-                Mail::send('emails.verify-email', [
-                    'otp' => $verificationCode,
-                    'user' => $user
-                ], function ($message) use ($user) {
-                    $message->to($user->email, $user->name)
-                        ->subject('Verify your CareerFlow Account');
-                });
+                \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
             } catch (\Exception $e) {
-                Log::error("Failed to send verification email to {$user->email}: " . $e->getMessage());
+                Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
             }
 
             // --- Analytics: Log Conversion ---

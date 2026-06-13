@@ -6,7 +6,8 @@ use App\Models\EmailCampaign;
 use App\Models\EmailCampaignLog;
 use App\Models\User;
 use App\Models\JobAlert;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CampaignMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -31,7 +32,7 @@ class SendCampaignEmail implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(BrevoService $brevo)
+    public function handle()
     {
         $campaign = EmailCampaign::find($this->campaignId);
         if (!$campaign) {
@@ -87,19 +88,13 @@ class SendCampaignEmail implements ShouldQueue
                         ])->render();
                     }
 
-                    $response = $brevo->sendEmail(
-                        $recipient['email'],
-                        $recipient['name'],
+                    Mail::to($recipient['email'])->send(new CampaignMail(
                         $campaign->subject,
                         $finalHtml
-                    );
+                    ));
 
-                    if ($response->successful()) {
-                        $log->update(['status' => 'sent']);
-                        $campaign->increment('delivered_count');
-                    } else {
-                        throw new \Exception("Brevo API failed: " . $response->body());
-                    }
+                    $log->update(['status' => 'sent']);
+                    $campaign->increment('delivered_count');
                 } catch (\Exception $e) {
                     Log::error("SendCampaignEmail error for {$recipient['email']}: " . $e->getMessage());
                     $log->update([

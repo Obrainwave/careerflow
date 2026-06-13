@@ -8,7 +8,9 @@ import {
   User,
   Settings,
   Calendar,
-  ClipboardList
+  ClipboardList,
+  Briefcase,
+  Users
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -22,6 +24,8 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { name: 'Dashboard', icon: Building2, href: '/interviewer' },
+    { name: 'My Jobs', icon: Briefcase, href: '/interviewer/jobs' },
+    { name: 'Candidates', icon: Users, href: '/interviewer/candidates' },
     { name: 'Interviews', icon: Calendar, href: '/interviewer/interviews' },
     { name: 'Feedback', icon: ClipboardList, href: '/interviewer/feedback' },
     { name: 'My Profile', icon: User, href: '/interviewer/profile' },

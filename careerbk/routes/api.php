@@ -123,6 +123,7 @@ Route::get('/resume-templates/{resumeTemplate}', [\App\Http\Controllers\Api\Resu
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/broadcasting/auth', [\Illuminate\Broadcasting\BroadcastController::class, 'authenticate']);
     Route::get('/conversations', [\App\Http\Controllers\Api\MessageController::class, 'conversations']);
+    Route::get('/messages/unread-count', [\App\Http\Controllers\Api\MessageController::class, 'unreadCount']);
     Route::get('/messages/{jobId}/{userId}', [\App\Http\Controllers\Api\MessageController::class, 'index']);
     Route::post('/messages', [\App\Http\Controllers\Api\MessageController::class, 'store']);
     Route::delete('/messages/{id}', [\App\Http\Controllers\Api\MessageController::class, 'destroy']);
@@ -138,6 +139,12 @@ Route::prefix('candidate')
             ->middleware('feature:max_applicants_per_job,limit');
         Route::get('/applications/{id}', [\App\Http\Controllers\Api\Candidate\ApplicationController::class, 'show']);
         Route::delete('/applications/{id}', [\App\Http\Controllers\Api\Candidate\ApplicationController::class, 'destroy']);
+        Route::get('/applications/{id}/timeline', [\App\Http\Controllers\Api\Candidate\ApplicationController::class, 'timeline'])
+            ->name('candidate.application.timeline');
+
+        // Offer Letters
+        Route::get('/applications/{id}/offer', [\App\Http\Controllers\Api\Candidate\OfferLetterController::class, 'show']);
+        Route::post('/applications/{id}/offer/respond', [\App\Http\Controllers\Api\Candidate\OfferLetterController::class, 'respond']);
 
         // Saved Jobs (Phase 10 Add-on)
         Route::get('/saved-jobs', [\App\Http\Controllers\Api\Candidate\SavedJobController::class, 'index']);
@@ -208,9 +215,32 @@ Route::prefix('employer')
 
         // ATS / Application Management
         Route::get('/jobs/{job}/applications', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'index']);
+        Route::get('/jobs/{job}/activity-logs', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'jobActivityLogs']);
         Route::get('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'show']);
         Route::patch('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'update']);
         Route::delete('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'destroy']);
+        Route::get('/applications/{id}/timeline', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'timeline'])
+            ->name('employer.application.timeline');
+
+        // ATS Analytics (Phase 8)
+        Route::get('/analytics', [\App\Http\Controllers\Api\Employer\AnalyticsController::class, 'index'])
+            ->middleware('feature:advanced_analytics');
+
+        // Team Collaboration & Offer Letters
+        Route::post('/applications/{id}/notes', [\App\Http\Controllers\Api\Shared\NoteController::class, 'store']);
+        Route::put('/applications/{id}/notes/{noteId}', [\App\Http\Controllers\Api\Shared\NoteController::class, 'update']);
+        Route::delete('/applications/{id}/notes/{noteId}', [\App\Http\Controllers\Api\Shared\NoteController::class, 'destroy']);
+
+        Route::post('/applications/{id}/ratings', [\App\Http\Controllers\Api\Shared\RatingController::class, 'store']);
+        Route::delete('/applications/{id}/ratings/{ratingId}', [\App\Http\Controllers\Api\Shared\RatingController::class, 'destroy']);
+
+        Route::get('/applications/{id}/offer', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'show']);
+        Route::delete('/applications/{id}/offer', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'destroy']);
+        Route::get('/applications/{id}/offer/download', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'download']);
+        Route::get('/applications/{id}/offer/preview', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'preview']);
+        Route::post('/applications/{id}/offer/draft', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'draft'])->middleware('feature:offer_letters');
+        Route::post('/applications/{id}/offer/issue', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'issue'])->middleware('feature:offer_letters');
+        Route::post('/applications/{id}/offer/resend', [\App\Http\Controllers\Api\Employer\OfferLetterController::class, 'resend'])->middleware('feature:offer_letters');
 
         // ATS Phase 3 - Question Bank & Assessments
         Route::post('question-groups', [\App\Http\Controllers\Api\Employer\QuestionGroupController::class, 'store'])->middleware('feature:question_bank');
@@ -246,15 +276,17 @@ Route::prefix('employer')
         Route::patch('/interviewers/{id}/reset-password', [\App\Http\Controllers\Api\Employer\InterviewerController::class, 'updatePassword']);
         Route::post('/interviewers', [\App\Http\Controllers\Api\Employer\InterviewerController::class, 'store'])
             ->middleware('feature:interviewer_limit,limit');
-        Route::apiResource('interviewers', \App\Http\Controllers\Api\Employer\InterviewerController::class)->except(['store', 'show', 'update']);
+        Route::apiResource('interviewers', \App\Http\Controllers\Api\Employer\InterviewerController::class)->except(['store', 'show']);
 
         // Interviews (Phase 6)
         Route::get('/interviews', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'index']);
+        Route::get('/interviews/{id}', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'show']);
         Route::get('/jobs/{job}/applications/{app}/interviews', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'applicationInterviews']);
         Route::post('/jobs/{job}/applications/{app}/interviews', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'store']);
         Route::put('/jobs/{job}/applications/{app}/interviews/{id}', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'update']);
         Route::delete('/jobs/{job}/applications/{app}/interviews/{id}', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'destroy']);
         Route::post('/jobs/{job}/applications/{app}/interviews/{id}/complete', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'complete']);
+        Route::post('/jobs/{job}/applications/{app}/interviews/{id}/remind', [\App\Http\Controllers\Api\Employer\InterviewController::class, 'remind']);
     });
 
 // -------------------------------------------------------------------------
@@ -265,8 +297,29 @@ Route::prefix('interviewer')
     ->name('interviewer.')
     ->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\Interviewer\DashboardController::class, 'index']);
-        Route::get('/interviews/{id}', [\App\Http\Controllers\Api\Interviewer\DashboardController::class, 'show']);
-        Route::post('/interviews/{id}/complete', [\App\Http\Controllers\Api\Interviewer\DashboardController::class, 'complete']);
+
+        Route::get('/jobs', [\App\Http\Controllers\Api\Interviewer\JobController::class, 'index']);
+        Route::get('/jobs/{id}', [\App\Http\Controllers\Api\Interviewer\JobController::class, 'show']);
+        Route::get('/jobs/{id}/applications', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'jobApplications']);
+        Route::get('/jobs/{id}/activity-logs', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'jobActivityLogs']);
+        
+        Route::get('/candidates', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'index']);
+        Route::get('/candidates/{id}', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'show']);
+        Route::put('/candidates/{id}/stage', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'updateStage']);
+        Route::delete('/candidates/{id}', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'destroy']);
+        
+        // Team Collaboration
+        Route::post('/candidates/{id}/notes', [\App\Http\Controllers\Api\Shared\NoteController::class, 'store']);
+        Route::put('/candidates/{id}/notes/{noteId}', [\App\Http\Controllers\Api\Shared\NoteController::class, 'update']);
+        Route::delete('/candidates/{id}/notes/{noteId}', [\App\Http\Controllers\Api\Shared\NoteController::class, 'destroy']);
+
+        Route::post('/candidates/{id}/ratings', [\App\Http\Controllers\Api\Shared\RatingController::class, 'store']);
+        Route::delete('/candidates/{id}/ratings/{ratingId}', [\App\Http\Controllers\Api\Shared\RatingController::class, 'destroy']);
+
+        Route::get('/interviews/{id}', [\App\Http\Controllers\Api\Interviewer\InterviewController::class, 'show']);
+        Route::put('/interviews/{id}', [\App\Http\Controllers\Api\Interviewer\InterviewController::class, 'update']);
+        Route::post('/interviews/{id}/complete', [\App\Http\Controllers\Api\Interviewer\InterviewController::class, 'complete']);
+        Route::post('/interviews/{id}/remind', [\App\Http\Controllers\Api\Interviewer\InterviewController::class, 'remind']);
     });
 
 // -------------------------------------------------------------------------

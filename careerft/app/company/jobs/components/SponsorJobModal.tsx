@@ -367,10 +367,16 @@ export default function SponsorJobModal({ isOpen, onClose, job }: SponsorJobModa
                       </div>
                     </div>
 
-                    <div className="flex justify-end pt-2">
+                    <div className="flex justify-end gap-3 pt-4 border-t border-soft">
+                      <button
+                        onClick={onClose}
+                        className="h-12 px-6 bg-slate-100 text-slate-600 font-bold rounded-xl flex items-center justify-center hover:bg-slate-200 active:scale-95 transition-all"
+                      >
+                        No, Thanks
+                      </button>
                       <button
                         onClick={handleNextStep}
-                        className="h-12 px-6 bg-[var(--primary)] text-white font-bold rounded-xl flex items-center gap-2 hover:scale-[1.02] active:scale-95 transition-all shadow-md"
+                        className="h-12 px-8 bg-[var(--primary)] text-white font-bold rounded-xl flex items-center gap-2 hover:scale-[1.02] active:scale-95 transition-all shadow-md"
                       >
                         <span>Proceed to Gateway</span>
                         <ArrowRight size={16} />
@@ -467,7 +473,14 @@ export default function SponsorJobModal({ isOpen, onClose, job }: SponsorJobModa
                       </div>
                     </div>
 
-                    <div className="flex justify-end pt-2">
+                    <div className="flex justify-end gap-3 pt-2">
+                      <button
+                        onClick={onClose}
+                        disabled={isInitiating}
+                        className="h-12 px-6 bg-slate-100 text-slate-600 font-bold rounded-xl flex items-center justify-center hover:bg-slate-200 active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                      >
+                        No, Thanks
+                      </button>
                       <button
                         onClick={handlePay}
                         disabled={isInitiating}

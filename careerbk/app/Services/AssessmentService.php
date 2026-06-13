@@ -71,6 +71,22 @@ class AssessmentService
             }
 
             DB::commit();
+
+            // Timeline: assessment started
+            try {
+                app(TimelineService::class)->log(
+                    $application->id,
+                    'assessment_started',
+                    [
+                        'assessment_id'    => $assessment->id,
+                        'assessment_title' => $assessment->title,
+                        'attempt_number'   => $existingAttempts + 1,
+                    ]
+                );
+            } catch (\Exception $te) {
+                \Illuminate\Support\Facades\Log::warning('Timeline log failed (assessment_started): ' . $te->getMessage());
+            }
+
             return $attempt;
         } catch (\Exception $e) {
             DB::rollBack();
@@ -212,6 +228,23 @@ class AssessmentService
                 ]
             ]);
 
+            // Timeline: assessment submitted
+            try {
+                app(TimelineService::class)->log(
+                    $attempt->application_id,
+                    'assessment_submitted',
+                    [
+                        'assessment_id'           => $attempt->assessment_id,
+                        'assessment_title'         => $attempt->assessment->title ?? null,
+                        'score'                    => round($percentageScore, 1),
+                        'passed'                   => $requiresManualGrading ? null : $passed,
+                        'requires_manual_grading'  => $requiresManualGrading,
+                    ]
+                );
+            } catch (\Exception $te) {
+                \Illuminate\Support\Facades\Log::warning('Timeline log failed (assessment_submitted): ' . $te->getMessage());
+            }
+
             // Notify Employer
             try {
                 $application = $attempt->application;
@@ -222,22 +255,15 @@ class AssessmentService
                 if ($employer && $candidate) {
                     $employer->notify(new \App\Notifications\AssessmentSubmitted($attempt));
 
-                    $htmlContent = view('emails.assessment-submitted', [
-                        'employer_name' => $employer->name,
-                        'candidate_name' => $candidate->name,
-                        'job_title' => $application->jobPosting->title,
-                        'assessment_title' => $attempt->assessment->title,
-                        'score' => number_format($percentageScore, 1),
-                        'requires_manual_grading' => $requiresManualGrading,
-                        'review_url' => config('app.frontend_url') . '/company/applications/' . $application->id
-                    ])->render();
-
-                    app(\App\Services\BrevoService::class)->sendEmail(
-                        $employer->email,
+                    \Illuminate\Support\Facades\Mail::to($employer->email)->queue(new \App\Mail\AssessmentGradedMail(
                         $employer->name,
-                        "Assessment Submitted by {$candidate->name}",
-                        $htmlContent
-                    );
+                        $candidate->name,
+                        $application->jobPosting->title,
+                        $attempt->assessment->title,
+                        number_format($percentageScore, 1),
+                        $requiresManualGrading,
+                        config('app.frontend_url') . '/company/applications/' . $application->id
+                    ));
                 }
             } catch (\Exception $e) {
                 \Illuminate\Support\Facades\Log::error("Failed to send assessment submitted email: " . $e->getMessage());
@@ -284,13 +310,32 @@ class AssessmentService
         $attempt->update([
             'score' => $percentageScore,
             'passed' => $requiresManualGrading ? null : $passed,
+            'status' => $requiresManualGrading ? 'submitted' : 'graded',
             'grading_metadata' => [
                 'raw_score' => $totalScore,
                 'max_score' => $maxPossibleScore,
                 'requires_manual_grading' => $requiresManualGrading
             ]
         ]);
-        
+
+        // Timeline: assessment fully graded (no more null answers)
+        if (!$requiresManualGrading) {
+            try {
+                app(TimelineService::class)->log(
+                    $attempt->application_id,
+                    'assessment_graded',
+                    [
+                        'assessment_id'    => $attempt->assessment_id,
+                        'assessment_title' => $attempt->assessment->title ?? null,
+                        'score'            => round($percentageScore, 1),
+                        'passed'           => $passed,
+                    ]
+                );
+            } catch (\Exception $te) {
+                \Illuminate\Support\Facades\Log::warning('Timeline log failed (assessment_graded): ' . $te->getMessage());
+            }
+        }
+
         return $attempt;
     }
 }

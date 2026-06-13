@@ -39,7 +39,7 @@ export default function AssessmentBuilderPage() {
     allow_dictionary: false,
     show_result_summary: false,
     pass_score: 70,
-    question_count: 0,
+    question_count: 1,
     question_ids: [] as number[],
     tab_monitoring: false,
     proctoring_mode: 'disabled',
@@ -304,7 +304,7 @@ export default function AssessmentBuilderPage() {
                   type="number"
                   min="1" max={formData.question_ids.length || 1}
                   value={formData.question_count}
-                  onChange={e => setFormData(p => ({ ...p, question_count: parseInt(e.target.value) || 0 }))}
+                  onChange={e => setFormData(p => ({ ...p, question_count: parseInt(e.target.value) || 1 }))}
                   className="w-full h-11 px-4 rounded-xl border-2 border-slate-100 outline-none font-bold text-sm focus:border-blue-600 bg-slate-50"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">Leave as {formData.question_ids.length} to show all selected questions.</p>

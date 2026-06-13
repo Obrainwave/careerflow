@@ -139,4 +139,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Company::class, 'company_interviewers');
     }
+
+    public function assignedJobs()
+    {
+        return $this->belongsToMany(JobPosting::class, 'interviewer_job_posting');
+    }
 }

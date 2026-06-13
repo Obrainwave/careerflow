@@ -97,7 +97,7 @@ export default function ApplicationDrawer({ isOpen, onClose, job, onSuccess }: P
       
       <div className="absolute inset-y-0 right-0 w-full max-w-xl bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-500">
         {/* Header */}
-        <div className="px-8 py-4 border-b border-gray-200 flex items-center justify-between bg-slate-50/50">
+        <div className="px-8 py-2 border-b border-gray-200 flex items-center justify-between bg-slate-40">
           <div>
             <h2 className="text-xl font-black text-primary">Apply for Position</h2>
             <p className="text-xs font-bold text-slate-500 mt-0.5">{job.title} — {job.company?.name}</p>
@@ -134,10 +134,10 @@ export default function ApplicationDrawer({ isOpen, onClose, job, onSuccess }: P
             <p className="text-slate-500 text-sm">Please log in with a Job Seeker account to continue.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-8">
+          <form onSubmit={handleSubmit} className="flex-1 mb-12 md:mb-0 overflow-y-auto p-8 space-y-8">
             {/* Resume Selection */}
             <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+              <label className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
                 <FileText size={14} />
                 Select Your Resume {job.resume_required && <span className="text-red-500">*</span>}
               </label>
@@ -157,7 +157,7 @@ export default function ApplicationDrawer({ isOpen, onClose, job, onSuccess }: P
                   </a>
                 </div>
               ) : (
-                <div className="flex gap-4 overflow-x-auto pb-4 px-1 -mx-1 snap-x scrollbar-hide">
+                <div className="flex gap-4 overflow-x-auto pb-2 px-1 -mx-1 snap-x scrollbar-hide">
                   {resumes.map(r => (
                     <div 
                       key={r.id}
@@ -234,7 +234,7 @@ export default function ApplicationDrawer({ isOpen, onClose, job, onSuccess }: P
 
             {/* Cover Letter */}
             <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <label className="text-sm font-black uppercase tracking-widest text-primary">
                 Cover Letter / Personal Note (Optional)
               </label>
               <textarea 

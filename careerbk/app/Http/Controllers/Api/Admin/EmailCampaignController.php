@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\EmailCampaign;
 use App\Models\JobAlert;
 use App\Jobs\SendCampaignEmail;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CampaignMail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -148,7 +149,7 @@ class EmailCampaignController extends Controller
     /**
      * Send a quick test email immediately.
      */
-    public function testSend(Request $request, BrevoService $brevo)
+    public function testSend(Request $request)
     {
         try {
             $request->validate([
@@ -178,22 +179,13 @@ class EmailCampaignController extends Controller
                 ])->render();
             }
 
-            // Send instantly
-            $response = $brevo->sendEmail(
-                $request->email,
-                'Admin Tester',
+            // Send instantly via queue
+            Mail::to($request->email)->queue(new CampaignMail(
                 "[TEST] " . $request->subject,
                 $finalHtml
-            );
+            ));
 
-            if ($response->successful()) {
-                return response()->json(['status' => 'success', 'message' => 'Test email sent successfully!']);
-            }
-
-            return response()->json([
-                'error' => 'SMTP Dispatch failed.',
-                'details' => $response->body()
-            ], 400);
+            return response()->json(['status' => 'success', 'message' => 'Test email queued successfully!']);
         } catch (ValidationException $e) {
             return response()->json([
                 'error' => collect($e->errors())->flatten()->first()

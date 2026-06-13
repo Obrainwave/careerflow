@@ -123,7 +123,7 @@ class PipelineService
                 app(\App\Services\TimelineService::class)->log(
                     $application->id,
                     'stage_moved_auto',
-                    ['from_stage_id' => $currentStage->id, 'to_stage_id' => $nextStage->id, 'reason' => 'automatic_progression'],
+                    ['from_stage_id' => $currentStage->id, 'to_stage_id' => $nextStage->id, 'from_stage' => $currentStage->name, 'to_stage' => $nextStage->name, 'reason' => 'automatic_progression'],
                     null // system action
                 );
 

@@ -89,7 +89,27 @@ class CodeExecutionService
             'language' => 'c',
             'version' => '10.2.0',
             'filename' => 'main.c'
-        ]
+        ],
+        'csharp' => [
+            'language' => 'csharp',
+            'version' => '6.12.0',
+            'filename' => 'main.cs'
+        ],
+        'cs' => [
+            'language' => 'csharp',
+            'version' => '6.12.0',
+            'filename' => 'main.cs'
+        ],
+        'ruby' => [
+            'language' => 'ruby',
+            'version' => '3.0.1',
+            'filename' => 'main.rb'
+        ],
+        'rb' => [
+            'language' => 'ruby',
+            'version' => '3.0.1',
+            'filename' => 'main.rb'
+        ],
     ];
 
     /**
@@ -107,6 +127,11 @@ class CodeExecutionService
 
         if (!$config) {
             throw new \InvalidArgumentException("Unsupported language: {$language}");
+        }
+
+        // PHP requires the opening tag to execute; auto-prepend it if missing
+        if ($config['language'] === 'php' && !str_starts_with(ltrim($code), '<?')) {
+            $code = '<?php' . PHP_EOL . $code;
         }
 
         try {

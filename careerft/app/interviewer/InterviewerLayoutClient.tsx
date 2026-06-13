@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, Calendar, ClipboardList, User, Settings, Loader2 } from 'lucide-react';
+import { Building2, Calendar, ClipboardList, User, Settings, Loader2, Briefcase, Users } from 'lucide-react';
 import { Sidebar, Header } from './components';
 import { AuthUser } from '@/lib/auth-client';
 
@@ -36,6 +36,8 @@ export default function InterviewerLayoutClient({
 
   const interviewerNav = [
     { name: 'Dashboard', icon: Building2, href: '/interviewer' },
+    { name: 'Jobs', icon: Briefcase, href: '/interviewer/jobs' },
+    { name: 'Candidates', icon: Users, href: '/interviewer/candidates' },
     { name: 'Interviews', icon: Calendar, href: '/interviewer/interviews' },
     { name: 'Feedback', icon: ClipboardList, href: '/interviewer/feedback' },
     { name: 'Profile', icon: User, href: '/interviewer/profile' },

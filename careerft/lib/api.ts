@@ -233,8 +233,13 @@ export const analyticsApi = {
 // --- Candidate API (Phase 10) ---
 export const candidateApi = {
   getDashboardStats: () => apiRequest('/candidate/dashboard'),
-  getApplications: (page: number = 1) => apiRequest(`/candidate/applications?page=${page}`),
+  getApplications: (page: number = 1, stage?: string) => {
+    let url = `/candidate/applications?page=${page}`;
+    if (stage) url += `&stage=${stage}`;
+    return apiRequest(url);
+  },
   getApplication: (id: number) => apiRequest(`/candidate/applications/${id}`),
+  getApplicationTimeline: (id: number) => apiRequest(`/candidate/applications/${id}/timeline`),
   submitApplication: (data: { job_posting_id: number; resume_id?: number | null; cover_letter?: string }) => 
     apiRequest('/candidate/applications', { method: 'POST', body: JSON.stringify(data) }),
   withdrawApplication: (id: number) => apiRequest(`/candidate/applications/${id}`, { method: 'DELETE' }),
@@ -908,6 +913,10 @@ export const employerApi = {
 
   // ATS / Applications
   getJobApplications: (jobId: number) => apiRequest(`/employer/jobs/${jobId}/applications`),
+  getJobActivityLogs: (jobId: number, params?: { page?: number; search?: string; event_type?: string }) => {
+    const qs = params ? new URLSearchParams(params as any).toString() : '';
+    return apiRequest(`/employer/jobs/${jobId}/activity-logs${qs ? `?${qs}` : ''}`);
+  },
   getApplication: (id: number) => apiRequest(`/employer/applications/${id}`),
   updateApplication: (id: number, data: { pipeline_stage_id?: number; employer_notes?: string }) => 
     apiRequest(`/employer/applications/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
@@ -929,16 +938,19 @@ export const employerApi = {
   // Interviewers
   getInterviewers: () => apiRequest('/employer/interviewers'),
   createInterviewer: (data: any) => apiRequest('/employer/interviewers', { method: 'POST', body: JSON.stringify(data) }),
+  updateInterviewer: (id: number, data: any) => apiRequest(`/employer/interviewers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteInterviewer: (id: number) => apiRequest(`/employer/interviewers/${id}`, { method: 'DELETE' }),
   resetInterviewerPassword: (id: number, data: any) => apiRequest(`/employer/interviewers/${id}/reset-password`, { method: 'PATCH', body: JSON.stringify(data) }),
 
   // Interviews
   getInterviews: () => apiRequest('/employer/interviews'),
+  getInterview: (id: number) => apiRequest(`/employer/interviews/${id}`),
   getApplicationInterviews: (jobId: number, appId: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews`),
   scheduleInterview: (jobId: number, appId: number, data: any) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews`, { method: 'POST', body: JSON.stringify(data) }),
   updateInterview: (jobId: number, appId: number, id: number, data: any) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   cancelInterview: (jobId: number, appId: number, id: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}`, { method: 'DELETE' }),
   completeInterview: (jobId: number, appId: number, id: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}/complete`, { method: 'POST' }),
+  resendInterviewReminder: (jobId: number, appId: number, id: number) => apiRequest(`/employer/jobs/${jobId}/applications/${appId}/interviews/${id}/remind`, { method: 'POST' }),
 
   // Attempts Review
   getAttempts: (filters: { page?: number; search?: string; dateFilter?: string; jobId?: number | string; assessmentId?: number | string } = {}) => {
@@ -960,6 +972,10 @@ export const employerApi = {
   getProctoringMonitor: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/monitor`),
   forceSubmitAttempt: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/force-submit`, { method: 'POST' }),
   flagAttempt: (attemptId: number) => apiRequest(`/employer/attempts/${attemptId}/proctoring/flag`, { method: 'POST' }),
+
+  // Application Timeline & Analytics (Phase 8)
+  getApplicationTimeline: (id: number) => apiRequest(`/employer/applications/${id}/timeline`),
+  getAnalytics: () => apiRequest('/employer/analytics'),
 };
 
 // --- Realtime Chat API ---
@@ -972,13 +988,28 @@ export const chatApi = {
     apiRequest('/messages', { method: 'POST', body: JSON.stringify(data) }),
   deleteMessage: (id: number) => 
     apiRequest(`/messages/${id}`, { method: 'DELETE' }),
+  getUnreadCount: () =>
+    apiRequest('/messages/unread-count'),
 };
 
 // --- Interviewer API (Account = 3) ---
 export const portalInterviewerApi = {
   getDashboard: () => apiRequest('/interviewer/dashboard'),
+  getJobs: () => apiRequest('/interviewer/jobs'),
+  getJob: (id: number) => apiRequest(`/interviewer/jobs/${id}`),
+  getJobApplications: (jobId: number) => apiRequest(`/interviewer/jobs/${jobId}/applications`),
+  getJobActivityLogs: (jobId: number, params?: { page?: number; search?: string; event_type?: string }) => {
+    const qs = params ? new URLSearchParams(params as any).toString() : '';
+    return apiRequest(`/interviewer/jobs/${jobId}/activity-logs${qs ? `?${qs}` : ''}`);
+  },
+  getCandidates: () => apiRequest('/interviewer/candidates'),
+  getCandidate: (id: number) => apiRequest(`/interviewer/candidates/${id}`),
+  updateCandidateStage: (id: number, stageId: number) => apiRequest(`/interviewer/candidates/${id}/stage`, { method: 'PUT', body: JSON.stringify({ pipeline_stage_id: stageId }) }),
+  deleteCandidate: (id: number) => apiRequest(`/interviewer/candidates/${id}`, { method: 'DELETE' }),
   getInterview: (id: number) => apiRequest(`/interviewer/interviews/${id}`),
+  updateInterview: (id: number, data: any) => apiRequest(`/interviewer/interviews/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   completeInterview: (id: number) => apiRequest(`/interviewer/interviews/${id}/complete`, { method: 'POST' }),
+  resendInterviewReminder: (id: number) => apiRequest(`/interviewer/interviews/${id}/remind`, { method: 'POST' }),
 };
 
 // --- Notifications API ---

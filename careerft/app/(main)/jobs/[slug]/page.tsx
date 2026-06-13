@@ -319,12 +319,12 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
             >
               <h2 className="text-lg font-bold mb-6" style={{ color: 'var(--primary)' }}>Job Description</h2>
               <div
-                className="prose prose-slate max-w-none !text-sm md:!text-lg leading-relaxed"
+                className="prose prose-slate max-w-none !text-md md:!text-lg leading-relaxed"
                 style={{ color: 'color-mix(in srgb, var(--primary) 75%, transparent)' }}
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
               {/* Unified Apply & Bookmark Buttons */}
-              <ApplyButton job={job} user={user} />
+              {/* <ApplyButton job={job} user={user} /> */}
               <ShareButtons title={job.title} type="job" />
             </div>
 

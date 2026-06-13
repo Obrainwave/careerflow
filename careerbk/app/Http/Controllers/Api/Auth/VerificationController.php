@@ -6,7 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
-use App\Services\BrevoService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeMail;
 
 class VerificationController extends Controller
 {
@@ -44,6 +45,16 @@ class VerificationController extends Controller
         $user->verification_expires_at = null;
         $user->save();
 
+        $company = null;
+        if ($user->isCompany()) {
+            $company = $user->company;
+        } elseif ($user->isInterviewer()) {
+            $company = $user->companyInterviewers()->first();
+        }
+
+        // Dispatch Welcome Email
+        Mail::to($user->email)->queue(new WelcomeMail($user, $company));
+
         // Issue token now that they are verified
         $token = $user->createToken('auth-token', ['read', 'write', $user->roleName()])->plainTextToken;
 
@@ -63,7 +74,7 @@ class VerificationController extends Controller
     /**
      * POST /api/auth/resend-verification
      */
-    public function resend(Request $request, BrevoService $brevo)
+    public function resend(Request $request)
     {
         $data = $request->validate([
             'email' => 'required|email',
@@ -87,12 +98,7 @@ class VerificationController extends Controller
 
         // --- Send Verification Email ---
         try {
-            $htmlContent = view('emails.verify-email', [
-                'otp'  => $verificationCode,
-                'user' => $user
-            ])->render();
-
-            $brevo->sendEmail($user->email, $user->name, 'Verify your CareerFlow Account', $htmlContent);
+            \App\Jobs\SendVerificationEmailJob::dispatch($user, $verificationCode);
         } catch (\Exception $e) {
             Log::error("Failed to resend verification email to {$user->email}: " . $e->getMessage());
         }

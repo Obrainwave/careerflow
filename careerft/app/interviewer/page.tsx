@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { portalInterviewerApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { Calendar, Clock, Video, MapPin, Loader2, ArrowRight, CheckCircle2, Clock3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, Clock, Video, MapPin, Loader2, ArrowRight, CheckCircle2, Clock3, ChevronLeft, ChevronRight, Briefcase, Users } from 'lucide-react';
 import { formatDate, formatTime } from '@/lib/formatDate';
 import Link from 'next/link';
 
@@ -11,6 +11,7 @@ export default function InterviewerDashboard() {
   const [interviews, setInterviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<any>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function InterviewerDashboard() {
   const fetchDashboard = async () => {
     try {
       const data = await portalInterviewerApi.getDashboard();
+      setDashboardData(data);
       setInterviews(Array.isArray(data) ? data : data.interviews || []);
     } catch (err) {
       toast.error('Failed to load dashboard');
@@ -45,6 +47,26 @@ export default function InterviewerDashboard() {
   const completed = interviews.filter(i => i.status === 'completed');
 
   const statsItems = [
+    { 
+      label: 'My Jobs', 
+      value: dashboardData?.total_assigned_jobs || 0, 
+      sub: 'Active Jobs', 
+      icon: <Briefcase size={20} />,
+      gradient: 'from-violet-500 to-fuchsia-600',
+      bg: 'bg-violet-50',
+      text: 'text-violet-600',
+      border: 'border-violet-100',
+    },
+    { 
+      label: 'Applications', 
+      value: dashboardData?.total_applications || 0, 
+      sub: 'Across your jobs', 
+      icon: <Users size={20} />,
+      gradient: 'from-pink-500 to-rose-600',
+      bg: 'bg-pink-50',
+      text: 'text-pink-600',
+      border: 'border-pink-100',
+    },
     { 
       label: 'Upcoming', 
       value: upcoming.length, 
@@ -120,7 +142,7 @@ export default function InterviewerDashboard() {
           {blanks.map((_, i) => <div key={`blank-${i}`} className="h-24 rounded-xl bg-slate-50/30 border border-dashed border-slate-100" />)}
           {days.map(day => {
             const dateStr = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const dayInterviews = upcoming.filter(i => i.scheduled_at && i.scheduled_at.startsWith(dateStr));
+            const dayInterviews = upcoming.filter(i => i.scheduled_date && i.scheduled_date === dateStr);
             const isToday = new Date().toDateString() === new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day).toDateString();
             
             return (
@@ -143,9 +165,9 @@ export default function InterviewerDashboard() {
                       key={idx}
                       href={`/interviewer/interviews/${interview.id}`}
                       className="text-[9px] font-bold px-1.5 py-1 rounded bg-emerald-100 text-emerald-800 leading-tight block truncate hover:bg-emerald-200 transition-colors"
-                      title={`${formatTime(interview.scheduled_at)} - ${interview.application?.candidate?.user?.name || 'Interview'}`}
+                      title={`${formatTime("1970-01-01T" + interview.scheduled_time)} - ${interview.application?.candidate?.user?.name || 'Interview'}`}
                     >
-                      {formatTime(interview.scheduled_at)}
+                      {interview.scheduled_time ? formatTime("1970-01-01T" + interview.scheduled_time) : "TBD"}
                     </Link>
                   ))}
                 </div>
@@ -172,7 +194,7 @@ export default function InterviewerDashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
         {statsItems.map((card) => (
           <div
             key={card.label}
@@ -191,7 +213,7 @@ export default function InterviewerDashboard() {
             </div>
 
             <div>
-              <div className="text-3xl font-black text-slate-900 tabular-nums">
+              <div className="text-3xl font-black text-primary tabular-nums">
                 {card.value}
               </div>
               <div className="text-xs font-medium text-slate-400 mt-0.5">{card.sub}</div>
@@ -212,7 +234,7 @@ export default function InterviewerDashboard() {
         
         {upcoming.length > 0 && (
           <div className="mt-8">
-            <h4 className="text-lg font-black text-slate-800 mb-4 tracking-tight">Upcoming Details</h4>
+            <h4 className="text-lg font-black text-primary mb-4 tracking-tight">Upcoming Details</h4>
             <div className="grid grid-cols-1 gap-4">
               {upcoming.map(interview => (
                 <div key={interview.id} className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-lg hover:shadow-blue-500/5 transition-all flex flex-col md:flex-row gap-6 md:items-center relative overflow-hidden group">
@@ -223,12 +245,14 @@ export default function InterviewerDashboard() {
                   {/* Date & Time block */}
                   <div className="shrink-0 md:w-48 bg-slate-50/50 p-4 rounded-xl text-center border border-slate-100">
                     <div className="text-sm font-bold text-[var(--primary)] mb-1">
-                      {formatDate(interview.scheduled_at)}
+                      {interview.scheduled_date ? formatDate(interview.scheduled_date + "T00:00:00") : "Unscheduled"}
                     </div>
-                    <div className="flex items-center justify-center gap-1.5 text-slate-900 font-black text-xl">
-                      <Clock size={16} className="text-slate-400" />
-                      {formatTime(interview.scheduled_at)}
-                    </div>
+                    {interview.scheduled_time && (
+                      <div className="flex items-center justify-center gap-1.5 text-orange-500 font-black text-xl">
+                        <Clock size={16} className="text-slate-400" />
+                        {formatTime("1970-01-01T" + interview.scheduled_time)}
+                      </div>
+                    )}
                     {interview.duration_minutes && (
                       <div className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">
                         {interview.duration_minutes} MIN
@@ -238,8 +262,8 @@ export default function InterviewerDashboard() {
 
                   {/* Details */}
                   <div className="flex-1">
-                    <h3 className="text-xl font-black text-slate-900 mb-1 tracking-tight">
-                      {interview.application?.candidate?.user?.name || 'Unknown Candidate'}
+                    <h3 className="text-xl font-black text-primary mb-1 tracking-tight">
+                      {interview.application?.user?.name || 'Unknown Candidate'}
                     </h3>
                     <p className="text-sm font-bold text-slate-500 mb-4">
                       {interview.application?.job_posting?.title || 'Unknown Role'}

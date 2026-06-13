@@ -10,8 +10,9 @@ use App\Models\JobPosting;
 use App\Models\JobApplication;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use App\Services\BrevoService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\EmployerCandidateCreatedMail;
 
 class CandidateManagementController extends Controller
 {
@@ -63,7 +64,7 @@ class CandidateManagementController extends Controller
     /**
      * Manually add a new candidate
      */
-    public function store(Request $request, BrevoService $brevo)
+    public function store(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -133,13 +134,12 @@ class CandidateManagementController extends Controller
             // Send Email
             if ($isNewUser) {
                 try {
-                    $htmlContent = view('emails.employer-candidate-created', [
-                        'user' => $user,
-                        'password' => $data['password'],
-                        'job' => $job,
-                        'company' => $request->user()->company
-                    ])->render();
-                    $brevo->sendEmail($user->email, $user->name, 'You have been added to a job pipeline', $htmlContent);
+                    Mail::to($user->email)->queue(new EmployerCandidateCreatedMail(
+                        $user,
+                        $data['password'],
+                        $job,
+                        $request->user()->company
+                    ));
                 } catch (\Exception $e) {
                     Log::error("Failed to send candidate creation email: " . $e->getMessage());
                 }

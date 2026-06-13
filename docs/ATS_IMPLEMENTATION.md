@@ -879,8 +879,8 @@ Ordered to avoid breaking anything live, delivering value incrementally.
 - [ ] Frontend (employer): Notes + ratings tab on candidate detail
 - [ ] Frontend (employer): Offer letter draft UI (rich text, company info pre-filled)
 - [ ] Frontend (candidate): `/candidate/applications/[id]/offer` — view PDF + Accept/Reject
-- [ ] Notifications: offer issued, offer response
-- [ ] Feature gate: `offer_letters` key
+- [ ] Notifications: offer issued, offer response (The notification alert should not be auto. Interviewer/employer must trigger the button)
+- [ ] Feature gate: `offer_letters` key (We should add this to plan features seed and update so that admin can configure)
 
 ---
 
