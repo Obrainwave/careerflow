@@ -19,7 +19,8 @@ import {
   TrendingUp,
   ChevronLeft,
   ChevronRight,
-  XCircle
+  XCircle,
+  Eye
 } from 'lucide-react';
 import AdminBlogDrawer from './AdminBlogDrawer';
 import BlogFetchDrawer from './BlogFetchDrawer';
@@ -31,6 +32,7 @@ import { Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Blog {
+  visits_count: number;
   id: number;
   title: string;
   slug: string;
@@ -57,6 +59,7 @@ export default function AdminBlogsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('');
   const [categoryIdFilter, setCategoryIdFilter] = useState('');
+  const [sortFilter, setSortFilter] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
 
   // Debounce search — reset to page 1 on new search/filter
@@ -86,8 +89,8 @@ export default function AdminBlogsPage() {
   const fetchCategories = async () => {
     try {
       // Get a large number to ensure we have all categories for the tree
-      const res = await adminApi.getCategories({ type: 'blog', per_page: 100 });
-      const rawCategories = res.data || [];
+      const res = await adminApi.getCategories({ type: 'blog', per_page: 'all' });
+      const rawCategories = Array.isArray(res) ? res : (res?.data ?? []);
       
       // Build hierarchy
       const map: Record<number, any> = {};
@@ -126,6 +129,7 @@ export default function AdminBlogsPage() {
         status: statusFilter,
         source_type: sourceFilter,
         category_id: categoryIdFilter,
+        sort: sortFilter,
         page,
       });
       setBlogs(res.data || []);
@@ -146,7 +150,7 @@ export default function AdminBlogsPage() {
 
   useEffect(() => {
     fetchBlogs();
-  }, [page, debouncedSearch, statusFilter, sourceFilter, categoryIdFilter]);
+  }, [page, debouncedSearch, statusFilter, sourceFilter, categoryIdFilter, sortFilter]);
 
   const confirmCancelSchedule = async () => {
     if (!cancelScheduleId) return;
@@ -369,6 +373,15 @@ export default function AdminBlogsPage() {
             <option value="published">Published</option>
             <option value="archived">Archived</option>
           </select>
+          <select
+            value={sortFilter}
+            onChange={(e) => { setSortFilter(e.target.value); setPage(1); }}
+            className="h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-transparent hover:border-blue-50 bg-white text-slate-900 min-w-[160px]"
+          >
+            <option value="">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="views">Most Viewed</option>
+          </select>
         </div>
 
         <div className="overflow-x-auto">
@@ -489,14 +502,20 @@ export default function AdminBlogsPage() {
                       </div>
                     </td>
                     <td className="px-8 py-5">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
-                        blog.status === 'published' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                        blog.status === 'draft' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                        'bg-slate-50 text-slate-600 border-gray-200'
-                      }`}>
-                        {blog.status === 'published' ? <CheckCircle size={12} /> : <Clock size={12} />}
-                        {blog.status}
-                      </span>
+                      <div className="flex flex-col gap-2">
+                        <span className={`w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
+                          blog.status === 'published' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                          blog.status === 'draft' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                          'bg-slate-50 text-slate-600 border-gray-200'
+                        }`}>
+                          {blog.status === 'published' ? <CheckCircle size={12} /> : <Clock size={12} />}
+                          {blog.status}
+                        </span>
+                        <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-slate-400">
+                          <Eye size={12} className="text-slate-300" />
+                          {blog.visits_count || 0} Views
+                        </div>
+                      </div>
                     </td>
                     <td className="px-8 py-5 text-sm font-bold text-slate-400">
                       {new Date(blog.created_at).toLocaleDateString()}
@@ -560,19 +579,35 @@ export default function AdminBlogsPage() {
                 <ChevronLeft size={18} />
               </button>
               <div className="flex items-center gap-1">
-                {[...Array(meta.last_page)].map((_, i) => (
-                  <button
-                    key={i + 1}
-                    onClick={() => setPage(i + 1)}
-                    className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${
-                      page === i + 1
-                        ? 'bg-blue-600 text-white shadow-md'
-                        : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
+                {[...Array(meta.last_page)].map((_, i) => {
+                  const pageNum = i + 1;
+                  // Only show current, first, last, and pages around current
+                  if (
+                    pageNum === 1 || 
+                    pageNum === meta.last_page || 
+                    (pageNum >= page - 1 && pageNum <= page + 1)
+                  ) {
+                    return (
+                      <button 
+                        key={pageNum}
+                        onClick={() => setPage(pageNum)}
+                        className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${
+                          page === pageNum 
+                            ? 'bg-blue-600 text-white shadow-md' 
+                            : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  } else if (
+                    pageNum === page - 2 || 
+                    pageNum === page + 2
+                  ) {
+                    return <span key={pageNum} className="px-1 text-slate-400">...</span>;
+                  }
+                  return null;
+                })}
               </div>
               <button
                 disabled={page === meta.last_page}

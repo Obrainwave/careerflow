@@ -18,7 +18,7 @@ function JobsPageInner() {
 
   useEffect(() => {
     setFlow('jobs');
-    
+
     // Sync filters if searchParams change (navigation)
     const companyId = searchParams.get('company_id');
     if (companyId) {
@@ -34,7 +34,7 @@ function JobsPageInner() {
     if (window.innerWidth < 1024 && !isSidebarOpen) {
       setIsSidebarOpen(true);
     }
-    
+
     setTimeout(() => {
       const input = document.getElementById('job-search-input');
       if (input) {
@@ -61,16 +61,16 @@ function JobsPageInner() {
             <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#071275] leading-tight max-w-2xl">
               Find your next <span className="text-secondary">career milestone</span>
             </h1>
-            
+
             <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
-              <button 
+              <button
                 onClick={focusSearchInput}
                 className="flex-1 md:flex-none px-6 py-3.5 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-[#071275]/90 transition-all shadow-lg shadow-[#071275]/20 flex items-center justify-center gap-2"
               >
                 Find a Job
               </button>
-              <Link 
-                href="/company" 
+              <Link
+                href="/company/jobs/create"
                 className="flex-1 md:flex-none px-6 py-3.5 bg-secondary text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-secondary/20 text-center flex items-center justify-center gap-2"
               >
                 Post a Job
@@ -81,10 +81,10 @@ function JobsPageInner() {
           {/* Bottom Row: Paragraph + Stats */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mt-2">
             <p className="text-sm md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl">
-              Explore thousands of verified job listings from industry-leading companies. 
+              Explore thousands of verified job listings from industry-leading companies.
               Our platform connects top talent with the most innovative workplaces.
             </p>
-            
+
             <div className="flex items-center gap-6 self-start md:self-end">
               <div className="text-right">
                 <div className="text-2xl font-black text-[#071275]">
@@ -106,14 +106,14 @@ function JobsPageInner() {
 
       {/* Mobile Filter Trigger */}
       <div className="lg:hidden sticky top-20 z-30 mb-6">
-        <button 
+        <button
           onClick={() => setIsSidebarOpen(true)}
           className="flex items-center justify-center gap-3 w-full py-4 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl hover:scale-[0.98] transition-all"
         >
           <Sliders size={16} />
           <span>Filters &amp; Search</span>
           {Object.values(filters).filter(v => v !== '' && v !== null && v !== undefined && v !== 0 && v !== 'newest' && v !== 1).length > 0 && (
-             <span className="w-2 h-2 bg-secondary rounded-full" />
+            <span className="w-2 h-2 bg-secondary rounded-full" />
           )}
         </button>
       </div>
@@ -126,11 +126,11 @@ function JobsPageInner() {
           ${isSidebarOpen ? 'pointer-events-auto' : 'pointer-events-none lg:pointer-events-auto'}
         `}>
           {/* Overlay */}
-          <div 
-            className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`} 
+          <div
+            className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={() => setIsSidebarOpen(false)}
           />
-          
+
           {/* Drawer Content */}
           <div className={`
             relative w-[85%] max-w-[320px] h-full bg-white p-6 overflow-y-auto lg:p-0 lg:w-full lg:bg-transparent lg:overflow-visible transition-transform duration-300 lg:transform-none
@@ -139,7 +139,7 @@ function JobsPageInner() {
             {/* Mobile Header */}
             <div className="flex items-center justify-between mb-8 lg:hidden">
               <h2 className="text-lg font-black text-[#071275]">Filters</h2>
-              <button 
+              <button
                 onClick={() => setIsSidebarOpen(false)}
                 className="p-2 rounded-xl bg-slate-50 text-slate-400"
               >
@@ -148,16 +148,16 @@ function JobsPageInner() {
             </div>
 
             <div className="lg:sticky lg:top-24 self-start pb-10 lg:pb-0">
-              <JobFiltersSidebar 
+              <JobFiltersSidebar
                 filters={filters}
                 onFiltersChange={(newFilters) => {
                   setFilters(newFilters);
                 }}
               />
-              
+
               {/* Mobile Apply Button */}
               <div className="mt-4 lg:hidden">
-                <button 
+                <button
                   onClick={() => setIsSidebarOpen(false)}
                   className="w-full h-14 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-lg"
                 >
@@ -182,7 +182,7 @@ function JobsPageInner() {
             <div className="flex items-center gap-3">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sort:</span>
               <div className="relative">
-                <select 
+                <select
                   value={filters.sort ?? 'newest'}
                   onChange={(e) => setFilters({ ...filters, sort: e.target.value as any, page: 1 })}
                   className="pl-4 pr-10 py-2 rounded-xl border border-slate-100 bg-white outline-none appearance-none text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer shadow-sm"
@@ -197,10 +197,10 @@ function JobsPageInner() {
             </div>
           </div>
 
-          <JobBoardFeed 
-            filters={filters} 
-            flow="jobs" 
-            hideBlogs={true} 
+          <JobBoardFeed
+            filters={filters}
+            flow="jobs"
+            hideBlogs={true}
             onMetaChange={setMeta}
           />
         </div>

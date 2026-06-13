@@ -37,7 +37,7 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
 
   useEffect(() => {
     // Fetch travel categories once
-    jobBoardApi.getCategories({ type: 'travel', per_page: 100 })
+    jobBoardApi.getCategories({ type: 'travel', per_page: 'all' })
       .then(res => {
         const data = res.data || res;
         setTravelCategories(Array.isArray(data) ? data : []);

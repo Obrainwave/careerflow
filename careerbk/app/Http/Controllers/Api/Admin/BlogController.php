@@ -22,7 +22,16 @@ class BlogController extends Controller
     {
         try {
             $query = BlogPost::with(['category', 'socialPosts', 'author'])
-                ->orderByDesc('updated_at');
+                ->withCount('visits');
+
+            $sort = $request->query('sort');
+            if ($sort === 'views') {
+                $query->orderBy('visits_count', 'desc')->orderBy('updated_at', 'desc');
+            } elseif ($sort === 'oldest') {
+                $query->orderBy('updated_at', 'asc');
+            } else {
+                $query->orderBy('updated_at', 'desc');
+            }
 
             if ($search = $request->query('search')) {
                 $query->where('title', 'ILIKE', "%{$search}%");
@@ -113,7 +122,7 @@ class BlogController extends Controller
             ], 422);
         } catch (\Exception $e) {
             Log::error('Admin\BlogController@store failed: ' . $e->getMessage());
-            return response()->json(['error' => 'Failed to create blog post'], 500);
+            return response()->json(['error' => 'Failed to create blog post: ' . $e->getMessage()], 500);
         }
     }
  
@@ -171,7 +180,7 @@ class BlogController extends Controller
             ], 422);
         } catch (\Exception $e) {
             Log::error('Admin\BlogController@update failed: ' . $e->getMessage());
-            return response()->json(['error' => 'Failed to update blog post'], 500);
+            return response()->json(['error' => 'Failed to update blog post: ' . $e->getMessage()], 500);
         }
     }
  

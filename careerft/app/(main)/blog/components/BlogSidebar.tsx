@@ -48,7 +48,7 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
 
   useEffect(() => {
     jobBoardApi
-      .getCategories({ type: 'blog', per_page: 100 })
+      .getCategories({ type: 'blog', per_page: 'all' })
       .then((res) => {
         const data = res?.data ?? res;
         setCategories(Array.isArray(data) ? data : []);

@@ -49,7 +49,7 @@ export default function EditJobPage() {
     try {
       const [compsRes, catsRes, pipesRes, countriesRes] = await Promise.all([
         employerApi.getCompanies(),
-        jobBoardApi.getCategories({ type: 'job', per_page: 100 }),
+        jobBoardApi.getCategories({ type: 'job', per_page: 'all' }),
         employerApi.getPipelines(),
         jobBoardApi.getCountries()
       ]);

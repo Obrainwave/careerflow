@@ -28,7 +28,12 @@ class CategoryController extends Controller
             }
 
             $perPage = $request->query('per_page', 10);
-            $categories = $query->orderBy('name')->paginate($perPage);
+            
+            if ($perPage === 'all') {
+                $categories = $query->orderBy('name')->get();
+            } else {
+                $categories = $query->orderBy('name')->paginate($perPage);
+            }
 
             return response()->json($categories);
         } catch (\Exception $e) {

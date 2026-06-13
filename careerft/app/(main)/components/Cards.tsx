@@ -3,6 +3,7 @@
 import { MoreHorizontal, MapPin, Clock, Wifi, DollarSign, ExternalLink, Globe, FileText, Briefcase, PlusCircle, Sparkles, Zap, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AdvertModal from './AdvertModal';
+import AdminAdvertModal from './AdminAdvertModal';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import React from 'react';
@@ -42,10 +43,10 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={`rounded-2xl p-5 md:p-6 border shadow-sm group hover:shadow-xl transition-all cursor-pointer bg-white flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 relative overflow-hidden ${isFeatured
-          ? 'border-amber-300 hover:shadow-amber-100/60 ring-1 ring-amber-200'
-          : isPromoted
-            ? 'border-blue-200 hover:shadow-blue-100/60 ring-1 ring-blue-100'
-            : 'hover:shadow-slate-200/50'
+        ? 'border-amber-300 hover:shadow-amber-100/60 ring-1 ring-amber-200'
+        : isPromoted
+          ? 'border-blue-200 hover:shadow-blue-100/60 ring-1 ring-blue-100'
+          : 'hover:shadow-slate-200/50'
         }`}
       style={isFeatured || isPromoted ? {} : { borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
@@ -73,12 +74,12 @@ export function JobCard({ title, company, logo, location, type, salary, postedAt
 
       {/* Logo & Basic Info Row (Mobile Optimization) */}
       <div className="flex items-start gap-4 w-full md:w-auto">
-        <div className={`w-12 h-12 md:w-16 md:h-16 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden shadow-sm ${isFeatured ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-slate-100'
+        <div className={`w-10 h-10 md:w-14 md:h-14 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden shadow-sm ${isFeatured ? 'bg-amber-50 border-amber-100' : 'bg-blue-50 border-blue-100'
           }`}>
           {logo ? (
             <img src={getImageUrl(logo)} alt={company} className="w-full h-full object-cover" />
           ) : (
-            <Briefcase size={20} className={`md:w-6 md:h-6 ${isFeatured ? 'text-amber-300' : 'text-slate-300'}`} />
+            <Briefcase size={20} className={`md:w-6 md:h-6 ${isFeatured ? 'text-amber-300' : 'text-blue-600'}`} />
           )}
         </div>
 
@@ -424,6 +425,19 @@ export function LiveAdvertBanner({ placement, fallbackSlot }: { placement: strin
 
 export function AdUnit({ slot = 'default' }: { slot?: string }) {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [isAdmin, setIsAdmin] = React.useState(false);
+
+  React.useEffect(() => {
+    const stored = localStorage.getItem('user');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed?.role === 'admin' || parsed?.role === 'superadmin') {
+          setIsAdmin(true);
+        }
+      } catch (e) {}
+    }
+  }, []);
 
   return (
     <>
@@ -447,11 +461,19 @@ export function AdUnit({ slot = 'default' }: { slot?: string }) {
       </div>
 
       {/* Pass the slot placement so AdvertModal can look up real pricing + dimensions */}
-      <AdvertModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        slotPlacement={slot}
-      />
+      {isAdmin ? (
+        <AdminAdvertModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          slotPlacement={slot}
+        />
+      ) : (
+        <AdvertModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          slotPlacement={slot}
+        />
+      )}
     </>
   );
 }

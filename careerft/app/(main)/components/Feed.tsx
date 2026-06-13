@@ -341,7 +341,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
 
   useEffect(() => {
     if (showTaxonomy && flow === 'blog') {
-      jobBoardApi.getCategories({ type: 'blog', per_page: 100 })
+      jobBoardApi.getCategories({ type: 'blog', per_page: 'all' })
         .then(res => {
           const data = res?.data ?? res;
           setCategories(Array.isArray(data) ? data : []);

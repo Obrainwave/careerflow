@@ -115,7 +115,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
 
   const fetchCategories = async () => {
     try {
-      const res = await adminApi.getCategories({ type: 'blog', per_page: 100 });
+      const res = await adminApi.getCategories({ type: 'blog', per_page: 'all' });
       const flatCats = res.data || res;
       const tree = buildTree(flatCats);
       setCategories(flattenTree(tree));

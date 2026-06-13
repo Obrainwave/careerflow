@@ -108,7 +108,7 @@ export default function CompanyJobDrawer({ isOpen, onClose, onSuccess, job, onPr
     try {
       const [compsRes, catsRes] = await Promise.all([
         employerApi.getCompanies(),
-        jobBoardApi.getCategories({ type: 'job', per_page: 100 })
+        jobBoardApi.getCategories({ type: 'job', per_page: 'all' })
       ]);
       setCompanies(compsRes.data || compsRes || []);
       

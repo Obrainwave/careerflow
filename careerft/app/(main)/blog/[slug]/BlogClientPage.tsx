@@ -167,7 +167,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
   const [categories, setCategories] = useState<any[]>([]);
   useEffect(() => {
-    jobBoardApi.getCategories({ type: 'blog', per_page: 100 })
+    jobBoardApi.getCategories({ type: 'blog', per_page: 'all' })
       .then(res => {
         const data = res?.data ?? res;
         setCategories(Array.isArray(data) ? data : []);

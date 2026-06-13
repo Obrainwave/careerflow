@@ -56,7 +56,7 @@ export default function LeftSidebar({ filters, onFiltersChange, flow, onFlowChan
       setLoading(true);
       try {
         const type = flow === 'jobs' ? 'job' : flow === 'blog' ? 'blog' : 'travel';
-        const res = await jobBoardApi.getCategories({ type, per_page: 100 });
+        const res = await jobBoardApi.getCategories({ type, per_page: 'all' });
         const data = res.data || res; // Handle paginated or direct array
         setCategories(Array.isArray(data) ? data : []);
       } catch (err) {

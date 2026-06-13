@@ -29,7 +29,7 @@ export default function JobFiltersSidebar({ filters, onFiltersChange }: JobFilte
       setLoading(true);
       try {
         const [catRes, compRes] = await Promise.all([
-          jobBoardApi.getCategories({ type: 'job', per_page: 100 }),
+          jobBoardApi.getCategories({ type: 'job', per_page: 'all' }),
           jobBoardApi.getCompanies(20)
         ]);
         

@@ -21,6 +21,7 @@ import {
   BarChart2
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 import AdminJobDrawer from './AdminJobDrawer';
 import ScraperDrawer from './ScraperDrawer';
 import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
@@ -50,7 +51,7 @@ export default function AdminJobsPage() {
 
   // Category Tree State
   const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
+  const [categoryIdFilter, setCategoryIdFilter] = useState('');
 
   // Social Share State
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -86,26 +87,32 @@ export default function AdminJobsPage() {
 
   const fetchCategories = async () => {
     try {
-      const res = await adminApi.getCategories({ type: 'job', per_page: 100 });
-      const flatCats = res.data || res;
-      setCategories(buildTree(flatCats));
+      const res = await adminApi.getCategories({ type: 'job', per_page: 'all' });
+      const rawCategories = Array.isArray(res) ? res : (res?.data ?? []);
+
+      const map: Record<number, any> = {};
+      rawCategories.forEach((cat: any) => { map[cat.id] = { ...cat, children: [] }; });
+
+      const roots: any[] = [];
+      rawCategories.forEach((cat: any) => {
+        if (cat.parent_id && map[cat.parent_id]) {
+          map[cat.parent_id].children.push(map[cat.id]);
+        } else {
+          roots.push(map[cat.id]);
+        }
+      });
+
+      const flattened: any[] = [];
+      const recurse = (node: any, level: number) => {
+        flattened.push({ ...node, level });
+        node.children.forEach((child: any) => recurse(child, level + 1));
+      };
+
+      roots.forEach(root => recurse(root, 0));
+      setCategories(flattened);
     } catch (err) {
       console.error('Failed to fetch categories:', err);
     }
-  };
-
-  const buildTree = (flatList: any[]) => {
-    const tree: any[] = [];
-    const map = new Map();
-    flatList.forEach(cat => map.set(cat.id, { ...cat, children: [] }));
-    flatList.forEach(cat => {
-      if (cat.parent_id && map.has(cat.parent_id)) {
-        map.get(cat.parent_id).children.push(map.get(cat.id));
-      } else {
-        tree.push(map.get(cat.id));
-      }
-    });
-    return tree;
   };
 
   // Debounce search
@@ -119,7 +126,7 @@ export default function AdminJobsPage() {
 
   useEffect(() => {
     fetchJobs();
-  }, [page, debouncedSearch, selectedCategory, filterCompanyId, filterStatus, filterDateFrom, filterDateTo]);
+  }, [page, debouncedSearch, categoryIdFilter, filterCompanyId, filterStatus, filterDateFrom, filterDateTo]);
 
   const confirmCancelSchedule = async () => {
     if (!cancelScheduleId) return;
@@ -142,7 +149,7 @@ export default function AdminJobsPage() {
       const data = await adminApi.getAdminJobs({
         page,
         q: debouncedSearch,
-        category_id: selectedCategory?.id,
+        category_id: categoryIdFilter || undefined,
         company_id: filterCompanyId || undefined,
         status: filterStatus || undefined,
         date_from: filterDateFrom || undefined,
@@ -324,121 +331,121 @@ export default function AdminJobsPage() {
       {/* Main Layout: Sidebar + Table */}
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters & Table Card */}
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="flex-1 min-w-0 space-y-1">
           <div className="rounded-3xl border border-gray-200 shadow-sm overflow-hidden bg-white">
-            <div className="p-6 border-b border-gray-100 bg-slate-50/50 flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative group">
+            <div className="px-6 pt-4 border-b border-gray-100 bg-slate-50/50 grid grid-cols-1 md:grid-cols-3 gap-1">
+              <div className="relative group w-full">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
                 <input
                   type="text"
                   placeholder="Search by title, company, or ID..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full h-12 pl-12 pr-6 rounded-2xl bg-white border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm font-bold text-slate-900 transition-all"
+                  className="w-full h-12 pl-12 pr-6 rounded-2xl outline-none font-medium text-sm transition-all border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900"
                 />
               </div>
-            </div>
 
-            {/* Advanced Filters Row */}
-            <div className="px-6 py-3 grid grid-cols-1 md:grid-cols-6 gap-3 items-center border-b border-gray-100">
-              {/* Company Filter */}
-              <div className="col-span-1 md:col-span-2 relative ml-4">
-                <select
-                  value={filterCompanyId}
-                  onChange={e => { setFilterCompanyId(e.target.value); setPage(1); }}
-                  className="h-9 pl-3 pr-8 rounded-xl border border-gray-200 bg-white text-xs font-bold text-slate-700 outline-none cursor-pointer appearance-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-                >
-                  <option value="">All Companies</option>
-                  {companies.map((c: any) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-                <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <select
+                value={categoryIdFilter}
+                onChange={(e) => { setCategoryIdFilter(e.target.value); setPage(1); }}
+                className="w-full h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900"
+              >
+                <option value="">All Categories</option>
+                {categories.map((cat: any) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.level > 0 ? `${'\u00A0'.repeat(cat.level * 2)}── ` : ''}
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={filterCompanyId}
+                onChange={e => { setFilterCompanyId(e.target.value); setPage(1); }}
+                className="w-full h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900"
+              >
+                <option value="">All Companies</option>
+                {companies.map((c: any) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterStatus}
+                onChange={e => { setFilterStatus(e.target.value); setPage(1); }}
+                className="w-full h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900"
+              >
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="closed">Closed</option>
+              </select>
+
+              <div className="w-full h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900">
+                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">From</span>
+                <input
+                  type="date"
+                  value={filterDateFrom}
+                  onChange={e => { setFilterDateFrom(e.target.value); setPage(1); }}
+                  className="flex-1 w-full text-[10px] sm:text-xs uppercase font-bold text-slate-700 outline-none bg-transparent"
+                />
+              </div>
+              <div className="w-full h-12 px-6 rounded-2xl outline-none font-bold text-xs uppercase tracking-widest appearance-none transition-all cursor-pointer border-2 border-blue-50 hover:border-blue-100 bg-white text-slate-900">
+                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">To</span>
+                <input
+                  type="date"
+                  value={filterDateTo}
+                  onChange={e => { setFilterDateTo(e.target.value); setPage(1); }}
+                  className="flex-1 w-full text-[10px] sm:text-xs font-bold uppercase text-slate-700 outline-none bg-transparent"
+                />
               </div>
 
-              <div className="col-span-1 md:col-span-2 relative flex gap-3 ml-3">
-                {/* Date From */}
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">From</span>
-                  <input
-                    type="date"
-                    value={filterDateFrom}
-                    onChange={e => { setFilterDateFrom(e.target.value); setPage(1); }}
-                    className="h-9 px-3 rounded-xl border border-gray-200 bg-white text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-                  />
-                </div>
-
-                {/* Date To */}
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">To</span>
-                  <input
-                    type="date"
-                    value={filterDateTo}
-                    onChange={e => { setFilterDateTo(e.target.value); setPage(1); }}
-                    className="h-9 px-3 rounded-xl border border-gray-200 bg-white text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-                  />
-                </div>
-              </div>
-
-              {/* Status Filter */}
-              <div className="col-span-1 md:col-span-1 relative flex flex-end ml-12">
-                <select
-                  value={filterStatus}
-                  onChange={e => { setFilterStatus(e.target.value); setPage(1); }}
-                  className="h-9 pl-3 pr-8 rounded-xl border border-gray-200 bg-white text-xs font-bold text-slate-700 outline-none cursor-pointer appearance-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                  <option value="closed">Closed</option>
-                </select>
-                <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-              </div>
-
-              {/* Clear Filters */}
-              <div className="col-span-1 col-span-1 relative">
-                {(filterCompanyId || filterStatus || filterDateFrom || filterDateTo) && (
+              <div className="w-full">
+                {(filterCompanyId || filterStatus || filterDateFrom || filterDateTo || categoryIdFilter) ? (
                   <button
                     onClick={() => {
                       setFilterCompanyId('');
                       setFilterStatus('');
                       setFilterDateFrom('');
                       setFilterDateTo('');
+                      setCategoryIdFilter('');
                       setPage(1);
                     }}
-                    className="h-9 px-3 rounded-xl border border-red-100 bg-red-50 text-red-500 text-xs font-bold hover:bg-red-100 transition-colors"
+                    className="w-full h-12 px-6 rounded-2xl bg-red-50 text-red-500 text-xs font-bold hover:bg-red-100 transition-colors uppercase tracking-widest"
                   >
                     Clear Filters
                   </button>
+                ) : (
+                  <div className="hidden md:block w-full h-12" />
                 )}
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto mt-0">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/30 border-b border-gray-100">
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Job Details</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Visibility</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Status</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Featured</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center text-nowrap">Posted At</th>
-                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
+                  <tr className="px-4 bg-slate-50/30 border-b border-gray-100">
+                    <th className="w-96 px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Job Details</th>
+                    <th className="w-[50px] px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Visibility</th>
+                    <th className="w-[50px] px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Status</th>
+                    <th className="w-[50px] px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Featured</th>
+                    <th className="w-[50px] px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center text-nowrap">Posted At</th>
+                    <th className="px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {loading ? (
                     [...Array(5)].map((_, i) => (
                       <tr key={i} className="animate-pulse">
-                        <td colSpan={6} className="px-8 py-10">
+                        <td colSpan={6} className="px-4 py-10">
                           <div className="h-12 bg-slate-50 rounded-2xl w-full" />
                         </td>
                       </tr>
                     ))
                   ) : jobs.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-8 py-20 text-center">
+                      <td colSpan={6} className="px-4 py-20 text-center">
                         <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
                           <Briefcase size={24} className="text-slate-300" />
                         </div>
@@ -448,19 +455,24 @@ export default function AdminJobsPage() {
                   ) : (
                     jobs.map((job) => (
                       <tr key={job.id} className="group hover:bg-slate-50/80 transition-colors">
-                        <td className="px-8 py-5">
+                        <td className="px-4 py-5">
                           <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm shrink-0 group-hover:scale-110 transition-transform">
-                              <Briefcase className="text-blue-600" size={20} />
+                            <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm shrink-0 group-hover:scale-110 transition-transform overflow-hidden">
+                              {job.company?.logo ? (
+                                <img src={getImageUrl(job.company.logo)} alt={job.company.name} className="w-full h-full object-contain p-1" />
+                              ) : (
+                                <Briefcase className="text-blue-600" size={20} />
+                              )}
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-slate-900 line-clamp-1">{job.title}</span>
+                                <span className="font-bold text-slate-900">{job.title}</span>
                                 <Link href={`/jobs/${job.slug}`} target="_blank">
                                   <ExternalLink size={14} className="text-slate-300 hover:text-blue-600 transition-colors" />
                                 </Link>
                               </div>
-                              <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mt-0.5 line-clamp-1">{job.company?.name} • {job.category?.name}</p>
+                              <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1"><span className="text-secondary">{job.company?.name}</span></p>
+                              <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">{job.category?.name}</p>
                               {job.social_posts && job.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
                                 <div className="flex items-center gap-1 mt-1">
                                   <span
@@ -485,44 +497,49 @@ export default function AdminJobsPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-8 py-5 text-center">
-                          <button
-                            onClick={() => toggleStatus(job)}
-                            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${job.is_active
+                        <td className="px-6 py-5 text-center">
+                          <div className="flex flex-col items-center gap-1.5">
+                            <button
+                              onClick={() => toggleStatus(job)}
+                              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${job.is_active
                                 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
                                 : 'bg-red-50 text-red-600 border border-red-100'
-                              }`}
-                          >
-                            <div className={`w-1.5 h-1.5 rounded-full ${job.is_active ? 'bg-emerald-600' : 'bg-red-600'} animate-pulse`} />
-                            {job.is_active ? 'Active' : 'Inactive'}
-                          </button>
+                                }`}
+                            >
+                              <div className={`w-1.5 h-1.5 rounded-full ${job.is_active ? 'bg-emerald-600' : 'bg-red-600'} animate-pulse`} />
+                              {job.is_active ? 'Active' : 'Inactive'}
+                            </button>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                              {job.applications_count || 0} App{(job.applications_count !== 1) ? 's' : ''}
+                            </span>
+                          </div>
                         </td>
-                        <td className="px-8 py-5 text-center" title={`${job.status === 'rejected' ? `Reason: ${job.rejection_reason}` : ''}`}>
+                        <td className="px-4 py-5 text-center" title={`${job.status === 'rejected' ? `Reason: ${job.rejection_reason}` : ''}`}>
                           <div className="flex flex-col items-center gap-1.5">
                             <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${job.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                                job.status === 'rejected' ? 'bg-red-50 text-red-600 border-red-100' :
-                                  job.status === 'closed' ? 'bg-slate-50 text-slate-400 border-slate-100' :
-                                    'bg-amber-50 text-amber-600 border-amber-100' // pending
+                              job.status === 'rejected' ? 'bg-red-50 text-red-600 border-red-100' :
+                                job.status === 'closed' ? 'bg-slate-50 text-slate-400 border-slate-100' :
+                                  'bg-amber-50 text-amber-600 border-amber-100' // pending
                               }`}>
                               {job.status || 'pending'}
                             </div>
                           </div>
                         </td>
-                        <td className="px-8 py-5 text-center">
+                        <td className="px-4 py-5 text-center">
                           <button
                             onClick={() => togglePinned(job)}
                             className={`p-2.5 rounded-xl transition-all ${job.is_pinned
-                                ? 'bg-amber-50 text-amber-600 border border-amber-100 shadow-sm'
-                                : 'bg-slate-50 text-slate-300 border border-gray-100 hover:text-amber-400'
+                              ? 'bg-amber-50 text-amber-600 border border-amber-100 shadow-sm'
+                              : 'bg-slate-50 text-slate-300 border border-gray-100 hover:text-amber-400'
                               }`}
                           >
                             <Pin size={18} fill={job.is_pinned ? 'currentColor' : 'none'} />
                           </button>
                         </td>
-                        <td className="px-8 py-5 text-center text-xs font-bold text-slate-400">
+                        <td className="px-4 py-5 text-center text-xs font-bold text-slate-400">
                           {new Date(job.created_at).toLocaleDateString()}
                         </td>
-                        <td className="px-8 py-5 text-right">
+                        <td className="px-4 py-5 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleOpenShareModal(job)}
@@ -572,8 +589,8 @@ export default function AdminJobsPage() {
                         key={i + 1}
                         onClick={() => setPage(i + 1)}
                         className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === i + 1
-                            ? 'bg-blue-600 text-white shadow-md'
-                            : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                          ? 'bg-blue-600 text-white shadow-md'
+                          : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
                           }`}
                       >
                         {i + 1}
@@ -630,61 +647,6 @@ export default function AdminJobsPage() {
         onConfirm={confirmCancelSchedule}
         loading={isCancelingSchedule}
       />
-    </div>
-  );
-}
-function CategoryItem({ category, selected, onSelect, depth }: any) {
-  const [isOpen, setIsOpen] = useState(true);
-  const hasChildren = category.children && category.children.length > 0;
-
-  return (
-    <div className="space-y-1">
-      <div
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer transition-all group ${selected
-            ? 'bg-blue-50 text-blue-600'
-            : 'hover:bg-slate-50 text-slate-600'
-          }`}
-        style={{ marginLeft: `${depth * 12}px` }}
-        onClick={() => onSelect(category)}
-      >
-        {hasChildren && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsOpen(!isOpen);
-            }}
-            className="p-1 hover:bg-slate-100 rounded-md transition-colors"
-          >
-            <ChevronDown
-              size={12}
-              className={`transition-transform duration-300 ${isOpen ? '' : '-rotate-90'}`}
-            />
-          </button>
-        )}
-        {!hasChildren && <div className="w-6" />}
-        <span className={`text-[11px] font-bold ${selected ? 'text-blue-700' : 'text-slate-600'}`}>
-          {category.name}
-        </span>
-        {hasChildren && (
-          <span className="ml-auto text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
-            {category.children.length}
-          </span>
-        )}
-      </div>
-
-      {hasChildren && isOpen && (
-        <div className="animate-in slide-in-from-top-1 duration-200">
-          {category.children.map((child: any) => (
-            <CategoryItem
-              key={child.id}
-              category={child}
-              selected={selected}
-              onSelect={onSelect}
-              depth={depth + 1}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+    </div >
   );
 }

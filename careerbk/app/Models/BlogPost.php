@@ -46,6 +46,11 @@ class BlogPost extends Model
         return $this->hasMany(BlogComment::class, 'blog_post_id')->orderBy('created_at', 'desc');
     }
 
+    public function visits()
+    {
+        return $this->hasMany(BlogPostVisit::class, 'blog_post_id');
+    }
+
     public function socialPosts()
     {
         return $this->morphMany(SocialPost::class, 'entity');

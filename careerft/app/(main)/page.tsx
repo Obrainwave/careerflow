@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { jobBoardApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
 import toast from 'react-hot-toast';
+import { useAuth } from '@/lib/hooks/useAuth';
 
 // --- DUMMY DATA ---
 const HOW_IT_WORKS = [
@@ -76,6 +77,7 @@ const HERO_IMAGES = [
 ];
 
 export default function LandingPage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'tech' | 'finance' | 'marketing' | 'others'>('tech');
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -487,22 +489,24 @@ export default function LandingPage() {
                   >
 
                     {/* Floating Bookmark (Dummy CTA) */}
-                    <button
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); alert('Saved Job!'); }}
-                      className="absolute top-5 right-5 text-slate-300 hover:text-[#1a45d0] transition-colors p-1.5 rounded-xl bg-slate-50/50 hover:bg-slate-50"
-                    >
-                      <Bookmark size={16} />
-                    </button>
+                    {user && (
+                      <button
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toast.success('Job saved successfully!'); }}
+                        className="absolute top-5 right-5 text-slate-300 hover:text-[#1a45d0] transition-colors p-1.5 rounded-xl bg-slate-50/50 hover:bg-slate-50"
+                      >
+                        <Bookmark size={16} />
+                      </button>
+                    )}
 
                     {/* Company & Date */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         {jobLogo ? (
-                          <div className="relative w-11 h-11 rounded-2xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                          <div className="relative w-9 h-9 md:w-11 md:h-11 rounded-xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
                             <Image src={jobLogo} alt={job.company?.name ?? 'Company'} fill sizes="44px" className="object-contain p-1.5" />
                           </div>
                         ) : (
-                          <div className="w-11 h-11 rounded-2xl bg-blue-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
+                          <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-blue-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
                             {logoLetter}
                           </div>
                         )}
@@ -514,7 +518,7 @@ export default function LandingPage() {
 
                       {/* Job Title & Tags */}
                       <div className="space-y-3">
-                        <h3 className="text-base font-black text-slate-800 leading-snug group-hover:text-[#1a45d0] transition-colors line-clamp-2">
+                        <h3 className="text-base md:text-xl font-black text-gray-600 leading-snug group-hover:text-[#1a45d0] transition-colors line-clamp-2">
                           {job.title}
                         </h3>
 

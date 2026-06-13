@@ -95,16 +95,18 @@ class BlogController extends Controller
             }
 
             // --- Sorting ---
-            $sort = $request->query('sort', 'newest');
+            $sort = $request->query('sort');
 
-            if (isset($relevanceActive) && $sort === 'newest') {
+            $query->withCount('visits');
+
+            if (isset($relevanceActive) && (!$sort || $sort === 'newest')) {
                 $query->orderByDesc('relevance_score');
-            }
-
-            if ($sort === 'oldest') {
+            } elseif ($sort === 'oldest') {
                 $query->orderBy('updated_at', 'asc');
-            } else {
+            } elseif ($sort === 'newest') {
                 $query->orderBy('updated_at', 'desc');
+            } else {
+                $query->orderBy('visits_count', 'desc')->orderBy('updated_at', 'desc');
             }
 
             $results = $query->paginate(10);

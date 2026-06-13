@@ -115,7 +115,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
     try {
       const [compsRes, cats, countriesRes] = await Promise.all([
         adminApi.getAdminCompanies({ per_page: 1000 }),
-        adminApi.getCategories({ type: 'job', per_page: 100 }),
+        adminApi.getCategories({ type: 'job', per_page: 'all' }),
         jobBoardApi.getCountries(),
       ]);
       setCompanies(compsRes.data || []);

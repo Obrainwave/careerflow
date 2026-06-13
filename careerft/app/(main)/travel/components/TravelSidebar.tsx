@@ -36,7 +36,7 @@ export default function TravelSidebar({ filters, onFiltersChange }: TravelSideba
 
   useEffect(() => {
     jobBoardApi
-      .getCategories({ type: 'travel', per_page: 100 })
+      .getCategories({ type: 'travel', per_page: 'all' })
       .then((res) => {
         const data = res?.data ?? res;
         setCategories(Array.isArray(data) ? data : []);

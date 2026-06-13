@@ -103,7 +103,7 @@ export default function CompanyJobsPage() {
 
   const fetchCategories = async () => {
     try {
-      const res = await jobBoardApi.getCategories({ type: 'job', per_page: 100 });
+      const res = await jobBoardApi.getCategories({ type: 'job', per_page: 'all' });
       const flatCats = res.data || res;
       setCategories(buildTree(flatCats));
     } catch (err) {

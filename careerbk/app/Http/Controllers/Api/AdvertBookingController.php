@@ -45,6 +45,7 @@ class AdvertBookingController extends Controller
     public function book(Request $request)
     {
         try {
+            
             // Auto-fill email from authenticated user if not provided
             $advertiserEmail = $request->advertiser_email
                 ?? ($request->user()?->email)
@@ -158,6 +159,7 @@ class AdvertBookingController extends Controller
         } catch (ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {
+            \Log::error('AdvertBooking store failed: ' . $e->getMessage() . ' ' . $e->getTraceAsString());
             return response()->json(['error' => 'Failed to book slot', 'details' => $e->getMessage()], 500);
         }
     }

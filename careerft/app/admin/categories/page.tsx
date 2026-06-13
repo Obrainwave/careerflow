@@ -87,8 +87,8 @@ export default function CategoriesPage() {
 
   const fetchAllCategories = async () => {
     try {
-      const res = await adminApi.getCategories({ per_page: 1000 }); // Get a large amount for parents
-      setAllCategories(res.data);
+      const res = await adminApi.getCategories({ per_page: 'all' }); // Get a large amount for parents
+      setAllCategories(Array.isArray(res) ? res : (res?.data ?? []));
     } catch (err) {
       console.error('Failed to load all categories');
     }

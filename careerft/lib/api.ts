@@ -152,7 +152,7 @@ export const jobBoardApi = {
   submitContactMessage: (payload: any) => apiRequest('/contact', { method: 'POST', body: JSON.stringify(payload) }),
   subscribeNewsletter: (payload: { email: string }) => apiRequest('/newsletter/subscribe', { method: 'POST', body: JSON.stringify(payload) }),
 
-  getCategories: (filters: { type?: string; per_page?: number; search?: string } = {}) => {
+  getCategories: (filters: { type?: string; per_page?: number | string; search?: string } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {
@@ -304,7 +304,7 @@ export const adminApi = {
   deleteScrapingSource: (id: number) => apiRequest(`/admin/scraping-sources/${id}`, { method: 'DELETE' }),
 
   // Categories
-  getCategories: (filters: { search?: string; type?: string; page?: number; per_page?: number } = {}) => {
+  getCategories: (filters: { search?: string; type?: string; page?: number; per_page?: number | string } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {
@@ -363,7 +363,7 @@ export const adminApi = {
   deleteAuthor: (id: number) => apiRequest(`/admin/authors/${id}`, { method: 'DELETE' }),
 
   // Blogs
-  getBlogs: (filters: { search?: string; category_id?: number | string; status?: string; source_type?: string; page?: number } = {}) => {
+  getBlogs: (filters: { search?: string; category_id?: number | string; status?: string; source_type?: string; sort?: string; page?: number } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {
