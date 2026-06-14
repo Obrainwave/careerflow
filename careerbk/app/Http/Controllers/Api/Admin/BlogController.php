@@ -106,7 +106,7 @@ class BlogController extends Controller
  
             if ($request->hasFile('image')) {
                 $path = $request->file('image')->store('blogs', 'public');
-                $validated['image'] = asset('storage/' . $path);
+                $validated['image'] = Storage::url($path);
             }
  
             $validated['slug'] = Str::slug($validated['title']);
@@ -163,7 +163,7 @@ class BlogController extends Controller
                     }
                 }
                 $path = $request->file('image')->store('blogs', 'public');
-                $validated['image'] = asset('storage/' . $path);
+                $validated['image'] = Storage::url($path);
             }
  
             if (isset($validated['title'])) {

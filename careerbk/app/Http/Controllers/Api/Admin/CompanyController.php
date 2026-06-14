@@ -54,7 +54,6 @@ class CompanyController extends Controller
                 }
                 $validated['logo'] = Storage::url($path);
             }
-            \Log::info($path);
             $validated['slug'] = Str::slug($validated['name']);
 
             $company = Company::create($validated);
@@ -95,14 +94,11 @@ class CompanyController extends Controller
                 $validated['logo'] = Storage::url($path);
             }
 
-            \Log::info($path);
-
             if (isset($validated['name'])) {
                 $validated['slug'] = Str::slug($validated['name']);
             }
 
             $company->update($validated);
-            \Log::info($company);
             return response()->json($company);
         } catch (ValidationException $e) {
             return response()->json([
