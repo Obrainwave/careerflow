@@ -53,7 +53,7 @@ class CompanyController extends Controller
                 }
                 $validated['logo'] = asset('storage/' . $path);
             }
-
+            \Log::info($path);
             $validated['slug'] = Str::slug($validated['name']);
 
             $company = Company::create($validated);
