@@ -20,6 +20,14 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ path: s
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
+  
+  // Ensure real IP headers are aggressively forwarded from NextJS
+  const clientIp = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for');
+  if (clientIp) {
+    headers.set('X-Forwarded-For', clientIp);
+    headers.set('X-Real-IP', clientIp);
+    headers.set('CF-Connecting-IP', clientIp);
+  }
   // Remove host header to avoid issues with target server
   headers.delete('host');
   // Remove hop-by-hop headers — undici (Node fetch) rejects them (UND_ERR_INVALID_ARG)

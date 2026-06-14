@@ -276,7 +276,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center gap-4 max-w-xl">
                 <Link
                   href="/jobs"
-                  className="w-full sm:w-auto bg-primary text-white hover:border hover:border-secondary hover:bg-secondary hover:text-white px-7 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto bg-primary text-white hover:border hover:border-secondary hover:bg-secondary hover:text-white px-7 py-4 md:py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all active:scale-95 shadow-lg hover:shadow-xl shadow-blue-200 shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <Briefcase size={16} className="fill-current" />
                   <span>Find a Job</span>
@@ -284,7 +284,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/company/jobs/create"
-                  className="w-full sm:w-auto bg-white border border-primary text-primary hover:bg-secondary hover:border-secondary hover:text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto bg-white border border-primary text-primary hover:bg-secondary hover:border-secondary hover:text-white px-6 py-4 md:py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all active:scale-95 shadow-sm hover:shadow-md shrink-0 flex items-center justify-center gap-2 group"
                 >
                   <BriefcaseBusiness size={16} />
                   <span>Post a Job</span>
