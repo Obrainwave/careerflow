@@ -31,6 +31,14 @@ class AnalyticsController extends Controller
             $deviceType = 'mobile';
         }
 
+        \Illuminate\Support\Facades\Log::debug('Analytics track headers', [
+            'remote_addr'      => $_SERVER['REMOTE_ADDR'] ?? 'not set',
+            'x_forwarded_for'  => $request->header('X-Forwarded-For') ?? 'not set',
+            'x_real_ip'        => $request->header('X-Real-IP') ?? 'not set',
+            'cf_connecting_ip' => $request->header('CF-Connecting-IP') ?? 'not set',
+            'request_ip'       => $request->ip(),
+        ]);
+
         DB::table('page_views')->insert([
             'url'         => substr($request->input('url'), 0, 500),
             'referrer'    => substr($request->input('referrer') ?? '', 0, 500),
