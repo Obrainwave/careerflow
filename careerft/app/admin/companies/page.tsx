@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { 
-  Building2, 
-  Plus, 
-  Search, 
-  Edit2, 
-  Trash2, 
-  Globe, 
-  ExternalLink, 
+import {
+  Building2,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  Globe,
+  ExternalLink,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AdminCompanyDrawer from './AdminCompanyDrawer';
 import toast from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 export default function AdminCompaniesPage() {
   const [companies, setCompanies] = useState<any[]>([]);
@@ -25,7 +26,7 @@ export default function AdminCompaniesPage() {
   const [meta, setMeta] = useState<any>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<any | null>(null);
 
@@ -78,7 +79,7 @@ export default function AdminCompaniesPage() {
           <h1 className="text-2xl font-black tracking-tight text-slate-900 uppercase">Companies</h1>
           <p className="text-xs mt-1 text-slate-500 font-bold uppercase tracking-widest">Manage partner companies and their profiles.</p>
         </div>
-        <button 
+        <button
           onClick={() => handleOpenDrawer()}
           className="flex items-center gap-2 px-6 py-2 bg-secondary text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
         >
@@ -92,9 +93,9 @@ export default function AdminCompaniesPage() {
         <div className="p-6 border-b border-gray-100 bg-slate-50/50">
           <div className="relative group max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-            <input 
-              type="text" 
-              placeholder="Search by name or website..." 
+            <input
+              type="text"
+              placeholder="Search by name or website..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full h-12 pl-12 pr-6 rounded-2xl bg-white border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm font-bold text-slate-900 transition-all"
@@ -125,7 +126,7 @@ export default function AdminCompaniesPage() {
                 <tr>
                   <td colSpan={4} className="px-8 py-20 text-center">
                     <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
-                        <Building2 size={24} className="text-slate-300" />
+                      <Building2 size={24} className="text-slate-300" />
                     </div>
                     <p className="text-slate-400 font-bold italic">No companies found.</p>
                   </td>
@@ -137,7 +138,7 @@ export default function AdminCompaniesPage() {
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center border border-gray-100 shadow-sm overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
                           {comp.logo ? (
-                            <img src={comp.logo} alt={comp.name} className="w-full h-full object-contain p-1" />
+                            <img src={getImageUrl(comp.logo)} alt={comp.name} className="w-full h-full object-contain p-1" />
                           ) : (
                             <Building2 className="text-blue-600" size={20} />
                           )}
@@ -156,9 +157,9 @@ export default function AdminCompaniesPage() {
                     </td>
                     <td className="px-8 py-5 text-center">
                       {comp.website ? (
-                        <a 
-                          href={comp.website} 
-                          target="_blank" 
+                        <a
+                          href={comp.website}
+                          target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-50 text-slate-400 hover:text-blue-600 transition-all"
                         >
@@ -171,13 +172,13 @@ export default function AdminCompaniesPage() {
                     </td>
                     <td className="px-8 py-5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button 
+                        <button
                           onClick={() => handleOpenDrawer(comp)}
                           className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"
                         >
                           <Edit2 size={16} />
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDelete(comp.id)}
                           className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-red-500 hover:shadow-md transition-all"
                         >
@@ -199,7 +200,7 @@ export default function AdminCompaniesPage() {
               Showing <span className="text-slate-900">{companies.length}</span> of <span className="text-slate-900">{meta.total}</span> companies
             </p>
             <div className="flex items-center gap-2">
-              <button 
+              <button
                 disabled={page === 1}
                 onClick={() => setPage(p => p - 1)}
                 className="p-2 rounded-xl border border-gray-200 bg-white disabled:opacity-50 transition-all hover:bg-slate-50"
@@ -208,20 +209,19 @@ export default function AdminCompaniesPage() {
               </button>
               <div className="flex items-center gap-1">
                 {[...Array(meta.last_page)].map((_, i) => (
-                  <button 
+                  <button
                     key={i + 1}
                     onClick={() => setPage(i + 1)}
-                    className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${
-                      page === i + 1 
-                        ? 'bg-blue-600 text-white shadow-md' 
+                    className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === i + 1
+                        ? 'bg-blue-600 text-white shadow-md'
                         : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     {i + 1}
                   </button>
                 ))}
               </div>
-              <button 
+              <button
                 disabled={page === meta.last_page}
                 onClick={() => setPage(p => p + 1)}
                 className="p-2 rounded-xl border border-gray-200 bg-white disabled:opacity-50 transition-all hover:bg-slate-50"
@@ -233,11 +233,11 @@ export default function AdminCompaniesPage() {
         )}
       </div>
 
-      <AdminCompanyDrawer 
-        isOpen={isDrawerOpen} 
-        onClose={() => setIsDrawerOpen(false)} 
-        onSuccess={fetchCompanies} 
-        company={editingCompany} 
+      <AdminCompanyDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onSuccess={fetchCompanies}
+        company={editingCompany}
       />
     </div>
   );
