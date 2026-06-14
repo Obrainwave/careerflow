@@ -330,6 +330,8 @@ Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/analytics/overview', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'stats']);
+        Route::get('/analytics/top-pages', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'topPages']);
+        Route::get('/analytics/page-views-detail', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'pageViewsDetail']);
         Route::get('/analytics/audience', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'audienceMetrics']);
         Route::get('/analytics/recruitment', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'recruitmentStats']);
         Route::get('/analytics/users', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'userStats']);

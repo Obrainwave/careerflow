@@ -283,6 +283,8 @@ export const candidateApi = {
 export const adminApi = {
   // Analytics
   getAnalytics: () => apiRequest('/admin/analytics/overview'),
+  getTopPages: () => apiRequest('/admin/analytics/top-pages'),
+  getPageViewsDetail: (url: string, page: number = 1) => apiRequest(`/admin/analytics/page-views-detail?url=${encodeURIComponent(url)}&page=${page}`),
   getAudienceMetrics: () => apiRequest('/admin/analytics/audience'),
   getRecruitmentAnalytics: () => apiRequest('/admin/analytics/recruitment'),
   getUserAnalytics: () => apiRequest('/admin/analytics/users'),

@@ -17,6 +17,7 @@ import { motion } from 'framer-motion';
 import { adminApi } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import DashboardCharts from './components/DashboardCharts';
+import TopPagesTable from './components/TopPagesTable';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -34,14 +35,14 @@ export default function AdminDashboard() {
       })
       .catch(err => console.error("Failed to load stats", err));
 
-        // Get initial state
+    // Get initial state
     if (typeof window !== 'undefined') {
       setOnlineUsers((window as any).currentOnlineUsers || 0);
-      
+
       const listener = (e: any) => {
         setOnlineUsers(e.detail);
       };
-      
+
       window.addEventListener('onlineUsersChanged', listener);
       return () => window.removeEventListener('onlineUsersChanged', listener);
     }
@@ -188,6 +189,7 @@ export default function AdminDashboard() {
       <DashboardCharts />
 
       {/* Compose New and Action Area */}
+      {/*
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -243,7 +245,7 @@ export default function AdminDashboard() {
           )}
         </motion.div>
 
-        {/* Quick Tips or shortcut links card */}
+     
         <div
           className="lg:col-span-2 rounded-[1.5rem] p-8 border space-y-4"
           style={{
@@ -276,6 +278,10 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
+      */}
+
+      {/* Top 20 Viewed Pages Table */}
+      <TopPagesTable />
     </div>
   );
 }
