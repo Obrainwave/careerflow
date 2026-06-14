@@ -48,6 +48,9 @@ class CompanyController extends Controller
 
             if ($request->hasFile('logo')) {
                 $path = $request->file('logo')->store('logos', 'public');
+                if (!$path) {
+                    throw new \Exception("Failed to upload logo image. Storage directory is not writable.");
+                }
                 $validated['logo'] = asset('storage/' . $path);
             }
 
@@ -85,6 +88,9 @@ class CompanyController extends Controller
 
             if ($request->hasFile('logo')) {
                 $path = $request->file('logo')->store('logos', 'public');
+                if (!$path) {
+                    throw new \Exception("Failed to upload logo image. Storage directory is not writable.");
+                }
                 $validated['logo'] = asset('storage/' . $path);
             }
 

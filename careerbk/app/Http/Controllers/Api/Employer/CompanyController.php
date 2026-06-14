@@ -122,7 +122,8 @@ class CompanyController extends Controller
                 if ($path) {
                     $logoUrl = Storage::url($path);
                 } else {
-                    \Log::error("Failed to store file!");
+                    \Log::error("Failed to store file! Check storage permissions.");
+                    throw new \Exception("Failed to upload logo image. Storage directory is not writable.");
                 }
             }
 
