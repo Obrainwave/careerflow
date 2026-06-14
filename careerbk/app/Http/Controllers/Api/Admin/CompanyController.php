@@ -94,6 +94,8 @@ class CompanyController extends Controller
                 $validated['logo'] = asset('storage/' . $path);
             }
 
+            \Log::info($path);
+
             if (isset($validated['name'])) {
                 $validated['slug'] = Str::slug($validated['name']);
             }
