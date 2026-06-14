@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class DestinationController extends Controller
@@ -67,7 +68,7 @@ class DestinationController extends Controller
 
             if ($request->hasFile('thumbnail')) {
                 $path = $request->file('thumbnail')->store('travel', 'public');
-                $validated['thumbnail'] = asset('storage/' . $path);
+                $validated['thumbnail'] = Storage::url($path);
             }
 
             $validated['slug'] = Str::slug($validated['name']);
@@ -113,7 +114,7 @@ class DestinationController extends Controller
 
             if ($request->hasFile('thumbnail')) {
                 $path = $request->file('thumbnail')->store('travel', 'public');
-                $validated['thumbnail'] = asset('storage/' . $path);
+                $validated['thumbnail'] = Storage::url($path);
             }
 
             if (isset($validated['name'])) {

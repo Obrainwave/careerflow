@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AuthorController extends Controller
 {
@@ -42,7 +43,7 @@ class AuthorController extends Controller
 
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')->store('avatars', 'public');
-            $validated['avatar'] = asset('storage/' . $path);
+            $validated['avatar'] = Storage::url($path);
         }
 
         $author = Author::create($validated);
@@ -77,7 +78,7 @@ class AuthorController extends Controller
 
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')->store('avatars', 'public');
-            $validated['avatar'] = asset('storage/' . $path);
+            $validated['avatar'] = Storage::url($path);
         }
 
         $author->update($validated);
