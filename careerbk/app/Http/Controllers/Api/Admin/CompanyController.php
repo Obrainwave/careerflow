@@ -101,7 +101,7 @@ class CompanyController extends Controller
             }
 
             $company->update($validated);
-
+            \Log::info($company);
             return response()->json($company);
         } catch (ValidationException $e) {
             return response()->json([
