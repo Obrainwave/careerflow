@@ -38,7 +38,7 @@ class AnalyticsController extends Controller
             'medium'      => substr($request->input('medium') ?? '', 0, 100),
             'campaign'    => substr($request->input('campaign') ?? '', 0, 100),
             'session_id'  => $request->input('session_id'),
-            'ip_address'  => $request->header('CF-Connecting-IP') ?? $request->header('X-Real-IP') ?? $request->ip(),
+            'ip_address'  => $request->ip(),
             'user_agent'  => $ua,
             'device_type' => $deviceType,
             'created_at'  => now(),

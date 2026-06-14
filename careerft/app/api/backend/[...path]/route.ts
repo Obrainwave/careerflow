@@ -21,12 +21,14 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ path: s
     headers.set('Authorization', `Bearer ${token}`);
   }
   
-  // Ensure real IP headers are aggressively forwarded from NextJS
-  const clientIp = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for');
-  if (clientIp) {
-    headers.set('X-Forwarded-For', clientIp);
-    headers.set('X-Real-IP', clientIp);
-    headers.set('CF-Connecting-IP', clientIp);
+  // If the Next.js app itself is behind a proxy, ensure the headers are passed correctly
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    headers.set('X-Forwarded-For', forwardedFor);
+  }
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) {
+    headers.set('X-Real-IP', realIp);
   }
   // Remove host header to avoid issues with target server
   headers.delete('host');
