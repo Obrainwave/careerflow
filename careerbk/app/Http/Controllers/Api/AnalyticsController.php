@@ -31,13 +31,14 @@ class AnalyticsController extends Controller
             $deviceType = 'mobile';
         }
 
-        \Illuminate\Support\Facades\Log::debug('Analytics track headers', [
-            'remote_addr'      => $_SERVER['REMOTE_ADDR'] ?? 'not set',
-            'x_forwarded_for'  => $request->header('X-Forwarded-For') ?? 'not set',
-            'x_real_ip'        => $request->header('X-Real-IP') ?? 'not set',
-            'cf_connecting_ip' => $request->header('CF-Connecting-IP') ?? 'not set',
-            'request_ip'       => $request->ip(),
-        ]);
+        // Leftmost IP in X-Forwarded-For is always the original client IP.
+        // X-Real-IP and $request->ip() contain the last proxy (server IP), not the client.
+        $xForwardedFor = $request->header('X-Forwarded-For');
+        $clientIp = $xForwardedFor
+            ? trim(explode(',', $xForwardedFor)[0])
+            : $request->ip();
+        // Cloudflare override — CF-Connecting-IP is always the true browser IP
+        $clientIp = ($request->header('CF-Connecting-IP') ?: null) ?? $clientIp;
 
         DB::table('page_views')->insert([
             'url'         => substr($request->input('url'), 0, 500),
@@ -46,9 +47,7 @@ class AnalyticsController extends Controller
             'medium'      => substr($request->input('medium') ?? '', 0, 100),
             'campaign'    => substr($request->input('campaign') ?? '', 0, 100),
             'session_id'  => $request->input('session_id'),
-            'ip_address'  => ($request->header('CF-Connecting-IP') ?: null)
-                            ?? ($request->header('X-Real-IP') ?: null)
-                            ?? $request->ip(),
+            'ip_address'  => $clientIp,
             'user_agent'  => $ua,
             'device_type' => $deviceType,
             'created_at'  => now(),
