@@ -40,8 +40,31 @@ class AnalyticsController extends Controller
         // Cloudflare override — CF-Connecting-IP is always the true browser IP
         $clientIp = ($request->header('CF-Connecting-IP') ?: null) ?? $clientIp;
 
-        DB::table('page_views')->insert([
-            'url'         => substr($request->input('url'), 0, 500),
+        $originalUrl = $request->input('url');
+        $cleanUrl = $originalUrl;
+        
+        // Remove only known marketing parameters from the clean_url, keeping functional parameters
+        // This preserves the raw originalUrl for attribution/historical integrity
+        if (str_contains($cleanUrl, '?')) {
+            $parsedUrl = parse_url($cleanUrl);
+            if (isset($parsedUrl['query'])) {
+                parse_str($parsedUrl['query'], $queryParams);
+                $trackingParams = ['fbclid', 'gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', '_gl'];
+                foreach ($trackingParams as $param) {
+                    unset($queryParams[$param]);
+                }
+                $cleanUrl = $parsedUrl['path'] ?? '/';
+                if (!empty($queryParams)) {
+                    $cleanUrl .= '?' . http_build_query($queryParams);
+                }
+            } else {
+                $cleanUrl = $parsedUrl['path'] ?? '/';
+            }
+        }
+
+        $pageViewId = DB::table('page_views')->insertGetId([
+            'url'         => substr($originalUrl, 0, 500),
+            'clean_url'   => substr($cleanUrl, 0, 500),
             'referrer'    => substr($request->input('referrer') ?? '', 0, 500),
             'source'      => substr($request->input('source') ?? '', 0, 100),
             'medium'      => substr($request->input('medium') ?? '', 0, 100),
@@ -53,6 +76,12 @@ class AnalyticsController extends Controller
             'created_at'  => now(),
             'updated_at'  => now(),
         ]);
+
+        // Eagerly resolve geolocation after the HTTP response has been sent to the user
+        // This prevents the external IP lookup from slowing down the page load
+        if ($deviceType !== 'bot' && $clientIp) {
+            dispatch(new \App\Jobs\ProcessPageViewLocation($pageViewId, $clientIp))->afterResponse();
+        }
 
         return response()->json(['success' => true]);
     }

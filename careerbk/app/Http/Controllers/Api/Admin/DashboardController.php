@@ -133,8 +133,9 @@ class DashboardController extends Controller
     public function topPages()
     {
         $topPages = DB::table('page_views')
-            ->select('url', DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
-            ->groupBy('url')
+            // Fallback to url if clean_url is null (for records that haven't been backfilled yet)
+            ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
+            ->groupBy(DB::raw('COALESCE(clean_url, url)'))
             ->orderByDesc('total_views')
             ->limit(20)
             ->get();
@@ -155,29 +156,19 @@ class DashboardController extends Controller
 
         // We use paginate to avoid loading too many records at once.
         $pageViews = DB::table('page_views')
-            ->where('url', $url)
+            ->where(function ($query) use ($url) {
+                $query->where('clean_url', $url)
+                      ->orWhere(function ($q) use ($url) {
+                          $q->whereNull('clean_url')->where('url', $url);
+                      });
+            })
             ->orderByDesc('created_at')
             ->paginate(50);
 
         // Process location for each view
         $items = collect($pageViews->items())->map(function ($view) {
-            $locationName = 'Unknown';
-            if ($view->ip_address && $view->ip_address !== '127.0.0.1' && $view->ip_address !== '::1') {
-                $cacheKey = 'ip_loc_' . str_replace([':', '.'], '_', $view->ip_address);
-                $locationName = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($view) {
-                    try {
-                        // Put a short timeout for the location lookup to prevent hanging
-                        $position = \Stevebauman\Location\Facades\Location::get($view->ip_address);
-                        if ($position) {
-                            $loc = trim(($position->cityName ?? '') . ', ' . ($position->countryName ?? ''), ', ');
-                            return empty($loc) ? ($position->countryCode ?? 'Unknown') : $loc;
-                        }
-                    } catch (\Exception $e) {
-                        // Ignore location fetch errors
-                    }
-                    return 'Unknown';
-                });
-            }
+            $locationParts = array_filter([$view->city ?? null, $view->state ?? null, $view->country ?? null]);
+            $locationName = !empty($locationParts) ? implode(', ', $locationParts) : 'Unknown';
 
             return [
                 'id' => $view->id,
@@ -193,7 +184,12 @@ class DashboardController extends Controller
 
         // Summary for this specific page
         $summary = DB::table('page_views')
-            ->where('url', $url)
+            ->where(function ($query) use ($url) {
+                $query->where('clean_url', $url)
+                      ->orWhere(function ($q) use ($url) {
+                          $q->whereNull('clean_url')->where('url', $url);
+                      });
+            })
             ->select(DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('min(created_at) as first_viewed'), DB::raw('max(created_at) as last_viewed'))
             ->first();
 
