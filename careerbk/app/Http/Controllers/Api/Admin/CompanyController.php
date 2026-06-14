@@ -7,6 +7,7 @@ use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
 
 class CompanyController extends Controller
 {
@@ -51,7 +52,7 @@ class CompanyController extends Controller
                 if (!$path) {
                     throw new \Exception("Failed to upload logo image. Storage directory is not writable.");
                 }
-                $validated['logo'] = asset('storage/' . $path);
+                $validated['logo'] = Storage::url($path);
             }
             \Log::info($path);
             $validated['slug'] = Str::slug($validated['name']);
@@ -91,7 +92,7 @@ class CompanyController extends Controller
                 if (!$path) {
                     throw new \Exception("Failed to upload logo image. Storage directory is not writable.");
                 }
-                $validated['logo'] = asset('storage/' . $path);
+                $validated['logo'] = Storage::url($path);
             }
 
             \Log::info($path);
