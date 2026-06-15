@@ -19,7 +19,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rewriting, setRewriting] = useState(false);
-  
+
   const [originalContent, setOriginalContent] = useState('');
   const [currentContent, setCurrentContent] = useState('');
   const [prompt, setPrompt] = useState('');
@@ -37,7 +37,6 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   useEffect(() => {
-    console.log('AiRewriteModal: isOpen=', isOpen, 'blogId=', blogId);
     if (isOpen && blogId) {
       setShouldRender(true);
       fetchProviders();
@@ -133,8 +132,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
     if (!currentContent) return;
     setRewriting(true);
     try {
-      const res = await adminApi.aiRewrite({ 
-        content: currentContent, 
+      const res = await adminApi.aiRewrite({
+        content: currentContent,
         prompt: prompt || 'Professionalize this content while maintaining its core message.',
         ai_provider_id: selectedProviderId ? Number(selectedProviderId) : undefined
       });
@@ -151,7 +150,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
     if (!blogId) return;
     setLoading(true);
     try {
-      await adminApi.updateBlog(blogId, { 
+      await adminApi.updateBlog(blogId, {
         content: currentContent,
         title: blogTitle,
         excerpt: blogExcerpt,
@@ -175,7 +174,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
   const handleReset = () => {
     setIsResetModalOpen(true);
   };
-  
+
   const confirmReset = () => {
     setCurrentContent(originalContent);
     setIsResetModalOpen(false);
@@ -185,12 +184,12 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 md:p-8">
-      <div 
-        className={`absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} 
-        onClick={onClose} 
+      <div
+        className={`absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+        onClick={onClose}
       />
-      
-      <div 
+
+      <div
         className={`relative w-full max-w-5xl max-h-full bg-white rounded-[1.5rem] shadow-2xl flex flex-col transition-all duration-500 ease-out overflow-hidden ${isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-4'}`}
       >
         {/* Header */}
@@ -204,7 +203,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0.5">CONTENT REFINEMENT ENGINE</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-3 rounded-2xl hover:bg-slate-50 transition-all text-slate-400 hover:rotate-90"
           >
@@ -223,19 +222,19 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Editor Section */}
               <div className="lg:col-span-2 space-y-4">
-                 <div className="flex-1 space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Post Title</label>
-                    <input 
-                      type="text" 
-                      value={blogTitle}
-                      onChange={(e) => setBlogTitle(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
-                    />
-                  </div>
+                <div className="flex-1 space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Post Title</label>
+                  <input
+                    type="text"
+                    value={blogTitle}
+                    onChange={(e) => setBlogTitle(e.target.value)}
+                    className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
+                  />
+                </div>
                 <div className="flex flex-col-2 gap-4">
                   <div className="space-y-2 w-full md:w-100">
                     <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Category</label>
-                    <select 
+                    <select
                       value={blogCategory}
                       onChange={(e) => setBlogCategory(e.target.value === '' ? '' : Number(e.target.value))}
                       className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
@@ -251,7 +250,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                   </div>
                   <div className="space-y-2 w-full md:w-100">
                     <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Status</label>
-                    <select 
+                    <select
                       value={blogStatus}
                       onChange={(e) => setBlogStatus(e.target.value)}
                       className="w-full h-12 px-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all"
@@ -293,8 +292,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Post Tags</label>
                     <div className="relative">
                       <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         value={tagInput}
                         onChange={(e) => setTagInput(e.target.value)}
                         onKeyDown={handleTagKeyDown}
@@ -306,8 +305,8 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     {blogTags.length > 0 && (
                       <div className="flex flex-wrap gap-2 mt-2">
                         {blogTags.map((tag, idx) => (
-                          <span 
-                            key={idx} 
+                          <span
+                            key={idx}
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100"
                           >
                             #{tag}
@@ -327,16 +326,16 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
 
                 <div className="space-y-2">
                   <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Excerpt</label>
-                  <textarea 
+                  <textarea
                     value={blogExcerpt}
                     onChange={(e) => setBlogExcerpt(e.target.value)}
                     className="w-full h-20 p-4 rounded-xl border-2 border-transparent outline-none font-medium text-md text-slate-900 focus:border-blue-200 bg-slate-50 shadow-sm transition-all resize-none"
                   />
                 </div>
-                
+
                 <div className="flex items-center justify-between mt-3">
                   <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">Editor Preview</label>
-                  <button 
+                  <button
                     onClick={handleReset}
                     className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-orange-500 transition-colors"
                   >
@@ -345,10 +344,10 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                   </button>
                 </div>
                 <div className="border-2 border-slate-100 rounded-3xl overflow-hidden focus-within:border-blue-100 transition-all">
-                  <RichEditor 
-                    content={currentContent} 
+                  <RichEditor
+                    content={currentContent}
                     onChange={setCurrentContent}
-                    height="400px" 
+                    height="400px"
                   />
                 </div>
               </div>
@@ -372,7 +371,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
 
                   <div className="space-y-2">
                     <label className="text-[11px] font-black uppercase tracking-widest text-slate-900 px-1">AI Instructions</label>
-                    <textarea 
+                    <textarea
                       value={prompt}
                       onChange={(e) => setPrompt(e.target.value)}
                       placeholder="e.g. Rewrite this to be more professional and concise. Target 500 words."
@@ -380,7 +379,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                     />
                   </div>
 
-                  <button 
+                  <button
                     onClick={handleRewrite}
                     disabled={rewriting || !currentContent}
                     className="w-full py-3 bg-primary text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-slate-200 hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:pointer-events-none"
@@ -400,12 +399,12 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
                 </div>
 
                 <div className="p-6 bg-blue-50/50 rounded-3xl border border-blue-100 flex gap-4">
-                   <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
-                      <AlertCircle size={20} />
-                   </div>
-                   <p className="text-xs font-bold text-blue-900/70 leading-relaxed">
-                      AI generation can take up to 30 seconds. Review the changes in the editor before clicking "Approve & Save".
-                   </p>
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                    <AlertCircle size={20} />
+                  </div>
+                  <p className="text-xs font-bold text-blue-900/70 leading-relaxed">
+                    AI generation can take up to 30 seconds. Review the changes in the editor before clicking "Approve & Save".
+                  </p>
                 </div>
               </div>
             </div>
@@ -418,16 +417,16 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Targeting Post</p>
             <p className="text-sm font-bold text-slate-900 truncate max-w-[200px]">{blogTitle}</p>
           </div>
-          
+
           <div className="flex gap-4 w-full md:w-auto">
-            <button 
+            <button
               type="button"
               onClick={onClose}
               className="flex-1 md:w-40 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all hover:bg-slate-50 text-slate-400 border-2 border-slate-100"
             >
               Cancel
             </button>
-            <button 
+            <button
               onClick={handleApply}
               disabled={loading || rewriting || !currentContent}
               className="flex-[2] md:w-60 h-12 bg-blue-600 text-white font-black text-[10px] uppercase tracking-widest rounded-xl shadow-xl shadow-blue-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
@@ -446,7 +445,7 @@ export default function AiRewriteModal({ isOpen, onClose, onSuccess, blogId, cat
       {/* Reset Confirmation Modal */}
       {isResetModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-          <div 
+          <div
             className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setIsResetModalOpen(false)}
           />

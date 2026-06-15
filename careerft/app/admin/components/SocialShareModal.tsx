@@ -1,18 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, 
-  Calendar, 
-  Image as ImageIcon, 
-  RefreshCw, 
-  Loader2, 
+import {
+  X,
+  Calendar,
+  Image as ImageIcon,
+  RefreshCw,
+  Loader2,
   Send,
   Sparkles
 } from 'lucide-react';
 import { FaFacebook, FaLinkedin, FaXTwitter, FaInstagram } from "react-icons/fa6";
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 
 interface SocialShareModalProps {
   isOpen: boolean;
@@ -62,7 +63,7 @@ function formatDefaultText(input: string): string {
     'above', 'below', 'been', 'were', 'does', 'doing', 'done', 'will', 'just',
     'each', 'both', 'once', 'here', 'there', 'every', 'through', 'about', 'being'
   ]);
-  
+
   const words = formatted.toLowerCase()
     .replace(/[^a-z0-9\s]/g, '')
     .split(/\s+/)
@@ -86,14 +87,14 @@ function formatDefaultText(input: string): string {
   return formatted;
 }
 
-export default function SocialShareModal({ 
-  isOpen, 
-  onClose, 
+export default function SocialShareModal({
+  isOpen,
+  onClose,
   onSuccess,
-  entityType, 
-  entityId, 
-  defaultText, 
-  defaultImage 
+  entityType,
+  entityId,
+  defaultText,
+  defaultImage
 }: SocialShareModalProps) {
   const [platforms, setPlatforms] = useState({
     facebook: false,
@@ -106,11 +107,11 @@ export default function SocialShareModal({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState('');
   const [includeUrl, setIncludeUrl] = useState(true);
-  
+
   // Page selections
   const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
   const [selectedPages, setSelectedPages] = useState<Record<string, string[]>>({});
-  
+
   const [loading, setLoading] = useState(false);
   const [fetchingPages, setFetchingPages] = useState(false);
   const [syncing, setSyncing] = useState<string | null>(null);
@@ -183,9 +184,9 @@ export default function SocialShareModal({
 
   const handleAiRewrite = async () => {
     if (!content.trim()) return toast.error('Add some content first before using AI.');
-    
+
     setIsGeneratingAi(true);
-    
+
     try {
       const res = await adminApi.socialAiRewrite({ content, prompt: aiPrompt });
       if (res && res.content) {
@@ -202,7 +203,7 @@ export default function SocialShareModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const selectedPlatformsData: any[] = [];
     if (platforms.facebook) {
       if (!selectedPages.facebook || selectedPages.facebook.length === 0) return toast.error('Please select at least one Facebook page');
@@ -235,7 +236,7 @@ export default function SocialShareModal({
       formData.append('platforms', JSON.stringify(selectedPlatformsData));
       formData.append('content', content);
       formData.append('include_url', String(includeUrl));
-      
+
       if (imageFile) {
         formData.append('image', imageFile);
       } else if (defaultImage && imagePreview === defaultImage) {
@@ -274,38 +275,38 @@ export default function SocialShareModal({
 
         <div className="p-6 overflow-y-auto flex-1">
           <form id="social-share-form" onSubmit={handleSubmit} className="space-y-6">
-            
+
             {/* Platform Selection */}
             <div>
               <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Select Platforms</label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => setPlatforms(p => ({...p, facebook: !p.facebook}))}
+                <button
+                  type="button"
+                  onClick={() => setPlatforms(p => ({ ...p, facebook: !p.facebook }))}
                   className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.facebook ? 'border-[#1877F2] bg-blue-50 text-[#1877F2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                 >
                   <FaFacebook size={24} />
                   <span className="text-xs font-bold">Facebook</span>
                 </button>
-                <button 
-                  type="button" 
-                  onClick={() => setPlatforms(p => ({...p, instagram: !p.instagram}))}
+                <button
+                  type="button"
+                  onClick={() => setPlatforms(p => ({ ...p, instagram: !p.instagram }))}
                   className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.instagram ? 'border-[#E4405F] bg-pink-50 text-[#E4405F]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                 >
                   <FaInstagram size={24} />
                   <span className="text-xs font-bold">Instagram</span>
                 </button>
-                <button 
-                  type="button" 
-                  onClick={() => setPlatforms(p => ({...p, twitter: !p.twitter}))}
+                <button
+                  type="button"
+                  onClick={() => setPlatforms(p => ({ ...p, twitter: !p.twitter }))}
                   className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.twitter ? 'border-[#1DA1F2] bg-sky-50 text-[#1DA1F2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                 >
                   <FaXTwitter size={24} />
                   <span className="text-xs font-bold">X (Twitter)</span>
                 </button>
-                <button 
-                  type="button" 
-                  onClick={() => setPlatforms(p => ({...p, linkedin: !p.linkedin}))}
+                <button
+                  type="button"
+                  onClick={() => setPlatforms(p => ({ ...p, linkedin: !p.linkedin }))}
                   className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${platforms.linkedin ? 'border-[#0A66C2] bg-blue-50 text-[#0A66C2]' : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                 >
                   <FaLinkedin size={24} />
@@ -321,8 +322,8 @@ export default function SocialShareModal({
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-bold text-slate-700">Facebook Pages</label>
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => handleSync('facebook')}
                         disabled={syncing === 'facebook'}
                         className="text-[10px] font-bold text-blue-600 flex items-center gap-1 hover:underline disabled:opacity-50"
@@ -335,8 +336,8 @@ export default function SocialShareModal({
                       <div className="max-h-40 overflow-y-auto space-y-2 pr-2">
                         {fbAccount.pages_data.map((p: any) => (
                           <label key={p.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-blue-300 transition-colors">
-                            <input 
-                              type="checkbox" 
+                            <input
+                              type="checkbox"
                               checked={(selectedPages.facebook || []).includes(p.id)}
                               onChange={() => togglePageSelection('facebook', p.id)}
                               className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
@@ -354,8 +355,8 @@ export default function SocialShareModal({
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-bold text-slate-700">LinkedIn Pages</label>
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => handleSync('linkedin')}
                         disabled={syncing === 'linkedin'}
                         className="text-[10px] font-bold text-blue-600 flex items-center gap-1 hover:underline disabled:opacity-50"
@@ -368,8 +369,8 @@ export default function SocialShareModal({
                       <div className="max-h-40 overflow-y-auto space-y-2 pr-2">
                         {liAccount.pages_data.map((p: any) => (
                           <label key={p.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-blue-300 transition-colors">
-                            <input 
-                              type="checkbox" 
+                            <input
+                              type="checkbox"
                               checked={(selectedPages.linkedin || []).includes(p.id)}
                               onChange={() => togglePageSelection('linkedin', p.id)}
                               className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
@@ -395,18 +396,17 @@ export default function SocialShareModal({
                     {content.length} / 3,500
                   </span>
                 </div>
-                <textarea 
+                <textarea
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   maxLength={3500}
                   rows={10}
-                  className={`w-full p-4 border rounded-2xl outline-none text-sm font-medium transition-colors ${
-                    content.length >= 3500
+                  className={`w-full p-4 border rounded-2xl outline-none text-sm font-medium transition-colors ${content.length >= 3500
                       ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
                       : content.length > 3200
-                      ? 'border-amber-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100'
-                      : 'border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
-                  }`}
+                        ? 'border-amber-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100'
+                        : 'border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+                    }`}
                   placeholder="Write your post here..."
                 />
 
@@ -441,8 +441,8 @@ export default function SocialShareModal({
               {/* URL Toggle */}
               <div className="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-gray-100">
                 <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
                     className="sr-only peer"
                     checked={includeUrl}
                     onChange={(e) => setIncludeUrl(e.target.checked)}
@@ -457,13 +457,13 @@ export default function SocialShareModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Media</label>
-                <div 
+                <div
                   onClick={() => fileInputRef.current?.click()}
                   className="h-32 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors relative overflow-hidden group"
                 >
                   {imagePreview ? (
                     <>
-                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      <img src={getImageUrl(imagePreview)} alt="Preview" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                         <span className="text-white text-xs font-bold">Change Image</span>
                       </div>
@@ -474,10 +474,10 @@ export default function SocialShareModal({
                       <span className="text-xs font-bold text-slate-500">Upload Image</span>
                     </>
                   )}
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    className="hidden" 
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
                     accept="image/*"
                     onChange={handleImageChange}
                   />
@@ -488,8 +488,8 @@ export default function SocialShareModal({
                 <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Schedule (Optional)</label>
                 <div className="relative">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input 
-                    type="datetime-local" 
+                  <input
+                    type="datetime-local"
                     value={scheduledAt}
                     onChange={e => setScheduledAt(e.target.value)}
                     className="w-full h-12 pl-12 pr-4 rounded-2xl border border-gray-200 outline-none focus:border-blue-500 text-sm font-medium"
@@ -503,15 +503,15 @@ export default function SocialShareModal({
         </div>
 
         <div className="p-6 border-t border-gray-100 bg-slate-50 flex items-center justify-end gap-3">
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={onClose}
             className="px-6 py-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition-colors"
           >
             Cancel
           </button>
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             form="social-share-form"
             disabled={loading}
             className="flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-lg shadow-blue-600/20"
