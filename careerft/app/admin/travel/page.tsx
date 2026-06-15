@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { 
-  Plane, 
-  Plus, 
-  Search, 
-  Edit, 
-  Trash2, 
-  MapPin, 
-  Wifi, 
+import {
+  Plane,
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  MapPin,
+  Wifi,
   DollarSign,
   Link as LinkIcon,
   Loader2,
@@ -26,6 +26,7 @@ import SocialShareModal from '../components/SocialShareModal';
 import CancelScheduleModal from '../components/CancelScheduleModal';
 import { Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 
 
@@ -189,14 +190,14 @@ export default function AdminTravelPage() {
           <p className="text-sm mt-1 text-slate-500">Manage digital nomad hubs and promotional links.</p>
         </div>
         <div className="flex items-center gap-3">
-          <button 
+          <button
             onClick={() => setIsScraperOpen(true)}
             className="flex items-center gap-2 px-6 py-2 bg-white text-slate-600 border border-slate-200 font-bold rounded-xl shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
           >
             <Play size={16} fill="currentColor" />
             <span>Scrape Hubs</span>
           </button>
-          <button 
+          <button
             onClick={() => activeTab === 'destinations' ? handleOpenTravelDrawer() : handleOpenAffiliateDrawer()}
             className="flex items-center gap-2 px-6 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
           >
@@ -211,13 +212,13 @@ export default function AdminTravelPage() {
 
       {/* Tabs */}
       <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
-        <button 
+        <button
           onClick={() => setActiveTab('destinations')}
           className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'destinations' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           Destinations
         </button>
-        <button 
+        <button
           onClick={() => setActiveTab('affiliates')}
           className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'affiliates' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
@@ -230,9 +231,9 @@ export default function AdminTravelPage() {
         <div className="p-6 border-b border-gray-100 bg-slate-50/50">
           <div className="relative group max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-            <input 
-              type="text" 
-              placeholder={`Search ${activeTab}...`} 
+            <input
+              type="text"
+              placeholder={`Search ${activeTab}...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-12 pl-12 pr-6 rounded-2xl outline-none font-medium text-sm transition-all border-2 border-transparent focus:border-blue-100 bg-white text-slate-900"
@@ -257,27 +258,27 @@ export default function AdminTravelPage() {
                   <div key={dest.id} className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all overflow-hidden flex flex-col">
                     <div className="aspect-video relative overflow-hidden bg-slate-100">
                       {dest.thumbnail ? (
-                        <img src={dest.thumbnail} alt={dest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <img src={getImageUrl(dest.thumbnail)} alt={dest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-300">
                           <Plane size={40} />
                         </div>
                       )}
                       <div className="absolute top-4 right-4 flex gap-2">
-                        <button 
+                        <button
                           onClick={() => handleOpenShareModal(dest)}
                           className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-indigo-600 hover:text-indigo-800 shadow-sm transition-all"
                           title="Share to Social Media"
                         >
                           <Share2 size={16} />
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleOpenTravelDrawer(dest)}
                           className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-slate-600 hover:text-blue-600 shadow-sm transition-all"
                         >
                           <Edit size={16} />
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDeleteClick(dest.id, dest.name, 'destination')}
                           className="p-2 rounded-lg bg-white/90 backdrop-blur-sm text-slate-600 hover:text-red-500 shadow-sm transition-all"
                         >
@@ -306,13 +307,13 @@ export default function AdminTravelPage() {
                         </div>
                         {dest.social_posts && dest.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
                           <div className="flex items-center gap-1 mt-2">
-                            <span 
+                            <span
                               className="text-[9px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded flex items-center gap-1 cursor-help"
                               title={dest.social_posts.filter((p: any) => p.status === 'pending' || p.status === 'processing').map((p: any) => `Scheduled for ${p.platforms?.map((pl: any) => pl.platform).join(', ')} at ${new Date(p.scheduled_at || p.created_at).toLocaleString()}`).join('\n')}
                             >
                               <Share2 size={10} /> Scheduled
                             </span>
-                            <button 
+                            <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 const pendingPost = dest.social_posts?.find((p: any) => p.status === 'pending' || p.status === 'processing');
@@ -386,7 +387,7 @@ export default function AdminTravelPage() {
                       <td className="px-8 py-5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <a href={aff.deep_link} target="_blank" rel="noopener" className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"><ExternalLink size={16} /></a>
-                          <button 
+                          <button
                             onClick={() => handleOpenAffiliateDrawer(aff)}
                             className="p-2.5 rounded-xl bg-white border border-gray-100 text-slate-400 hover:text-blue-600 hover:shadow-md transition-all"
                           >
@@ -404,26 +405,26 @@ export default function AdminTravelPage() {
         )}
       </div>
 
-      <AdminTravelDrawer 
-        isOpen={isTravelDrawerOpen} 
-        onClose={() => setIsTravelDrawerOpen(false)} 
-        onSuccess={fetchData} 
-        destination={editingDestination} 
+      <AdminTravelDrawer
+        isOpen={isTravelDrawerOpen}
+        onClose={() => setIsTravelDrawerOpen(false)}
+        onSuccess={fetchData}
+        destination={editingDestination}
       />
 
-      <AdminAffiliateDrawer 
-        isOpen={isAffiliateDrawerOpen} 
-        onClose={() => setIsAffiliateDrawerOpen(false)} 
-        onSuccess={fetchData} 
-        affiliate={editingAffiliate} 
+      <AdminAffiliateDrawer
+        isOpen={isAffiliateDrawerOpen}
+        onClose={() => setIsAffiliateDrawerOpen(false)}
+        onSuccess={fetchData}
+        affiliate={editingAffiliate}
       />
 
-      <TravelScraperDrawer 
+      <TravelScraperDrawer
         isOpen={isScraperOpen}
         onClose={() => setIsScraperOpen(false)}
       />
 
-      <DeleteModal 
+      <DeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDelete}
@@ -441,7 +442,7 @@ export default function AdminTravelPage() {
         defaultText={shareData.text}
         defaultImage={shareData.image}
       />
-      
+
       <CancelScheduleModal
         isOpen={cancelScheduleId !== null}
         onClose={() => setCancelScheduleId(null)}

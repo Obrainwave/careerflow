@@ -89,12 +89,12 @@ function getCurrencySymbol(currency?: string | null): string {
 function formatSalary(meta: ApiJob['salary_metadata']): string {
   if (!meta) return 'Salary not listed';
   const symbol = getCurrencySymbol(meta.currency);
-  
+
   const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
-  
+
   const min = meta.min ? `${symbol}${formatNum(meta.min)}` : null;
   const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
-  
+
   let typeSuffix = '';
   const period = meta.period || meta.type;
   if (period) {
@@ -126,9 +126,9 @@ function timeAgo(dateStr: string): string {
 // Auto-slides every 1.5s. Pauses on hover.
 // ─────────────────────────────────────────────────────────────────────────────
 function PinnedCarousel({ jobs }: { jobs: ApiJob[] }) {
-  const [current, setCurrent]   = useState(0);
-  const [paused, setPaused]     = useState(false);
-  const timerRef                = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const total = jobs.length;
   const next = useCallback(() => setCurrent(c => (c + 1) % total), [total]);
   const prev = useCallback(() => setCurrent(c => (c - 1 + total) % total), [total]);
@@ -198,11 +198,10 @@ function PinnedCarousel({ jobs }: { jobs: ApiJob[] }) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`rounded-full transition-all duration-300 ${
-                i === current
+              className={`rounded-full transition-all duration-300 ${i === current
                   ? 'w-5 h-1.5 bg-indigo-500'
                   : 'w-1.5 h-1.5 bg-indigo-200 hover:bg-indigo-400'
-              }`}
+                }`}
             />
           ))}
         </div>
@@ -218,9 +217,9 @@ function PinnedCarousel({ jobs }: { jobs: ApiJob[] }) {
 // Shows dots + prev/next controls when more than one job.
 // ─────────────────────────────────────────────────────────────────────────────
 function FeaturedCarousel({ jobs }: { jobs: ApiJob[] }) {
-  const [current, setCurrent]   = useState(0);
-  const [paused, setPaused]     = useState(false);
-  const timerRef                = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const total = jobs.length;
 
@@ -303,11 +302,10 @@ function FeaturedCarousel({ jobs }: { jobs: ApiJob[] }) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`rounded-full transition-all duration-300 ${
-                i === current
+              className={`rounded-full transition-all duration-300 ${i === current
                   ? 'w-5 h-1.5 bg-amber-500'
                   : 'w-1.5 h-1.5 bg-amber-200 hover:bg-amber-400'
-              }`}
+                }`}
             />
           ))}
         </div>
@@ -358,12 +356,12 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         const jobsRes = await jobBoardApi.getJobs({ ...activeFilters, page: currentPage });
         setJobs(jobsRes.data ?? []);
         setHasMore(jobsRes.next_page_url != null);
-        
+
         if (onMetaChange) {
-          onMetaChange({ 
-            total: jobsRes.total ?? 0, 
-            from: jobsRes.from ?? 0, 
-            to: jobsRes.to ?? 0 
+          onMetaChange({
+            total: jobsRes.total ?? 0,
+            from: jobsRes.from ?? 0,
+            to: jobsRes.to ?? 0
           });
         }
 
@@ -402,10 +400,10 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         setHasMore(blogsRes.next_page_url != null);
 
         if (onMetaChange) {
-          onMetaChange({ 
-            total: blogsRes.total ?? 0, 
-            from: blogsRes.from ?? 0, 
-            to: blogsRes.to ?? 0 
+          onMetaChange({
+            total: blogsRes.total ?? 0,
+            from: blogsRes.from ?? 0,
+            to: blogsRes.to ?? 0
           });
         }
       } else if (currentFlow === 'travel') {
@@ -419,25 +417,25 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         });
 
         if (onMetaChange) {
-          onMetaChange({ 
-            total: destRes.total ?? 0, 
-            from: destRes.from ?? 0, 
-            to: destRes.to ?? 0 
+          onMetaChange({
+            total: destRes.total ?? 0,
+            from: destRes.from ?? 0,
+            to: destRes.to ?? 0
           });
         }
-        
+
         // Fetch affiliates for the destinations and attach them
         const dests = destRes.data ?? [];
         if (dests.length > 0) {
           try {
             const affRes = await jobBoardApi.getAffiliates();
             const affiliates = affRes.data || [];
-            
+
             dests.forEach((d: any) => {
-               d.affiliates = affiliates.filter((a: any) => a.destination_id === d.id || !a.destination_id);
+              d.affiliates = affiliates.filter((a: any) => a.destination_id === d.id || !a.destination_id);
             });
-          } catch(e) {
-             console.error("Failed to load affiliates", e);
+          } catch (e) {
+            console.error("Failed to load affiliates", e);
           }
         }
 
@@ -498,7 +496,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
 
   // Construct feed based on flow
   const feed: Array<{ type: 'job'; item: ApiJob } | { type: 'blog'; item: ApiBlog } | { type: 'destination'; item: ApiDestination } | { type: 'ad' }> = [];
-  
+
   if (flow === 'jobs') {
     if (jobs.length > 0) {
       let blogIdx = 0;

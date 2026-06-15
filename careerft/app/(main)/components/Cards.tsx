@@ -204,7 +204,7 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
         <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
           <div className="flex items-center gap-3">
             {author?.avatar ? (
-              <img src={author.avatar} alt={author.name} className="w-8 h-8 rounded-full object-cover" />
+              <img src={getImageUrl(author.avatar)} alt={author.name} className="w-8 h-8 rounded-full object-cover" />
             ) : (
               <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
                 {(author?.name || author_name || 'A')[0]}
@@ -264,7 +264,7 @@ export function DestinationCard({ name, country, costOfLiving, internetSpeed, im
       style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
       <div className="h-64 overflow-hidden relative">
-        <img src={image} alt={name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out" />
+        <img src={getImageUrl(image)} alt={name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         <div className="absolute bottom-6 left-8 text-white">
           {category && (
@@ -340,7 +340,7 @@ export function TravelCard({ title, category, image, slug, externalLink }: Trave
       className="group cursor-pointer"
     >
       <div className="aspect-[16/10] overflow-hidden rounded-2xl mb-4 shadow-sm border border-slate-100">
-        <img src={image} alt={title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
+        <img src={getImageUrl(image)} alt={title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
       </div>
       <div className="space-y-2">
         <span className="inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-pink-50 text-pink-600">
@@ -435,7 +435,7 @@ export function AdUnit({ slot = 'default' }: { slot?: string }) {
         if (parsed?.role === 'admin' || parsed?.role === 'superadmin') {
           setIsAdmin(true);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   }, []);
 
