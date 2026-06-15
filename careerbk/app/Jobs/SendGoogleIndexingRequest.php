@@ -67,7 +67,7 @@ class SendGoogleIndexingRequest implements ShouldQueue
         $credentials = null;
 
         // 1. Try reading from environment variable first (Best Practice for Production)
-        $envSecret = env('GOOGLE_INDEXING_CREDENTIALS');
+        $envSecret = config('services.google_indexing.credentials');
         if (!empty($envSecret)) {
             // The secret can be stored as a raw JSON string or base64-encoded string in .env
             $decoded = base64_decode($envSecret, true);

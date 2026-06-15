@@ -77,4 +77,8 @@ return [
         'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
     ],
 
+    'google_indexing' => [
+        'credentials' => env('GOOGLE_INDEXING_CREDENTIALS'),
+    ],
+
 ];
