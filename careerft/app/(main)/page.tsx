@@ -843,84 +843,6 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================================= */}
-      {/* 3. OUR SERVICES SECTION */}
-      {/* ========================================================================= */}
-      <section className="py-8 md:py-12 bg-gradient-to-tr from-slate-50 via-[#fcfdfe] to-blue-50/20">
-        <div className="max-w-[1280px] mx-auto px-3 lg:px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-
-            {/* Left Column: Image */}
-            <div className="lg:col-span-6 relative flex justify-center">
-              {/* Graphic accents */}
-              <div className="absolute w-[90%] aspect-square rounded-[36px] bg-[#1a45d0]/5 -bottom-4 -left-4 -z-10" />
-              <div className="absolute w-24 h-24 bg-blue-200/40 rounded-full blur-xl -top-6 -right-6 -z-10" />
-
-              <div className="relative w-[320px] md:w-[440px] aspect-[5/4] md:aspect-[4.5/5] rounded-[36px] overflow-hidden shadow-2xl border-4 border-white transition-transform hover:scale-[1.01] duration-300">
-                <Image
-                  src="/images/hero_corporate_duo.png"
-                  alt="Colleagues collaborating on a digital tablet"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </div>
-
-            {/* Right Column: Copy & Stats */}
-            <div className="lg:col-span-6 space-y-6 text-left">
-              <div className="space-y-4">
-                <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1a45d0]">Premium Hiring Services</span>
-                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#071275] leading-tight">
-                  We Help Companies Find and Hire the Right Talent
-                </h2>
-                <div className="space-y-3">
-                  <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                    Don't have the time or resources to manage recruitment yourself? CareerFlow can help. Our team works with employers to set up hiring campaigns, manage applications, screen candidates, and deliver qualified talent directly to your hiring team.
-                  </p>
-                  <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                    From startups to growing businesses, we provide hands-on recruitment support designed to save time and improve hiring outcomes.
-                  </p>
-                </div>
-              </div>
-
-              {/* Bullet Points */}
-              <div className="space-y-3">
-                {[
-                  'Dedicated company onboarding',
-                  'Professional job listing creation',
-                  'Candidate sourcing and screening',
-                  'ATS setup and pipeline management',
-                  'Interview scheduling and recruitment assistance'
-                ].map((txt, idx) => (
-                  <div key={idx} className="flex items-start gap-3">
-                    <CheckCircle2 size={18} className="text-[#1a45d0] shrink-0 mt-0.5" />
-                    <span className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">{txt}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="text-sm font-black text-[#1a45d0] pt-2">
-                Focus on your business. We'll help you build the team.
-              </div>
-
-              {/* Action Buttons Row */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <Link href="/contact" className="px-8 py-3 bg-[#1a45d0] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#1436a3] transition-all hover:-translate-y-0.5">
-                  Contact Us
-                </Link>
-                <a href="https://wa.me/2348123725243?text=Hi%20CareerFlow%2C%20I%27m%20interested%20in%20your%20Premium%20Hiring%20Services%20and%20would%20like%20to%20learn%20more." target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-8 py-3 bg-[#25D366] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#20b858] transition-all hover:-translate-y-0.5">
-                  <MessageCircle size={20} />
-                  WhatsApp
-                </a>
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
       {/* 7. ARTICLES & NEWSLETTER */}
       {/* ========================================================================= */}
       <section className="py-8 md:py-12 bg-white border-t border-slate-50">
@@ -1134,6 +1056,84 @@ export default function LandingPage() {
 
           </div>
 
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 3. OUR SERVICES SECTION */}
+      {/* ========================================================================= */}
+      <section className="py-8 md:py-12 bg-gradient-to-tr from-slate-50 via-[#fcfdfe] to-blue-50/20">
+        <div className="max-w-[1280px] mx-auto px-3 lg:px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+            {/* Left Column: Image */}
+            <div className="lg:col-span-6 relative flex justify-center">
+              {/* Graphic accents */}
+              <div className="absolute w-[90%] aspect-square rounded-[36px] bg-[#1a45d0]/5 -bottom-4 -left-4 -z-10" />
+              <div className="absolute w-24 h-24 bg-blue-200/40 rounded-full blur-xl -top-6 -right-6 -z-10" />
+
+              <div className="relative w-[320px] md:w-[440px] aspect-[5/4] md:aspect-[4.5/5] rounded-[36px] overflow-hidden shadow-2xl border-4 border-white transition-transform hover:scale-[1.01] duration-300">
+                <Image
+                  src="/images/hero_corporate_duo.png"
+                  alt="Colleagues collaborating on a digital tablet"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+
+            {/* Right Column: Copy & Stats */}
+            <div className="lg:col-span-6 space-y-6 text-left">
+              <div className="space-y-4">
+                <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1a45d0]">Premium Hiring Services</span>
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#071275] leading-tight">
+                  We Help Companies Find and Hire the Right Talent
+                </h2>
+                <div className="space-y-3">
+                  <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                    Don't have the time or resources to manage recruitment yourself? CareerFlow can help. Our team works with employers to set up hiring campaigns, manage applications, screen candidates, and deliver qualified talent directly to your hiring team.
+                  </p>
+                  <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                    From startups to growing businesses, we provide hands-on recruitment support designed to save time and improve hiring outcomes.
+                  </p>
+                </div>
+              </div>
+
+              {/* Bullet Points */}
+              <div className="space-y-3">
+                {[
+                  'Dedicated company onboarding',
+                  'Professional job listing creation',
+                  'Candidate sourcing and screening',
+                  'ATS setup and pipeline management',
+                  'Interview scheduling and recruitment assistance'
+                ].map((txt, idx) => (
+                  <div key={idx} className="flex items-start gap-3">
+                    <CheckCircle2 size={18} className="text-[#1a45d0] shrink-0 mt-0.5" />
+                    <span className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">{txt}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="text-sm font-black text-[#1a45d0] pt-2">
+                Focus on your business. We'll help you build the team.
+              </div>
+
+              {/* Action Buttons Row */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                <Link href="/contact" className="px-8 py-3 bg-[#1a45d0] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#1436a3] transition-all hover:-translate-y-0.5">
+                  Contact Us
+                </Link>
+                <a href="https://wa.me/2348123725243?text=Hi%20CareerFlow%2C%20I%27m%20interested%20in%20your%20Premium%20Hiring%20Services%20and%20would%20like%20to%20learn%20more." target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-8 py-3 bg-[#25D366] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#20b858] transition-all hover:-translate-y-0.5">
+                  <MessageCircle size={20} />
+                  WhatsApp
+                </a>
+              </div>
+
+            </div>
+
+          </div>
         </div>
       </section>
 
