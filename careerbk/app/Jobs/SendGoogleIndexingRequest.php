@@ -64,13 +64,27 @@ class SendGoogleIndexingRequest implements ShouldQueue
      */
     protected function getGoogleAccessToken(): string
     {
-        $keyPath = storage_path('app/secure/google-indexing-credentials.json');
+        $credentials = null;
 
-        if (!file_exists($keyPath)) {
-            throw new \InvalidArgumentException("Google credentials file missing at {$keyPath}.");
+        // 1. Try reading from environment variable first (Best Practice for Production)
+        $envSecret = env('GOOGLE_INDEXING_CREDENTIALS');
+        if (!empty($envSecret)) {
+            // The secret can be stored as a raw JSON string or base64-encoded string in .env
+            $decoded = base64_decode($envSecret, true);
+            $jsonString = $decoded !== false && json_decode($decoded) ? $decoded : $envSecret;
+            $credentials = json_decode($jsonString, true);
+        } 
+        // 2. Fallback to physical file (Good for local development)
+        else {
+            $keyPath = storage_path('app/secure/google-indexing-credentials.json');
+            if (file_exists($keyPath)) {
+                $credentials = json_decode(file_get_contents($keyPath), true);
+            }
         }
 
-        $credentials = json_decode(file_get_contents($keyPath), true);
+        if (!$credentials) {
+            throw new \InvalidArgumentException("Google credentials missing. Please set GOOGLE_INDEXING_CREDENTIALS in .env or place file at storage/app/secure/google-indexing-credentials.json.");
+        }
         
         if (!isset($credentials['private_key']) || !isset($credentials['client_email'])) {
             throw new \InvalidArgumentException("Invalid Google credentials format in {$keyPath}.");
