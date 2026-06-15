@@ -99,4 +99,30 @@ class JobPosting extends Model
     {
         return $this->belongsToMany(User::class, 'interviewer_job_posting');
     }
+
+    /**
+     * Boot the model.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($post) {
+            if ($post->is_active && $post->status === 'published') {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
+            }
+        });
+
+        static::updated(function ($post) {
+            if ($post->is_active && $post->status === 'published') {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
+            } else if ($post->wasChanged(['is_active', 'status']) && (!$post->is_active || $post->status !== 'published')) {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
+            }
+        });
+
+        static::deleted(function ($post) {
+            \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
+        });
+    }
 }

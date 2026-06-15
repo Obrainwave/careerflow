@@ -76,5 +76,23 @@ class BlogPost extends Model
                 $post->reading_time = max(1, ceil($wordCount / 225));
             }
         });
+
+        static::created(function ($post) {
+            if ($post->is_active && $post->status === 'published') {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
+            }
+        });
+
+        static::updated(function ($post) {
+            if ($post->is_active && $post->status === 'published') {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
+            } else if ($post->wasChanged(['is_active', 'status']) && (!$post->is_active || $post->status !== 'published')) {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');
+            }
+        });
+
+        static::deleted(function ($post) {
+            \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');
+        });
     }
 }

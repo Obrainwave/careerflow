@@ -49,6 +49,24 @@ class Destination extends Model
                 $destination->slug = Str::slug($destination->name);
             }
         });
+
+        static::created(function ($destination) {
+            if ($destination->is_active) {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
+            }
+        });
+
+        static::updated(function ($destination) {
+            if ($destination->is_active) {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
+            } else if ($destination->wasChanged('is_active') && !$destination->is_active) {
+                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');
+            }
+        });
+
+        static::deleted(function ($destination) {
+            \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');
+        });
     }
 
     public function socialPosts()
