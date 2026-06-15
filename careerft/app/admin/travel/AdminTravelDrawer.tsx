@@ -5,6 +5,7 @@ import { X, Loader2, CheckCircle2, AlertCircle, MapPin, Globe, DollarSign, Wifi,
 import { adminApi, jobBoardApi } from '@/lib/api';
 import RichEditor from '@/app/components/shared/RichEditor';
 import { toast } from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 interface AdminTravelDrawerProps {
   isOpen: boolean;
@@ -42,14 +43,14 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
         const data = res.data || res;
         setTravelCategories(Array.isArray(data) ? data : []);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Helper to build a flattened hierarchical list for the select dropdown
   const getHierarchicalCategories = () => {
     const tree: any[] = [];
     const map: Record<number, any> = {};
-    
+
     travelCategories.forEach(cat => {
       map[cat.id] = { ...cat, children: [] };
     });
@@ -156,12 +157,12 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
-      <div 
-        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} 
-        onClick={onClose} 
+      <div
+        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+        onClick={onClose}
       />
-      
-      <div 
+
+      <div
         className={`relative w-full max-w-2xl h-full bg-white shadow-2xl flex flex-col transition-transform duration-500 ease-out ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
       >
         {/* Header */}
@@ -172,7 +173,7 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
             </h2>
             <p className="text-xs mt-1 font-bold text-slate-400 tracking-wider">GEOGRAPHIC EXPANSION</p>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-3 rounded-2xl hover:bg-slate-50 transition-colors text-slate-400"
           >
@@ -185,13 +186,13 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
 
           <div className="space-y-6">
             {/* Status Toggle */}
-            <div 
+            <div
               className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${formData.is_active ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-gray-100'}`}
               onClick={() => setFormData(p => ({ ...p, is_active: !p.is_active }))}
             >
               <div>
-                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Hub Availability</p>
-                 <p className={`text-sm font-black ${formData.is_active ? 'text-emerald-600' : 'text-slate-400'}`}>{formData.is_active ? 'ACTIVE HUB' : 'MAINTENANCE'}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Hub Availability</p>
+                <p className={`text-sm font-black ${formData.is_active ? 'text-emerald-600' : 'text-slate-400'}`}>{formData.is_active ? 'ACTIVE HUB' : 'MAINTENANCE'}</p>
               </div>
               {formData.is_active ? <ToggleRight className="text-emerald-500" size={28} /> : <ToggleLeft className="text-slate-300" size={28} />}
             </div>
@@ -202,8 +203,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Hub Name</label>
                 <div className="relative">
                   <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -218,8 +219,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Country</label>
                 <div className="relative">
                   <Globe size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={formData.country}
                     onChange={e => setFormData(prev => ({ ...prev, country: e.target.value }))}
@@ -256,8 +257,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Cost of Living</label>
                 <div className="relative">
                   <DollarSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={formData.cost_of_living}
                     onChange={e => setFormData(prev => ({ ...prev, cost_of_living: e.target.value }))}
                     placeholder="e.g. $1,200/mo"
@@ -271,8 +272,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Internet Speed</label>
                 <div className="relative">
                   <Wifi size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={formData.internet_speed}
                     onChange={e => setFormData(prev => ({ ...prev, internet_speed: e.target.value }))}
                     placeholder="e.g. 150 Mbps"
@@ -287,8 +288,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">External URL (Official Resource)</label>
               <div className="relative">
                 <ExternalLink size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="url" 
+                <input
+                  type="url"
                   value={formData.external_link}
                   onChange={e => setFormData(prev => ({ ...prev, external_link: e.target.value }))}
                   placeholder="https://example.com/guide-to-bali"
@@ -301,20 +302,20 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Thumbnail Image</label>
               <div className="relative group">
-                <input 
-                  type="file" 
+                <input
+                  type="file"
                   accept="image/*"
                   onChange={handleImageChange}
                   className="hidden"
                   id="travel-image-upload"
                 />
-                <label 
+                <label
                   htmlFor="travel-image-upload"
                   className="flex flex-col items-center justify-center w-full min-h-[160px] rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-white hover:border-blue-400 hover:shadow-xl hover:shadow-blue-50/50 transition-all cursor-pointer overflow-hidden relative"
                 >
                   {imagePreview ? (
                     <>
-                      <img src={imagePreview} alt="Preview" className="w-full h-40 object-cover" />
+                      <img src={getImageUrl(imagePreview)} alt="Preview" className="w-full h-40 object-cover" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <Upload className="text-white" size={24} />
                       </div>
@@ -340,8 +341,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Hub Excerpt (Shown on Card)</label>
               <div className="relative">
                 <Type size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={formData.excerpt}
                   onChange={e => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
                   placeholder="Short 1-sentence teaser..."
@@ -353,8 +354,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
             {/* Description */}
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Description</label>
-              <RichEditor 
-                content={formData.description} 
+              <RichEditor
+                content={formData.description}
                 onChange={(html) => setFormData(p => ({ ...p, description: html }))}
                 placeholder="Break down why this hub is great for nomads..."
               />
@@ -364,14 +365,14 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
 
         {/* Footer */}
         <div className="p-8 border-t border-gray-100 flex gap-4">
-          <button 
+          <button
             type="button"
             onClick={onClose}
             className="flex-1 h-10 rounded-xl font-bold text-sm transition-all hover:bg-slate-50 text-slate-400 border border-gray-100"
           >
             Cancel
           </button>
-          <button 
+          <button
             onClick={handleSubmit}
             disabled={loading}
             className="flex-[2] h-10 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70"

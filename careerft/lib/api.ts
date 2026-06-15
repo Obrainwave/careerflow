@@ -758,6 +758,12 @@ export const adminApi = {
   },
   deleteAdvertBooking: (id: number) => apiRequest(`/admin/advert-bookings/${id}`, { method: 'DELETE' }),
 
+  // Advert Slots
+  getAdvertSlots: () => apiRequest('/admin/advert-slots'),
+  createAdvertSlot: (data: any) => apiRequest('/admin/advert-slots', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdvertSlot: (id: number, data: any) => apiRequest(`/admin/advert-slots/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdvertSlot: (id: number) => apiRequest(`/admin/advert-slots/${id}`, { method: 'DELETE' }),
+
   // Settings
   getSettings: () => apiRequest('/admin/settings'),
   updateSettings: (settings: { key: string; value: any }[]) => apiRequest('/admin/settings', { method: 'POST', body: JSON.stringify({ settings }) }),

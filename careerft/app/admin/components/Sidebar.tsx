@@ -75,6 +75,7 @@ export const NAV_ITEMS = [
   { href: '/admin/blogs', icon: FileText, label: 'Blog Posts' },
   { href: '/admin/travel', icon: Plane, label: 'Travel Listings' },
   { href: '/admin/advert-requests', icon: Megaphone, label: 'Advert Bookings' },
+  { href: '/admin/advert-slots', icon: Megaphone, label: 'Advert Slots' },
   { href: '/admin/pipelines', icon: GitMerge, label: 'Pipeline Templates' },
   { href: '/admin/question-bank', icon: FileText, label: 'Question Bank' },
   { href: '/admin/assessment-errors', icon: FileText, label: 'Assessment Errors' },
