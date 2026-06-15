@@ -908,7 +908,7 @@ export default function LandingPage() {
                 <Link href="/contact" className="px-8 py-3 bg-[#1a45d0] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#1436a3] transition-all hover:-translate-y-0.5">
                   Contact Us
                 </Link>
-                <a href="https://wa.me/2348123725243" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-8 py-3 bg-[#25D366] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#20b858] transition-all hover:-translate-y-0.5">
+                <a href="https://wa.me/2348123725243?text=Hi%20CareerFlow%2C%20I%27m%20interested%20in%20your%20Premium%20Hiring%20Services%20and%20would%20like%20to%20learn%20more." target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-8 py-3 bg-[#25D366] text-white font-bold rounded-xl text-center shadow-lg hover:bg-[#20b858] transition-all hover:-translate-y-0.5">
                   <MessageCircle size={20} />
                   WhatsApp
                 </a>
