@@ -84,9 +84,12 @@ class BlogPost extends Model
         });
 
         static::updated(function ($post) {
-            if ($post->is_active && $post->status === 'published') {
+            $isPublicNow = $post->is_active && $post->status === 'published';
+            $wasPublicBefore = $post->getOriginal('is_active') && $post->getOriginal('status') === 'published';
+
+            if ($isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
-            } else if ($post->wasChanged(['is_active', 'status']) && (!$post->is_active || $post->status !== 'published')) {
+            } elseif ($wasPublicBefore && !$isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');
             }
         });

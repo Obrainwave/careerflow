@@ -57,9 +57,12 @@ class Destination extends Model
         });
 
         static::updated(function ($destination) {
-            if ($destination->is_active) {
+            $isPublicNow = $destination->is_active;
+            $wasPublicBefore = $destination->getOriginal('is_active');
+
+            if ($isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
-            } else if ($destination->wasChanged('is_active') && !$destination->is_active) {
+            } elseif ($wasPublicBefore && !$isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');
             }
         });
