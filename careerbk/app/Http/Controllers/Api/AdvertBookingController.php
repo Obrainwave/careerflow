@@ -177,6 +177,13 @@ class AdvertBookingController extends Controller
         try {
             $placement = $request->query('placement');
 
+            if ($placement) {
+                $slot = \App\Models\AdvertSlot::where('placement', $placement)->first();
+                if ($slot && !$slot->is_active) {
+                    return response()->json(['is_active' => false]);
+                }
+            }
+
             $query = AdvertBooking::with(['advertSlot'])
                 ->where('status', 'active')
                 ->where('starts_at', '<=', Carbon::now())

@@ -296,7 +296,7 @@ export function DestinationCard({ name, country, costOfLiving, internetSpeed, im
 
       <div className="p-8 space-y-6">
         <p className="text-md md:text-lg leading-relaxed text-slate-600">
-          {truncateWords(excerpt ?? '', 30) || truncateWords(description ?? '', 30)}
+          {truncateWords(excerpt ?? '', 30) || truncateWords(description?.replace(/<[^>]*>?/gm, '') ?? '', 30)}
         </p>
 
         {externalLink && (
@@ -391,6 +391,10 @@ export function LiveAdvertBanner({ placement, fallbackSlot }: { placement: strin
   }, [placement]);
 
   if (!checked) return null;
+
+  if (advert && advert.is_active === false) {
+    return null;
+  }
 
   if (advert && advert.media_file) {
     return (

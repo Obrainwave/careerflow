@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ShareButtons from '@/app/components/ShareButtons';
 import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ExternalLink, ArrowLeft } from 'lucide-react';
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
+import { getImageUrl } from '@/lib/util';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -80,30 +81,30 @@ export default async function DestinationDetailPage({ params }: { params: Promis
           <ChevronRight size={10} strokeWidth={3} className="text-slate-300 hidden md:block" />
           <span className="text-secondary hidden md:block">{dest.category?.name}</span>
         </div>
-        <Link 
-          href="/travel" 
+        <Link
+          href="/travel"
           className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-secondary transition-colors"
         >
-          <ArrowLeft size={14} /> 
+          <ArrowLeft size={14} />
           <span className="hidden md:block">Back to Destinations</span>
           <span className="block md:hidden">Back to Travels</span>
         </Link>
       </div>
       {/* Hero Section */}
       <div className="relative h-[400px] md:h-[500px] rounded-[2rem] overflow-hidden shadow-2xl group">
-        <img 
-          src={heroImage} 
-          alt={dest.name} 
+        <img
+          src={getImageUrl(heroImage)}
+          alt={dest.name}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8 md:p-12 space-y-4">
           <div className="flex items-center gap-3">
-             {dest.category && (
-               <span className="px-3 py-1.5 rounded-full bg-secondary/80 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest border border-white/10">
-                 {dest.category.name}
-               </span>
-             )}
+            {dest.category && (
+              <span className="px-3 py-1.5 rounded-full bg-secondary/80 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest border border-white/10">
+                {dest.category.name}
+              </span>
+            )}
           </div>
           <h1 className="text-2xl md:text-5xl font-black text-white tracking-tight leading-[1.1]">
             {dest.name}
@@ -120,40 +121,40 @@ export default async function DestinationDetailPage({ params }: { params: Promis
         <div className="lg:col-span-2 space-y-8">
           {/* Stats Grid */}
           {(dest.internet_speed || dest.cost_of_living) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {dest.internet_speed && (
-            <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
-                <Wifi size={20} />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Internet Speed</span>
-              <span className="text-lg font-bold text-slate-800">{dest.internet_speed ?? 'Unknown'}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {dest.internet_speed && (
+                <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+                    <Wifi size={20} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Internet Speed</span>
+                  <span className="text-lg font-bold text-slate-800">{dest.internet_speed ?? 'Unknown'}</span>
+                </div>
+              )}
+              {dest.cost_of_living && (
+                <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+                    <DollarSign size={20} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cost of Living</span>
+                  <span className="text-lg font-bold text-slate-800">{dest.cost_of_living ?? 'Variable'}</span>
+                </div>
+              )}
+              {dest.country && (
+                <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group col-span-2 sm:col-span-1">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
+                    <Globe size={20} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Timezone</span>
+                  <span className="text-lg font-bold text-slate-800">Local Time</span>
+                </div>
+              )}
             </div>
-            )}
-            {dest.cost_of_living && (
-            <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group">
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
-                <DollarSign size={20} />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cost of Living</span>
-              <span className="text-lg font-bold text-slate-800">{dest.cost_of_living ?? 'Variable'}</span>
-            </div>
-            )}
-            {dest.country && ( 
-            <div className="p-6 rounded-3xl border bg-white shadow-sm flex flex-col gap-2 border-slate-100 hover:border-secondary/20 transition-colors group col-span-2 sm:col-span-1">
-              <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
-                <Globe size={20} />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Timezone</span>
-              <span className="text-lg font-bold text-slate-800">Local Time</span>
-            </div>
-            )}
-          </div>
           )}
 
           {/* Description */}
           <div className="space-y-4">
-            <div 
+            <div
               className="prose prose-slate max-w-none text-slate-600 leading-relaxed text-lg"
               dangerouslySetInnerHTML={{ __html: dest.description ?? 'No description available for this destination yet.' }}
             />
@@ -173,10 +174,10 @@ export default async function DestinationDetailPage({ params }: { params: Promis
             <div className="rounded-2xl px-8 py-6 border border-slate-100 bg-white shadow-xl space-y-2">
               <h3 className="text-xl font-black text-[#071275]">Travel Essentials</h3>
               <p className="text-sm text-slate-500 font-medium">Curated services to help you settle in {dest.name} quickly.</p>
-              
+
               <div className="space-y-3">
                 {dest.external_link && (
-                  <a 
+                  <a
                     href={dest.external_link}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -194,7 +195,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
 
                 {dest.affiliates && dest.affiliates.length > 0 ? (
                   dest.affiliates.map((aff) => (
-                    <a 
+                    <a
                       key={aff.id}
                       href={aff.deep_link}
                       target="_blank"
