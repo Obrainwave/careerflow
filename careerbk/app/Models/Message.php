@@ -15,11 +15,13 @@ class Message extends Model
         'receiver_id',
         'job_posting_id',
         'message',
-        'is_read'
+        'is_read',
+        'is_notified'
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
+        'is_notified' => 'boolean',
     ];
 
     /**

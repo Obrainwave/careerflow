@@ -73,6 +73,10 @@ export function getImageUrl(path: string | null): string {
   if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
     return path;
   }
+  // Allow local frontend assets to pass through untouched
+  if (path.startsWith('/images/') || path.startsWith('/_next/')) {
+    return path;
+  }
   const host = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8300';
   if (path.startsWith('/storage')) {
     return `${host}${path}`;

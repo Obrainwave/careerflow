@@ -49,6 +49,7 @@ class SendUnreadMessageAlerts extends Command
             $unreadMessages = Message::with(['sender', 'jobPosting'])
                 ->where('receiver_id', $receiverId)
                 ->where('is_read', false)
+                ->where('is_notified', false)
                 ->whereNull('deleted_at')
                 ->get();
 
@@ -95,6 +96,9 @@ class SendUnreadMessageAlerts extends Command
 
                 // Record the timestamp so we don't double-send within an hour
                 $user->update(['last_chat_alert_sent_at' => now()]);
+                
+                // Mark these specific messages as notified so we don't alert about them again
+                Message::whereIn('id', $unreadMessages->pluck('id'))->update(['is_notified' => true]);
 
                 $sent++;
                 Log::info("Unread chat alert sent to user #{$receiverId} ({$user->email}) — " . count($threads) . " thread(s).");
