@@ -14,7 +14,7 @@ class DestinationController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Destination::with('category')
+            $query = Destination::with(['category', 'author'])
                 ->where('is_active', true)
                 ->orderBy('created_at', 'desc');
 
@@ -68,7 +68,7 @@ class DestinationController extends Controller
     public function show(string $slug)
     {
         try {
-            $destination = Destination::with(['category', 'affiliates'])
+            $destination = Destination::with(['category', 'affiliates', 'author'])
                 ->where('slug', $slug)
                 ->where('is_active', true)
                 ->firstOrFail();

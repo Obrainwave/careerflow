@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ShareButtons from '@/app/components/ShareButtons';
-import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ExternalLink, ArrowLeft } from 'lucide-react';
+import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ExternalLink, ArrowLeft, Link as LinkIcon } from 'lucide-react';
+import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit, FaInstagram, FaQuora, FaMedium, FaTiktok, FaPinterest } from "react-icons/fa6";
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
+import Image from 'next/image';
 import { getImageUrl } from '@/lib/util';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
@@ -28,6 +30,20 @@ interface Destination {
   thumbnail: string | null;
   external_link: string | null;
   category: { id: number; name: string } | null;
+  author?: {
+    id: number;
+    name: string;
+    title?: string | null;
+    specialty?: string | null;
+    image?: string | null;
+    avatar?: string | null;
+    slug?: string;
+    about?: string | null;
+    website?: string | null;
+    social_media?: Array<{ platform: string; url: string }>;
+  } | null;
+  tags?: string[] | null;
+  sources?: { name: string; url: string }[] | null;
   affiliates?: Affiliate[];
 }
 
@@ -49,15 +65,32 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: 'Destination Not Found | CareerFlow' };
   }
 
-  const description = dest.description?.replace(/<[^>]*>/g, '').substring(0, 160) ?? `Explore remote work opportunities in ${dest.name}, ${dest.country}.`;
+  const cleanDescription = dest.description?.replace(/<[^>]*>/g, '').substring(0, 160) ?? `Explore remote work opportunities in ${dest.name}, ${dest.country}.`;
+  const ogImage = dest.thumbnail || `https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&q=80&w=1200`;
 
   return {
     title: `${dest.name}, ${dest.country ?? 'Global Hub'} | CareerFlow Travel`,
-    description,
+    description: cleanDescription,
     openGraph: {
+      title: `${dest.name} — Digital Nomad Guide | CareerFlow`,
+      description: cleanDescription,
+      type: 'article',
+      url: `https://zuqolab.com/travel/${dest.slug}`,
+      siteName: 'CareerFlow',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${dest.name} - Digital Nomad Destination`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
       title: `${dest.name} — Digital Nomad Guide`,
-      description,
-      images: dest.thumbnail ? [dest.thumbnail] : [],
+      description: cleanDescription,
+      images: [ogImage],
     },
   };
 }
@@ -119,6 +152,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: Info & Description */}
         <div className="lg:col-span-2 space-y-8">
+
           {/* Stats Grid */}
           {(dest.internet_speed || dest.cost_of_living) && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -153,13 +187,111 @@ export default async function DestinationDetailPage({ params }: { params: Promis
           )}
 
           {/* Description */}
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div
               className="prose prose-slate max-w-none text-slate-600 leading-relaxed text-lg"
               dangerouslySetInnerHTML={{ __html: dest.description ?? 'No description available for this destination yet.' }}
             />
-            <ShareButtons title={dest.name} type="travel" />
+
+            {/* Tags */}
+            {dest.tags && dest.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {dest.tags.map((tag, idx) => (
+                  <span key={idx} className="px-3 py-1.5 rounded-2xl bg-blue-100 text-blue-600 text-[10px] font-black uppercase tracking-widest hover:bg-blue-200 transition-colors cursor-default">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            {/* Sources */}
+            {dest.sources && dest.sources.length > 0 && (
+              <div className="space-y-4 pt-8 border-t border-slate-100">
+                <h3 className="text-lg font-black text-primary tracking-tight">Official Resources</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {dest.sources.map((source, idx) => (
+                    <a
+                      key={idx}
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 hover:border-blue-100 transition-all group border border-slate-100"
+                    >
+                      <span className="text-sm font-bold text-slate-700 group-hover:text-blue-700 transition-colors line-clamp-1 pr-4">{source.name}</span>
+                      <ExternalLink size={16} className="text-slate-400 group-hover:text-blue-500 transition-colors shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="pt-4">
+              <ShareButtons title={dest.name} type="travel" image={dest.thumbnail ?? undefined} />
+            </div>
           </div>
+
+          {/* About Author Card */}
+          {dest.author && (
+            <div className="mt-12">
+              <h2 className="text-2xl md:text-3xl font-bold text-[#071275] mb-4 w-full">The Author</h2>
+              <div className="px-4 py-6 rounded-[1.5rem] bg-slate-50 border border-slate-100 flex flex-col sm:flex-row gap-6 items-center md:items-start">
+
+                {dest.author.avatar || dest.author.image ? (
+                  <div className="relative w-20 h-20 shrink-0 shadow-md rounded-2xl overflow-hidden">
+                    <Image src={getImageUrl(dest.author.avatar || dest.author.image || null)} alt={dest.author.name} fill className="object-cover" unoptimized={true} />
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-2xl uppercase shrink-0 shadow-sm">
+                    {dest.author.name[0]}
+                  </div>
+                )}
+                <div className="flex-1 w-full">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2">
+                    <div>
+                      <h3 className="text-xl font-black text-slate-900 text-center md:text-left">{dest.author.name}</h3>
+                      {(dest.author.title || dest.author.specialty) && (
+                        <p className="text-sm font-bold text-slate-500 text-center md:text-left">
+                          {dest.author.title} {dest.author.title && dest.author.specialty ? ' • ' : ''} {dest.author.specialty}
+                        </p>
+                      )}
+                    </div>
+                    {(dest.author.website || (dest.author.social_media && dest.author.social_media.length > 0)) && (
+                      <div className="flex items-center justify-center md:justify-end flex-wrap gap-2 mt-4 sm:mt-0">
+                        {dest.author.website && (
+                          <a href={dest.author.website} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title="Website">
+                            <Globe size={16} />
+                          </a>
+                        )}
+                        {dest.author.social_media?.map((social: any, idx: number) => {
+                          const plat = social.platform.toLowerCase();
+                          let Icon: React.ElementType = LinkIcon;
+                          if (plat.includes('linkedin')) Icon = FaLinkedin;
+                          else if (plat.includes('twitter') || plat.includes('x')) Icon = FaXTwitter;
+                          else if (plat.includes('facebook')) Icon = FaFacebook;
+                          else if (plat.includes('instagram')) Icon = FaInstagram;
+                          else if (plat.includes('reddit')) Icon = FaReddit;
+                          else if (plat.includes('quora')) Icon = FaQuora;
+                          else if (plat.includes('medium')) Icon = FaMedium;
+                          else if (plat.includes('tiktok')) Icon = FaTiktok;
+                          else if (plat.includes('pinterest')) Icon = FaPinterest;
+
+                          return (
+                            <a key={idx} href={social.url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-secondary hover:border-secondary transition-all" title={social.platform}>
+                              <Icon size={16} />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  {dest.author.about && (
+                    <p className="text-slate-600 text-sm leading-relaxed font-medium mt-3 text-center md:text-left">
+                      {dest.author.about}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* In-Travel Details Banner Placement */}
           <div className="pt-6 border-t border-slate-100">

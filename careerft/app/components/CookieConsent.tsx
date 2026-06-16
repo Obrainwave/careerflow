@@ -31,13 +31,13 @@ export default function CookieConsent() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.95 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} // Spring-like cubic-bezier
-          className="fixed bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-auto z-50 md:max-w-sm pointer-events-auto"
+          className="fixed bottom-12 left-4 right-4 md:bottom-6 md:left-6 md:right-auto z-50 md:max-w-sm pointer-events-auto"
         >
           <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-primary backdrop-blur-xl p-6 shadow-2xl shadow-blue-900/20">
             {/* Glossy top highlight */}
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
-            
-            <button 
+
+            <button
               onClick={() => handleConsent('declined')}
               className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
               aria-label="Close"

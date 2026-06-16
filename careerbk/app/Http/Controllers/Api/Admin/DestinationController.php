@@ -43,7 +43,7 @@ class DestinationController extends Controller
                 );
             }
 
-            return response()->json($query->paginate($request->query('per_page', 10)));
+            return response()->json($query->paginate($request->query('per_page', 15)));
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch destinations'], 500);
         }
@@ -52,6 +52,13 @@ class DestinationController extends Controller
     public function store(Request $request)
     {
         try {
+            if ($request->has('tags') && is_string($request->tags)) {
+                $request->merge(['tags' => json_decode($request->tags, true)]);
+            }
+            if ($request->has('sources') && is_string($request->sources)) {
+                $request->merge(['sources' => json_decode($request->sources, true)]);
+            }
+
             $validated = $request->validate([
                 'name'            => 'required|string|max:255',
                 'country'         => 'nullable|string|max:255',
@@ -64,6 +71,9 @@ class DestinationController extends Controller
                 'metadata'        => 'nullable|array',
                 'is_active'       => 'boolean',
                 'category_id'     => 'required|exists:categories,id',
+                'author_id'       => 'nullable|exists:authors,id',
+                'tags'            => 'nullable|array',
+                'sources'         => 'nullable|array',
             ]);
 
             if ($request->hasFile('thumbnail')) {
@@ -98,6 +108,13 @@ class DestinationController extends Controller
     public function update(Request $request, Destination $destination)
     {
         try {
+            if ($request->has('tags') && is_string($request->tags)) {
+                $request->merge(['tags' => json_decode($request->tags, true)]);
+            }
+            if ($request->has('sources') && is_string($request->sources)) {
+                $request->merge(['sources' => json_decode($request->sources, true)]);
+            }
+
             $validated = $request->validate([
                 'name'            => 'sometimes|required|string|max:255',
                 'country'         => 'nullable|string|max:255',
@@ -110,6 +127,9 @@ class DestinationController extends Controller
                 'metadata'        => 'nullable|array',
                 'is_active'       => 'boolean',
                 'category_id'     => 'required|exists:categories,id',
+                'author_id'       => 'nullable|exists:authors,id',
+                'tags'            => 'nullable|array',
+                'sources'         => 'nullable|array',
             ]);
 
             if ($request->hasFile('thumbnail')) {

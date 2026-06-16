@@ -493,8 +493,16 @@ export const adminApi = {
     const formData = new FormData();
     Object.entries(data).forEach(([key, val]) => {
       if (val !== null && val !== undefined) {
-        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
-        formData.append(key, value as any);
+        if (key === 'tags' && Array.isArray(val)) {
+          val.forEach((tag: string) => {
+            formData.append('tags[]', tag);
+          });
+        } else if (key === 'sources' && Array.isArray(val)) {
+          formData.append('sources', JSON.stringify(val));
+        } else {
+          const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+          formData.append(key, value as any);
+        }
       }
     });
     return apiRequest('/admin/destinations', { method: 'POST', body: formData });
@@ -503,8 +511,16 @@ export const adminApi = {
     const formData = new FormData();
     Object.entries(data).forEach(([key, val]) => {
       if (val !== null && val !== undefined) {
-        const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
-        formData.append(key, value as any);
+        if (key === 'tags' && Array.isArray(val)) {
+          val.forEach((tag: string) => {
+            formData.append('tags[]', tag);
+          });
+        } else if (key === 'sources' && Array.isArray(val)) {
+          formData.append('sources', JSON.stringify(val));
+        } else {
+          const value = typeof val === 'boolean' ? (val ? '1' : '0') : val;
+          formData.append(key, value as any);
+        }
       }
     });
     formData.append('_method', 'PUT');

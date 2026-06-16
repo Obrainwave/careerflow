@@ -325,7 +325,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               />
               {/* Unified Apply & Bookmark Buttons */}
               {/* <ApplyButton job={job} user={user} /> */}
-              <ShareButtons title={job.title} type="job" />
+              <ShareButtons title={job.title} type="job" image={job.company?.logo} />
             </div>
 
             {/* In-Job Details Banner Placement */}

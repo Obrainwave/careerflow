@@ -20,16 +20,26 @@ class Destination extends Model
         'metadata',
         'is_active',
         'category_id',
+        'author_id',
+        'tags',
+        'sources',
     ];
 
     protected $casts = [
         'metadata' => 'json',
         'is_active' => 'boolean',
+        'tags' => 'array',
+        'sources' => 'array',
     ];
 
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class);
     }
 
     public function affiliates()

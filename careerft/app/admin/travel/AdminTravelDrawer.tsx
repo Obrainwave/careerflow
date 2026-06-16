@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, CheckCircle2, AlertCircle, MapPin, Globe, DollarSign, Wifi, Image as ImageIcon, ToggleLeft, ToggleRight, Upload, Tag, ExternalLink, Type } from 'lucide-react';
+import { X, Loader2, CheckCircle2, AlertCircle, MapPin, Globe, DollarSign, Wifi, Image as ImageIcon, ToggleLeft, ToggleRight, Upload, Tag, ExternalLink, Type, User, Plus, Trash2 } from 'lucide-react';
 import { adminApi, jobBoardApi } from '@/lib/api';
 import RichEditor from '@/app/components/shared/RichEditor';
 import { toast } from 'react-hot-toast';
@@ -19,6 +19,8 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [travelCategories, setTravelCategories] = useState<{ id: number; name: string; parent_id?: number | null }[]>([]);
+  const [authors, setAuthors] = useState<any[]>([]);
+  const [tagInput, setTagInput] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -31,6 +33,9 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
     external_link: '',
     is_active: true,
     category_id: '' as number | string,
+    author_id: '' as number | string,
+    tags: [] as string[],
+    sources: [] as { name: string; url: string }[],
   });
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -80,6 +85,7 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
   useEffect(() => {
     if (isOpen) {
       setShouldRender(true);
+      fetchAuthors();
       if (destination) {
         setFormData({
           name: destination.name || '',
@@ -92,6 +98,9 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
           external_link: destination.external_link || '',
           is_active: !!destination.is_active,
           category_id: destination.category_id ?? '',
+          author_id: destination.author_id ?? '',
+          tags: Array.isArray(destination.tags) ? destination.tags : [],
+          sources: Array.isArray(destination.sources) ? destination.sources : typeof destination.sources === 'string' ? JSON.parse(destination.sources) : [],
         });
         setImagePreview(destination.thumbnail || null);
       } else {
@@ -106,6 +115,9 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
           external_link: '',
           is_active: true,
           category_id: '',
+          author_id: '',
+          tags: [],
+          sources: [],
         });
         setImagePreview(null);
       }
@@ -119,6 +131,42 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
       return () => clearTimeout(timer);
     }
   }, [isOpen, destination]);
+
+  const fetchAuthors = async () => {
+    try {
+      const res = await adminApi.getAuthors({ per_page: 100 });
+      const authorsList = res.data?.data || res.data || res;
+      setAuthors(Array.isArray(authorsList) ? authorsList : []);
+    } catch (err) {
+      console.error('Failed to fetch authors:', err);
+    }
+  };
+
+  const addTag = () => {
+    const trimmed = tagInput.trim().toLowerCase().replace(/,/g, '');
+    if (trimmed && !formData.tags.includes(trimmed)) {
+      if (formData.tags.length >= 10) {
+        toast.error('Maximum 10 tags allowed');
+        return;
+      }
+      setFormData(prev => ({ ...prev, tags: [...prev.tags, trimmed] }));
+    }
+    setTagInput('');
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag();
+    }
+  };
+
+  const removeTag = (indexToRemove: number) => {
+    setFormData(prev => ({
+      ...prev,
+      tags: prev.tags.filter((_, idx) => idx !== indexToRemove)
+    }));
+  };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -230,27 +278,210 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                 </div>
               </div>
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Category */}
+              <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Category</label>
+                <div className="relative">
+                  <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" />
+                  <select
+                    value={formData.category_id}
+                    onChange={e => setFormData(prev => ({ ...prev, category_id: e.target.value ? Number(e.target.value) : '' }))}
+                    className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all appearance-none"
+                  >
+                    <option value="">— No Category —</option>
+                    {getHierarchicalCategories().map(cat => (
+                      <option key={cat.id} value={cat.id}>
+                        {'\u00A0'.repeat(cat.depth * 4)}{cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-            {/* Category */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Category</label>
-              <div className="relative">
-                <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" />
-                <select
-                  value={formData.category_id}
-                  onChange={e => setFormData(prev => ({ ...prev, category_id: e.target.value ? Number(e.target.value) : '' }))}
-                  className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all appearance-none"
-                >
-                  <option value="">— No Category —</option>
-                  {getHierarchicalCategories().map(cat => (
-                    <option key={cat.id} value={cat.id}>
-                      {'\u00A0'.repeat(cat.depth * 4)}{cat.name}
-                    </option>
-                  ))}
-                </select>
+
+              {/* Author */}
+              <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Author (Optional)</label>
+                <div className="relative">
+                  <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                  <select
+                    value={formData.author_id}
+                    onChange={e => setFormData(p => ({ ...p, author_id: e.target.value ? Number(e.target.value) : '' }))}
+                    className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="">Select Author...</option>
+                    {authors.map((author: any) => (
+                      <option key={author.id} value={author.id}>
+                        {author.name} {author.title ? `(${author.title})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
+            {/* Excerpt */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Hub Excerpt (Shown on Card)</label>
+              <div className="relative">
+                <Type size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                <input
+                  type="text"
+                  value={formData.excerpt}
+                  onChange={e => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
+                  placeholder="Short 1-sentence teaser..."
+                  className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                />
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Description</label>
+              <RichEditor
+                content={formData.description}
+                onChange={(html) => setFormData(p => ({ ...p, description: html }))}
+                placeholder="Break down why this hub is great for nomads..."
+              />
+            </div>
+
+
+            {/* Tags Input */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Destination Tags</label>
+              <div className="relative">
+                <Tag size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                <input
+                  type="text"
+                  value={tagInput}
+                  onChange={e => setTagInput(e.target.value)}
+                  onKeyDown={handleTagKeyDown}
+                  onBlur={addTag}
+                  placeholder="Press Enter or Comma to add tags..."
+                  className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                />
+              </div>
+
+              {formData.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {formData.tags.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50/80 text-blue-600 border border-blue-100 transition-all hover:bg-blue-100"
+                    >
+                      #{tag}
+                      <button
+                        type="button"
+                        onClick={() => removeTag(idx)}
+                        className="p-0.5 rounded-full hover:bg-blue-200 text-blue-500 hover:text-blue-700 transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Thumbnail */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Thumbnail Image</label>
+              <div className="relative group">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                  id="travel-image-upload"
+                />
+                <label
+                  htmlFor="travel-image-upload"
+                  className="flex flex-col items-center justify-center w-full min-h-[160px] rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-white hover:border-blue-400 hover:shadow-xl hover:shadow-blue-50/50 transition-all cursor-pointer overflow-hidden relative"
+                >
+                  {imagePreview ? (
+                    <>
+                      <img src={getImageUrl(imagePreview)} alt="Preview" className="w-full h-40 object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Upload className="text-white" size={24} />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 text-slate-400">
+                      <div className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-sm">
+                        <Upload size={20} />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xs font-black uppercase tracking-widest">Upload Cover Image</p>
+                        <p className="text-[10px] font-bold mt-1">JPG, PNG or WebP (Max 2MB)</p>
+                      </div>
+                    </div>
+                  )}
+                </label>
+              </div>
+            </div>
+
+            {/* Dynamic Sources */}
+            <div className="space-y-2 mt-5">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Official Sources / References</label>
+                <button
+                  type="button"
+                  onClick={() => setFormData(p => ({ ...p, sources: [...p.sources, { name: '', url: '' }] }))}
+                  className="flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-widest px-2 py-1 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                >
+                  <Plus size={14} /> Add Source
+                </button>
+              </div>
+
+              {formData.sources.length === 0 ? (
+                <div className="text-center p-6 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+                  <p className="text-sm font-bold text-slate-400">No sources added yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {formData.sources.map((source, idx) => (
+                    <div key={idx} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="flex-1 space-y-2">
+                        <input
+                          type="text"
+                          value={source.name}
+                          onChange={e => {
+                            const newSources = [...formData.sources];
+                            newSources[idx].name = e.target.value;
+                            setFormData(p => ({ ...p, sources: newSources }));
+                          }}
+                          placeholder="Source Name (e.g., NomadList)"
+                          className="w-full h-10 px-4 rounded-xl border border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-100 bg-white transition-all shadow-sm"
+                        />
+                        <input
+                          type="url"
+                          value={source.url}
+                          onChange={e => {
+                            const newSources = [...formData.sources];
+                            newSources[idx].url = e.target.value;
+                            setFormData(p => ({ ...p, sources: newSources }));
+                          }}
+                          placeholder="https://..."
+                          className="w-full h-10 px-4 rounded-xl border border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-100 bg-white transition-all shadow-sm"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newSources = [...formData.sources];
+                          newSources.splice(idx, 1);
+                          setFormData(p => ({ ...p, sources: newSources }));
+                        }}
+                        className="p-3 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors shrink-0"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Cost of Living */}
               <div className="space-y-2">
@@ -296,69 +527,6 @@ export default function AdminTravelDrawer({ isOpen, onClose, onSuccess, destinat
                   className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
                 />
               </div>
-            </div>
-
-            {/* Thumbnail */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Thumbnail Image</label>
-              <div className="relative group">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  id="travel-image-upload"
-                />
-                <label
-                  htmlFor="travel-image-upload"
-                  className="flex flex-col items-center justify-center w-full min-h-[160px] rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-white hover:border-blue-400 hover:shadow-xl hover:shadow-blue-50/50 transition-all cursor-pointer overflow-hidden relative"
-                >
-                  {imagePreview ? (
-                    <>
-                      <img src={getImageUrl(imagePreview)} alt="Preview" className="w-full h-40 object-cover" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Upload className="text-white" size={24} />
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex flex-col items-center gap-3 text-slate-400">
-                      <div className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-sm">
-                        <Upload size={20} />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-xs font-black uppercase tracking-widest">Upload Cover Image</p>
-                        <p className="text-[10px] font-bold mt-1">JPG, PNG or WebP (Max 2MB)</p>
-                      </div>
-                    </div>
-                  )}
-                </label>
-              </div>
-            </div>
-
-
-            {/* Excerpt */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Hub Excerpt (Shown on Card)</label>
-              <div className="relative">
-                <Type size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input
-                  type="text"
-                  value={formData.excerpt}
-                  onChange={e => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
-                  placeholder="Short 1-sentence teaser..."
-                  className="w-full h-14 pl-12 pr-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Description</label>
-              <RichEditor
-                content={formData.description}
-                onChange={(html) => setFormData(p => ({ ...p, description: html }))}
-                placeholder="Break down why this hub is great for nomads..."
-              />
             </div>
           </div>
         </form>

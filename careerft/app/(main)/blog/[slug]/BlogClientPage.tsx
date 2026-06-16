@@ -282,13 +282,33 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  const shareLinks = {
-    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(textWithUrl)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}&quote=${encodeURIComponent(baseText)}`,
-    linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}&summary=${encodeURIComponent(baseText)}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(textWithUrl)}`,
-    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`,
-  };
+  function openPopup(url: string) {
+    const width = 600;
+    const height = 520;
+    const left = Math.round((window.screen.width - width) / 2);
+    const top = Math.round((window.screen.height - height) / 2);
+    window.open(
+      url,
+      'share_popup',
+      `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,resizable=yes`
+    );
+  }
+
+  function buildProxyUrl(shareUrl: string, shareTitle: string, shareDesc?: string) {
+    const base = `${window.location.protocol}//${window.location.host}`;
+    const params = new URLSearchParams({ url: shareUrl, title: shareTitle });
+    if (shareDesc) params.set('description', shareDesc);
+    return `${base}/api/share?${params.toString()}`;
+  }
+
+  // Twitter: text param works natively
+  const shareTwitter = () => openPopup(`https://twitter.com/intent/tweet?text=${encodeURIComponent(textWithUrl)}`);
+  // Facebook: scrapes OG tags — route through proxy so content always appears
+  const shareFacebook = () => { if (publicUrl) openPopup(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(buildProxyUrl(publicUrl, post!.title, baseText))}`); };
+  // LinkedIn: scrapes OG tags — route through proxy so content always appears
+  const shareLinkedin = () => { if (publicUrl) openPopup(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(buildProxyUrl(publicUrl, post!.title, baseText))}`); };
+  const shareWhatsapp = () => openPopup(`https://api.whatsapp.com/send?text=${encodeURIComponent(textWithUrl)}`);
+  const shareReddit  = () => { if (publicUrl) openPopup(`https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`); };
 
   if (loading) {
     return (
@@ -411,56 +431,41 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           </div>
           <div className="w-px h-8 bg-slate-100" />
           <div className="flex flex-col gap-4">
-            <a
-              href={shareLinks.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleShareClick}
+            <button
+              onClick={() => { shareTwitter(); handleShareClick(); }}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#000000] hover:bg-slate-100 transition-all cursor-pointer"
               title="Share on X (Twitter)"
             >
               <FaXTwitter size={18} />
-            </a>
-            <a
-              href={shareLinks.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleShareClick}
+            </button>
+            <button
+              onClick={() => { shareFacebook(); handleShareClick(); }}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#1877F2] hover:bg-blue-50 transition-all cursor-pointer"
               title="Share on Facebook"
             >
               <FaFacebook size={18} />
-            </a>
-            <a
-              href={shareLinks.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleShareClick}
+            </button>
+            <button
+              onClick={() => { shareLinkedin(); handleShareClick(); }}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 transition-all cursor-pointer"
               title="Share on LinkedIn"
             >
               <FaLinkedin size={18} />
-            </a>
-            <a
-              href={shareLinks.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleShareClick}
+            </button>
+            <button
+              onClick={() => { shareWhatsapp(); handleShareClick(); }}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#25D366] hover:bg-emerald-50 transition-all cursor-pointer"
               title="Share on WhatsApp"
             >
               <FaWhatsapp size={18} />
-            </a>
-            <a
-              href={shareLinks.reddit}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleShareClick}
+            </button>
+            <button
+              onClick={() => { shareReddit(); handleShareClick(); }}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-[#FF4500] hover:bg-orange-50 transition-all cursor-pointer"
               title="Share on Reddit"
             >
               <FaReddit size={18} />
-            </a>
+            </button>
             <button
               onClick={handleCopyLink}
               className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-secondary hover:bg-secondary/5 transition-all cursor-pointer"
@@ -559,11 +564,11 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="mt-8 pt-8 border-t border-slate-100 flex items-center gap-3 flex-wrap md:no-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 mr-4">Share this post:</span>
             <div className="flex items-center gap-2">
-              <a href={shareLinks.twitter} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#000000] flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-all"><FaXTwitter size={18} /></a>
-              <a href={shareLinks.linkedin} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#0077B5] flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 transition-all"><FaLinkedin size={18} /></a>
-              <a href={shareLinks.whatsapp} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#25D366] flex items-center justify-center hover:bg-emerald-50 hover:text-emerald-500 transition-all"><FaWhatsapp size={18} /></a>
-              <a href={shareLinks.facebook} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#1877F2] flex items-center justify-center hover:bg-blue-50 hover:text-[#1877F2] transition-all"><FaFacebook size={18} /></a>
-              <a href={shareLinks.reddit} target="_blank" rel="noopener noreferrer" onClick={handleShareClick} className="w-10 h-10 rounded-full bg-slate-50 text-[#ff4501] flex items-center justify-center hover:bg-orange-50 hover:text-[#FF4500] transition-all"><FaReddit size={18} /></a>
+              <button onClick={() => { shareTwitter(); handleShareClick(); }} className="w-10 h-10 rounded-full bg-slate-50 text-[#000000] flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-all" title="Share on X"><FaXTwitter size={18} /></button>
+              <button onClick={() => { shareLinkedin(); handleShareClick(); }} className="w-10 h-10 rounded-full bg-slate-50 text-[#0077B5] flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 transition-all" title="Share on LinkedIn"><FaLinkedin size={18} /></button>
+              <button onClick={() => { shareWhatsapp(); handleShareClick(); }} className="w-10 h-10 rounded-full bg-slate-50 text-[#25D366] flex items-center justify-center hover:bg-emerald-50 hover:text-emerald-500 transition-all" title="Share on WhatsApp"><FaWhatsapp size={18} /></button>
+              <button onClick={() => { shareFacebook(); handleShareClick(); }} className="w-10 h-10 rounded-full bg-slate-50 text-[#1877F2] flex items-center justify-center hover:bg-blue-50 hover:text-[#1877F2] transition-all" title="Share on Facebook"><FaFacebook size={18} /></button>
+              <button onClick={() => { shareReddit(); handleShareClick(); }} className="w-10 h-10 rounded-full bg-slate-50 text-[#ff4501] flex items-center justify-center hover:bg-orange-50 hover:text-[#FF4500] transition-all" title="Share on Reddit"><FaReddit size={18} /></button>
               <button onClick={handleCopyLink} className="w-10 h-10 rounded-full bg-slate-50 text-purple-700 flex items-center justify-center hover:bg-slate-100 hover:text-purple-600 transition-all shadow-sm">
                 {isCopied ? <Check size={18} className="text-emerald-500" /> : <LinkIcon size={18} />}
               </button>

@@ -193,7 +193,7 @@ export default function AdminTravelPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">Travel & Affiliates</h1>
+          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">Travel & Affiliates</h1>
           <p className="text-sm mt-1 text-slate-500">Manage digital nomad hubs and promotional links.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -465,8 +465,8 @@ export default function AdminTravelPage() {
                         key={pageNumber}
                         onClick={() => setPage(pageNumber as number)}
                         className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === pageNumber
-                            ? 'bg-blue-600 text-white shadow-md'
-                            : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                          ? 'bg-blue-600 text-white shadow-md'
+                          : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
                           }`}
                       >
                         {pageNumber}
