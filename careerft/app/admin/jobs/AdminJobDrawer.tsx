@@ -5,6 +5,7 @@ import { X, Loader2, CheckCircle2, AlertCircle, Briefcase, DollarSign, Globe, In
 import { adminApi, employerApi, jobBoardApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import RichEditor from '@/app/components/shared/RichEditor';
+import { getImageUrl } from '@/lib/util';
 
 interface AdminJobDrawerProps {
   isOpen: boolean;
@@ -120,7 +121,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
       ]);
       setCompanies(compsRes.data || []);
       setCountries(Array.isArray(countriesRes) ? countriesRes : []);
-      
+
       const flatCats = cats.data || cats;
       setCategories(formatCategoriesToTree(flatCats));
     } catch (err) {
@@ -242,12 +243,12 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
-      <div 
-        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} 
-        onClick={onClose} 
+      <div
+        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+        onClick={onClose}
       />
-      
-      <div 
+
+      <div
         className={`relative w-full max-w-2xl h-full bg-white shadow-2xl flex flex-col transition-transform duration-500 ease-out ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
       >
         {/* Header */}
@@ -258,7 +259,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
             </h2>
             <p className="text-xs mt-1 font-semibold text-slate-400 tracking-wider">ADMIN OVERRIDE</p>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-3 rounded-2xl hover:bg-slate-50 transition-colors text-slate-400"
           >
@@ -272,24 +273,24 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           <div className="space-y-4">
             {/* Toggles */}
             <div className="grid grid-cols-2 gap-4">
-              <div 
+              <div
                 className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${formData.is_active ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-gray-100'}`}
                 onClick={() => setFormData(p => ({ ...p, is_active: !p.is_active }))}
               >
                 <div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Status</p>
-                   <p className={`text-sm font-black ${formData.is_active ? 'text-emerald-600' : 'text-slate-400'}`}>{formData.is_active ? 'ACTIVE' : 'INACTIVE'}</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Status</p>
+                  <p className={`text-sm font-black ${formData.is_active ? 'text-emerald-600' : 'text-slate-400'}`}>{formData.is_active ? 'ACTIVE' : 'INACTIVE'}</p>
                 </div>
                 {formData.is_active ? <ToggleRight className="text-emerald-500" size={28} /> : <ToggleLeft className="text-slate-300" size={28} />}
               </div>
 
-              <div 
+              <div
                 className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${formData.is_pinned ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-gray-100'}`}
                 onClick={() => setFormData(p => ({ ...p, is_pinned: !p.is_pinned }))}
               >
                 <div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Visibility</p>
-                   <p className={`text-sm font-black ${formData.is_pinned ? 'text-amber-600' : 'text-slate-400'}`}>{formData.is_pinned ? 'PINNED' : 'REGULAR'}</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Visibility</p>
+                  <p className={`text-sm font-black ${formData.is_pinned ? 'text-amber-600' : 'text-slate-400'}`}>{formData.is_pinned ? 'PINNED' : 'REGULAR'}</p>
                 </div>
                 {formData.is_pinned ? <ToggleRight className="text-amber-500" size={28} /> : <ToggleLeft className="text-slate-300" size={28} />}
               </div>
@@ -304,14 +305,13 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                     key={s}
                     type="button"
                     onClick={() => setFormData(p => ({ ...p, status: s }))}
-                    className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                      formData.status === s 
+                    className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${formData.status === s
                         ? (s === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 shadow-sm' :
-                           s === 'rejected' ? 'bg-red-50 text-red-600 border-red-200 shadow-sm' :
-                           s === 'closed' ? 'bg-slate-100 text-slate-600 border-slate-300 shadow-sm' :
-                           'bg-amber-50 text-amber-600 border-amber-200 shadow-sm')
+                          s === 'rejected' ? 'bg-red-50 text-red-600 border-red-200 shadow-sm' :
+                            s === 'closed' ? 'bg-slate-100 text-slate-600 border-slate-300 shadow-sm' :
+                              'bg-amber-50 text-amber-600 border-amber-200 shadow-sm')
                         : 'bg-white text-slate-400 border-gray-100 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     {s}
                   </button>
@@ -338,7 +338,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
             <div className="space-y-4">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Application Method</label>
               <div className="grid grid-cols-2 gap-4">
-                <div 
+                <div
                   onClick={() => setFormData(p => ({ ...p, application_type: 'internal' }))}
                   className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col items-center gap-2 text-center ${formData.application_type === 'internal' ? 'border-blue-600 bg-blue-50/50' : 'border-gray-100 bg-white hover:border-gray-200'}`}
                 >
@@ -346,7 +346,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   <span className={`text-[10px] font-black uppercase tracking-widest ${formData.application_type === 'internal' ? 'text-blue-900' : 'text-slate-400'}`}>Internal</span>
                 </div>
 
-                <div 
+                <div
                   onClick={() => setFormData(p => ({ ...p, application_type: 'external' }))}
                   className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col items-center gap-2 text-center ${formData.application_type === 'external' ? 'border-blue-600 bg-blue-50/50' : 'border-gray-100 bg-white hover:border-gray-200'}`}
                 >
@@ -359,8 +359,8 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                 <div className="animate-in slide-in-from-top-2 duration-300">
                   <div className="relative">
                     <LinkIcon size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                    <input 
-                      type="url" 
+                    <input
+                      type="url"
                       required
                       value={formData.external_url}
                       onChange={e => setFormData(prev => ({ ...prev, external_url: e.target.value }))}
@@ -372,7 +372,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
               )}
 
               {formData.application_type === 'internal' && (
-                <div 
+                <div
                   className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between bg-slate-50 border-gray-100 mt-2`}
                   onClick={() => setFormData(p => ({ ...p, resume_required: !p.resume_required }))}
                 >
@@ -395,8 +395,8 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Job Title</label>
               <div className="relative">
                 <Briefcase size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={formData.title}
                   onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
@@ -410,7 +410,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
               {/* Category */}
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Category</label>
-                <select 
+                <select
                   required
                   value={formData.category_id}
                   onChange={e => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
@@ -427,7 +427,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
               <div className="space-y-2 relative">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Company</label>
                 <div className="relative">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setIsCompanyDropdownOpen(!isCompanyDropdownOpen)}
                     className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all flex items-center justify-between"
@@ -436,7 +436,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                       <div className="flex items-center gap-3">
                         <div className="w-6 h-6 rounded-md bg-white border border-gray-200 flex items-center justify-center overflow-hidden">
                           {companies.find(c => c.id == formData.company_id)?.logo ? (
-                            <img src={companies.find(c => c.id == formData.company_id)?.logo} className="w-full h-full object-contain" />
+                            <img src={getImageUrl(companies.find(c => c.id == formData.company_id)?.logo)} className="w-full h-full object-contain" />
                           ) : (
                             <Building2 size={12} className="text-slate-300" />
                           )}
@@ -454,7 +454,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                       <div className="fixed inset-0 z-40" onClick={() => setIsCompanyDropdownOpen(false)} />
                       <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-3xl shadow-2xl border border-gray-100 z-50 max-h-72 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
                         <div className="p-3 border-b border-gray-50">
-                          <input 
+                          <input
                             type="text"
                             placeholder="Search companies..."
                             className="w-full h-10 px-4 rounded-xl bg-slate-50 border-none outline-none text-xs font-bold text-slate-900"
@@ -467,7 +467,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                           {companies
                             .filter(c => c.name.toLowerCase().includes(companySearch.toLowerCase()))
                             .map(comp => (
-                              <div 
+                              <div
                                 key={comp.id}
                                 onClick={() => {
                                   setFormData(p => ({ ...p, company_id: comp.id }));
@@ -478,7 +478,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                               >
                                 <div className="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
                                   {comp.logo ? (
-                                    <img src={comp.logo} className="w-full h-full object-contain p-1" />
+                                    <img src={getImageUrl(comp.logo)} className="w-full h-full object-contain p-1" />
                                   ) : (
                                     <Building2 size={16} className="text-slate-300" />
                                   )}
@@ -500,7 +500,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Job Type</label>
                 <div className="relative">
                   <Layers size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <select 
+                  <select
                     required
                     value={formData.type}
                     onChange={e => setFormData(prev => ({ ...prev, type: e.target.value }))}
@@ -515,12 +515,12 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                 </div>
               </div>
 
-               {/* Location */}
+              {/* Location */}
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Location</label>
                 <div className="relative">
                   <Globe size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <select 
+                  <select
                     value={formData.location}
                     onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
                     className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -586,15 +586,15 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   </div>
                 </div>
               )}
-              
+
             </div>
-<div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               {/* Salary Period */}
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Salary Period</label>
                 <div className="relative">
                   <Clock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <select 
+                  <select
                     value={formData.salary_period}
                     onChange={e => setFormData(prev => ({ ...prev, salary_period: e.target.value }))}
                     className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -606,9 +606,9 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   </select>
                 </div>
               </div>
-               <div className="space-y-2">
+              <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Currency</label>
-                <select 
+                <select
                   value={formData.currency}
                   onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -619,12 +619,12 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   <option value="NGN">NGN</option>
                 </select>
               </div>
-              </div>
+            </div>
             {/* Salary Range */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Min Salary</label>
-                <input 
+                <input
                   type="number"
                   value={formData.salary_min}
                   onChange={e => setFormData(prev => ({ ...prev, salary_min: e.target.value }))}
@@ -634,7 +634,7 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
               </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Max Salary</label>
-                <input 
+                <input
                   type="number"
                   value={formData.salary_max}
                   onChange={e => setFormData(prev => ({ ...prev, salary_max: e.target.value }))}
@@ -642,17 +642,17 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
                 />
               </div>
-             
+
             </div>
 
             {/* Description */}
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Job Description</label>
-              <RichEditor 
+              <RichEditor
                 simple={true}
                 height="400px"
-                content={formData.description} 
-                onChange={(html) => setFormData(prev => ({ ...prev, description: html }))} 
+                content={formData.description}
+                onChange={(html) => setFormData(prev => ({ ...prev, description: html }))}
               />
             </div>
           </div>
@@ -660,14 +660,14 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
 
         {/* Footer */}
         <div className="p-8 border-t border-gray-100 flex gap-4">
-          <button 
+          <button
             type="button"
             onClick={onClose}
             className="flex-1 h-10 rounded-xl font-bold text-sm transition-all hover:bg-slate-50 text-slate-400 border border-gray-100"
           >
             Cancel
           </button>
-          <button 
+          <button
             onClick={handleSubmit}
             disabled={loading}
             className="flex-[2] h-10 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70"

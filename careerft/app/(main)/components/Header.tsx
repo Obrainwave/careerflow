@@ -451,10 +451,11 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
             </div>
           )}
           {!loading && !user && (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 mr-2">
               <Link href="/login" className="text-[14px] font-bold text-slate-700 hover:text-[#1a45d0]">
-                Login
+                Sign In
               </Link>
+              <span className="text-slate-400">|</span>
               <Link href="/register" className="text-[14px] font-bold text-slate-700 hover:text-[#1a45d0]">
                 Sign Up
               </Link>

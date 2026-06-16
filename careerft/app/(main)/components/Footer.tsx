@@ -7,10 +7,10 @@ export default function Footer() {
       <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="col-span-1 md:col-span-1 space-y-6">
           <Link href="/" className="inline-block group">
-            <img 
-              src="/logos/logo.png" 
-              alt="CareerFlow Logo" 
-              className="h-12 w-auto transition-transform group-hover:scale-105 duration-300" 
+            <img
+              src="/logos/logo.png"
+              alt="CareerFlow Logo"
+              className="h-12 w-auto transition-transform group-hover:scale-105 duration-300"
               style={{ filter: 'brightness(0) invert(1)' }}
             />
           </Link>
@@ -52,9 +52,9 @@ export default function Footer() {
           © 2026 CareerFlow. All Rights Reserved.
         </p>
         <div className="flex gap-8">
-           <a href="https://x.com/thebrainwave1" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
-           <a href="https://www.linkedin.com/company/brainwave-technology-and-it-solutions/" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
-           <a href="https://web.facebook.com/zuqolabcareerflow" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Facebook</span></a>
+          <a href="https://x.com/thebrainwave1" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>
+          <a href="https://www.linkedin.com/company/zuqolabcareerflow/" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">LinkedIn</span></a>
+          <a href="https://web.facebook.com/zuqolabcareerflow" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Facebook</span></a>
         </div>
       </div>
     </footer>
