@@ -54,7 +54,7 @@ export default function CookieConsent() {
                 <p className="text-sm text-slate-300 leading-relaxed">
                   We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking &quot;Accept All&quot;, you consent to our use of cookies.{' '}
                   <Link href="/privacy" aria-label="Read more about our privacy policy" className="text-blue-400 hover:text-blue-300 underline underline-offset-2 font-medium">
-                    Read more
+                    Read Our Privacy Policy
                   </Link>
                 </p>
               </div>

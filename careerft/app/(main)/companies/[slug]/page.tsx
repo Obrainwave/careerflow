@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Briefcase, Star, Globe, MapPin, Phone, Mail, User, ShieldCheck } from 'lucide-react';
+import { getImageUrl } from '@/lib/util';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -64,17 +65,17 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
   return (
     <div className="min-h-screen py-2 px-4 md:px-8 max-w-5xl mx-auto space-y-4">
       {/* Back navigation */}
-      <Link 
-        href="/jobs" 
+      <Link
+        href="/jobs"
         className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-primary transition-colors"
       >
         ← Back to all jobs
       </Link>
 
       {/* Modern Premium Company Header */}
-      <div 
+      <div
         className="relative overflow-hidden rounded-[2rem] p-6 md:p-10 border transition-all"
-        style={{ 
+        style={{
           background: 'var(--admin-card-bg)',
           borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)',
           boxShadow: '0 20px 50px -20px color-mix(in srgb, var(--primary) 6%, transparent)'
@@ -83,9 +84,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             {/* Logo container */}
-            <div 
+            <div
               className="w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center font-black text-2xl md:text-3xl shrink-0 border shadow-md"
-              style={{ 
+              style={{
                 background: 'linear-gradient(135deg, var(--secondary) 0%, #3b82f6 100%)',
                 color: '#ffffff',
                 borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)'
@@ -93,9 +94,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             >
               {company.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img 
-                  src={company.logo} 
-                  alt={company.name} 
+                <img
+                  src={getImageUrl(company.logo)}
+                  alt={company.name}
                   className="w-full h-full object-cover rounded-3xl"
                 />
               ) : (
@@ -112,7 +113,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
                   <ShieldCheck size={12} /> Verified Company
                 </span>
               </div>
-              
+
               {company.address && (
                 <p className="text-sm font-medium flex items-center gap-1.5" style={{ color: 'color-mix(in srgb, var(--primary) 50%, transparent)' }}>
                   <MapPin size={16} className="text-secondary shrink-0" />
@@ -121,9 +122,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
               )}
 
               {company.website && (
-                <a 
-                  href={company.website} 
-                  target="_blank" 
+                <a
+                  href={company.website}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs md:text-sm font-bold text-blue-600 hover:underline"
                 >
@@ -136,11 +137,11 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
 
           {/* Premium Quick Stats Container */}
           <div className="flex items-center gap-4 w-full md:w-auto">
-            <div 
+            <div
               className="flex-1 md:flex-initial text-center p-4 rounded-2xl border min-w-[100px] md:min-w-[120px]"
-              style={{ 
-                background: 'color-mix(in srgb, var(--primary) 2%, transparent)', 
-                borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' 
+              style={{
+                background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
               }}
             >
               <div className="flex justify-center mb-1 text-secondary">
@@ -150,11 +151,11 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Open Jobs</p>
             </div>
 
-            <div 
+            <div
               className="flex-1 md:flex-initial text-center p-4 rounded-2xl border min-w-[100px] md:min-w-[120px]"
-              style={{ 
-                background: 'color-mix(in srgb, var(--primary) 2%, transparent)', 
-                borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' 
+              style={{
+                background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
               }}
             >
               <div className="flex justify-center mb-1 text-amber-500">
@@ -167,7 +168,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
         </div>
 
         {/* Ambient top right glow */}
-        <div 
+        <div
           className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-10 pointer-events-none"
           style={{ background: 'var(--secondary)' }}
         />
@@ -176,9 +177,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: About & Description */}
         <div className="lg:col-span-2 space-y-6">
-          <div 
+          <div
             className="rounded-[1.5rem] p-6 md:p-8 border space-y-4"
-            style={{ 
+            style={{
               background: 'var(--admin-card-bg)',
               borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
             }}
@@ -186,7 +187,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             <h2 className="text-xl md:text-2xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
               About the Company
             </h2>
-            <div 
+            <div
               className="text-sm md:text-base leading-relaxed whitespace-pre-line font-medium"
               style={{ color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}
             >
@@ -197,9 +198,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
 
         {/* Right Column: Contact Details Cards */}
         <div className="space-y-6">
-          <div 
+          <div
             className="rounded-[1.5rem] p-6 border space-y-4"
-            style={{ 
+            style={{
               background: 'var(--admin-card-bg)',
               borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
             }}
@@ -207,7 +208,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>
               Contact Information
             </h3>
-            
+
             <div className="space-y-3.5">
               {company.contact_person && (
                 <div className="flex items-center gap-3">
@@ -268,10 +269,10 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
         {activeJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {activeJobs.map((job) => (
-              <div 
+              <div
                 key={job.id}
                 className="group relative overflow-hidden rounded-[1.5rem] p-5 md:p-6 border transition-all duration-300 hover:shadow-xl hover:shadow-slate-100 hover:-translate-y-1"
-                style={{ 
+                style={{
                   background: 'var(--admin-card-bg)',
                   borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
                 }}
@@ -288,8 +289,8 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
                     </div>
                   </div>
 
-                  <p 
-                    className="text-xs line-clamp-2 leading-relaxed" 
+                  <p
+                    className="text-xs line-clamp-2 leading-relaxed"
                     style={{ color: 'color-mix(in srgb, var(--primary) 50%, transparent)' }}
                   >
                     {job.description.replace(/<[^>]*>/g, '')}
@@ -299,8 +300,8 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
                     <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
                       {job.salary || 'Negotiable'}
                     </span>
-                    
-                    <Link 
+
+                    <Link
                       href={`/jobs/${job.slug}`}
                       className="text-xs font-black uppercase tracking-wider text-secondary flex items-center gap-1 group-hover:underline"
                     >
@@ -312,9 +313,9 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             ))}
           </div>
         ) : (
-          <div 
+          <div
             className="rounded-[1.5rem] p-10 border text-center flex flex-col items-center justify-center space-y-4"
-            style={{ 
+            style={{
               background: 'var(--admin-card-bg)',
               borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
             }}

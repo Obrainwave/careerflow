@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 interface AdvertBooking {
   id: number;
@@ -65,15 +66,6 @@ interface AdvertBooking {
   };
 }
 
-const getImageUrl = (path: string) => {
-  if (!path) return '';
-  if (path.startsWith('http://')) return path.replace('http://', 'https://');
-  if (path.startsWith('https://')) return path;
-  const rawHost = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://localhost:8300';
-  const host = rawHost.replace('http://', 'https://');
-  if (path.startsWith('/storage')) return `${host}${path}`;
-  return `${host}/storage/${path}`;
-};
 
 export default function AdminAdvertBookingsPage() {
   const [bookings, setBookings] = useState<AdvertBooking[]>([]);

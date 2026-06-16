@@ -6,6 +6,7 @@ import { Sparkles, ArrowRight, Briefcase } from 'lucide-react';
 import { AdUnit, LiveAdvertBanner } from './Cards';
 import { useRouter } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 
 interface TopCompany {
   id: number;
@@ -14,15 +15,6 @@ interface TopCompany {
   job_postings_count: number;
 }
 
-const getImageUrl = (path: string | null) => {
-  if (!path) return '';
-  if (path.startsWith('http://')) return path.replace('http://', 'https://');
-  if (path.startsWith('https://')) return path;
-  const rawHost = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://localhost:8300';
-  const host = rawHost.replace('http://', 'https://');
-  if (path.startsWith('/storage')) return `${host}${path}`;
-  return `${host}/storage/${path}`;
-};
 
 export default function RightSidebar() {
   const [companies, setCompanies] = useState<TopCompany[]>([]);

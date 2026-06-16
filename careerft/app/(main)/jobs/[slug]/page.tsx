@@ -193,7 +193,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 >
                   <div className="flex items-center gap-3 mb-3">
                     {pj.company?.logo ? (
-                      <img src={pj.company.logo} className="w-8 h-8 rounded-lg object-cover" />
+                      <img src={getImageUrl(pj.company.logo)} className="w-8 h-8 rounded-lg object-cover" />
                     ) : (
                       <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
                         {(pj.company?.name ?? 'C')[0]}
@@ -381,7 +381,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     className="flex items-start gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-500 hover:shadow-lg transition-all group"
                   >
                     {rj.company?.logo ? (
-                      <img src={rj.company.logo} className="w-10 h-10 rounded-xl object-cover" />
+                      <img src={getImageUrl(rj.company.logo)} className="w-10 h-10 rounded-xl object-cover" />
                     ) : (
                       <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 font-bold">
                         {(rj.company?.name ?? 'C')[0]}

@@ -543,7 +543,7 @@ export default function LandingPage() {
                       <div className="flex items-center gap-3">
                         {jobLogo ? (
                           <div className="relative w-9 h-9 md:w-11 md:h-11 rounded-xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
-                            <Image src={getImageUrl(jobLogo)} alt={job.company?.name ?? 'Company'} fill sizes="44px" className="object-contain p-1.5" />
+                            <Image src={jobLogo} alt={job.company?.name ?? 'Company'} fill sizes="44px" className="object-contain p-1.5" />
                           </div>
                         ) : (
                           <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-blue-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
@@ -861,8 +861,10 @@ export default function LandingPage() {
               {/* Articles Scroll Container */}
               <div className="flex flex-row overflow-x-auto gap-8 pb-6 pt-2 scrollbar-hide scroll-smooth snap-x snap-mandatory -mx-6 px-6 md:-mx-12 md:px-12 lg:-mx-16 lg:px-16">
                 {activePosts.map((article) => (
-                  <div
+                  <Link
                     key={article.id}
+                    href={`/blog/${article.slug}`}
+                    aria-label={`Read article: ${article.title}`}
                     className="group bg-[#fcfdfe] rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 flex flex-col justify-between h-[420px] w-[280px] sm:w-[340px] shrink-0 snap-start"
                   >
 
@@ -870,7 +872,7 @@ export default function LandingPage() {
                     <div className={`h-48 w-full ${article.image ? 'bg-slate-100' : `bg-gradient-to-tr ${article.imageBg}`} p-6 flex flex-col justify-between relative overflow-hidden shrink-0`}>
                       {article.image && (
                         <Image
-                          src={getImageUrl(article.image)}
+                          src={article.image}
                           alt={article.title}
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -901,18 +903,16 @@ export default function LandingPage() {
                       </div>
 
                       <div className="border-t border-slate-100/50 pt-4">
-                        <Link
-                          href={article.slug ? `/blog/${article.slug}` : '/blog'}
-                          aria-label={`Read more about: ${article.title}`}
+                        <span
                           className="inline-flex items-center gap-1.5 text-xs font-black text-[#1a45d0] uppercase tracking-wider group-hover:text-[#1538a8] transition-colors"
                         >
                           <span>Read More</span>
                           <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                        </Link>
+                        </span>
                       </div>
                     </div>
 
-                  </div>
+                  </Link>
                 ))}
               </div>
               <div className="text-center">
@@ -996,7 +996,7 @@ export default function LandingPage() {
                   <div className="lg:col-span-5 flex justify-center">
                     <div className="relative w-[300px] sm:w-[360px] aspect-[4/5] rounded-[48px] overflow-hidden shadow-2xl border-4 border-white transition-transform hover:scale-[1.01]">
                       <Image
-                        src={getImageUrl(avatarSrc)}
+                        src={avatarSrc}
                         alt={currentItem.name || "Smiling professional user"}
                         fill
                         sizes="(max-width: 1024px) 100vw, 33vw"

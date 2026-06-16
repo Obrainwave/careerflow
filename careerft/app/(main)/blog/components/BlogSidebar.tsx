@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { jobBoardApi, JobFilters } from '@/lib/api';
+import { getImageUrl } from '@/lib/util';
 
 interface Category {
   id: number;
@@ -255,7 +256,7 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
                 <Link key={post.id} href={`/blog/${post.slug}`} className="flex gap-3 group">
                   {thumb ? (
                     <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-50">
-                      <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={getImageUrl(thumb)} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   ) : (
                     <div className="w-14 h-14 rounded-lg shrink-0 flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--secondary) 8%, transparent)' }}>

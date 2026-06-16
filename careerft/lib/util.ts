@@ -72,7 +72,10 @@ export function getImageUrl(path: string | null): string {
   if (!path) return '';
   // Upgrade any http:// absolute URLs to https:// to avoid mixed-content issues
   if (path.startsWith('http://')) {
-    return path.replace('http://', 'https://');
+    if (process.env.NEXT_PUBLIC_ENV !== 'local') {
+      return path.replace('http://', 'https://');
+    }
+    return path; // Locally, just return the http:// path as-is
   }
   if (path.startsWith('https://') || path.startsWith('data:')) {
     return path;
@@ -83,11 +86,12 @@ export function getImageUrl(path: string | null): string {
   }
   const rawHost = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://localhost:8300';
   // Ensure the host itself is always HTTPS
-  const host = rawHost.replace('http://', 'https://');
+  const host = process.env.NEXT_PUBLIC_ENV !== 'local' ? rawHost.replace('http://', 'https://') : rawHost;
   if (path.startsWith('/storage')) {
     return `${host}${path}`;
   }
-  return `${host}/storage/${path}`;
+  const cleanPath = path.startsWith('/') ? path.substring(1) : path;
+  return `${host}/storage/${cleanPath}`;
 }
 
 

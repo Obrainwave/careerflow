@@ -20,7 +20,7 @@ import {
 import { jobBoardApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-
+import { getImageUrl } from '@/lib/util';
 // Custom AdvertModal for booking new slots
 import AdvertModal from '@/app/(main)/components/AdvertModal';
 
@@ -76,15 +76,6 @@ export default function AdvertsTrackingView() {
   useEffect(() => {
     fetchBookings();
   }, []);
-
-  const getImageUrl = (url: string | null) => {
-    if (!url) return '/placeholders/ad-placeholder.png';
-    if (url.startsWith('http://')) return url.replace('http://', 'https://');
-    if (url.startsWith('https://')) return url;
-    const rawBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://localhost:8300';
-    const backendUrl = rawBackendUrl.replace('http://', 'https://');
-    return `${backendUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-  };
 
   const copyToClipboard = (text: string, id: number) => {
     navigator.clipboard.writeText(text);
@@ -247,7 +238,7 @@ export default function AdvertsTrackingView() {
               <div className="flex items-start gap-4">
                 <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 shrink-0 group">
                   <img 
-                    src={getImageUrl(b.media_file)} 
+                    src={getImageUrl(b.media_file) || '/placeholders/ad-placeholder.png'} 
                     alt={b.advert_slot?.name ?? 'Creative'} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
