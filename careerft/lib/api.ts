@@ -132,7 +132,7 @@ export const jobBoardApi = {
 
   getCompany: (slug: string) => apiRequest(`/companies/${slug}`),
 
-  getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number } = {}) => {
+  getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number; sort?: string } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {

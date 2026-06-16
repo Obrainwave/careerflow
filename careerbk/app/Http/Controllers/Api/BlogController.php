@@ -103,10 +103,11 @@ class BlogController extends Controller
                 $query->orderByDesc('relevance_score');
             } elseif ($sort === 'oldest') {
                 $query->orderBy('updated_at', 'asc');
-            } elseif ($sort === 'newest') {
-                $query->orderBy('updated_at', 'desc');
-            } else {
+            } elseif ($sort === 'popular') {
                 $query->orderBy('visits_count', 'desc')->orderBy('updated_at', 'desc');
+            } else {
+                // Default sorting is newest (updated_at desc)
+                $query->orderBy('updated_at', 'desc');
             }
 
             $results = $query->paginate(10);

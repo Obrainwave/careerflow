@@ -36,8 +36,10 @@ interface BlogSidebarProps {
 export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [recentPosts, setRecentPosts] = useState<BlogPost[]>([]);
+  const [popularPosts, setPopularPosts] = useState<BlogPost[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
   const [loadingPosts, setLoadingPosts] = useState(true);
+  const [loadingPopular, setLoadingPopular] = useState(true);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [searchValue, setSearchValue] = useState(filters.q ?? '');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,6 +67,15 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
       })
       .catch(() => setRecentPosts([]))
       .finally(() => setLoadingPosts(false));
+
+    jobBoardApi
+      .getBlogPosts({ page: 1, sort: 'popular' })
+      .then((res) => {
+        const data = res?.data ?? res;
+        setPopularPosts((Array.isArray(data) ? data : []).slice(0, 5));
+      })
+      .catch(() => setPopularPosts([]))
+      .finally(() => setLoadingPopular(false));
   }, []);
 
   const categoryTree = useMemo(() => {
@@ -251,6 +262,59 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
         ) : (
           <div className="space-y-5">
             {recentPosts.map((post) => {
+              const thumb = post.thumbnail || post.image || null;
+              return (
+                <Link key={post.id} href={`/blog/${post.slug}`} className="flex gap-3 group">
+                  {thumb ? (
+                    <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-50">
+                      <img src={getImageUrl(thumb)} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                  ) : (
+                    <div className="w-14 h-14 rounded-lg shrink-0 flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--secondary) 8%, transparent)' }}>
+                      <Tag size={18} className="text-secondary opacity-40" />
+                    </div>
+                  )}
+                  <div className="flex flex-col justify-center min-w-0">
+                    <h4 className="text-[13px] font-bold text-slate-700 line-clamp-2 leading-snug group-hover:text-secondary transition-colors">
+                      {post.title}
+                    </h4>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Popular Posts */}
+      <div
+        className="rounded-[1rem] p-6 border shadow-sm"
+        style={{
+          background: 'var(--admin-card-bg)',
+          borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)',
+        }}
+      >
+        <h3 className="text-[10px] font-black uppercase tracking-widest mb-5" style={{ color: 'color-mix(in srgb, var(--primary) 40%, transparent)' }}>
+          Popular Posts
+        </h3>
+
+        {loadingPopular ? (
+          <div className="space-y-5">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="flex gap-3">
+                <div className="w-14 h-14 rounded-lg bg-slate-100 animate-pulse shrink-0" />
+                <div className="flex-1 space-y-2 pt-1">
+                  <div className="h-3 w-full rounded-md bg-slate-100 animate-pulse" />
+                  <div className="h-3 w-3/4 rounded-md bg-slate-100 animate-pulse" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : popularPosts.length === 0 ? (
+          <p className="text-xs text-slate-400">No popular posts yet.</p>
+        ) : (
+          <div className="space-y-5">
+            {popularPosts.map((post) => {
               const thumb = post.thumbnail || post.image || null;
               return (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="flex gap-3 group">
