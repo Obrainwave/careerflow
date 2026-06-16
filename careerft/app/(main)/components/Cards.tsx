@@ -159,7 +159,7 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[200px]"
+      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[300px]"
       style={{ borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
       <div className="w-full md:w-64 h-48 md:h-auto shrink-0 overflow-hidden relative">
@@ -184,13 +184,13 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
           ))}
         </div>
 
-        <h3 className="text-base md:text-xl font-black tracking-tight leading-tight mb-2 md:mb-3 group-hover:text-secondary transition-colors text-primary">{title}</h3>
+        <h3 className="text-base md:text-xl font-black tracking-tight leading-tight mb-2 md:mb-2 group-hover:text-secondary transition-colors text-primary">{title}</h3>
 
-        <p className="text-xs md:text-sm line-clamp-2 leading-relaxed text-slate-500 font-medium mb-4 md:mb-6">
+        <p className="text-xs md:text-sm line-clamp-2 leading-relaxed text-slate-500 font-medium mb-2 md:mb-4">
           {excerpt}
         </p>
 
-        <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
+        <div className="flex items-center justify-between border-t border-slate-100 pt-2 mt-auto">
           <div className="flex items-center gap-3">
             {author?.avatar ? (
               <img src={getImageUrl(author.avatar)} alt={author.name} className="w-8 h-8 rounded-full object-cover" />
