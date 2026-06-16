@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ShareButtons from '@/app/components/ShareButtons';
-import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ExternalLink, ArrowLeft, Link as LinkIcon } from 'lucide-react';
+import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ChevronLeft, ExternalLink, ArrowLeft, Link as LinkIcon } from 'lucide-react';
 import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit, FaInstagram, FaQuora, FaMedium, FaTiktok, FaPinterest } from "react-icons/fa6";
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import Image from 'next/image';
@@ -57,6 +57,16 @@ async function getDestination(slug: string): Promise<Destination | null> {
   }
 }
 
+async function getAdjacentDestinations(slug: string): Promise<{ previous: Destination | null; next: Destination | null }> {
+  try {
+    const res = await fetch(`${API_BASE}/destinations/${slug}/adjacent`);
+    if (!res.ok) return { previous: null, next: null };
+    return await res.json();
+  } catch {
+    return { previous: null, next: null };
+  }
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const dest = await getDestination(slug);
@@ -97,7 +107,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function DestinationDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const dest = await getDestination(slug);
+  const [dest, adjacentDests] = await Promise.all([
+    getDestination(slug),
+    getAdjacentDestinations(slug)
+  ]);
 
   if (!dest) notFound();
 
@@ -297,6 +310,53 @@ export default async function DestinationDetailPage({ params }: { params: Promis
           <div className="pt-6 border-t border-slate-100">
             <LiveAdvertBanner placement="intravel-details" fallbackSlot="intravel-details" />
           </div>
+
+          {/* Previous / Next Navigation */}
+          {(adjacentDests.previous || adjacentDests.next) && (
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Previous */}
+              {adjacentDests.previous ? (
+                <Link
+                  href={`/travel/${adjacentDests.previous.slug}`}
+                  className="group flex flex-col gap-2 p-5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-secondary/40 hover:bg-secondary/5 transition-all duration-200 shadow-sm"
+                >
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-secondary transition-colors">
+                    <ChevronLeft size={13} />
+                    Previous
+                  </span>
+                  <p className="text-sm font-bold text-slate-800 leading-snug group-hover:text-secondary transition-colors line-clamp-2">
+                    {adjacentDests.previous.name}
+                  </p>
+                  {adjacentDests.previous.category?.name && (
+                    <span className="text-[10px] font-semibold text-slate-400">{adjacentDests.previous.category.name}</span>
+                  )}
+                </Link>
+              ) : (
+                <div />
+              )}
+
+              {/* Next */}
+              {adjacentDests.next ? (
+                <Link
+                  href={`/travel/${adjacentDests.next.slug}`}
+                  className="group flex flex-col gap-2 p-5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-secondary/40 hover:bg-secondary/5 transition-all duration-200 shadow-sm sm:items-end text-left sm:text-right"
+                >
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-secondary transition-colors sm:flex-row-reverse">
+                    <ChevronRight size={13} />
+                    Next
+                  </span>
+                  <p className="text-sm font-bold text-slate-800 leading-snug group-hover:text-secondary transition-colors line-clamp-2">
+                    {adjacentDests.next.name}
+                  </p>
+                  {adjacentDests.next.category?.name && (
+                    <span className="text-[10px] font-semibold text-slate-400">{adjacentDests.next.category.name}</span>
+                  )}
+                </Link>
+              ) : (
+                <div />
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right: Affiliates & Actions */}

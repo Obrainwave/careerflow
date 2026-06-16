@@ -173,6 +173,7 @@ Route::prefix('candidate')
 Route::get('/destinations', [\App\Http\Controllers\Api\DestinationController::class, 'index']);
 Route::get('/testimonials', [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
 Route::get('/destinations/{slug}', [\App\Http\Controllers\Api\DestinationController::class, 'show']);
+Route::get('/destinations/{slug}/adjacent', [\App\Http\Controllers\Api\DestinationController::class, 'adjacent']);
 Route::get('/affiliates', [\App\Http\Controllers\Api\Admin\AffiliateController::class, 'index']);
 Route::get('/marketing/unsubscribe', [\App\Http\Controllers\Api\Shared\MarketingController::class, 'unsubscribe'])
     ->name('api.marketing.unsubscribe');

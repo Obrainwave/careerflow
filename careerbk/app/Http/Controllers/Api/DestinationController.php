@@ -80,4 +80,52 @@ class DestinationController extends Controller
             return response()->json(['error' => 'Failed to fetch destination'], 500);
         }
     }
+
+    /**
+     * GET /api/destinations/{slug}/adjacent
+     */
+    public function adjacent(string $slug)
+    {
+        try {
+            $destination = Destination::with('category')
+                ->where('slug', $slug)
+                ->where('is_active', true)
+                ->firstOrFail();
+
+            $categoryIds = $destination->category
+                ? $destination->category->getBranchIds()
+                : ($destination->category_id ? [$destination->category_id] : []);
+
+            $baseQuery = function () use ($categoryIds) {
+                $q = Destination::select('id', 'name', 'slug', 'country', 'thumbnail', 'category_id')
+                    ->with('category')
+                    ->where('is_active', true);
+
+                if (!empty($categoryIds)) {
+                    $q->whereIn('category_id', $categoryIds);
+                }
+
+                return $q;
+            };
+
+            $previous = $baseQuery()
+                ->where('id', '<', $destination->id)
+                ->orderBy('id', 'desc')
+                ->first();
+
+            $next = $baseQuery()
+                ->where('id', '>', $destination->id)
+                ->orderBy('id', 'asc')
+                ->first();
+
+            return response()->json([
+                'previous' => $previous,
+                'next'     => $next,
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Destination not found'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch adjacent destinations'], 500);
+        }
+    }
 }
