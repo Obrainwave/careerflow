@@ -16,13 +16,11 @@ interface TopCompany {
 
 const getImageUrl = (path: string | null) => {
   if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://')) {
-    return path;
-  }
-  const host = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8300';
-  if (path.startsWith('/storage')) {
-    return `${host}${path}`;
-  }
+  if (path.startsWith('http://')) return path.replace('http://', 'https://');
+  if (path.startsWith('https://')) return path;
+  const rawHost = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://localhost:8300';
+  const host = rawHost.replace('http://', 'https://');
+  if (path.startsWith('/storage')) return `${host}${path}`;
   return `${host}/storage/${path}`;
 };
 

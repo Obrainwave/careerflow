@@ -70,14 +70,20 @@ export function formatSalary(meta: any): string {
 
 export function getImageUrl(path: string | null): string {
   if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+  // Upgrade any http:// absolute URLs to https:// to avoid mixed-content issues
+  if (path.startsWith('http://')) {
+    return path.replace('http://', 'https://');
+  }
+  if (path.startsWith('https://') || path.startsWith('data:')) {
     return path;
   }
   // Allow local frontend assets to pass through untouched
   if (path.startsWith('/images/') || path.startsWith('/_next/')) {
     return path;
   }
-  const host = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8300';
+  const rawHost = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://localhost:8300';
+  // Ensure the host itself is always HTTPS
+  const host = rawHost.replace('http://', 'https://');
   if (path.startsWith('/storage')) {
     return `${host}${path}`;
   }

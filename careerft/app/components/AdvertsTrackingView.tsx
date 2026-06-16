@@ -79,10 +79,10 @@ export default function AdvertsTrackingView() {
 
   const getImageUrl = (url: string | null) => {
     if (!url) return '/placeholders/ad-placeholder.png';
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8300';
+    if (url.startsWith('http://')) return url.replace('http://', 'https://');
+    if (url.startsWith('https://')) return url;
+    const rawBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://localhost:8300';
+    const backendUrl = rawBackendUrl.replace('http://', 'https://');
     return `${backendUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
