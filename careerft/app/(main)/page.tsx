@@ -543,7 +543,7 @@ export default function LandingPage() {
                       <div className="flex items-center gap-3">
                         {jobLogo ? (
                           <div className="relative w-9 h-9 md:w-11 md:h-11 rounded-xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-1.5 shadow-sm shrink-0">
-                            <Image src={getImageUrl(jobLogo)} alt={job.company?.name ?? 'Company'} fill sizes="44px" unoptimized className="object-contain p-1.5" />
+                            <Image src={getImageUrl(jobLogo)} alt={job.company?.name ?? 'Company'} fill sizes="44px" className="object-contain p-1.5" />
                           </div>
                         ) : (
                           <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-blue-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
@@ -651,7 +651,6 @@ export default function LandingPage() {
                         src={getImageUrl(dest.thumbnail)}
                         alt={dest.name}
                         fill
-                        unoptimized
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
@@ -874,7 +873,6 @@ export default function LandingPage() {
                           src={getImageUrl(article.image)}
                           alt={article.title}
                           fill
-                          unoptimized
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
@@ -1001,7 +999,6 @@ export default function LandingPage() {
                         src={getImageUrl(avatarSrc)}
                         alt={currentItem.name || "Smiling professional user"}
                         fill
-                        unoptimized
                         sizes="(max-width: 1024px) 100vw, 33vw"
                         className="object-cover"
                       />

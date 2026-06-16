@@ -17,7 +17,14 @@ export const getEchoInstance = (): any => {
   const isSecure = window.location.protocol === 'https:';
 
   // Strip any protocol prefix (e.g. 'https://') from the host env var — wsHost must be a bare hostname
-  const rawHost = process.env.NEXT_PUBLIC_REVERB_HOST || host;
+  let fallbackHost = host;
+  try {
+    if (process.env.NEXT_PUBLIC_API_URL) {
+      fallbackHost = new URL(process.env.NEXT_PUBLIC_API_URL).hostname;
+    }
+  } catch (e) { }
+
+  const rawHost = process.env.NEXT_PUBLIC_REVERB_HOST || fallbackHost;
   const wsHost = rawHost.replace(/^https?:\/\//, '');
 
   // Honour the scheme env var if set, otherwise fall back to page protocol

@@ -237,7 +237,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
 
                 {dest.author.avatar || dest.author.image ? (
                   <div className="relative w-20 h-20 shrink-0 shadow-md rounded-2xl overflow-hidden">
-                    <Image src={getImageUrl(dest.author.avatar || dest.author.image || null)} alt={dest.author.name} fill className="object-cover" unoptimized={true} />
+                    <Image src={getImageUrl(dest.author.avatar || dest.author.image || null)} alt={dest.author.name} fill className="object-cover" />
                   </div>
                 ) : (
                   <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-2xl uppercase shrink-0 shadow-sm">
