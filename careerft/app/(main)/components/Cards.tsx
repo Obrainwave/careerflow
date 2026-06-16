@@ -159,10 +159,10 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[300px]"
+      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[250px]"
       style={{ borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
-      <div className="w-full md:w-64 h-48 md:h-auto shrink-0 overflow-hidden relative">
+      <div className="w-full md:w-72 h-48 md:h-auto shrink-0 overflow-hidden relative">
         <img src={image} alt={title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out" />
         {/* Mobile Category Overlay */}
         <div className="absolute top-4 left-4 md:hidden">
@@ -172,7 +172,7 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
         </div>
       </div>
 
-      <div className="p-6 md:p-8 flex-1 flex flex-col justify-center">
+      <div className="px-6 py-3 md:px-8 md:py-4 flex-1 flex flex-col justify-center">
         <div className="hidden md:flex flex-wrap items-center gap-2 mb-3">
           <span className="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-600">
             {category}
