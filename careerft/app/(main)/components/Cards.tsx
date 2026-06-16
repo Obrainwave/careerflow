@@ -159,10 +159,10 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[250px]"
+      className="rounded-[1rem] border shadow-sm group hover:shadow-2xl hover:shadow-slate-200/50 transition-all overflow-hidden flex flex-col md:flex-row cursor-pointer bg-white md:max-h-[260px]"
       style={{ borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
     >
-      <div className="w-full md:w-72 h-48 md:h-auto shrink-0 overflow-hidden relative">
+      <div className="w-full md:w-74 h-48 md:h-auto shrink-0 overflow-hidden relative">
         <img src={image} alt={title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out" />
         {/* Mobile Category Overlay */}
         <div className="absolute top-4 left-4 md:hidden">
@@ -186,9 +186,9 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
 
         <h3 className="text-base md:text-xl font-black tracking-tight leading-tight mb-2 md:mb-2 group-hover:text-secondary transition-colors text-primary">{title}</h3>
 
-        <p className="text-xs md:text-sm line-clamp-2 leading-relaxed text-slate-500 font-medium mb-2 md:mb-4">
+        <div className="text-xs md:text-sm leading-relaxed text-slate-500 font-medium mb-2 md:mb-5">
           {excerpt}
-        </p>
+        </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 pt-2 mt-0">
           <div className="flex items-center gap-3">
