@@ -14,7 +14,9 @@ import {
   Link as LinkIcon,
   Loader2,
   ExternalLink,
-  XCircle
+  XCircle,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import AdminTravelDrawer from './AdminTravelDrawer';
 import AdminAffiliateDrawer from './AdminAffiliateDrawer';
@@ -62,6 +64,8 @@ export default function AdminTravelPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<any>(null);
 
   // UI State
   const [isTravelDrawerOpen, setIsTravelDrawerOpen] = useState(false);
@@ -89,6 +93,7 @@ export default function AdminTravelPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
+      setPage(1);
     }, 500);
     return () => clearTimeout(timer);
   }, [search]);
@@ -97,11 +102,13 @@ export default function AdminTravelPage() {
     setLoading(true);
     try {
       if (activeTab === 'destinations') {
-        const res = await adminApi.getDestinations({ search: debouncedSearch });
+        const res = await adminApi.getDestinations({ search: debouncedSearch, page });
         setDestinations(res.data || []);
+        setMeta(res);
       } else {
-        const res = await adminApi.getAffiliates();
+        const res = await adminApi.getAffiliates({ page });
         setAffiliates(res.data || []);
+        setMeta(res);
       }
     } catch (err) {
       console.error(err);
@@ -112,7 +119,7 @@ export default function AdminTravelPage() {
 
   useEffect(() => {
     fetchData();
-  }, [activeTab, debouncedSearch]);
+  }, [activeTab, debouncedSearch, page]);
 
   const confirmCancelSchedule = async () => {
     if (!cancelScheduleId) return;
@@ -213,13 +220,13 @@ export default function AdminTravelPage() {
       {/* Tabs */}
       <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
         <button
-          onClick={() => setActiveTab('destinations')}
+          onClick={() => { setActiveTab('destinations'); setPage(1); }}
           className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'destinations' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           Destinations
         </button>
         <button
-          onClick={() => setActiveTab('affiliates')}
+          onClick={() => { setActiveTab('affiliates'); setPage(1); }}
           className={`px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'affiliates' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
         >
           Affiliates
@@ -401,6 +408,81 @@ export default function AdminTravelPage() {
                 )}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {meta && meta.last_page > 1 && (
+          <div className="p-6 border-t border-gray-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+              Showing <span className="text-slate-900">{activeTab === 'destinations' ? destinations.length : affiliates.length}</span> of <span className="text-slate-900">{meta.total}</span> {activeTab}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={page === 1}
+                onClick={() => setPage(p => p - 1)}
+                className="p-2 rounded-xl border border-gray-200 bg-white text-slate-600 disabled:opacity-50 transition-all hover:bg-slate-50"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="flex items-center gap-1">
+                {(() => {
+                  const totalPages = meta.last_page;
+                  const current = page;
+                  const delta = 1;
+                  const range = [];
+                  const rangeWithDots = [];
+                  let l;
+
+                  for (let i = 1; i <= totalPages; i++) {
+                    if (i === 1 || i === totalPages || (i >= current - delta && i <= current + delta)) {
+                      range.push(i);
+                    }
+                  }
+
+                  for (let i of range) {
+                    if (l) {
+                      if (i - l === 2) {
+                        rangeWithDots.push(l + 1);
+                      } else if (i - l !== 1) {
+                        rangeWithDots.push('...');
+                      }
+                    }
+                    rangeWithDots.push(i);
+                    l = i;
+                  }
+
+                  return rangeWithDots.map((pageNumber, i) => {
+                    if (pageNumber === '...') {
+                      return (
+                        <span key={`dots-${i}`} className="px-2 text-slate-400 font-bold">
+                          ...
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        key={pageNumber}
+                        onClick={() => setPage(pageNumber as number)}
+                        className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === pageNumber
+                            ? 'bg-blue-600 text-white shadow-md'
+                            : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  });
+                })()}
+              </div>
+              <button
+                disabled={page === meta.last_page}
+                onClick={() => setPage(p => p + 1)}
+                className="p-2 rounded-xl border border-gray-200 bg-white text-slate-600 disabled:opacity-50 transition-all hover:bg-slate-50"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
         )}
       </div>
