@@ -675,7 +675,7 @@ export default function LandingPage() {
                       )}
 
                     </div>
-                    <div className="mt-auto pt-1 flex items-center text-sm font-bold text-[#1a45d0]">
+                    <div className="mt-auto pt-1 flex items-center text-sm font-bold text-[#1a45d0]" aria-label={`Read more about ${dest.name}`}>
                       <span className="border-b border-transparent group-hover:border-[#1a45d0] transition-colors">Read More</span>
                       <span className="ml-1 group-hover:translate-x-1 transition-transform duration-300">→</span>
                     </div>
@@ -905,6 +905,7 @@ export default function LandingPage() {
                       <div className="border-t border-slate-100/50 pt-4">
                         <Link
                           href={article.slug ? `/blog/${article.slug}` : '/blog'}
+                          aria-label={`Read more about: ${article.title}`}
                           className="inline-flex items-center gap-1.5 text-xs font-black text-[#1a45d0] uppercase tracking-wider group-hover:text-[#1538a8] transition-colors"
                         >
                           <span>Read More</span>

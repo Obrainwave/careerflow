@@ -13,7 +13,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const token = cookieStore.get('cf_token')?.value;
 
     if (!token) {
-      console.log('[getCurrentUser] No cf_token cookie found');
+      // console.log('[getCurrentUser] No cf_token cookie found');
       return null;
     }
 
@@ -27,7 +27,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
     if (!res.ok) {
       const errText = await res.text();
-      console.error('[getCurrentUser] /auth/me failed with status', res.status, errText);
+      // console.error('[getCurrentUser] /auth/me failed with status', res.status, errText);
       return null;
     }
 

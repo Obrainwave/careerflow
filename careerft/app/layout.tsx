@@ -59,12 +59,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         {/* Google AdSense Lazy Load */}
-        <Script
+        {/* <Script
           id="adsense-script"
           strategy="lazyOnload"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
           crossOrigin="anonymous"
-        />
+        /> */}
         <Suspense fallback={null}>
           <AnalyticsTracker />
         </Suspense>
