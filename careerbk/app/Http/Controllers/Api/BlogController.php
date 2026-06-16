@@ -192,6 +192,64 @@ class BlogController extends Controller
     }
 
     /**
+     * GET /api/blog/{slug}/adjacent
+     *
+     * Returns the immediately previous and next published post in the same
+     * category branch (includes parent + all descendants), ordered by ID
+     * (database insertion order).
+     */
+    public function adjacent(string $slug)
+    {
+        try {
+            $post = BlogPost::with('category')
+                ->where('slug', $slug)
+                ->where('status', 'published')
+                ->firstOrFail();
+
+            // Build the full category branch (parent + all children) exactly as
+            // the related() endpoint does, so posts with sub-category IDs are
+            // treated as being in the same category family.
+            $categoryIds = $post->category
+                ? $post->category->getBranchIds()
+                : ($post->category_id ? [$post->category_id] : []);
+
+            $baseQuery = function () use ($categoryIds) {
+                $q = BlogPost::select('id', 'title', 'slug', 'image', 'metadata', 'excerpt', 'category_id')
+                    ->with('category')
+                    ->where('status', 'published');
+
+                if (!empty($categoryIds)) {
+                    $q->whereIn('category_id', $categoryIds);
+                }
+
+                return $q;
+            };
+
+            // Previous: highest ID still less than current, within category branch
+            $previous = $baseQuery()
+                ->where('id', '<', $post->id)
+                ->orderBy('id', 'desc')
+                ->first();
+
+            // Next: lowest ID still greater than current, within category branch
+            $next = $baseQuery()
+                ->where('id', '>', $post->id)
+                ->orderBy('id', 'asc')
+                ->first();
+
+            return response()->json([
+                'previous' => $previous,
+                'next'     => $next,
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Blog post not found'], 404);
+        } catch (\Exception $e) {
+            Log::error('BlogController@adjacent failed: ' . $e->getMessage(), ['slug' => $slug]);
+            return response()->json(['error' => 'Failed to fetch adjacent posts'], 500);
+        }
+    }
+
+    /**
      * GET /api/blog/{slug}/comments
      */
     public function comments(Request $request, string $slug)

@@ -80,15 +80,22 @@ function highlightCodeBlocks(html: string): string {
       if (lang && lowlight.registered(lang)) {
         result = lowlight.highlight(lang, unescaped);
       } else {
-        result = lowlight.highlightAuto(unescaped);
+        // highlightAuto can throw a SyntaxError when the code content
+        // contains an invalid regex range (e.g. /[z-a]/). Wrap it in its
+        // own guard so we silently fall back to the raw match instead of
+        // surfacing a console SyntaxError.
+        try {
+          result = lowlight.highlightAuto(unescaped);
+        } catch {
+          return match;
+        }
       }
 
       const highlightedHtml = hastToHtml(result);
       const langClass = lang ? ` class="language-${lang}"` : '';
 
       return `<pre><code${langClass}>${highlightedHtml}</code></pre>`;
-    } catch (err) {
-      console.error("Highlight error:", err);
+    } catch {
       return match; // fallback to original
     }
   });
@@ -106,6 +113,7 @@ import {
   Share2,
   Clock,
   Bookmark,
+  ChevronLeft,
   ChevronRight,
   MessageSquare,
   Link as LinkIcon,
@@ -151,6 +159,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
   const [post, setPost] = useState<BlogPost | null>(initialPost);
   const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
+  const [adjacentPosts, setAdjacentPosts] = useState<{ previous: BlogPost | null; next: BlogPost | null }>({ previous: null, next: null });
   const [loading, setLoading] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -209,10 +218,15 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     if (post) {
       jobBoardApi.getRelatedBlogPosts(post.slug)
         .then(relatedRes => {
-          
           setRelatedPosts(relatedRes);
         })
         .catch(err => console.error('Failed to fetch related posts:', err));
+
+      jobBoardApi.getAdjacentBlogPosts(post.slug)
+        .then(res => {
+          setAdjacentPosts({ previous: res.previous ?? null, next: res.next ?? null });
+        })
+        .catch(err => console.error('Failed to fetch adjacent posts:', err));
     }
   }, [post]);
 
@@ -638,6 +652,53 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           <div className="pt-12 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
           </div>
+
+          {/* Previous / Next Navigation */}
+          {(adjacentPosts.previous || adjacentPosts.next) && (
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Previous */}
+              {adjacentPosts.previous ? (
+                <Link
+                  href={`/blog/${adjacentPosts.previous.slug}`}
+                  className="group flex flex-col gap-2 p-5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-secondary/40 hover:bg-secondary/5 transition-all duration-200 shadow-sm"
+                >
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-secondary transition-colors">
+                    <ChevronLeft size={13} />
+                    Previous
+                  </span>
+                  <p className="text-sm font-bold text-slate-800 leading-snug group-hover:text-secondary transition-colors line-clamp-2">
+                    {adjacentPosts.previous.title}
+                  </p>
+                  {adjacentPosts.previous.category?.name && (
+                    <span className="text-[10px] font-semibold text-slate-400">{adjacentPosts.previous.category.name}</span>
+                  )}
+                </Link>
+              ) : (
+                <div />
+              )}
+
+              {/* Next */}
+              {adjacentPosts.next ? (
+                <Link
+                  href={`/blog/${adjacentPosts.next.slug}`}
+                  className="group flex flex-col gap-2 p-5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-secondary/40 hover:bg-secondary/5 transition-all duration-200 shadow-sm sm:items-end text-left sm:text-right"
+                >
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-secondary transition-colors sm:flex-row-reverse">
+                    <ChevronRight size={13} />
+                    Next
+                  </span>
+                  <p className="text-sm font-bold text-slate-800 leading-snug group-hover:text-secondary transition-colors line-clamp-2">
+                    {adjacentPosts.next.title}
+                  </p>
+                  {adjacentPosts.next.category?.name && (
+                    <span className="text-[10px] font-semibold text-slate-400">{adjacentPosts.next.category.name}</span>
+                  )}
+                </Link>
+              ) : (
+                <div />
+              )}
+            </div>
+          )}
 
           <BlogComments slug={slug} />
 

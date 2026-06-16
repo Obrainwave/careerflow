@@ -145,6 +145,7 @@ export const jobBoardApi = {
 
   getBlogPost: (slug: string) => apiRequest(`/blog/${slug}`),
   getRelatedBlogPosts: (slug: string) => apiRequest(`/blog/${slug}/related`),
+  getAdjacentBlogPosts: (slug: string) => apiRequest(`/blog/${slug}/adjacent`),
   trackBlogEngagement: (slug: string, payload: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
   getBlogComments: (slug: string) => apiRequest(`/blog/${slug}/comments`),
   submitBlogComment: (slug: string, payload: any) => apiRequest(`/blog/${slug}/comments`, { method: 'POST', body: JSON.stringify(payload) }),

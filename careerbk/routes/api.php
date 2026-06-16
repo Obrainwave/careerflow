@@ -75,6 +75,7 @@ Route::get('/jobs/{slug}/related', [\App\Http\Controllers\Api\JobController::cla
 Route::get('/blog', [\App\Http\Controllers\Api\BlogController::class, 'index']);
 Route::get('/blog/{slug}', [\App\Http\Controllers\Api\BlogController::class, 'show']);
 Route::get('/blog/{slug}/related', [\App\Http\Controllers\Api\BlogController::class, 'related']);
+Route::get('/blog/{slug}/adjacent', [\App\Http\Controllers\Api\BlogController::class, 'adjacent']);
 Route::get('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'comments']);
 Route::post('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'storeComment']);
 Route::post('/blog/{slug}/track', [\App\Http\Controllers\Api\BlogController::class, 'track']);
