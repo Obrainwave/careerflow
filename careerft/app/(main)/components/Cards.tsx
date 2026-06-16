@@ -190,7 +190,7 @@ export function BlogCard({ title, category, readTime, date, excerpt, image, slug
           {excerpt}
         </p>
 
-        <div className="flex items-center justify-between border-t border-slate-100 pt-2 mt-auto">
+        <div className="flex items-center justify-between border-t border-slate-100 pt-2 mt-0">
           <div className="flex items-center gap-3">
             {author?.avatar ? (
               <img src={getImageUrl(author.avatar)} alt={author.name} className="w-8 h-8 rounded-full object-cover" />
