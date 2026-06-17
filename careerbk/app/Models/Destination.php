@@ -60,22 +60,22 @@ class Destination extends Model
             }
         });
 
-        static::created(function ($destination) {
-            if ($destination->is_active) {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
-            }
-        });
+        // static::created(function ($destination) {
+        //     if ($destination->is_active) {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
+        //     }
+        // });
 
-        static::updated(function ($destination) {
-            $isPublicNow = $destination->is_active;
-            $wasPublicBefore = $destination->getOriginal('is_active');
+        // static::updated(function ($destination) {
+        //     $isPublicNow = $destination->is_active;
+        //     $wasPublicBefore = $destination->getOriginal('is_active');
 
-            if ($isPublicNow) {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
-            } elseif ($wasPublicBefore && !$isPublicNow) {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');
-            }
-        });
+        //     if ($isPublicNow) {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_UPDATED');
+        //     } elseif ($wasPublicBefore && !$isPublicNow) {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');
+        //     }
+        // });
 
         static::deleted(function ($destination) {
             \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/travel/' . $destination->slug, 'URL_DELETED');

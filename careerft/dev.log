@@ -1,0 +1,62 @@
+
+> careerft@0.1.0 dev
+> next dev -p 3300
+
+▲ Next.js 16.2.4 (Turbopack)
+- Local:         http://localhost:3300
+- Network:       http://10.255.255.254:3300
+- Environments: .env.local
+✓ Ready in 2.1s
+
+--- SITEMAP CALLED ---
+ID argument: blogs
+ GET /sitemap/blogs.xml 200 in 4.1s (next.js: 3.6s, generate-params: 2.3s, application-code: 522ms)
+ HEAD /sitemap.xml 404 in 3.4s (next.js: 1626ms, application-code: 1783ms)
+⚠ Duplicate page detected. app/sitemap.ts and app/sitemap.xml/route.ts resolve to /sitemap.xml
+○ Compiling /sitemap.xml ...
+⨯ ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route
+
+
+ GET /sitemap.xml 500 in 12.5s (next.js: 11.4s, application-code: 1064ms)
+ GET /sitemap/blogs.xml 500 in 238ms (next.js: 192ms, application-code: 46ms)
+[browser] Uncaught Error: ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route
+
+
+ GET /sitemap/installHook.js.map 500 in 1084ms (next.js: 1054ms, application-code: 30ms)
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+ GET /sitemap/other.xml 500 in 48ms (next.js: 21ms, application-code: 27ms)
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] Uncaught Error: ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route
+
+
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+[browser] ./app
+An issue occurred while preparing your Next.js app
+Conflicting route and metadata at /sitemap.xml: route at /sitemap.xml/route and metadata at /sitemap.xml/route 
+✓ Finished filesystem cache database compaction in 10.5s
+✓ Finished filesystem cache database compaction in 11.9s
+[?25h

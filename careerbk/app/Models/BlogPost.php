@@ -77,22 +77,22 @@ class BlogPost extends Model
             }
         });
 
-        static::created(function ($post) {
-            if ($post->status === 'published') {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
-            }
-        });
+        // static::created(function ($post) {
+        //     if ($post->status === 'published') {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
+        //     }
+        // });
 
-        static::updated(function ($post) {
-            $isPublicNow = $post->status === 'published';
-            $wasPublicBefore = $post->getOriginal('status') === 'published';
+        // static::updated(function ($post) {
+        //     $isPublicNow = $post->status === 'published';
+        //     $wasPublicBefore = $post->getOriginal('status') === 'published';
 
-            if ($isPublicNow) {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
-            } elseif ($wasPublicBefore && !$isPublicNow) {
-                \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');
-            }
-        });
+        //     if ($isPublicNow) {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_UPDATED');
+        //     } elseif ($wasPublicBefore && !$isPublicNow) {
+        //         \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');
+        //     }
+        // });
 
         static::deleted(function ($post) {
             \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/blog/' . $post->slug, 'URL_DELETED');

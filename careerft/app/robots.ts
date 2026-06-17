@@ -1,14 +1,22 @@
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://zuqolab.com';
+
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/'],
+        disallow: [
+          '/admin/',
+          '/api/',
+          '/candidate/',
+          '/company/',
+          '/interviewer/',
+        ],
       },
     ],
-    sitemap: 'https://careerflow.app/sitemap.xml',
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

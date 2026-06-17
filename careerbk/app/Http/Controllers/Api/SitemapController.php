@@ -14,8 +14,9 @@ class SitemapController extends Controller
     public function index()
     {
         try {
-            // Fetch jobs (only active ones)
-            $jobs = JobPosting::where('status', 'active')
+            // Fetch jobs (only approved and active ones)
+            $jobs = JobPosting::where('status', 'approved')
+                ->where('is_active', true)
                 ->select('slug', 'updated_at')
                 ->get();
 
