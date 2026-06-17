@@ -5,7 +5,7 @@
 @section('content')
     <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 20px; color: #0f172a;">Hello {{ $candidate_name }},</h1>
 
-    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">This message is sent on behalf of <strong>{{ $company_name }}</strong>. We are writing to confirm that we have received your application for <strong>{{ $job_title }}</strong>.</p>
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">This message is to confirm that <strong>{{ $company_name }}</strong> has received your application. We are writing to confirm that we have received your application for <strong>{{ $job_title }}</strong>.</p>
 
     <div style="background-color: #f1f5f9; padding: 20px; border-radius: 12px; margin: 24px 0; border-left: 4px solid #1a45d0;">
         <p style="font-size: 14px; color: #64748b; margin-bottom: 8px;">Next steps</p>

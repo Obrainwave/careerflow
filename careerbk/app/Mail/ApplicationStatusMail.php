@@ -38,10 +38,10 @@ class ApplicationStatusMail extends Mailable
         return new Content(
             view: 'emails.application-status',
             with: [
-                'candidate_name' => $this->candidateName,
-                'employer_name' => $this->employerName,
+                'user_name' => $this->candidateName,
+                'company_name' => $this->employerName,
                 'job_title' => $this->jobTitle,
-                'stage_name' => $this->stageName,
+                'stage' => $this->stageName,
             ],
         );
     }
