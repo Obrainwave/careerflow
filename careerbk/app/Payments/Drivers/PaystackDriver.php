@@ -19,12 +19,18 @@ class PaystackDriver implements PaymentGatewayInterface
 
     public function initialize(Transaction $transaction): array
     {
+        $frontendUrl = config('app.frontend_url', 'https://zuqolab.com');
+        $user = $transaction->user;
+        $isCandidate = $user && ($user->account === 1 || $user->isUser());
+        $path = $isCandidate ? 'candidate' : 'company';
+        $callbackUrl = "{$frontendUrl}/{$path}/checkout/success";
+
         $response = Http::withToken($this->secretKey)
             ->post("{$this->baseUrl}/transaction/initialize", [
                 'amount' => $transaction->amount * 100, // Paystack uses kobo/cents
                 'email' => $transaction->user->email,
                 'reference' => $transaction->reference,
-                'callback_url' => route('api.payments.callback', ['gateway' => 'paystack']),
+                'callback_url' => $callbackUrl,
                 'metadata' => [
                     'transaction_id' => $transaction->id,
                     'company_id' => $transaction->company_id,

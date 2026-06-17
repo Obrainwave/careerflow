@@ -113,22 +113,18 @@ class PaymentController extends Controller
             ?? $request->input('tx_ref') 
             ?? $request->input('paymentReference') 
             ?? $request->input('order_id');
-        $gatewayName = $request->route('gateway');
 
         $transaction = Transaction::where('reference', $reference)->firstOrFail();
 
         if ($transaction->status === 'completed') {
-            return response()->json(['status' => 'success', 'message' => 'Payment already verified']);
+            return response()->json(['status' => 'success', 'message' => 'Payment already verified', 'transaction' => $transaction]);
         }
 
         try {
+            // Get the gateway name from the transaction, not the route param, to ensure correctness
+            $gatewayName = $transaction->gateway;
             $gateway = PaymentManager::make($gatewayName);
             $isVerified = $gateway->verify($reference);
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3300');
-
-            $user = $transaction->user;
-            $isCandidate = $user && ($user->account === 1 || $user->isUser());
-            $path = $isCandidate ? 'candidate' : 'company';
 
             if ($isVerified) {
                 $transaction->update(['status' => 'completed']);
@@ -136,19 +132,13 @@ class PaymentController extends Controller
                 // Trigger logic to activate job posting, subscription, promotion or ad slot
                 $this->activateProduct($transaction);
 
-                return redirect()->away("{$frontendUrl}/{$path}/checkout/success?reference={$reference}");
+                return response()->json(['status' => 'success', 'message' => 'Payment verified successfully', 'transaction' => $transaction]);
             }
 
-            return redirect()->away("{$frontendUrl}/{$path}/checkout/failure?reference={$reference}");
+            return response()->json(['status' => 'error', 'message' => 'Payment verification failed'], 400);
         } catch (\Exception $e) {
             Log::error("Payment callback verification failed: " . $e->getMessage());
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3300');
-            
-            $user = $transaction->user;
-            $isCandidate = $user && ($user->account === 1 || $user->isUser());
-            $path = $isCandidate ? 'candidate' : 'company';
-
-            return redirect()->away("{$frontendUrl}/{$path}/checkout/failure?reference={$reference}&error=" . urlencode($e->getMessage()));
+            return response()->json(['status' => 'error', 'message' => 'Verification error: ' . $e->getMessage()], 400);
         }
     }
 

@@ -1,13 +1,69 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { CheckCircle2, ArrowRight, Briefcase, FileText } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Briefcase, FileText, XCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { apiRequest } from '@/lib/api';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
-  const reference = searchParams.get('reference');
+  const reference = searchParams.get('reference') || searchParams.get('trxref') || searchParams.get('paymentReference') || searchParams.get('order_id');
+  
+  const [verifying, setVerifying] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!reference) {
+      setVerifying(false);
+      return;
+    }
+
+    apiRequest(`/payments/callback/paystack?reference=${reference}`)
+      .then((res) => {
+        if (res.status === 'success') {
+          setVerifying(false);
+        } else {
+          setError(res.message || 'Payment verification failed.');
+          setVerifying(false);
+        }
+      })
+      .catch((err) => {
+        setError(err.message || 'Payment verification failed.');
+        setVerifying(false);
+      });
+  }, [reference]);
+
+  if (verifying) {
+    return (
+      <div className="min-h-screen bg-soft/30 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-[2rem] shadow-premium px-10 pt-10 pb-10 text-center space-y-4 animate-in zoom-in-95 duration-500">
+          <Loader2 size={40} className="animate-spin text-[var(--primary)] mx-auto" />
+          <h1 className="text-xl font-bold text-[var(--primary)]">Verifying Payment...</h1>
+          <p className="text-soft font-medium text-sm">Please wait while we confirm your transaction.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-soft/30 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-[2rem] shadow-premium px-10 pt-8 pb-8 text-center space-y-4 animate-in zoom-in-95 duration-500">
+          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto">
+            <XCircle size={36} />
+          </div>
+          <h1 className="text-xl font-bold text-red-600">Verification Failed</h1>
+          <p className="text-soft font-medium text-sm">{error}</p>
+          <div className="pt-4">
+             <Link href="/company/billing" className="text-[var(--primary)] font-bold text-sm hover:underline">
+               Go to Billing
+             </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-soft/30 flex items-center justify-center px-4">
