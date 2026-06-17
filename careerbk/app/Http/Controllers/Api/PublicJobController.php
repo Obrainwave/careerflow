@@ -153,8 +153,8 @@ class PublicJobController extends Controller
 
             // --- Send a friendly application confirmation email to the candidate via queued job ---
             try {
-                $loginUrl = config('app.frontend_url') . '/auth/login';
-                \App\Jobs\SendApplicationConfirmationEmail::dispatch($user, $job, $company, $loginUrl);
+                $loginUrl = config('app.frontend_url') . '/login';
+                \App\Jobs\SendApplicationConfirmationJob::dispatch($user, $job, $company, $loginUrl);
             } catch (\Exception $e) {
                 Log::error("Failed to dispatch application confirmation job to {$user->email}: " . $e->getMessage());
             }
