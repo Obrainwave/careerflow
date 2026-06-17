@@ -151,12 +151,12 @@ class PublicJobController extends Controller
                 Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
             }
 
-            // --- Send a friendly application confirmation email to the candidate ---
+            // --- Send a friendly application confirmation email to the candidate via queued job ---
             try {
                 $loginUrl = config('app.frontend_url') . '/auth/login';
-                Mail::to($user->email)->queue(new ApplicationConfirmationMail($user, $job, $company, $loginUrl));
+                \App\Jobs\SendApplicationConfirmationEmail::dispatch($user, $job, $company, $loginUrl);
             } catch (\Exception $e) {
-                Log::error("Failed to queue application confirmation email to {$user->email}: " . $e->getMessage());
+                Log::error("Failed to dispatch application confirmation job to {$user->email}: " . $e->getMessage());
             }
             return response()->json([
                 'message' => 'Your application has been submitted successfully! Please check your email for the verification code.',
