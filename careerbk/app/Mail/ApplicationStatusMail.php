@@ -42,6 +42,7 @@ class ApplicationStatusMail extends Mailable
                 'company_name' => $this->employerName,
                 'job_title' => $this->jobTitle,
                 'stage' => $this->stageName,
+                'login_url' => config('services.frontend_url') ?? config('app.frontend_url') . '/auth/login',
             ],
         );
     }
