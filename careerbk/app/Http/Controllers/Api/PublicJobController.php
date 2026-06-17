@@ -12,6 +12,8 @@ use App\Models\JobApplication;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ApplicationConfirmationMail;
 
 class PublicJobController extends Controller
 {
@@ -149,6 +151,13 @@ class PublicJobController extends Controller
                 Log::error("Failed to dispatch verification email job to {$user->email}: " . $e->getMessage());
             }
 
+            // --- Send a friendly application confirmation email to the candidate ---
+            try {
+                $loginUrl = config('app.frontend_url') . '/auth/login';
+                Mail::to($user->email)->queue(new ApplicationConfirmationMail($user, $job, $company, $loginUrl));
+            } catch (\Exception $e) {
+                Log::error("Failed to queue application confirmation email to {$user->email}: " . $e->getMessage());
+            }
             return response()->json([
                 'message' => 'Your application has been submitted successfully! Please check your email for the verification code.',
                 'email' => $user->email,

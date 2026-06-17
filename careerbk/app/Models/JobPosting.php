@@ -109,7 +109,10 @@ class JobPosting extends Model
 
         static::created(function ($post) {
             if ($post->is_active && $post->status === 'published') {
+                // Submit to Google (jobs only)
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
+                // Submit to Bing via IndexNow
+                \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
             }
         });
 
@@ -118,14 +121,19 @@ class JobPosting extends Model
             $wasPublicBefore = $post->getOriginal('is_active') && $post->getOriginal('status') === 'published';
 
             if ($isPublicNow) {
+                // Submit to Google (jobs only)
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
+                // Submit to Bing via IndexNow for updated/created job
+                \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
             } elseif ($wasPublicBefore && !$isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
+                \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
             }
         });
 
         static::deleted(function ($post) {
             \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
+            \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
         });
     }
 }

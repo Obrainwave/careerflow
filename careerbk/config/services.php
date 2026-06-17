@@ -81,4 +81,11 @@ return [
         'credentials' => env('GOOGLE_INDEXING_CREDENTIALS'),
     ],
 
+    'indexnow' => [
+        'key' => env('INDEXNOW_KEY'),
+        // Optional full URL to the key file (e.g. https://www.example.org/yourkey.txt)
+        'key_location' => env('INDEXNOW_KEY_LOCATION'),
+        'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
+    ],
+
 ];
