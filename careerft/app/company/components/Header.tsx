@@ -144,7 +144,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
               isMobile ? (
                 <div className="fixed inset-0 z-[10000]">
                   <div className="absolute bottom-0 inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute left-0 right-0 -bottom-90 mx-auto max-w-lg rounded-t-2xl bg-white shadow-2xl p-5 h-[90vh] overflow-auto animate-slide-up">
+                  <div className="absolute left-0 right-0 -bottom-130 mx-auto max-w-lg rounded-t-2xl bg-white shadow-2xl p-5 h-[93vh] overflow-auto animate-slide-up">
                     <div className="flex items-center gap-4 mb-0">
                       <div className="w-14 h-14 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center">
                         {user.avatar ? (
