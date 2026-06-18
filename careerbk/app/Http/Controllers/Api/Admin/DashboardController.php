@@ -137,7 +137,7 @@ class DashboardController extends Controller
             ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
             ->groupBy(DB::raw('COALESCE(clean_url, url)'))
             ->orderByDesc('total_views')
-            ->limit(20)
+            ->limit(50)
             ->get();
 
         return response()->json([

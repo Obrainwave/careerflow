@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
+import {
   Menu,
   LogOut,
   UserCheck
@@ -30,7 +30,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
     >
       <div className="flex items-center gap-2 md:gap-4">
         {/* Mobile Menu Toggle */}
-        <button 
+        <button
           onClick={onMenuClick}
           className="lg:hidden p-2 rounded-lg hover:bg-slate-50 transition-colors"
           style={{ color: 'var(--primary)' }}
@@ -39,14 +39,14 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
         </button>
 
         {/* Desktop Collapse Toggle */}
-        <button 
+        <button
           onClick={() => setExpanded(!expanded)}
           className="hidden lg:flex p-2 rounded-lg hover:bg-[color-mix(in srgb,var(--primary)_5%,transparent)] transition-colors"
           style={{ color: 'var(--primary)' }}
         >
           <Menu size={20} />
         </button>
-        
+
         <div className="flex items-center gap-2">
           <UserCheck size={20} className="hidden sm:block" style={{ color: 'var(--accent)' }} />
           <h1 className="text-sm md:text-lg font-bold tracking-tight" style={{ color: 'var(--primary)' }}>
@@ -61,7 +61,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
             <NotificationDropdown />
           </div>
         </div>
-        
+
         <div
           className="flex items-center gap-3 pl-6"
           style={{ borderLeft: '1px solid color-mix(in srgb, var(--foreground) 10%, transparent)' }}
@@ -71,13 +71,13 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
             <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--foreground) 45%, transparent)' }}>{user.email}</p>
           </Link>
           <Link href="/interviewer/profile" className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[var(--background)] shadow-sm hover:opacity-80 transition-opacity">
-            <img 
-              src={user.avatar ? getImageUrl(user.avatar) : `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} 
-              alt="Profile" 
+            <img
+              src={user.avatar ? getImageUrl(user.avatar) : `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`}
+              alt="Profile"
               className="w-full h-full object-cover"
             />
           </Link>
-          <button 
+          <button
             onClick={logout}
             className="ml-2 p-2 rounded-lg hover:bg-red-50 text-red-500 transition-colors"
             title="Log Out"

@@ -15,14 +15,14 @@ class EmployerCandidateCreatedMail extends Mailable
 
     public $user;
     public $password;
-    public $job;
+    public $jobPosting;
     public $company;
 
     public function __construct($user, $password, $job, $company)
     {
         $this->user = $user;
         $this->password = $password;
-        $this->job = $job;
+        $this->jobPosting = $job;
         $this->company = $company;
     }
 
@@ -40,7 +40,7 @@ class EmployerCandidateCreatedMail extends Mailable
             with: [
                 'user' => $this->user,
                 'password' => $this->password,
-                'job' => $this->job,
+                'job' => $this->jobPosting,
                 'company' => $this->company,
             ],
         );

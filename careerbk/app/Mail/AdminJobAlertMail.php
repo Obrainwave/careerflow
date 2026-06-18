@@ -15,7 +15,7 @@ class AdminJobAlertMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public $job;
+    public $jobPosting;
     public $company;
 
     /**
@@ -23,7 +23,7 @@ class AdminJobAlertMail extends Mailable implements ShouldQueue
      */
     public function __construct(JobPosting $job, Company $company)
     {
-        $this->job = $job;
+        $this->jobPosting = $job;
         $this->company = $company;
     }
 
@@ -33,7 +33,7 @@ class AdminJobAlertMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Job Pending Approval: ' . $this->job->title,
+            subject: 'New Job Pending Approval: ' . $this->jobPosting->title,
         );
     }
 
@@ -45,7 +45,7 @@ class AdminJobAlertMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.admin-job-alert',
             with: [
-                'job' => $this->job,
+                'job' => $this->jobPosting,
                 'company' => $this->company,
             ],
         );

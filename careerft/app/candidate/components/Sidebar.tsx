@@ -77,11 +77,13 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
         w-72 lg:w-auto bg-[#F8FAFC] lg:bg-transparent
         transform ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
         transition-transform duration-300 ease-in-out
-        p-6 lg:p-0 border-r border-slate-100 lg:border-none
+        px-6 py-4 lg:p-0 border-r border-slate-100 lg:border-none
         overflow-y-auto h-screen lg:h-fit lg:max-h-[calc(100vh-140px)] lg:self-start
       `}>
-        <div className="flex items-center justify-between lg:hidden mb-8">
-          <img src="/logos/logo.png" alt="Logo" className="h-8 w-auto" />
+        <div className="flex items-center justify-between lg:hidden mb-4">
+          <Link href="/">
+            <img src="/logos/logo.png" alt="Logo" className="h-8 w-auto" />
+          </Link>
           <button onClick={onClose} className="p-2 text-slate-500 hover:text-blue-600">
             <X size={24} />
           </button>
@@ -115,7 +117,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
           </button>
         </nav>
 
-        <div className="bg-gradient-to-br from-[#071275] to-[#1a45d0] rounded-3xl p-6 text-white space-y-4">
+        <div className="bg-gradient-to-br from-[#071275] to-[#1a45d0] rounded-3xl p-6 text-white space-y-4 mb-12">
           <p className="font-bold text-sm md:text-lg leading-tight">
             {pct < 100 ? 'Complete your profile to get noticed!' : 'Your profile is fully complete and shining!'}
           </p>

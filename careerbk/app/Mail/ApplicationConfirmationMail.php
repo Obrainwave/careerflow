@@ -14,14 +14,14 @@ class ApplicationConfirmationMail extends Mailable
     use Queueable, SerializesModels;
 
     public $user;
-    public $job;
+    public $jobPosting;
     public $company;
     public $loginUrl;
 
     public function __construct($user, $job, $company, $loginUrl)
     {
         $this->user = $user;
-        $this->job = $job;
+        $this->jobPosting = $job;
         $this->company = $company;
         $this->loginUrl = $loginUrl;
     }
@@ -40,7 +40,7 @@ class ApplicationConfirmationMail extends Mailable
             with: [
                 'candidate_name' => $this->user->name ?? 'Candidate',
                 'company_name' => $this->company->name ?? '',
-                'job_title' => $this->job->title ?? '',
+                'job_title' => $this->jobPosting->title ?? '',
                 'login_url' => $this->loginUrl,
             ],
         );

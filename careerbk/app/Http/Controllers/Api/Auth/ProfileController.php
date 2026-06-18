@@ -35,27 +35,37 @@ class ProfileController extends Controller
             $user->website = $request->website;
             $user->location = $request->location;
 
-            // Handle Profile Image (Avatar) upload
+            // Handle Profile Image (Avatar) upload using storage disk (public)
             if ($request->hasFile('avatar_file')) {
                 $file = $request->file('avatar_file');
-                
-                // Delete old profile image if it exists and is local
-                if ($user->avatar && str_starts_with($user->avatar, '/uploads/avatars/')) {
-                    $oldPath = public_path($user->avatar);
-                    if (file_exists($oldPath)) {
-                        @unlink($oldPath);
+
+                // Delete old profile image if it exists (support legacy public/uploads and storage urls)
+                if ($user->avatar) {
+                    // legacy path stored as '/uploads/avatars/...' served from public
+                    if (str_starts_with($user->avatar, '/uploads/avatars/')) {
+                        $oldPath = public_path($user->avatar);
+                        if (file_exists($oldPath)) {
+                            @unlink($oldPath);
+                        }
+                    }
+
+                    // storage url pattern '/storage/...', delete from public disk
+                    if (str_contains($user->avatar, '/storage/')) {
+                        $relative = preg_replace('#^/storage/#', '', $user->avatar);
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($relative);
                     }
                 }
 
                 $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $destinationPath = public_path('uploads/avatars');
-                
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0755, true);
+
+                // store on the public disk under 'avatars' directory
+                $path = $file->storeAs('avatars', $filename, 'public');
+                if (!$path) {
+                    throw new \Exception('Failed to store avatar. Storage directory may not be writable.');
                 }
 
-                $file->move($destinationPath, $filename);
-                $user->avatar = '/uploads/avatars/' . $filename;
+                // Save a publicly accessible URL in the user record (consistent with other controllers)
+                $user->avatar = \Illuminate\Support\Facades\Storage::url($path);
             }
 
             $user->save();

@@ -28,12 +28,11 @@ export default function AdminDashboard() {
   const [pageViews, setPageViews] = React.useState<{ total: number; unique: number }>({ total: 0, unique: 0 });
 
   React.useEffect(() => {
-    fetch('/api/backend/admin/analytics/stats')
-      .then(res => res.json())
-      .then(data => {
-        setPageViews({ total: data.total_page_views, unique: data.unique_page_views });
+    adminApi.getStats()
+      .then((data: any) => {
+        setPageViews({ total: data.total_page_views ?? 0, unique: data.unique_page_views ?? 0 });
       })
-      .catch(err => console.error("Failed to load stats", err));
+      .catch((err: any) => console.error('Failed to load stats', err));
 
     // Get initial state
     if (typeof window !== 'undefined') {

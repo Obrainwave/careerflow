@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Search, Rocket, User, LogOut, Briefcase, BookOpen, Globe, Loader2, X, PlusCircle } from 'lucide-react';
+import { Search, Rocket, User, LogOut, Briefcase, BookOpen, Globe, Loader2, X, PlusCircle, Menu } from 'lucide-react';
 import { AuthUser, logout } from '../../../lib/auth-client';
 import { jobBoardApi } from '@/lib/api';
 
@@ -31,6 +31,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<SearchResults | null>(null);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,6 +103,15 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     if (flow === 'travel') return 'Search destinations, countries...';
     return 'Search...';
   };
+
+  const publicLinks = [
+    { label: 'Blog', href: '/blog' },
+    { label: 'Jobs', href: '/jobs' },
+    { label: 'Travel & Visa', href: '/travel' },
+    { label: 'Resume Builder', href: '/resume-builder' },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
+  ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -175,7 +185,17 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
       <div className="max-w-[1280px] mx-auto px-1 sm:px-2 lg:px-4 h-20 flex items-center justify-between gap-4 md:gap-8">
 
         {/* Left Side: Logo & Nav */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-1">
+          {/* Mobile: hamburger menu left of logo */}
+          <div className="md:hidden">
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="p-2.5 rounded-xl text-slate-600 hover:bg-slate-50 transition-all"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+          </div>
           <Link href="/" className="flex items-center gap-3 shrink-0 group">
             <img
               src="/logos/logo.png"
@@ -464,6 +484,78 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
         </div>
 
       </div>
+
+      {/* Mobile Menu Drawer */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+
+          <aside className="absolute left-0 top-0 h-full w-[78%] max-w-xs bg-white shadow-2xl border-r border-slate-100 p-4 transform animate-in slide-in-from-left-3 duration-200 flex flex-col">
+            <div className="flex items-center justify-between mb-2">
+              <Link href="/" className="flex items-center gap-3">
+                <img src="/logos/logo.png" alt="CareerFlow" className="h-9 w-auto" />
+              </Link>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-2 rounded-md text-slate-600 hover:bg-slate-50 transition-colors"
+                aria-label="Close menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto divide-y divide-slate-100">
+              <div className="py-2 space-y-1">
+                {publicLinks.map(item => {
+                  const Icon = item.label === 'Blog' ? BookOpen : item.label === 'Jobs' ? Briefcase : item.label === 'Travel & Visa' ? Globe : User;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center gap-2.5 py-2 px-2 rounded-md hover:bg-slate-50 transition-colors text-slate-800 font-semibold"
+                    >
+                      <span className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                        <Icon size={15} />
+                      </span>
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
+
+            <div className="mb-15 pt-4 border-t border-slate-100">
+              <div className="flex flex-col gap-2">
+                {!user && (
+                  <div className="flex flex-row gap-1">
+                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full text-center py-2 rounded-md font-bold text-[#1a45d0] border border-[#1a45d0]/10">
+                      Sign In
+                    </Link>
+                    <Link href="/register" onClick={() => setIsMobileMenuOpen(false)} className="w-full text-center py-2 rounded-md font-bold text-white bg-primary">
+                      Sign Up
+                    </Link>
+                  </div>
+                )}
+
+                {user && (
+                  <div className="flex flex-row gap-1">
+                    <Link href={user.role === 'company' ? '/company' : '/candidate'} onClick={() => setIsMobileMenuOpen(false)} className="w-full text-center py-2 rounded-md font-bold text-white bg-primary">
+                      Account
+                    </Link>
+                    <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="w-full text-center rounded-md py-2 font-semibold bg-red-100 text-red-500">
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Mobile Search Modal */}
       {isMobileSearchOpen && (

@@ -14,7 +14,7 @@ export default function MobileBottomNav() {
     fetch('/api/auth/me')
       .then(res => res.ok ? res.json() : null)
       .then(data => setUser(data))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const navItems = [
@@ -22,10 +22,10 @@ export default function MobileBottomNav() {
     { label: 'Jobs', icon: Briefcase, href: '/jobs' },
     { label: 'Blog', icon: BookOpen, href: '/blog' },
     { label: 'Travel', icon: Plane, href: '/travel' },
-    { 
-      label: user ? 'Account' : 'Sign In', 
-      icon: user ? User : Settings, 
-      href: user ? (user.role === 'admin' || user.role === 'superadmin' ? '/admin' : '/company') : '/login' 
+    {
+      label: user ? 'Account' : 'Sign In',
+      icon: user ? User : Settings,
+      href: user ? (user.role === 'admin' || user.role === 'superadmin' ? '/admin' : user.role === 'user' ? '/candidate' : user.role === 'interviewer' ? '/interviewer' : '/company') : '/login'
     },
   ];
 
@@ -37,8 +37,8 @@ export default function MobileBottomNav() {
           const Icon = item.icon;
 
           return (
-            <Link 
-              key={item.href} 
+            <Link
+              key={item.href}
               href={item.href}
               className="flex-1 flex flex-col items-center justify-center gap-1 group transition-all"
             >

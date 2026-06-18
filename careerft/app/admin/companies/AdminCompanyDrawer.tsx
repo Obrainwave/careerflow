@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Loader2, Building2, Globe, Image as ImageIcon } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 interface AdminCompanyDrawerProps {
   isOpen: boolean;
@@ -45,10 +46,10 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
           description: company.description || '',
         });
       } else {
-        setFormData({ 
-          name: '', 
-          website: '', 
-          logo: null, 
+        setFormData({
+          name: '',
+          website: '',
+          logo: null,
           logoPreview: '',
           contact_person: '',
           contact_phone: '',
@@ -101,12 +102,12 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
-      <div 
-        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} 
-        onClick={onClose} 
+      <div
+        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+        onClick={onClose}
       />
-      
-      <div 
+
+      <div
         className={`relative w-full max-w-xl h-full bg-white shadow-2xl flex flex-col transition-transform duration-500 ease-out ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
       >
         {/* Header */}
@@ -128,8 +129,8 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Company Name</label>
               <div className="relative">
                 <Building2 size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={formData.name}
                   onChange={e => setFormData((p: any) => ({ ...p, name: e.target.value }))}
@@ -143,8 +144,8 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Website URL</label>
               <div className="relative">
                 <Globe size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="url" 
+                <input
+                  type="url"
                   value={formData.website}
                   onChange={e => setFormData((p: any) => ({ ...p, website: e.target.value }))}
                   placeholder="https://acme.com"
@@ -157,37 +158,37 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Logo Upload</label>
             <div className="flex items-center gap-6 p-6 rounded-3xl border-2 border-dashed border-gray-200 bg-slate-50/50 hover:bg-slate-50 hover:border-blue-200 transition-all group">
-                <div className="w-20 h-20 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-                    {formData.logoPreview ? (
-                        <img src={formData.logoPreview} alt="Preview" className="w-full h-full object-contain p-2" />
-                    ) : (
-                        <ImageIcon size={24} className="text-slate-300" />
-                    )}
-                </div>
-                <div className="flex-1">
-                    <input 
-                        type="file" 
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden" 
-                        id="logo-upload"
-                    />
-                    <label 
-                        htmlFor="logo-upload" 
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 cursor-pointer hover:bg-slate-100 transition-all shadow-sm"
-                    >
-                        Choose Image
-                    </label>
-                    <p className="mt-2 text-[10px] font-bold text-slate-400 uppercase">JPEG, PNG or WebP. Max 2MB.</p>
-                </div>
+              <div className="w-20 h-20 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+                {formData.logoPreview ? (
+                  <img src={getImageUrl(formData.logoPreview)} alt="Preview" className="w-full h-full object-contain p-2" />
+                ) : (
+                  <ImageIcon size={24} className="text-slate-300" />
+                )}
+              </div>
+              <div className="flex-1">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  id="logo-upload"
+                />
+                <label
+                  htmlFor="logo-upload"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 cursor-pointer hover:bg-slate-100 transition-all shadow-sm"
+                >
+                  Choose Image
+                </label>
+                <p className="mt-2 text-[10px] font-bold text-slate-400 uppercase">JPEG, PNG or WebP. Max 2MB.</p>
+              </div>
             </div>
           </div>
 
           <div className="border-t border-gray-100 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Contact Person</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={formData.contact_person}
                 onChange={e => setFormData((p: any) => ({ ...p, contact_person: e.target.value }))}
                 placeholder="John Doe"
@@ -196,8 +197,8 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
             </div>
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Contact Email</label>
-              <input 
-                type="email" 
+              <input
+                type="email"
                 value={formData.contact_email}
                 onChange={e => setFormData((p: any) => ({ ...p, contact_email: e.target.value }))}
                 placeholder="hr@acme.com"
@@ -206,8 +207,8 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
             </div>
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Contact Phone</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={formData.contact_phone}
                 onChange={e => setFormData((p: any) => ({ ...p, contact_phone: e.target.value }))}
                 placeholder="+1 234 567 890"
@@ -216,8 +217,8 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
             </div>
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Address</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={formData.address}
                 onChange={e => setFormData((p: any) => ({ ...p, address: e.target.value }))}
                 placeholder="123 Business St, NY"
@@ -228,7 +229,7 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Description</label>
-            <textarea 
+            <textarea
               value={formData.description}
               onChange={e => setFormData((p: any) => ({ ...p, description: e.target.value }))}
               placeholder="Tell us about the company..."
@@ -240,14 +241,14 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
         {/* Footer */}
         <div className="p-8 border-t border-gray-100 flex gap-4">
-          <button 
-            type="button" 
-            onClick={onClose} 
+          <button
+            type="button"
+            onClick={onClose}
             className="flex-1 h-10 rounded-xl font-bold text-sm text-slate-400 border border-gray-100 hover:bg-slate-50 transition-all"
           >
             Cancel
           </button>
-          <button 
+          <button
             form="company-form"
             type="submit"
             disabled={loading}

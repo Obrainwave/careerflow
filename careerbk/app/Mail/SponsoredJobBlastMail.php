@@ -14,19 +14,19 @@ class SponsoredJobBlastMail extends Mailable
     use Queueable, SerializesModels;
 
     public $candidate;
-    public $job;
+    public $jobPosting;
 
     public function __construct($candidate, $job)
     {
         $this->candidate = $candidate;
-        $this->job = $job;
+        $this->jobPosting = $job;
     }
 
     public function envelope(): Envelope
     {
-        $companyName = $this->job->company->name ?? 'N/A';
+        $companyName = $this->jobPosting->company->name ?? 'N/A';
         return new Envelope(
-            subject: "Sponsored Match: {$this->job->title} at {$companyName}",
+            subject: "Sponsored Match: {$this->jobPosting->title} at {$companyName}",
         );
     }
 
@@ -36,7 +36,7 @@ class SponsoredJobBlastMail extends Mailable
             view: 'emails.sponsored-job',
             with: [
                 'candidate' => $this->candidate,
-                'job' => $this->job,
+                'job' => $this->jobPosting,
             ],
         );
     }
