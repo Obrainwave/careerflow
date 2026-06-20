@@ -12,7 +12,21 @@ import { Table } from '@tiptap/extension-table';
 import Color from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
-import { createLowlight, common } from 'lowlight';
+import { createLowlight } from 'lowlight';
+// Import individual languages instead of `common` to avoid Turbopack
+// regex transpilation errors (e.g. invalid character class ranges in some grammars)
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import python from 'highlight.js/lib/languages/python';
+import bash from 'highlight.js/lib/languages/bash';
+import json from 'highlight.js/lib/languages/json';
+import css from 'highlight.js/lib/languages/css';
+import xml from 'highlight.js/lib/languages/xml';
+import sql from 'highlight.js/lib/languages/sql';
+import php from 'highlight.js/lib/languages/php';
+import java from 'highlight.js/lib/languages/java';
+import go from 'highlight.js/lib/languages/go';
+import rust from 'highlight.js/lib/languages/rust';
 import { Node, mergeAttributes } from '@tiptap/core';
 import { 
   Bold, 
@@ -42,8 +56,51 @@ import {
   Palette,
 } from 'lucide-react';
 
-// Initialize lowlight with common languages
-const lowlight = createLowlight(common);
+// Initialize lowlight with individually imported languages.
+// Using `common` (the full bundle) causes Turbopack to trip over
+// invalid regex ranges in some highlight.js grammars at runtime.
+const _rawLowlight = createLowlight();
+_rawLowlight.register('javascript', javascript);
+_rawLowlight.register('typescript', typescript);
+_rawLowlight.register('python', python);
+_rawLowlight.register('bash', bash);
+_rawLowlight.register('json', json);
+_rawLowlight.register('css', css);
+_rawLowlight.register('xml', xml);
+_rawLowlight.register('sql', sql);
+_rawLowlight.register('php', php);
+_rawLowlight.register('java', java);
+_rawLowlight.register('go', go);
+_rawLowlight.register('rust', rust);
+
+// Turbopack transpiles some highlight.js regex literals with strict unicode
+// handling, which causes a runtime SyntaxError ("invalid range in character
+// class") deep inside highlight.js's compileLanguage(). The error propagates
+// through ProseMirror's applyTransaction and crashes the editor before any
+// try-catch around `toggleCodeBlock()` can help.
+//
+// Fix: proxy the lowlight object so highlight/highlightAuto never throw —
+// on error they return an empty-but-valid hast root (no syntax colours,
+// but the code block is inserted and fully functional).
+const _emptyRoot = { type: 'root' as const, children: [] as any[] };
+const lowlight = new Proxy(_rawLowlight as any, {
+  get(target: any, prop: string) {
+    if (prop === 'highlight') {
+      return (language: string, code: string, options?: any) => {
+        try { return target.highlight(language, code, options); }
+        catch { return _emptyRoot; }
+      };
+    }
+    if (prop === 'highlightAuto') {
+      return (code: string, options?: any) => {
+        try { return target.highlightAuto(code, options); }
+        catch { return { ..._emptyRoot, data: { language: '', relevance: 0 } }; }
+      };
+    }
+    const val = target[prop];
+    return typeof val === 'function' ? val.bind(target) : val;
+  },
+}) as any;
 
 export const Pullquote = Node.create({
   name: 'pullquote',
@@ -495,7 +552,7 @@ export default function RichEditor({ content, onChange, placeholder, simple = fa
             <Code size={18} />
           </MenuButton>
           <MenuButton 
-            onClick={() => editor.commands.toggleCodeBlock()} 
+            onClick={() => editor.commands.toggleCodeBlock()}
             isActive={editor.isActive('codeBlock')}
             title="Code Block"
           >
