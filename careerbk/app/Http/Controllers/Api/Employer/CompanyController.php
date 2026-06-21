@@ -76,6 +76,7 @@ class CompanyController extends Controller
 
             // Load settings dynamically
             $settings = $request->user()->settings;
+            $prefs = $settings->preferences ?? [];
 
             return response()->json([
                 'company' => $company,
@@ -83,6 +84,10 @@ class CompanyController extends Controller
                     'currency' => $settings->currency,
                     'receive_chats' => $settings->receive_chats,
                     'receive_updates' => $settings->receive_updates,
+                    'preferences' => [
+                        'show_image_in_comments' => $prefs['show_image_in_comments'] ?? true,
+                        'weekly_blog_updates_alert' => $prefs['weekly_blog_updates_alert'] ?? true,
+                    ],
                 ]
             ]);
         } catch (\Exception $e) {
@@ -111,6 +116,7 @@ class CompanyController extends Controller
                 'currency' => 'required|string|in:NGN,USD',
                 'receive_chats' => 'required|string|in:true,false,1,0',
                 'receive_updates' => 'required|string|in:true,false,1,0',
+                'weekly_blog_updates_alert' => 'nullable|string|in:true,false,1,0',
             ]);
 
             // Handle file upload if present
@@ -156,10 +162,17 @@ class CompanyController extends Controller
 
             // Update user settings
             $settings = $request->user()->settings;
+            $prefs = $settings->preferences ?? [];
+            if ($request->has('weekly_blog_updates_alert')) {
+                $prefs['weekly_blog_updates_alert'] = filter_var($request->weekly_blog_updates_alert, FILTER_VALIDATE_BOOLEAN);
+            } elseif (!isset($prefs['weekly_blog_updates_alert'])) {
+                $prefs['weekly_blog_updates_alert'] = true;
+            }
             $settings->update([
                 'currency' => $request->currency,
                 'receive_chats' => $receiveChats,
                 'receive_updates' => $receiveUpdates,
+                'preferences' => $prefs,
             ]);
 
             return response()->json([
@@ -170,6 +183,10 @@ class CompanyController extends Controller
                     'currency' => $settings->currency,
                     'receive_chats' => $settings->receive_chats,
                     'receive_updates' => $settings->receive_updates,
+                    'preferences' => [
+                        'show_image_in_comments' => $prefs['show_image_in_comments'] ?? true,
+                        'weekly_blog_updates_alert' => $prefs['weekly_blog_updates_alert'] ?? true,
+                    ],
                 ]
             ]);
 

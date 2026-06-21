@@ -171,6 +171,18 @@ class ProfileController extends Controller
             if (!isset($prefs['send_sponsor_emails'])) {
                 $prefs['send_sponsor_emails'] = true;
             }
+            if (!isset($prefs['weekly_job_updates_alert'])) {
+                $prefs['weekly_job_updates_alert'] = true;
+            }
+            if (!isset($prefs['weekly_travel_updates_alert'])) {
+                $prefs['weekly_travel_updates_alert'] = true;
+            }
+            if (!isset($prefs['new_job_post_alert'])) {
+                $prefs['new_job_post_alert'] = false;
+            }
+            if (!isset($prefs['weekly_blog_updates_alert'])) {
+                $prefs['weekly_blog_updates_alert'] = true;
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -179,6 +191,10 @@ class ProfileController extends Controller
                     'receive_updates' => (bool) $settings->receive_updates,
                     'receive_employer_emails' => (bool) ($prefs['receive_employer_emails'] ?? true),
                     'send_sponsor_emails' => (bool) ($prefs['send_sponsor_emails'] ?? true),
+                    'weekly_job_updates_alert' => (bool) ($prefs['weekly_job_updates_alert'] ?? true),
+                    'weekly_travel_updates_alert' => (bool) ($prefs['weekly_travel_updates_alert'] ?? true),
+                    'new_job_post_alert' => (bool) ($prefs['new_job_post_alert'] ?? false),
+                    'weekly_blog_updates_alert' => (bool) ($prefs['weekly_blog_updates_alert'] ?? true),
                 ]
             ]);
         } catch (\Exception $e) {
@@ -200,11 +216,19 @@ class ProfileController extends Controller
                 'receive_updates' => 'required|boolean',
                 'receive_employer_emails' => 'required|boolean',
                 'send_sponsor_emails' => 'required|boolean',
+                'weekly_job_updates_alert' => 'required|boolean',
+                'weekly_travel_updates_alert' => 'required|boolean',
+                'new_job_post_alert' => 'required|boolean',
+                'weekly_blog_updates_alert' => 'required|boolean',
             ]);
 
             $prefs = $settings->preferences ?? [];
             $prefs['receive_employer_emails'] = (bool) $request->receive_employer_emails;
             $prefs['send_sponsor_emails'] = (bool) $request->send_sponsor_emails;
+            $prefs['weekly_job_updates_alert'] = (bool) $request->weekly_job_updates_alert;
+            $prefs['weekly_travel_updates_alert'] = (bool) $request->weekly_travel_updates_alert;
+            $prefs['new_job_post_alert'] = (bool) $request->new_job_post_alert;
+            $prefs['weekly_blog_updates_alert'] = (bool) $request->weekly_blog_updates_alert;
 
             $settings->update([
                 'receive_chats' => (bool) $request->receive_chats,
@@ -220,6 +244,10 @@ class ProfileController extends Controller
                     'receive_updates' => (bool) $settings->receive_updates,
                     'receive_employer_emails' => (bool) ($prefs['receive_employer_emails']),
                     'send_sponsor_emails' => (bool) ($prefs['send_sponsor_emails']),
+                    'weekly_job_updates_alert' => (bool) ($prefs['weekly_job_updates_alert']),
+                    'weekly_travel_updates_alert' => (bool) ($prefs['weekly_travel_updates_alert']),
+                    'new_job_post_alert' => (bool) ($prefs['new_job_post_alert']),
+                    'weekly_blog_updates_alert' => (bool) ($prefs['weekly_blog_updates_alert']),
                 ]
             ]);
         } catch (\Exception $e) {

@@ -1,41 +1,56 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>New Job Matches for you!</title>
-    <style>
-        body { font-family: sans-serif; color: #333; line-height: 1.6; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .job-list { list-style: none; padding: 0; }
-        .job-item { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
-        .job-title { font-size: 18px; font-weight: bold; color: #2563eb; text-decoration: none; }
-        .job-meta { font-size: 14px; color: #666; }
-        .footer { margin-top: 30px; font-size: 12px; color: #999; border-top: 1px solid #eee; padding-top: 15px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h2>Hello!</h2>
-        <p>We found some new job matches based on your preferences:</p>
-        
-        <ul class="job-list">
-            @foreach($jobs as $job)
-                @php
-                    $url = config('app.frontend_url') . "/jobs/" . $job->slug;
-                    $companyName = $job->company->name ?? 'N/A';
-                @endphp
-                <li class="job-item">
-                    <a href="{{ $url }}" class="job-title">{{ $job->title }}</a>
-                    <div class="job-meta">
-                        {{ $companyName }} &bull; {{ $job->location ?? 'Remote' }}
-                    </div>
-                </li>
-            @endforeach
-        </ul>
-        
-        <div class="footer">
-            <p><a href="{{ config('app.frontend_url') }}/alerts/manage" style="color: #666;">Manage your alerts</a></p>
-        </div>
+@extends('layouts.email')
+
+@section('title', 'New Job Matches for You!')
+
+@section('content')
+    <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 16px; color: #0f172a;">
+        New Jobs Matching Your Criteria 🎯
+    </h1>
+
+    <p style="font-size: 15px; color: #475569; margin-bottom: 8px; line-height: 1.7;">
+        Hello!
+    </p>
+
+    <p style="font-size: 15px; color: #475569; margin-bottom: 24px; line-height: 1.7;">
+        We found new job postings that match your preferences. Don't let the right opportunity pass you by!
+    </p>
+
+    <div style="margin-bottom: 32px;">
+        @foreach($jobs as $job)
+            @php
+                $url = config('app.frontend_url') . '/jobs/' . $job->slug;
+                $companyName = $job->company->name ?? 'Unknown Company';
+                $location = $job->location ?? 'Remote';
+                $type = $job->type ?? '';
+            @endphp
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;">
+                <a href="{{ $url }}" style="font-size: 16px; font-weight: 700; color: #1a45d0; text-decoration: none; display: block; margin-bottom: 6px;">
+                    {{ $job->title }}
+                </a>
+                <p style="font-size: 13px; color: #64748b; margin: 0 0 10px 0;">
+                    🏢 {{ $companyName }} &nbsp;&bull;&nbsp; 📍 {{ $location }}
+                    @if($type) &nbsp;&bull;&nbsp; {{ ucfirst($type) }} @endif
+                </p>
+                <a href="{{ $url }}" style="display: inline-block; font-size: 12px; font-weight: 700; color: #1a45d0; text-decoration: none; border: 1.5px solid #1a45d0; border-radius: 8px; padding: 6px 16px;">
+                    View Job →
+                </a>
+            </div>
+        @endforeach
     </div>
-</body>
-</html>
+
+    <div style="text-align: center; margin-bottom: 32px;">
+        <a href="{{ config('app.frontend_url') }}/jobs"
+           style="display: inline-block; background-color: #1a45d0; color: #ffffff; text-decoration: none; font-weight: 700; padding: 14px 32px; border-radius: 10px; font-size: 15px;">
+            Browse All Jobs
+        </a>
+    </div>
+
+    <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 32px 0;">
+
+    <p style="font-size: 12px; color: #94a3b8; line-height: 1.7; text-align: center;">
+        You're receiving this because you have <strong>New Job Post Alerts</strong> enabled in your notification settings.<br>
+        To stop receiving these emails, visit your
+        <a href="{{ config('app.frontend_url') }}/candidate/settings" style="color: #64748b;">notification settings</a>
+        and turn off <em>New Job Post Alerts</em>.
+    </p>
+@endsection

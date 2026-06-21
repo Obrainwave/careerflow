@@ -39,6 +39,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'verification_expires_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'last_weekly_digest_sent_at' => 'datetime',
             'password'          => 'hashed',
             'admin'             => 'boolean',
         ];
@@ -129,6 +130,10 @@ class User extends Authenticatable
                     'receive_employer_emails' => true,
                     'send_sponsor_emails' => true,
                     'show_image_in_comments' => true,
+                    'weekly_job_updates_alert' => true,
+                    'weekly_travel_updates_alert' => true,
+                    'new_job_post_alert' => false,
+                    'weekly_blog_updates_alert' => true,
                 ]
             ]);
         }

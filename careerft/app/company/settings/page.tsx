@@ -42,7 +42,8 @@ export default function SettingsPage() {
     currency: 'NGN',
     receive_chats: true,
     receive_updates: true,
-    show_image_in_comments: true
+    show_image_in_comments: true,
+    weekly_blog_updates_alert: true,
   });
 
   // Local File Upload states
@@ -72,7 +73,8 @@ export default function SettingsPage() {
           currency: data.settings?.currency || 'NGN',
           receive_chats: data.settings?.receive_chats !== false,
           receive_updates: data.settings?.receive_updates !== false,
-          show_image_in_comments: data.settings?.preferences?.show_image_in_comments !== false
+          show_image_in_comments: data.settings?.preferences?.show_image_in_comments !== false,
+          weekly_blog_updates_alert: data.settings?.preferences?.weekly_blog_updates_alert !== false,
         });
       }
     } catch (err) {
@@ -91,7 +93,7 @@ export default function SettingsPage() {
     }));
   };
 
-  const handleToggleChange = (field: 'receive_chats' | 'receive_updates' | 'show_image_in_comments') => {
+  const handleToggleChange = (field: 'receive_chats' | 'receive_updates' | 'show_image_in_comments' | 'weekly_blog_updates_alert') => {
     setFormData(prev => ({
       ...prev,
       [field]: !prev[field]
@@ -132,6 +134,7 @@ export default function SettingsPage() {
       dataPayload.append('receive_chats', formData.receive_chats ? 'true' : 'false');
       dataPayload.append('receive_updates', formData.receive_updates ? 'true' : 'false');
       dataPayload.append('show_image_in_comments', formData.show_image_in_comments ? 'true' : 'false');
+      dataPayload.append('weekly_blog_updates_alert', formData.weekly_blog_updates_alert ? 'true' : 'false');
 
       if (selectedFile) {
         dataPayload.append('logo_file', selectedFile);
@@ -549,6 +552,35 @@ export default function SettingsPage() {
                 >
                   <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
                     formData.show_image_in_comments ? 'right-0.75' : 'left-0.75'
+                  }`} />
+                </button>
+              </div>
+            </div>
+
+            {/* Weekly Blog Updates */}
+            <div className="space-y-4 border-t border-soft pt-6">
+              <h3 className="text-md font-black text-[var(--primary)] pb-1 flex items-center gap-2">
+                <Bell className="text-[var(--secondary)]" size={18} />
+                Weekly Blog & Article Updates
+              </h3>
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-5 bg-soft/20 rounded-2xl border border-soft">
+                <div className="space-y-1 max-w-xl">
+                  <h4 className="text-xs font-black text-[var(--primary)]">Receive Weekly Blog Digest</h4>
+                  <p className="text-[10px] text-soft font-semibold leading-relaxed">
+                    Get a curated weekly selection of the latest career insights, hiring tips, and industry articles from the platform's blog — delivered every Monday.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleChange('weekly_blog_updates_alert')}
+                  className={`w-14 h-7 rounded-full transition-colors relative shrink-0 focus:outline-none ${
+                    formData.weekly_blog_updates_alert ? 'bg-[var(--secondary)]' : 'bg-soft/40'
+                  }`}
+                >
+                  <div className={`w-5.5 h-5.5 bg-white rounded-full absolute top-0.75 transition-all shadow-md ${
+                    formData.weekly_blog_updates_alert ? 'right-0.75' : 'left-0.75'
                   }`} />
                 </button>
               </div>
