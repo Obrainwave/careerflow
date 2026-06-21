@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { employerApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { Loader2, Plus, Edit2, Trash2, Library, CheckCircle } from 'lucide-react';
+import { Loader2, Plus, Edit2, Trash2, Library, CheckCircle, Search } from 'lucide-react';
 import { useFeatureGuard } from '@/lib/hooks/useFeatureGuard';
+import Pagination from '@/app/components/shared/Pagination';
 
 export default function QuestionBankPage() {
   const router = useRouter();
@@ -15,18 +16,39 @@ export default function QuestionBankPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [editingGroup, setEditingGroup] = useState<any>(null);
   const [deletingGroup, setDeletingGroup] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<'custom' | 'global'>('custom');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const ITEMS_PER_PAGE = 15;
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    fetchGroups(1, activeTab, debouncedSearch);
+  }, [activeTab, debouncedSearch]);
+
+  useEffect(() => {
+    fetchGroups(currentPage, activeTab, debouncedSearch);
+  }, [currentPage]);
 
   const [formData, setFormData] = useState({ name: '', description: '' });
 
-  useEffect(() => {
-    fetchGroups();
-  }, []);
-
-  const fetchGroups = async () => {
+  const fetchGroups = async (pageToFetch = currentPage, type = activeTab, search = debouncedSearch) => {
     try {
       setLoading(true);
-      const res = await employerApi.getQuestionGroups();
-      setGroups(res);
+      const res = await employerApi.getQuestionGroups({ page: pageToFetch, per_page: ITEMS_PER_PAGE, type, search });
+      setGroups(res.data || []);
+      setTotalPages(res.last_page || 1);
+      setTotalItems(res.total || 0);
     } catch (error) {
       toast.error('Failed to load question groups');
     } finally {
@@ -66,31 +88,41 @@ export default function QuestionBankPage() {
     }
   };
 
-  if (loading) return <div className="flex justify-center items-center h-64"><Loader2 className="animate-spin text-blue-600" size={32} /></div>;
-
-  const systemGroups = groups.filter(g => !g.company_id);
-  const customGroups = groups.filter(g => g.company_id);
+  if (loading && groups.length === 0) return <div className="flex justify-center items-center h-64"><Loader2 className="animate-spin text-blue-600" size={32} /></div>;
 
   return (
     <div className="max-w-6xl mx-auto pb-6">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-primary">Question Bank</h1>
           <p className="text-slate-500 mt-1">Manage question groups for assessments and interviews.</p>
         </div>
-        <button 
-          onClick={() => {
-            requireFeature('question_bank', () => {
-              setEditingGroup(null);
-              setFormData({ name: '', description: '' });
-              setIsCreating(true);
-            });
-          }}
-          className="h-11 px-6 bg-secondary hover:bg-secondary/80 text-white font-black text-sm rounded-xl flex items-center gap-2 shadow-lg shadow-slate-200 transition-all"
-        >
-          <Plus size={18} />
-          New Group
-        </button>
+        
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative w-full md:w-64">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input 
+              type="text" 
+              placeholder="Search groups..." 
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="pl-10 pr-4 h-11 bg-slate-50 border-2 border-slate-100 rounded-xl font-bold text-sm text-slate-900 focus:ring-0 focus:border-blue-600 outline-none transition-all w-full"
+            />
+          </div>
+          <button 
+            onClick={() => {
+              requireFeature('question_bank', () => {
+                setEditingGroup(null);
+                setFormData({ name: '', description: '' });
+                setIsCreating(true);
+              });
+            }}
+            className="h-11 px-6 bg-secondary hover:bg-secondary/80 text-white font-black text-sm rounded-xl flex items-center gap-2 shadow-lg shadow-slate-200 transition-all shrink-0"
+          >
+            <Plus size={18} />
+            <span className="hidden sm:inline">New Group</span>
+          </button>
+        </div>
       </div>
 
       {(isCreating || editingGroup) && (
@@ -135,90 +167,115 @@ export default function QuestionBankPage() {
         </div>
       )}
 
-      {customGroups.length > 0 && (
-        <div className="mb-12">
-          <h2 className="text-xs md:text-sm font-bold text-slate-800 mb-6 flex items-center gap-2 uppercase tracking-wide">
-            Your Custom Groups
-            <span className="bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full">{customGroups.length}</span>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {customGroups.map(group => (
-              <div key={group.id} className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group flex flex-col">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <Library size={24} />
-                  </div>
-                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button 
-                      onClick={() => {
-                        setEditingGroup(group);
-                        setFormData({ name: group.name, description: group.description || '' });
-                      }} 
-                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl"
-                    >
-                      <Edit2 size={16} />
-                    </button>
-                    <button 
-                      onClick={() => setDeletingGroup(group)} 
-                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-                <h3 className="text-lg font-bold text-slate-800 mb-1">{group.name}</h3>
-                <p className="text-xs text-slate-500 mb-6 line-clamp-2">{group.description || 'No description'}</p>
-                <div className="mt-auto">
-                  <p className="text-xs font-bold text-slate-500 mb-4 flex items-center gap-2">
-                    <CheckCircle size={14} className="text-green-500" />
-                    {group.questions_count || 0} Questions
-                  </p>
-                  <button 
-                    onClick={() => router.push(`/company/question-bank/${group.id}`)}
-                    className="w-full h-10 border-2 border-slate-100 hover:border-blue-600 text-slate-600 hover:text-blue-600 font-bold text-xs uppercase tracking-widest rounded-xl transition-colors"
-                  >
-                    Manage Questions
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="flex border-b-2 border-slate-100 mb-8 overflow-x-auto no-scrollbar">
+        <button
+          onClick={() => setActiveTab('custom')}
+          className={`px-6 py-3 font-bold text-sm whitespace-nowrap transition-all border-b-2 -mb-[2px] ${
+            activeTab === 'custom'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          Your Custom Groups
+          {activeTab === 'custom' && (
+            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">
+              {totalItems}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('global')}
+          className={`px-6 py-3 font-bold text-sm whitespace-nowrap transition-all border-b-2 -mb-[2px] ${
+            activeTab === 'global'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          Global Question Banks
+          {activeTab === 'global' && (
+            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">
+              {totalItems}
+            </span>
+          )}
+        </button>
+      </div>
 
-      {systemGroups.length > 0 && (
-        <div>
-          <h2 className="text-xs md:text-sm font-bold text-slate-800 mb-6 flex items-center gap-2 uppercase tracking-wide">
-            Global Question Banks
-            <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full">{systemGroups.length}</span>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {systemGroups.map(group => (
-              <div key={group.id} className="bg-slate-50/50 rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col">
+      {groups.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-3xl border border-slate-100">
+          <Library className="mx-auto h-12 w-12 text-slate-300 mb-4" />
+          <h3 className="text-lg font-bold text-slate-800 mb-1">
+            {activeTab === 'custom' ? 'No custom groups found' : 'No global groups available'}
+          </h3>
+          <p className="text-slate-500 text-sm">
+            {activeTab === 'custom' ? 'Create your first custom question bank.' : 'Global question banks will appear here.'}
+          </p>
+        </div>
+      ) : (
+        <>
+          {loading && groups.length > 0 && (
+            <div className="absolute top-4 right-4 bg-white/80 p-2 rounded-full shadow-sm backdrop-blur-sm z-10">
+              <Loader2 className="animate-spin text-blue-600" size={20} />
+            </div>
+          )}
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
+            {groups.map(group => (
+              <div key={group.id} className={`${activeTab === 'global' ? 'bg-slate-50/50' : 'bg-white'} rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group flex flex-col`}>
                 <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center">
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${activeTab === 'global' ? 'bg-slate-200 text-slate-500' : 'bg-blue-50 text-blue-600'}`}>
                     <Library size={24} />
                   </div>
-                  <span className="text-[10px] font-black bg-slate-200 text-slate-500 px-3 py-1.5 rounded-xl uppercase tracking-wider">System (Read-Only)</span>
+                  {activeTab === 'custom' ? (
+                    <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button 
+                        onClick={() => {
+                          setEditingGroup(group);
+                          setFormData({ name: group.name, description: group.description || '' });
+                        }} 
+                        className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl"
+                      >
+                        <Edit2 size={16} />
+                      </button>
+                      <button 
+                        onClick={() => setDeletingGroup(group)} 
+                        className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[10px] font-black bg-slate-200 text-slate-500 px-3 py-1.5 rounded-xl uppercase tracking-wider">System (Read-Only)</span>
+                  )}
                 </div>
                 <h3 className="text-lg font-bold text-slate-800 mb-1">{group.name}</h3>
                 <p className="text-xs text-slate-500 mb-6 line-clamp-2">{group.description || 'No description'}</p>
                 <div className="mt-auto">
                   <p className="text-xs font-bold text-slate-500 mb-4 flex items-center gap-2">
-                    <CheckCircle size={14} className="text-slate-400" />
+                    <CheckCircle size={14} className={activeTab === 'global' ? 'text-slate-400' : 'text-green-500'} />
                     {group.questions_count || 0} Questions
                   </p>
                   <button 
                     onClick={() => router.push(`/company/question-bank/${group.id}`)}
-                    className="w-full h-10 border-2 border-slate-200 hover:border-slate-300 text-slate-500 font-bold text-xs uppercase tracking-widest rounded-xl transition-colors"
+                    className={`w-full h-10 border-2 font-bold text-xs uppercase tracking-widest rounded-xl transition-colors ${
+                      activeTab === 'global' 
+                        ? 'border-slate-200 hover:border-slate-300 text-slate-500'
+                        : 'border-slate-100 hover:border-blue-600 text-slate-600 hover:text-blue-600'
+                    }`}
                   >
-                    View Questions
+                    {activeTab === 'global' ? 'View Questions' : 'Manage Questions'}
                   </button>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+
+          {totalPages > 1 && (
+            <Pagination 
+              currentPage={currentPage} 
+              totalPages={totalPages} 
+              onPageChange={setCurrentPage} 
+            />
+          )}
+        </>
       )}
 
       {/* Delete Confirmation Modal */}

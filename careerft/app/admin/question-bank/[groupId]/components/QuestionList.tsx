@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HelpCircle, Plus, Edit2, Trash2, ChevronDown, ChevronUp, Type, Code, ListChecks, Power } from 'lucide-react';
+import { HelpCircle, Plus, Edit2, Trash2, ChevronDown, ChevronUp, Type, Code, ListChecks, Power, Sparkles, Upload } from 'lucide-react';
 import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 
 interface QuestionListProps {
@@ -11,6 +11,8 @@ interface QuestionListProps {
   handleEdit: (q: any) => void;
   setDeletingQuestion: (q: any) => void;
   handleToggleStatus: (q: any) => void;
+  onAIGenerate?: () => void;
+  onImportCsv?: () => void;
 }
 
 export default function QuestionList({
@@ -21,7 +23,9 @@ export default function QuestionList({
   handleAddNew,
   handleEdit,
   setDeletingQuestion,
-  handleToggleStatus
+  handleToggleStatus,
+  onAIGenerate,
+  onImportCsv
 }: QuestionListProps) {
   const [expandedQuestions, setExpandedQuestions] = useState<number[]>([]);
 
@@ -46,12 +50,32 @@ export default function QuestionList({
         <HelpCircle size={48} className="mx-auto text-slate-300 mb-4" />
         <h3 className="text-lg font-semibold text-slate-900 mb-1">No Questions Yet</h3>
         <p className="text-slate-500 mb-6">Start building your assessment by adding your first question.</p>
-        <button
-          onClick={handleAddNew}
-          className="h-10 px-6 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-sm rounded-lg inline-flex items-center gap-2 shadow-sm transition-colors"
-        >
-          <Plus size={18} /> Add Question
-        </button>
+        <div className="flex flex-wrap justify-center items-center gap-3">
+          <button
+            onClick={handleAddNew}
+            className="h-10 px-6 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-sm rounded-lg inline-flex items-center gap-2 shadow-sm transition-colors"
+          >
+            <Plus size={18} /> Add Question
+          </button>
+          
+          {onAIGenerate && (
+            <button
+              onClick={onAIGenerate}
+              className="h-10 px-6 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-medium text-sm rounded-lg inline-flex items-center gap-2 shadow-sm transition-colors"
+            >
+              <Sparkles size={18} /> AI Generate
+            </button>
+          )}
+
+          {onImportCsv && (
+            <button
+              onClick={onImportCsv}
+              className="h-10 px-6 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-medium text-sm rounded-lg inline-flex items-center gap-2 shadow-sm transition-colors"
+            >
+              <Upload size={18} /> Import CSV
+            </button>
+          )}
+        </div>
       </div>
     );
   }

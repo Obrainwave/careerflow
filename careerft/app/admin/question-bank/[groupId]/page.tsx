@@ -12,6 +12,10 @@ import QuestionFilters from './components/QuestionFilters';
 import QuestionForm from './components/QuestionForm';
 import QuestionList from './components/QuestionList';
 import DeleteQuestionModal from './components/DeleteQuestionModal';
+import AIGenerateModal from './components/AIGenerateModal';
+import ImportCsvModal from './components/ImportCsvModal';
+import AIGeneratedReviewForm from './components/AIGeneratedReviewForm';
+import { Sparkles, Upload } from 'lucide-react';
 
 export default function AdminQuestionBankManagerPage() {
   const params = useParams();
@@ -31,6 +35,10 @@ export default function AdminQuestionBankManagerPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [filters, setFilters] = useState({ search: '', type: '', difficulty: '' });
   const [stats, setStats] = useState<any>(null);
+
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [draftQuestions, setDraftQuestions] = useState<any[]>([]);
 
   const [formData, setFormData] = useState({
     type: 'mcq',
@@ -188,17 +196,40 @@ export default function AdminQuestionBankManagerPage() {
           </div>
         </div>
         
-        {!isEditing && (
-          <button 
-            onClick={handleAddNew}
-            className="h-11 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl flex items-center gap-2 shadow-sm shadow-blue-200 transition-colors"
-          >
-            <Plus size={18} /> Add Question
-          </button>
+        {!isEditing && draftQuestions.length === 0 && (
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setIsAiModalOpen(true)}
+              className="h-11 px-4 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-sm rounded-xl flex items-center gap-2 transition-colors border border-blue-200"
+            >
+              <Sparkles size={18} /> <span className="hidden sm:inline">AI Generate</span>
+            </button>
+            <button 
+              onClick={() => setIsImportModalOpen(true)}
+              className="h-11 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-sm rounded-xl flex items-center gap-2 transition-colors border border-emerald-200"
+            >
+              <Upload size={18} /> <span className="hidden sm:inline">Import CSV</span>
+            </button>
+            <button 
+              onClick={handleAddNew}
+              className="h-11 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl flex items-center gap-2 shadow-sm shadow-blue-200 transition-colors"
+            >
+              <Plus size={18} /> Add Question
+            </button>
+          </div>
         )}
       </div>
 
-      {isEditing ? (
+      {draftQuestions.length > 0 ? (
+        <AIGeneratedReviewForm
+          groupId={groupId}
+          generatedQuestions={draftQuestions}
+          onClose={() => setDraftQuestions([])}
+          onSaved={() => {
+            fetchData();
+          }}
+        />
+      ) : isEditing ? (
         <QuestionForm 
           formData={formData}
           setFormData={setFormData}
@@ -229,6 +260,8 @@ export default function AdminQuestionBankManagerPage() {
             handleEdit={handleEdit}
             setDeletingQuestion={setDeletingQuestion}
             handleToggleStatus={handleToggleStatus}
+            onAIGenerate={() => setIsAiModalOpen(true)}
+            onImportCsv={() => setIsImportModalOpen(true)}
           />
         </>
       )}
@@ -237,6 +270,22 @@ export default function AdminQuestionBankManagerPage() {
         deletingQuestion={deletingQuestion}
         setDeletingQuestion={setDeletingQuestion}
         confirmDelete={confirmDelete}
+      />
+
+      <AIGenerateModal
+        groupId={groupId}
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onSuccess={(qs) => {
+          setDraftQuestions(qs);
+        }}
+      />
+
+      <ImportCsvModal
+        groupId={groupId}
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={fetchData}
       />
     </div>
   );

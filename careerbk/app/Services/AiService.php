@@ -231,6 +231,23 @@ Scraped content:
     }
 
     /**
+     * Expose a generic way to call a provider directly (e.g. for generating JSON questions)
+     */
+    public function generateQuestions(AiProvider $provider, string $prompt)
+    {
+        try {
+            $response = $this->callProvider($provider, $prompt, true);
+            if ($response) {
+                return $response;
+            }
+        } catch (\Exception $e) {
+            Log::error("AiService@generateQuestions failed: " . $e->getMessage());
+            throw $e;
+        }
+        return null;
+    }
+
+    /**
      * Internal helper to call text providers (OpenAI-compatible mostly).
      */
     protected function callProvider(AiProvider $provider, string $content, bool $jsonMode = false)

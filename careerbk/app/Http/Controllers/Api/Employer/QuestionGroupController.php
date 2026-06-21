@@ -14,12 +14,26 @@ class QuestionGroupController extends Controller
         $company = Company::where('user_id', $request->user()->id)->first();
         if (!$company) return response()->json(['error' => 'No company found'], 403);
 
-        // Employers see both global templates (company_id = null) and their own
-        $groups = QuestionGroup::withCount('questions')
-            ->where(function($q) use ($company) {
-                $q->whereNull('company_id')->orWhere('company_id', $company->id);
-            })
-            ->get();
+        $perPage = $request->input('per_page', 15);
+        $type = $request->input('type', 'custom'); // 'custom' or 'global'
+        $search = $request->input('search');
+
+        $query = QuestionGroup::withCount('questions');
+
+        if ($type === 'global') {
+            $query->whereNull('company_id');
+        } else {
+            $query->where('company_id', $company->id);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
+            });
+        }
+
+        $groups = $query->paginate($perPage);
             
         return response()->json($groups);
     }

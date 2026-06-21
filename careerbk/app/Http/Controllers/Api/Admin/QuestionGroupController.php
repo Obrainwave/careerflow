@@ -8,11 +8,22 @@ use Illuminate\Http\Request;
 
 class QuestionGroupController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $groups = QuestionGroup::withCount('questions')
-            ->whereNull('company_id')
-            ->get();
+        $perPage = $request->input('per_page', 15);
+        $search = $request->input('search');
+
+        $query = QuestionGroup::withCount('questions')
+            ->whereNull('company_id');
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
+            });
+        }
+
+        $groups = $query->paginate($perPage);
             
         return response()->json($groups);
     }

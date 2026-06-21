@@ -392,6 +392,8 @@ Route::prefix('admin')
         // ATS Phase 3 - Question Bank
         Route::apiResource('question-groups', \App\Http\Controllers\Api\Admin\QuestionGroupController::class);
         Route::get('/assessment-questions/stats', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'stats']);
+        Route::post('/assessment-questions/ai-generate', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'aiGenerate']);
+        Route::post('/assessment-questions/import', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'importCsv']);
         Route::apiResource('assessment-questions', \App\Http\Controllers\Api\Admin\AssessmentQuestionController::class);
 
         // Assessment Error Reporting

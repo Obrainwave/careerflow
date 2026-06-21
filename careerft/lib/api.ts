@@ -828,7 +828,10 @@ export const adminApi = {
   reorderPipelineStages: (id: number, stages: any[]) => apiRequest(`/admin/pipelines/${id}/stages-reorder`, { method: 'POST', body: JSON.stringify({ stages }) }),
 
   // Question Bank
-  getQuestionGroups: () => apiRequest('/admin/question-groups'),
+  getQuestionGroups: (params: { page?: number, per_page?: number, search?: string } = {}) => {
+    const qs = new URLSearchParams(params as any).toString();
+    return apiRequest(`/admin/question-groups${qs ? `?${qs}` : ''}`);
+  },
   getQuestionGroup: (id: number) => apiRequest(`/admin/question-groups/${id}`),
   createQuestionGroup: (data: any) => apiRequest('/admin/question-groups', { method: 'POST', body: JSON.stringify(data) }),
   updateQuestionGroup: (id: number, data: any) => apiRequest(`/admin/question-groups/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -846,6 +849,8 @@ export const adminApi = {
   createAssessmentQuestion: (data: any) => apiRequest('/admin/assessment-questions', { method: 'POST', body: JSON.stringify(data) }),
   updateAssessmentQuestion: (id: number, data: any) => apiRequest(`/admin/assessment-questions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAssessmentQuestion: (id: number) => apiRequest(`/admin/assessment-questions/${id}`, { method: 'DELETE' }),
+  aiGenerateAssessmentQuestions: (data: any) => apiRequest('/admin/assessment-questions/ai-generate', { method: 'POST', body: JSON.stringify(data) }),
+  importAssessmentQuestions: (data: FormData) => apiRequest('/admin/assessment-questions/import', { method: 'POST', body: data, headers: {} }),
 
   // Assessment Errors
   getAssessmentErrors: (page: number = 1, status?: string) => {
@@ -912,7 +917,10 @@ export const employerApi = {
   reorderPipelineStages: (id: number, stages: any[]) => apiRequest(`/employer/pipelines/${id}/stages-reorder`, { method: 'POST', body: JSON.stringify({ stages }) }),
 
   // Question Bank
-  getQuestionGroups: () => apiRequest('/employer/question-groups'),
+  getQuestionGroups: (params: { page?: number, per_page?: number, type?: string, search?: string } = {}) => {
+    const qs = new URLSearchParams(params as any).toString();
+    return apiRequest(`/employer/question-groups${qs ? `?${qs}` : ''}`);
+  },
   getQuestionGroup: (id: number) => apiRequest(`/employer/question-groups/${id}`),
   createQuestionGroup: (data: any) => apiRequest('/employer/question-groups', { method: 'POST', body: JSON.stringify(data) }),
   updateQuestionGroup: (id: number, data: any) => apiRequest(`/employer/question-groups/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
