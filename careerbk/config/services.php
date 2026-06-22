@@ -81,6 +81,10 @@ return [
         'credentials' => env('GOOGLE_INDEXING_CREDENTIALS'),
     ],
 
+    'serpapi' => [
+        'key' => env('SERPAPI_KEY'),
+    ],
+
     'indexnow' => [
         'key' => env('INDEXNOW_KEY'),
         // Optional full URL to the key file (e.g. https://www.example.org/yourkey.txt)

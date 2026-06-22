@@ -83,7 +83,14 @@ export const NAV_ITEMS = [
   { href: '/admin/scraping-sources', icon: Globe, label: 'Scraping Sources' },
   { href: '/admin/ai-providers', icon: Cpu, label: 'AI Providers' },
   { href: '/admin/payment-gateways', icon: CreditCard, label: 'Payment Gateways' },
-  { href: '/admin/mail', icon: Mail, label: 'Email Marketing' },
+  {
+    label: 'Marketing',
+    icon: Mail,
+    children: [
+      { href: '/admin/mail', label: 'Email Campaign' },
+      { href: '/admin/marketing/company-hunting', label: 'Company Hunting' },
+    ]
+  },
   { href: '/admin/logs', icon: Clock, label: 'System Logs' },
 ];
 

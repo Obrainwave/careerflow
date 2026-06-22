@@ -376,6 +376,14 @@ Route::prefix('admin')
         Route::post('/email-campaigns/test-send', [\App\Http\Controllers\Api\Admin\EmailCampaignController::class, 'testSend']);
         Route::post('/email-campaigns/{id}/send', [\App\Http\Controllers\Api\Admin\EmailCampaignController::class, 'sendCampaign']);
         Route::apiResource('email-campaigns', \App\Http\Controllers\Api\Admin\EmailCampaignController::class);
+
+        // Company Hunting — specific routes before {id} wildcard
+        Route::get('/company-hunting/export', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'export']);
+        Route::post('/company-hunting/search', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'search']);
+        Route::delete('/company-hunting/bulk-delete', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'bulkDelete']);
+        Route::get('/company-hunting', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'index']);
+        Route::delete('/company-hunting/{id}', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'destroy']);
+
         Route::apiResource('jobs', \App\Http\Controllers\Api\Admin\JobController::class);
         Route::apiResource('countries', \App\Http\Controllers\Api\Admin\CountryController::class);
         Route::apiResource('states', \App\Http\Controllers\Api\Admin\StateController::class);

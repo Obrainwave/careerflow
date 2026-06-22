@@ -806,6 +806,26 @@ export const adminApi = {
   sendEmailCampaign: (id: number) => apiRequest(`/admin/email-campaigns/${id}/send`, { method: 'POST' }),
   testEmailCampaign: (data: { email: string; subject: string; html_content: string; format?: string }) => apiRequest('/admin/email-campaigns/test-send', { method: 'POST', body: JSON.stringify(data) }),
 
+  // Company Hunting
+  searchCompanies: (data: { keyword: string; pages: number }) =>
+    apiRequest('/admin/company-hunting/search', { method: 'POST', body: JSON.stringify(data) }),
+  getScrapedCompanies: (filters: { keyword?: string; page?: number } = {}) => {
+    const qs = new URLSearchParams();
+    if (filters.keyword) qs.set('keyword', filters.keyword);
+    if (filters.page) qs.set('page', String(filters.page));
+    return apiRequest(`/admin/company-hunting?${qs.toString()}`);
+  },
+  deleteScrapedCompany: (id: number) =>
+    apiRequest(`/admin/company-hunting/${id}`, { method: 'DELETE' }),
+  bulkDeleteScrapedCompanies: (ids: number[]) =>
+    apiRequest('/admin/company-hunting/bulk-delete', { method: 'DELETE', body: JSON.stringify({ ids }) }),
+  exportScrapedCompanies: (keyword?: string) => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : '';
+    const qs = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    window.open(`${apiUrl}/api/admin/company-hunting/export${qs}`, '_blank');
+  },
+
   // Social Media
   getSocialAccounts: () => apiRequest('/admin/social/accounts'),
   syncSocialAccounts: (platform: string) => apiRequest('/admin/social/sync', { method: 'POST', body: JSON.stringify({ platform }) }),

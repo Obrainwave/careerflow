@@ -230,6 +230,65 @@ Scraped content:
         ];
     }
 
+
+    /**
+     * Extract company contact details (name, email, phone, address, website)
+     * from structured search result text. ONE call per page for economy.
+     */
+    public function extractCompanyContacts(string $text, string $keyword = ''): array
+    {
+        $providers = AiProvider::active()->byType('text')->get();
+
+        if ($providers->isEmpty()) {
+            Log::warning('AiService@extractCompanyContacts: No active text providers.');
+            return [];
+        }
+
+        // Cap to 8000 chars to keep costs low
+        $text = trim(mb_substr($text, 0, 8000));
+        if (empty($text)) return [];
+
+        $prompt = "You are a business contact data extractor. The text below contains search results for: \"{$keyword}\".\n\nExtract every company contact you can find. Return ONLY a valid JSON array of objects.\n\nEach object MUST have these EXACT keys (use null if not found):\n- name    (string) Company or business name\n- email   (string or null) Contact email address\n- phone   (string or null) Contact phone number\n- address (string or null) Physical address\n- website (string or null) Company website URL\n\nRULES:\n- Output ONLY the raw JSON array — no markdown, no explanation.\n- If no contacts found, return: []\n- Never invent data. Only use what is explicitly in the text.\n\nText:\n{$text}";
+
+        foreach ($providers as $provider) {
+            try {
+                $response = $this->callProvider($provider, $prompt, true);
+                if (!$response) continue;
+
+                $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
+                $data = json_decode($cleaned, true);
+
+                // Handle {companies:[...]} wrapper
+                if ($data && is_array($data) && !isset($data[0])) {
+                    $first = array_key_first($data);
+                    $data = is_array($data[$first]) ? $data[$first] : [$data];
+                }
+
+                if ($data && is_array($data)) {
+                    $out = [];
+                    foreach ($data as $item) {
+                        if (!is_array($item)) continue;
+                        $out[] = [
+                            'name'    => $item['name']    ?? null,
+                            'email'   => $item['email']   ?? null,
+                            'phone'   => $item['phone']   ?? null,
+                            'address' => $item['address'] ?? null,
+                            'website' => $item['website'] ?? null,
+                        ];
+                    }
+                    Log::info('AiService@extractCompanyContacts extracted ' . count($out) . ' contacts.');
+                    return $out;
+                }
+            } catch (\Exception $e) {
+                Log::warning("AiService@extractCompanyContacts provider {$provider->name} failed: " . $e->getMessage());
+                continue;
+            }
+        }
+
+        Log::error('AiService@extractCompanyContacts: All providers failed.');
+        return [];
+    }
+
     /**
      * Expose a generic way to call a provider directly (e.g. for generating JSON questions)
      */
@@ -259,6 +318,11 @@ Scraped content:
             return $this->callGoogleGemini($provider, $content, $jsonMode);
         }
 
+        // Handle Anthropic / Claude specifically
+        if ($driver === 'anthropic' || $driver === 'claude') {
+            return $this->callAnthropicClaude($provider, $content, $jsonMode);
+        }
+
         // Default URLs for common drivers if not provided
         $url = $provider->base_url;
         if (!$url) {
@@ -280,10 +344,16 @@ Scraped content:
                 ['role' => 'system', 'content' => $jsonMode ? 'You are a data extractor. Always return valid JSON.' : 'You are a professional career content rewriter.'],
                 ['role' => 'user', 'content' => $content]
             ],
-            'temperature' => 0.3,
         ];
 
-        if ($jsonMode) {
+        // Omit temperature for reasoning models (o1, o3, gpt-5.5) which only support default value 1
+        $lowerModel = strtolower($provider->model);
+        if (!str_contains($lowerModel, 'o1') && !str_contains($lowerModel, 'o3') && !str_contains($lowerModel, 'gpt-5.5')) {
+            $payload['temperature'] = 0.3;
+        }
+
+        if ($jsonMode && !str_contains($lowerModel, 'o1')) {
+            // response_format might also be rejected by strict reasoning models, but standard OpenAI models need it
             $payload['response_format'] = ['type' => 'json_object'];
         }
 
@@ -334,6 +404,40 @@ Scraped content:
         }
 
         throw new \Exception("Google Gemini returned status " . $response->status() . ": " . $response->body());
+    }
+
+    /**
+     * Call Anthropic Claude API natively.
+     */
+    protected function callAnthropicClaude(AiProvider $provider, string $content, bool $jsonMode = false)
+    {
+        $url = $provider->base_url ?: 'https://api.anthropic.com/v1/messages';
+        
+        $systemInstruction = $jsonMode 
+            ? "You are a data extractor. Always return valid JSON. Output ONLY the raw JSON, no markdown formatting." 
+            : "You are a professional career content rewriter.";
+
+        $payload = [
+            'model' => $provider->model ?: 'claude-3-opus-20240229',
+            'max_tokens' => 4096,
+            'temperature' => 0.3,
+            'system' => $systemInstruction,
+            'messages' => [
+                ['role' => 'user', 'content' => $content]
+            ],
+        ];
+
+        $response = Http::withHeaders([
+            'x-api-key' => $provider->api_key,
+            'anthropic-version' => '2023-06-01',
+            'content-type' => 'application/json',
+        ])->post($url, $payload);
+
+        if ($response->successful()) {
+            return $response->json('content.0.text');
+        }
+
+        throw new \Exception("Anthropic Claude returned status " . $response->status() . ": " . $response->body());
     }
 
     /**

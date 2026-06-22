@@ -182,11 +182,16 @@ export default function AIGeneratedReviewForm({
 
               <div>
                 <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Prompt (Markdown)</label>
-                <textarea 
-                  value={q.prompt || ''}
-                  onChange={e => updateQuestion(index, 'prompt', e.target.value)}
-                  className="w-full min-h-[100px] p-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <textarea 
+                    value={q.prompt || ''}
+                    onChange={e => updateQuestion(index, 'prompt', e.target.value)}
+                    className="w-full min-h-[100px] p-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
+                  />
+                  <div className="p-3 border border-slate-200 rounded-lg bg-white overflow-auto max-h-[200px] prose prose-sm prose-slate max-w-none">
+                    <MarkdownRenderer content={q.prompt || ''} placeholder="*Question preview will appear here...*" />
+                  </div>
+                </div>
               </div>
 
               {(q.type === 'mcq' || q.type === 'multiselect') && q.options && (
@@ -199,41 +204,44 @@ export default function AIGeneratedReviewForm({
                         : (Array.isArray(q.correct_answer) && q.correct_answer.includes(opt));
                       
                       return (
-                        <div key={optIdx} className="flex items-center gap-3">
-                          {q.type === 'mcq' ? (
-                            <input 
-                              type="radio" 
-                              name={`q-${index}-correct`}
-                              checked={isCorrect}
-                              onChange={() => updateQuestion(index, 'correct_answer', opt)}
-                              className="w-4 h-4 text-emerald-600"
-                            />
-                          ) : (
-                            <input 
-                              type="checkbox"
-                              checked={isCorrect}
+                        <div key={optIdx} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start mb-2">
+                          <div className="flex items-center gap-3">
+                            {q.type === 'mcq' ? (
+                              <input 
+                                type="radio" 
+                                name={`q-${index}-correct`}
+                                checked={isCorrect}
+                                onChange={() => updateQuestion(index, 'correct_answer', opt)}
+                                className="w-4 h-4 text-emerald-600 mt-2 shrink-0"
+                              />
+                            ) : (
+                              <input 
+                                type="checkbox"
+                                checked={isCorrect}
+                                onChange={(e) => {
+                                  const currentAnswers = Array.isArray(q.correct_answer) ? [...q.correct_answer] : [];
+                                  if (e.target.checked) {
+                                    updateQuestion(index, 'correct_answer', [...currentAnswers, opt]);
+                                  } else {
+                                    updateQuestion(index, 'correct_answer', currentAnswers.filter(a => a !== opt));
+                                  }
+                                }}
+                                className="w-4 h-4 text-emerald-600 rounded mt-2 shrink-0"
+                              />
+                            )}
+                            <textarea 
+                              value={opt}
                               onChange={(e) => {
-                                const currentAnswers = Array.isArray(q.correct_answer) ? [...q.correct_answer] : [];
-                                if (e.target.checked) {
-                                  updateQuestion(index, 'correct_answer', [...currentAnswers, opt]);
-                                } else {
-                                  updateQuestion(index, 'correct_answer', currentAnswers.filter(a => a !== opt));
-                                }
+                                const newOptions = [...q.options];
+                                newOptions[optIdx] = e.target.value;
+                                updateQuestion(index, 'options', newOptions);
                               }}
-                              className="w-4 h-4 text-emerald-600 rounded"
+                              className="flex-1 min-h-[36px] p-2 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
                             />
-                          )}
-                          <input 
-                            type="text"
-                            value={opt}
-                            onChange={(e) => {
-                              const newOptions = [...q.options];
-                              newOptions[optIdx] = e.target.value;
-                              updateQuestion(index, 'options', newOptions);
-                              // If they edit the correct answer text, we might need to sync it, but simple edits are fine for now.
-                            }}
-                            className="flex-1 h-9 px-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
-                          />
+                          </div>
+                          <div className="w-full p-2 border border-slate-200 rounded-lg bg-white min-h-[36px] flex items-center prose prose-sm prose-slate max-w-none">
+                            <MarkdownRenderer content={opt || ''} placeholder="*Option preview*" />
+                          </div>
                         </div>
                       )
                     })}
@@ -279,11 +287,16 @@ export default function AIGeneratedReviewForm({
 
               <div>
                 <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Explanation</label>
-                <textarea 
-                  value={q.explanation || ''}
-                  onChange={e => updateQuestion(index, 'explanation', e.target.value)}
-                  className="w-full min-h-[80px] p-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <textarea 
+                    value={q.explanation || ''}
+                    onChange={e => updateQuestion(index, 'explanation', e.target.value)}
+                    className="w-full min-h-[80px] p-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white transition-colors"
+                  />
+                  <div className="p-3 border border-slate-200 rounded-lg bg-white overflow-auto max-h-[150px] prose prose-sm prose-slate max-w-none">
+                    <MarkdownRenderer content={q.explanation || ''} placeholder="*Explanation preview will appear here...*" />
+                  </div>
+                </div>
               </div>
 
             </div>
