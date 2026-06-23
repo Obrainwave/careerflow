@@ -47,6 +47,7 @@ export const NAV_ITEMS = [
       { href: '/admin/newsletter', label: 'Newsletter Subscribers' },
       { href: '/admin/social', label: 'Social Accounts' },
       { href: '/admin/testimonials', label: 'Testimonials' },
+      { href: '/admin/company-reviews', label: 'Company Reviews' },
     ]
   },
   {

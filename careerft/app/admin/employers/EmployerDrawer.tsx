@@ -22,7 +22,7 @@ export default function EmployerDrawer({ viewingUser, onClose, onEdit }: Employe
         onClick={onClose}
       />
       <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-        <div className="p-8 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between">
           <h2 className="text-2xl font-black text-[#071275]">Employer Details</h2>
           <button
             onClick={onClose}
@@ -78,6 +78,8 @@ export default function EmployerDrawer({ viewingUser, onClose, onEdit }: Employe
                 </p>
               </div>
             </div>
+
+
             <div className="space-y-1">
               <p className="text-xs font-black uppercase tracking-widest text-slate-400">Jobs</p>
               <div className="grid grid-cols-2 gap-3">
@@ -113,6 +115,44 @@ export default function EmployerDrawer({ viewingUser, onClose, onEdit }: Employe
                 })}
               </p>
             </div>
+
+            {viewingUser.company && (
+              <div className="space-y-3 pt-2">
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Company Profile</p>
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex flex-col gap-4">
+                  <div className="flex items-start gap-4">
+                    {viewingUser.company.logo ? (
+                      <img src={getImageUrl(viewingUser.company.logo)} alt="Logo" className="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0">
+                        {(viewingUser.company.name || 'C')[0]}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-bold text-slate-800">{viewingUser.company.name || 'No Company Name'}</h4>
+                      {viewingUser.company.website && (
+                        <a href={viewingUser.company.website} target="_blank" rel="noreferrer" className="text-xs text-blue-500 font-medium truncate block mt-0.5 hover:underline">
+                          {viewingUser.company.website}
+                        </a>
+                      )}
+                      <div className="flex flex-col gap-1 mt-2 text-[11px] text-slate-500 font-medium">
+                        {viewingUser.company.contact_email && <span className="flex items-center gap-1.5"><Mail size={12} /> {viewingUser.company.contact_email}</span>}
+                        {viewingUser.company.contact_phone && <span className="flex items-center gap-1.5"><MapPin size={12} /> {viewingUser.company.contact_phone}</span>}
+                      </div>
+                    </div>
+                  </div>
+                  {viewingUser.company.description && (
+                    <div className="pt-3 border-t border-slate-200/60">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Description</p>
+                      <div
+                        className="text-xs text-slate-600 leading-relaxed prose prose-sm max-w-none prose-slate"
+                        dangerouslySetInnerHTML={{ __html: viewingUser.company.description }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

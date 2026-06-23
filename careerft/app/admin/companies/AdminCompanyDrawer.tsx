@@ -5,6 +5,7 @@ import { X, Loader2, Building2, Globe, Image as ImageIcon } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { getImageUrl } from '@/lib/util';
+import RichEditor from '@/app/components/shared/RichEditor';
 
 interface AdminCompanyDrawerProps {
   isOpen: boolean;
@@ -229,12 +230,12 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={e => setFormData((p: any) => ({ ...p, description: e.target.value }))}
+            <RichEditor
+              content={formData.description || ''}
+              onChange={(val) => setFormData((p: any) => ({ ...p, description: val }))}
               placeholder="Tell us about the company..."
-              rows={4}
-              className="w-full p-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all resize-none"
+              simple={true}
+              height="200px"
             />
           </div>
         </form>

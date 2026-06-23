@@ -76,7 +76,7 @@ export default function AdminCompaniesPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 uppercase">Companies</h1>
+          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">Companies</h1>
           <p className="text-xs mt-1 text-slate-500 font-bold uppercase tracking-widest">Manage partner companies and their profiles.</p>
         </div>
         <button
@@ -145,7 +145,13 @@ export default function AdminCompaniesPage() {
                         </div>
                         <div>
                           <span className="font-bold text-slate-900 block">{comp.name}</span>
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ID: #{comp.id}</span>
+                          {comp.user ? (
+                            <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">
+                              <span className="text-slate-600">{comp.user.name}</span> • <span className="lowercase">{comp.user.email}</span>
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Unassigned</span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -213,8 +219,8 @@ export default function AdminCompaniesPage() {
                     key={i + 1}
                     onClick={() => setPage(i + 1)}
                     className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === i + 1
-                        ? 'bg-blue-600 text-white shadow-md'
-                        : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
                       }`}
                   >
                     {i + 1}

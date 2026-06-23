@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Briefcase, Star, Globe, MapPin, Phone, Mail, User, ShieldCheck } from 'lucide-react';
 import { getImageUrl } from '@/lib/util';
+import CompanyReviews from './CompanyReviews';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -38,6 +39,8 @@ interface Company {
   description?: string;
   profile_views: number;
   job_postings?: JobPosting[];
+  reviews_count?: number;
+  reviews_avg_rating?: number;
 }
 
 async function getCompanyProfile(slug: string): Promise<Company | null> {
@@ -85,11 +88,11 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             {/* Logo container */}
             <div
-              className="w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center font-black text-2xl md:text-3xl shrink-0 border shadow-md"
+              className="w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center font-black text-2xl md:text-3xl shrink-0 border border-secondary shadow-md"
               style={{
                 background: 'linear-gradient(135deg, var(--secondary) 0%, #3b82f6 100%)',
                 color: '#ffffff',
-                borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)'
+                // borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)'
               }}
             >
               {company.logo ? (
@@ -106,7 +109,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl md:text-4xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
+                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">
                   {company.name}
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-600 border border-blue-100">
@@ -161,8 +164,8 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
               <div className="flex justify-center mb-1 text-amber-500">
                 <Star size={18} />
               </div>
-              <h4 className="text-lg md:text-2xl font-black" style={{ color: 'var(--primary)' }}>0</h4>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reviews</p>
+              <h4 className="text-lg md:text-2xl font-black" style={{ color: 'var(--primary)' }}>{Number(company.reviews_avg_rating).toFixed(1) || 0}</h4>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reviews {company.reviews_count ? `(${company.reviews_count})` : '(0)'}</p>
             </div>
           </div>
         </div>
@@ -187,12 +190,20 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             <h2 className="text-xl md:text-2xl font-black tracking-tight" style={{ color: 'var(--primary)' }}>
               About the Company
             </h2>
-            <div
-              className="text-sm md:text-base leading-relaxed whitespace-pre-line font-medium"
-              style={{ color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}
-            >
-              {company.description || "No description provided for this company profile yet."}
-            </div>
+            {company.description ? (
+              <div
+                className="text-sm md:text-base leading-relaxed font-medium prose prose-slate max-w-none"
+                style={{ color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}
+                dangerouslySetInnerHTML={{ __html: company.description }}
+              />
+            ) : (
+              <div
+                className="text-sm md:text-base leading-relaxed font-medium"
+                style={{ color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}
+              >
+                No description provided for this company profile yet.
+              </div>
+            )}
           </div>
         </div>
 
@@ -330,6 +341,8 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
           </div>
         )}
       </div>
+
+      <CompanyReviews slug={slug} />
     </div>
   );
 }

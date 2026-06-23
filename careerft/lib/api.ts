@@ -131,6 +131,8 @@ export const jobBoardApi = {
   getJob: (slug: string) => apiRequest(`/jobs/${slug}`),
 
   getCompany: (slug: string) => apiRequest(`/companies/${slug}`),
+  getCompanyReviews: (slug: string, page: number = 1) => apiRequest(`/companies/${slug}/reviews?page=${page}`),
+  submitCompanyReview: (slug: string, payload: any) => apiRequest(`/companies/${slug}/reviews`, { method: 'POST', body: JSON.stringify(payload) }),
 
   getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number; sort?: string } = {}) => {
     const params = new URLSearchParams();
@@ -615,6 +617,18 @@ export const adminApi = {
     return apiRequest(`/admin/companies/${id}`, { method: 'POST', body: formData });
   },
   deleteCompany: (id: number) => apiRequest(`/admin/companies/${id}`, { method: 'DELETE' }),
+
+  getCompanyReviewsAdmin: (filters: { search?: string; page?: number } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/company-reviews${qs ? `?${qs}` : ''}`);
+  },
+  deleteCompanyReviewAdmin: (id: number) => apiRequest(`/admin/company-reviews/${id}`, { method: 'DELETE' }),
 
   // Jobs
   getAdminJobs: (filters: { page?: number; category_id?: string | number; q?: string; company_id?: string | number; status?: string; date_from?: string; date_to?: string } = {}) => {

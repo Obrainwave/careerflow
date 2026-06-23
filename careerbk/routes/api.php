@@ -86,6 +86,7 @@ Route::get('/countries/{id}/states', [\App\Http\Controllers\Api\CountryControlle
 Route::get('/states/{id}/cities', [\App\Http\Controllers\Api\CountryController::class, 'cities']);
 Route::get('/companies', [\App\Http\Controllers\Api\CompanyController::class, 'index']);
 Route::get('/companies/{slug}', [\App\Http\Controllers\Api\CompanyController::class, 'show']);
+Route::get('/companies/{slug}/reviews', [\App\Http\Controllers\Api\CompanyReviewController::class, 'index']);
 Route::post('/advert-requests', [\App\Http\Controllers\Api\AdvertRequestController::class, 'store']);
 Route::get('/advert-slots', [\App\Http\Controllers\Api\AdvertBookingController::class, 'slots']);
 Route::get('/adverts/active', [\App\Http\Controllers\Api\AdvertBookingController::class, 'serve']);
@@ -93,6 +94,7 @@ Route::get('/sitemap-urls', [\App\Http\Controllers\Api\SitemapController::class,
 
 // Booking requires auth so user_id is never null on the transaction
 Route::middleware(['auth:sanctum'])->group(function () {
+    Route::post('/companies/{slug}/reviews', [\App\Http\Controllers\Api\CompanyReviewController::class, 'store']);
     Route::post('/advert-slots/book', [\App\Http\Controllers\Api\AdvertBookingController::class, 'book']);
     Route::get('/advert-bookings/my-bookings', [\App\Http\Controllers\Api\AdvertBookingController::class, 'index']);
 });
@@ -389,6 +391,7 @@ Route::prefix('admin')
         Route::apiResource('states', \App\Http\Controllers\Api\Admin\StateController::class);
         Route::apiResource('cities', \App\Http\Controllers\Api\Admin\CityController::class);
         Route::apiResource('companies', \App\Http\Controllers\Api\Admin\CompanyController::class);
+        Route::apiResource('company-reviews', \App\Http\Controllers\Api\Admin\CompanyReviewController::class)->only(['index', 'destroy']);
 
         // ATS Admin Pipelines
         Route::apiResource('pipelines', \App\Http\Controllers\Api\Admin\PipelineController::class);

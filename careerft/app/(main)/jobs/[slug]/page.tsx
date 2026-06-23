@@ -23,7 +23,9 @@ interface Job {
     type?: string;
     period?: string;
   } | null;
-  company: { name: string; logo?: string; website?: string; slug: string } | null;
+  company: {
+    description: string; name: string; logo?: string; website?: string; slug: string
+  } | null;
   category: { name: string } | null;
   country: { name: string } | null;
   state: { name: string } | null;
@@ -234,7 +236,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 {job.company ? (
                   <Link href={`/companies/${job.company.slug}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     {job.company.logo ? (
-                      <img src={getImageUrl(job.company.logo)} alt={job.company.name} className="w-14 h-14 rounded-xl object-cover border" />
+                      <img src={getImageUrl(job.company.logo)} alt={job.company.name} className="w-14 h-14 rounded-xl object-cover border border-secondary" />
                     ) : (
                       <div
                         className="w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-2xl"
@@ -347,6 +349,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     {job.company.name}
                   </Link>
                 </h2>
+                <div 
+                  className='font-normal prose prose-slate max-w-none prose-sm'
+                  dangerouslySetInnerHTML={{ __html: job.company.description }}
+                />
                 {job.company.website && (
                   <a
                     href={job.company.website}

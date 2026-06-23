@@ -16,7 +16,7 @@ class CompanyController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Company::withCount('jobPostings');
+        $query = Company::with(['user:id,name,email'])->withCount('jobPostings');
 
         if ($request->filled('q')) {
             $q = $request->q;

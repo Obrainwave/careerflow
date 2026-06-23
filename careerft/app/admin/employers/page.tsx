@@ -36,6 +36,11 @@ export interface Employer {
   settings?: any;
   company?: {
     name?: string;
+    logo?: string;
+    website?: string;
+    contact_email?: string;
+    contact_phone?: string;
+    description?: string;
     job_postings_count?: number;
     total_jobs_count?: number;
     active_jobs_count?: number;

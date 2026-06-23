@@ -35,7 +35,10 @@ class CompanyController extends Controller
     public function show(Request $request, $slug)
     {
         try {
-            $company = Company::where('slug', $slug)->firstOrFail();
+            $company = Company::where('slug', $slug)
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->firstOrFail();
 
             // Increment profile views
             $company->increment('profile_views');

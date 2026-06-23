@@ -62,4 +62,9 @@ class Company extends Model
     {
         return $this->belongsToMany(User::class, 'company_interviewers');
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(CompanyReview::class);
+    }
 }
