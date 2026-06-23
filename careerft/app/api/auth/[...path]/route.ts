@@ -74,9 +74,23 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
 async function handleAuthAction(req: NextRequest, action: 'login' | 'register' | 'verify') {
   try {
     const body = await req.json();
+    const headers: Record<string, string> = { 
+      'Content-Type': 'application/json', 
+      'Accept': 'application/json' 
+    };
+
+    const forwardedFor = req.headers.get('x-forwarded-for');
+    if (forwardedFor) headers['X-Forwarded-For'] = forwardedFor;
+
+    const realIp = req.headers.get('x-real-ip');
+    if (realIp) headers['X-Real-IP'] = realIp;
+
+    const cfIp = req.headers.get('cf-connecting-ip');
+    if (cfIp) headers['CF-Connecting-IP'] = cfIp;
+
     const laravelRes = await fetch(`${API_BASE}/auth/${action}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      headers,
       body: JSON.stringify(body),
     });
 
