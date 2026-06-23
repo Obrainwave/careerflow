@@ -17,7 +17,14 @@ class CandidateController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = User::where('account', 1);
+            $baseQuery = User::where('account', 1);
+
+            $total = (clone $baseQuery)->count();
+            $verified = (clone $baseQuery)->whereNotNull('email_verified_at')->count();
+            $notVerified = (clone $baseQuery)->whereNull('email_verified_at')->count();
+            $withApplications = (clone $baseQuery)->has('applications')->count();
+
+            $query = clone $baseQuery;
 
             if ($request->filled('q')) {
                 $q = $request->q;
@@ -26,11 +33,31 @@ class CandidateController extends Controller
                              ->orWhere('email', 'like', "%{$q}%");
                 });
             }
+            
+            $query->with(['settings'])
+                  ->withCount('applications as total_applications_count')
+                  ->withCount(['applications as active_applications_count' => function($j) {
+                      $j->where(function($q) {
+                          $q->whereDoesntHave('stage')
+                            ->orWhereHas('stage', function($sq) {
+                                $sq->whereNotIn('type', ['rejected', 'hired', 'withdrawn']);
+                            });
+                      });
+                  }])
+                  ->withMax('applications as last_applied_date', 'created_at');
 
-            return response()->json(
-                $query->orderByDesc('created_at')
-                      ->paginate($request->input('per_page', 15))
-            );
+            $paginated = $query->orderByDesc('created_at')
+                               ->paginate($request->input('per_page', 15))
+                               ->toArray();
+
+            $paginated['stats'] = [
+                'total' => $total,
+                'verified' => $verified,
+                'not_verified' => $notVerified,
+                'with_applications' => $withApplications,
+            ];
+
+            return response()->json($paginated);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch candidates', 'details' => $e->getMessage()], 500);
         }

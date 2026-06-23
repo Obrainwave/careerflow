@@ -160,7 +160,7 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
             <div className="flex items-center gap-6 p-6 rounded-3xl border-2 border-dashed border-gray-200 bg-slate-50/50 hover:bg-slate-50 hover:border-blue-200 transition-all group">
               <div className="w-20 h-20 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
                 {formData.logoPreview ? (
-                  <img src={getImageUrl(formData.logoPreview)} alt="Preview" className="w-full h-full object-contain p-2" />
+                  <img src={formData.logoPreview} alt="Preview" className="w-full h-full object-contain p-2" />
                 ) : (
                   <ImageIcon size={24} className="text-slate-300" />
                 )}

@@ -25,7 +25,7 @@
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; display: flex; gap: 16px;">
                 @if($destination->thumbnail)
                     <div style="flex-shrink: 0;">
-                        <img src="{{ $destination->thumbnail }}"
+                        <img src="{{ asset($destination->thumbnail) }}"
                              alt="{{ $destination->name }}"
                              style="width: 72px; height: 72px; border-radius: 10px; object-fit: cover;"
                              onerror="this.style.display='none'">

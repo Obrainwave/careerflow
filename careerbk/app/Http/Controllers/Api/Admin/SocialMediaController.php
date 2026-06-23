@@ -344,9 +344,9 @@ class SocialMediaController extends Controller {
             if ($customPrompt) {
                 $systemPrompt .= "Follow these specific instructions: {$customPrompt}. ";
             } else {
-                $systemPrompt .= "Make it catchy, professional, and concise. ";
+                $systemPrompt .= "Make it real, authentic, catchy, professional, and concise. ";
             }
-            $systemPrompt .= "You MUST append relevant #hashtags at the end. You MUST also append the exact phrase 'Kindly follow us for more updates.' at the very end. Keep the entire response strictly under 3000 characters. DO NOT use markdown formatting (like ** or # headings), return plain text only with well formatted line breaks and spacing for readability in a text area.";
+            $systemPrompt .= "You MUST append relevant #hashtags at the end. You MUST also append the exact phrase 'Kindly follow us to see more updates from us.' at the very end. Keep the entire response strictly under 3000 characters. DO NOT use markdown formatting (like ** or # headings), return plain text only with well formatted line breaks and spacing for readability in a text area.";
 
             $rewritten = $ai->rewriteContent($request->input('content'), $systemPrompt);
 

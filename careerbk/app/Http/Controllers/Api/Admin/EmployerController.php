@@ -17,20 +17,46 @@ class EmployerController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = User::where('account', 2);
+            $baseQuery = User::where('account', 2);
+
+            $total = (clone $baseQuery)->count();
+            $verified = (clone $baseQuery)->whereNotNull('email_verified_at')->count();
+            $notVerified = (clone $baseQuery)->whereNull('email_verified_at')->count();
+            $withJobs = (clone $baseQuery)->whereHas('company.jobPostings')->count();
+
+            $query = clone $baseQuery;
 
             if ($request->filled('q')) {
                 $q = $request->q;
                 $query->where(function($qBuilder) use ($q) {
                     $qBuilder->where('name', 'like', "%{$q}%")
-                             ->orWhere('email', 'like', "%{$q}%");
+                             ->orWhere('email', 'like', "%{$q}%")
+                             ->orWhereHas('company', function($cQ) use ($q) {
+                                 $cQ->where('name', 'like', "%{$q}%");
+                             });
                 });
             }
 
-            return response()->json(
-                $query->orderByDesc('created_at')
-                      ->paginate($request->input('per_page', 15))
-            );
+            $query->with(['company' => function($q) {
+                $q->withCount('jobPostings as total_jobs_count')
+                  ->withCount(['jobPostings as active_jobs_count' => function($j) {
+                      $j->where('status', 'approved')->where('is_active', true);
+                  }])
+                  ->withMax('jobPostings as last_date_posted', 'created_at');
+            }, 'settings']);
+
+            $paginated = $query->orderByDesc('created_at')
+                               ->paginate($request->input('per_page', 15))
+                               ->toArray();
+
+            $paginated['stats'] = [
+                'total' => $total,
+                'verified' => $verified,
+                'not_verified' => $notVerified,
+                'with_jobs' => $withJobs,
+            ];
+
+            return response()->json($paginated);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch employers', 'details' => $e->getMessage()], 500);
         }
