@@ -310,7 +310,7 @@ export default function AdminEmployersPage() {
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-2">
                         <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 text-xs font-black">
-                          {user.company?.job_postings_count || 0}
+                          {user.company?.total_jobs_count || 0}
                         </span>
                       </div>
                     </td>
