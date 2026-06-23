@@ -54,6 +54,7 @@ class RegisterController extends Controller
             $location = null;
             try {
                 $geoService = app(GeoLocationService::class);
+
                 $ip = $geoService->getClientIp($request);
                 if ($ip) {
                     $details = $geoService->resolveIpDetails($ip);

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Stevebauman\Location\Facades\Location;
 
 class GeoLocationService
 {
@@ -49,15 +50,25 @@ class GeoLocationService
         // Cache resolved detailed IP locations for 24 hours to stay well within rate limits
         return Cache::remember("ip-details:{$ip}", now()->addDay(), function () use ($ip) {
             try {
-                $response = Http::timeout(3)->get("https://freeipapi.com/api/json/{$ip}");
-                if ($response->successful()) {
-                    $geo = $response->json();
-                    if (!empty($geo['cityName']) && !empty($geo['countryName'])) {
-                        return [
-                            'city'    => $geo['cityName'],
-                            'state'   => $geo['regionName'] ?? $geo['cityName'],
-                            'country' => $geo['countryName'],
-                        ];
+                $position = Location::get($ip);
+
+                if ($position) {
+                    return [
+                        'city' => $position->cityName ?? null,
+                        'state' => $position->regionName ?? null,
+                        'country' => $position->countryName ?? null,
+                    ];
+                } else {
+                    $response = Http::timeout(3)->get("https://freeipapi.com/api/json/{$ip}");
+                    if ($response->successful()) {
+                        $geo = $response->json();
+                        if (!empty($geo['cityName']) && !empty($geo['countryName'])) {
+                            return [
+                                'city' => $geo['cityName'],
+                                'state' => $geo['regionName'] ?? $geo['cityName'],
+                                'country' => $geo['countryName'],
+                            ];
+                        }
                     }
                 }
             } catch (\Exception $e) {
@@ -73,12 +84,25 @@ class GeoLocationService
      */
     public function getClientIp(Request $request): ?string
     {
-        if ($request->header('CF-Connecting-IP')) {
-            return $request->header('CF-Connecting-IP');
-        }
+        // Leftmost IP in X-Forwarded-For is always the original client IP.
+        // X-Real-IP and $request->ip() contain the last proxy (server IP), not the client.
+        $xForwardedFor = $request->header('X-Forwarded-For');
+        $clientIp = $xForwardedFor
+            ? trim(explode(',', $xForwardedFor)[0])
+            : $request->ip();
+        // Cloudflare override — CF-Connecting-IP is always the true browser IP
+        $ip = ($request->header('CF-Connecting-IP') ?: null) ?? $clientIp;
 
-        if ($request->header('X-Forwarded-For')) {
-            return trim(explode(',', $request->header('X-Forwarded-For'))[0]);
+        // if ($request->header('CF-Connecting-IP')) {
+        //     return $request->header('CF-Connecting-IP');
+        // }
+
+        // if ($request->header('X-Forwarded-For')) {
+        //     return trim(explode(',', $request->header('X-Forwarded-For'))[0]);
+        // }
+
+        if ($ip) {
+            return $ip;
         }
 
         return $request->ip();
