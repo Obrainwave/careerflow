@@ -21,6 +21,7 @@ import {
 import toast from 'react-hot-toast';
 import { employerApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
+import RichEditor from '@/app/components/shared/RichEditor';
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -277,13 +278,12 @@ export default function SettingsPage() {
             {/* Description */}
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase tracking-wider text-soft block">Company Overview</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                rows={4}
+              <RichEditor
+                content={formData.description || ''}
+                onChange={(val) => setFormData((p) => ({ ...p, description: val }))}
                 placeholder="Write a brief overview describing your company culture, domain, and vision..."
-                className="w-full px-4 py-3 rounded-xl border border-soft text-xs font-bold text-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--secondary)] transition-all bg-soft/5 custom-scrollbar"
+                simple={true}
+                height="200px"
               />
             </div>
 

@@ -185,7 +185,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
       <div className="max-w-[1280px] mx-auto px-1 sm:px-2 lg:px-4 h-20 flex items-center justify-between gap-4 md:gap-8">
 
         {/* Left Side: Logo & Nav */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 md:gap-12">
           {/* Mobile: hamburger menu left of logo */}
           <div className="md:hidden">
             <button
@@ -204,7 +204,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
             />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-5">
             {[
               { label: 'Blog', href: '/blog' },
               { label: 'Jobs', href: '/jobs' },
