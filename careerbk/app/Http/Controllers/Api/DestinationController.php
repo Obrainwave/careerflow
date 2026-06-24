@@ -56,7 +56,7 @@ class DestinationController extends Controller
                 );
             }
 
-            return response()->json($query->paginate(2));
+            return response()->json($query->paginate($request->query('per_page', 10)));
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch destinations'], 500);
         }
