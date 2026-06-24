@@ -79,7 +79,10 @@ export default function AdminPricingPage() {
     max_question_bank: '5',
     interviewer_limit: '5',
     offer_letters: false,
-    advanced_analytics: false
+    advanced_analytics: false,
+    keyword_matching: false,
+    ai_scoring: false,
+    monthly_ai_credits: '0'
   });
 
   const [pkgForm, setPkgForm] = useState({
@@ -159,7 +162,10 @@ export default function AdminPricingPage() {
         max_question_bank: (features.max_question_bank ?? '5').toString(),
         interviewer_limit: (features.interviewer_limit ?? '5').toString(),
         offer_letters: !!features.offer_letters,
-        advanced_analytics: !!features.advanced_analytics
+        advanced_analytics: !!features.advanced_analytics,
+        keyword_matching: !!features.keyword_matching,
+        ai_scoring: !!features.ai_scoring,
+        monthly_ai_credits: (features.monthly_ai_credits ?? '0').toString()
       });
     } else {
       setEditingPlan(null);
@@ -185,7 +191,10 @@ export default function AdminPricingPage() {
         max_question_bank: '5',
         interviewer_limit: '5',
         offer_letters: false,
-        advanced_analytics: false
+        advanced_analytics: false,
+        keyword_matching: false,
+        ai_scoring: false,
+        monthly_ai_credits: '0'
       });
     }
     setIsPlanDrawerOpen(true);
@@ -220,7 +229,10 @@ export default function AdminPricingPage() {
           max_question_bank: parseInt(planForm.max_question_bank) || 0,
           interviewer_limit: parseInt(planForm.interviewer_limit) || 0,
           offer_letters: planForm.offer_letters,
-          advanced_analytics: planForm.advanced_analytics
+          advanced_analytics: planForm.advanced_analytics,
+          keyword_matching: planForm.keyword_matching,
+          ai_scoring: planForm.ai_scoring,
+          monthly_ai_credits: parseInt(planForm.monthly_ai_credits) || 0
         }
       };
 
@@ -628,6 +640,10 @@ export default function AdminPricingPage() {
                         <span>Max Interviewers limit:</span>
                         <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">{plan.features?.interviewer_limit || 0}</span>
                       </div>
+                      <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-300 pb-2.5">
+                        <span>AI Scoring Credits limit:</span>
+                        <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">{plan.features?.monthly_ai_credits || 0}</span>
+                      </div>
                       <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.instant_job_posting ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.instant_job_posting ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Instant Job Posting (No Approval)</span>
@@ -663,6 +679,14 @@ export default function AdminPricingPage() {
                       <div className="flex items-center gap-3 text-xs font-bold">
                         <CheckCircle2 size={16} className={plan.features?.advanced_analytics ? "text-emerald-500" : "text-soft/45"} />
                         <span className={plan.features?.advanced_analytics ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Advanced ATS Analytics Dashboard</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.keyword_matching ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.keyword_matching ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>Keyword Matching</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-bold">
+                        <CheckCircle2 size={16} className={plan.features?.ai_scoring ? "text-emerald-500" : "text-soft/45"} />
+                        <span className={plan.features?.ai_scoring ? "text-soft font-bold" : "text-soft/45 line-through font-medium"}>AI Candidate Scoring</span>
                       </div>
                     </div>
 

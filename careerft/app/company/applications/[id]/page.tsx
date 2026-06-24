@@ -28,7 +28,7 @@ export default function CandidateDetailPage() {
   const [attempts, setAttempts] = useState<any[]>([]);
   const [gradingAnswerId, setGradingAnswerId] = useState<number | null>(null);
   const [scoreAwarded, setScoreAwarded] = useState<number | ''>('');
-  
+
   const [activeTab, setActiveTab] = useState<'assessments' | 'interviews' | 'notes' | 'ratings' | 'offer' | 'timeline'>('assessments');
   const [interviews, setInterviews] = useState<any[]>([]);
   const [isScheduleDrawerOpen, setIsScheduleDrawerOpen] = useState(false);
@@ -112,8 +112,8 @@ export default function CandidateDetailPage() {
   return (
     <div className="max-w-5xl mx-auto pb-20 pt-0 px-4 animate-in fade-in duration-500">
       <div className="flex items-center gap-4 mb-4">
-        <button 
-          onClick={() => router.back()} 
+        <button
+          onClick={() => router.back()}
           className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-primary transition-colors"
         >
           <ChevronLeft size={16} /> Back
@@ -140,41 +140,112 @@ export default function CandidateDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Left Col: Profile & Resume */}
         <div className="lg:col-span-1 space-y-2">
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Contact Info</h3>
+            <h3 className="text-sm font-black uppercase tracking-widest text-slate-600 mb-4">Contact Info</h3>
             <div className="space-y-3">
               <div>
-                <p className="text-xs font-bold text-slate-400">Email</p>
-                <p className="text-sm font-medium text-slate-700">{application.user?.email}</p>
+                <p className="text-xs font-bold text-slate-500">Email</p>
+                <p className="text-sm font-bold text-slate-700">{application.user?.email}</p>
               </div>
               {application.resume?.phone && (
                 <div>
-                  <p className="text-xs font-bold text-slate-400">Phone</p>
-                  <p className="text-sm font-medium text-slate-700">{application.resume.phone}</p>
+                  <p className="text-xs font-bold text-slate-500">Phone</p>
+                  <p className="text-sm font-bold text-slate-700">{application.resume.phone}</p>
                 </div>
               )}
             </div>
           </div>
-          
+
+          {(application.job_posting?.keyword_scoring_enabled || application.job_posting?.ai_scoring_enabled) && (
+            <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Application Scoring</h3>
+              <div className="space-y-4">
+                {application.job_posting?.keyword_scoring_enabled && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-400 mb-1">Keyword Match Score</p>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-xl font-black text-purple-600">
+                        {application.keyword_score != null ? `${application.keyword_score}%` : 'Pending'}
+                      </span>
+                    </div>
+                    {application.keyword_matched && application.keyword_matched.length > 0 && (
+                      <div className="mb-2">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-1">Matched Keywords</p>
+                        <div className="flex flex-wrap gap-1">
+                          {application.keyword_matched.map((kw: string, i: number) => (
+                            <span key={i} className="text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-600 font-bold rounded-md border border-emerald-100">{kw}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {application.job_posting?.ai_scoring_enabled && (
+                  <div className={application.job_posting?.keyword_scoring_enabled ? "pt-4 border-t border-slate-100" : ""}>
+                    <p className="text-xs font-bold text-slate-400 mb-1">AI Score</p>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-xl font-black text-orange-600">
+                        {application.ai_score != null ? `${application.ai_score}/100` : 'Pending'}
+                      </span>
+                      {application.ai_recommendation && (
+                        <span className={`text-[10px] px-2 py-1 font-bold uppercase tracking-widest rounded-lg ${application.ai_recommendation === 'hire' || application.ai_recommendation === 'strong_hire' ? 'bg-emerald-100 text-emerald-700' :
+                          application.ai_recommendation === 'reject' ? 'bg-rose-100 text-rose-700' : 'bg-orange-100 text-orange-700'
+                          }`}>
+                          {application.ai_recommendation.replace('_', ' ')}
+                        </span>
+                      )}
+                    </div>
+                    {application.ai_summary && (
+                      <div className="mb-3">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">AI Summary</p>
+                        <p className="text-xs text-slate-600 font-medium leading-relaxed">{application.ai_summary}</p>
+                      </div>
+                    )}
+                    {application.ai_strengths && application.ai_strengths.length > 0 && (
+                      <div className="mb-3">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-1">Strengths</p>
+                        <ul className="space-y-1">
+                          {application.ai_strengths.map((strength: string, i: number) => (
+                            <li key={i} className="text-xs text-slate-600 flex items-start gap-1.5 before:content-['✓'] before:text-emerald-500 before:font-bold">{strength}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {application.ai_concerns && application.ai_concerns.length > 0 && (
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-rose-500 mb-1">Concerns</p>
+                        <ul className="space-y-1">
+                          {application.ai_concerns.map((concern: string, i: number) => (
+                            <li key={i} className="text-xs text-slate-600 flex items-start gap-1.5 before:content-['!'] before:text-rose-500 before:font-bold">{concern}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {application.resume && (
             <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
               <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Resume</h3>
-              <button 
+              <button
                 onClick={async () => {
                   try {
                     const toastId = toast.loading('Downloading resume...');
                     const res = await fetch(`/api/backend/resume/${application.resume.id}/download`);
                     if (!res.ok) throw new Error('Failed to download');
-                    
+
                     let filename = `${application.user?.name?.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'candidate'}_resume.pdf`;
                     const disposition = res.headers.get('content-disposition');
                     if (disposition && disposition.indexOf('attachment') !== -1) {
                       const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
                       const matches = filenameRegex.exec(disposition);
-                      if (matches != null && matches[1]) { 
+                      if (matches != null && matches[1]) {
                         filename = matches[1].replace(/['"]/g, '');
                       }
                     }
@@ -189,7 +260,7 @@ export default function CandidateDetailPage() {
                     a.click();
                     window.URL.revokeObjectURL(url);
                     document.body.removeChild(a);
-                    
+
                     toast.success('Downloaded successfully', { id: toastId });
                   } catch (err) {
                     toast.error('Failed to download resume');
@@ -204,14 +275,14 @@ export default function CandidateDetailPage() {
               </button>
             </div>
           )}
-          
+
           {application.other_applications && application.other_applications.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
               <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Other Jobs Applied For</h3>
               <div className="space-y-3">
                 {application.other_applications.map((otherApp: any) => (
-                  <Link 
-                    key={otherApp.id} 
+                  <Link
+                    key={otherApp.id}
                     href={`/company/applications/${otherApp.id}`}
                     className="block p-3 bg-slate-50 border border-slate-100 rounded-xl hover:bg-slate-100 transition-colors"
                   >
@@ -236,17 +307,15 @@ export default function CandidateDetailPage() {
           <div className="flex overflow-x-auto border-b border-slate-200 gap-6 md:gap-8 mb-4 custom-scrollbar">
             <button
               onClick={() => handleTabChange('assessments')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'assessments' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'assessments' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Assessments
             </button>
             <button
               onClick={() => handleTabChange('interviews')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'interviews' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'interviews' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Interviews
               {interviews.length > 0 && (
@@ -257,9 +326,8 @@ export default function CandidateDetailPage() {
             </button>
             <button
               onClick={() => handleTabChange('notes')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'notes' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'notes' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Notes
               {application?.notes?.length > 0 && (
@@ -270,9 +338,8 @@ export default function CandidateDetailPage() {
             </button>
             <button
               onClick={() => handleTabChange('ratings')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'ratings' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'ratings' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Ratings
               {application?.ratings?.length > 0 && (
@@ -281,139 +348,135 @@ export default function CandidateDetailPage() {
                 </span>
               )}
             </button>
-             <button
+            <button
               onClick={() => handleTabChange('timeline')}
               id="application-timeline-tab"
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'timeline' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'timeline' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Timeline
             </button>
             <button
               onClick={() => handleTabChange('offer')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'offer' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'offer' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Offer Letter
             </button>
           </div>
-          
+
           {activeTab === 'assessments' && (
             <div className="space-y-4">
               {attempts.length === 0 ? (
-            <div className="p-8 bg-slate-50 border border-slate-100 rounded-2xl text-center">
-              <p className="text-slate-500 font-medium">No assessment attempts recorded for this candidate.</p>
-            </div>
-          ) : (
-            attempts.map((attempt) => (
-              <details key={attempt.id} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm group">
-                <summary className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <div>
-                    <h3 className="text-lg font-black text-slate-700 flex items-center gap-2">
-                      <ChevronDown size={20} className="text-slate-400 group-open:rotate-180 transition-transform" />
-                      {attempt.assessment?.title}
-                    </h3>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 ml-7">
-                      Submitted on {new Date(attempt.completed_at || attempt.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className={`px-4 py-2 rounded-xl text-sm font-black flex items-center gap-2 ${
-                    attempt.passed ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
-                  }`}>
-                    {attempt.passed ? <CheckCircle size={16} /> : <XCircle size={16} />}
-                    {attempt.score}%
-                  </div>
-                </summary>
+                <div className="p-8 bg-slate-50 border border-slate-100 rounded-2xl text-center">
+                  <p className="text-slate-500 font-medium">No assessment attempts recorded for this candidate.</p>
+                </div>
+              ) : (
+                attempts.map((attempt) => (
+                  <details key={attempt.id} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm group">
+                    <summary className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                      <div>
+                        <h3 className="text-md font-black text-blue-700 flex items-center gap-2">
+                          <ChevronDown size={20} className="text-slate-400 group-open:rotate-180 transition-transform" />
+                          {attempt.assessment?.title}
+                        </h3>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1 ml-7">
+                          Submitted on {new Date(attempt.completed_at || attempt.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className={`px-4 py-2 rounded-xl text-sm font-black flex items-center gap-2 ${attempt.passed ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
+                        }`}>
+                        {attempt.passed ? <CheckCircle size={16} /> : <XCircle size={16} />}
+                        {attempt.score}%
+                      </div>
+                    </summary>
 
-                <div className="p-6 space-y-8 animate-in slide-in-from-top-2 duration-300">
-                  {attempt.answers.map((answer: any, idx: number) => {
-                    const isGraded = answer.is_correct !== null;
-                    const needsGrading = !isGraded && (answer.question?.type === 'essay' || answer.question?.type === 'coding');
-                    
-                    return (
-                      <div key={answer.id} className="border border-slate-100 rounded-2xl p-6">
-                        <div className="flex justify-between items-start mb-4">
-                          <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-lg">
-                            Question {idx + 1} • {answer.question?.type}
-                          </span>
-                          {isGraded ? (
-                            <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${
-                              answer.is_correct ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
-                            }`}>
-                              {answer.score} / {answer.question?.score} Pts
-                            </span>
-                          ) : (
-                            <span className="px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest rounded-lg flex items-center gap-1">
-                              <Clock size={12} /> Pending Grade
-                            </span>
-                          )}
-                        </div>
-                        
-                        <div className="prose prose-sm max-w-none text-slate-900 font-semibold prose-p:my-0 prose-pre:my-2 prose-pre:p-3 prose-pre:bg-slate-900 prose-pre:text-slate-50 prose-pre:rounded-lg overflow-x-auto mb-4">
-                          <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>{answer.question?.prompt}</ReactMarkdown>
-                        </div>
-                        
-                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4">
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Candidate's Answer</p>
-                          {answer.question?.type === 'coding' ? (
-                            <pre className="text-sm font-mono text-slate-800 whitespace-pre-wrap">{answer.answer}</pre>
-                          ) : (
-                            <div className="prose prose-sm max-w-none text-slate-700 prose-p:my-0 prose-pre:my-1 prose-pre:p-2 prose-pre:bg-slate-900 prose-pre:text-slate-50 prose-pre:rounded-lg overflow-x-auto">
-                              <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
-                                {Array.isArray(answer.answer) ? answer.answer.join(', ') : answer.answer}
-                              </ReactMarkdown>
+                    <div className="p-6 space-y-8 animate-in slide-in-from-top-2 duration-300">
+                      {attempt.answers.map((answer: any, idx: number) => {
+                        const isGraded = answer.is_correct !== null;
+                        const needsGrading = !isGraded && (answer.question?.type === 'essay' || answer.question?.type === 'coding');
+
+                        return (
+                          <div key={answer.id} className="border border-slate-100 rounded-2xl p-6">
+                            <div className="flex justify-between items-start mb-4">
+                              <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-lg">
+                                Question {idx + 1} • {answer.question?.type}
+                              </span>
+                              {isGraded ? (
+                                <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${answer.is_correct ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                                  }`}>
+                                  {answer.score} / {answer.question?.score} Pts
+                                </span>
+                              ) : (
+                                <span className="px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest rounded-lg flex items-center gap-1">
+                                  <Clock size={12} /> Pending Grade
+                                </span>
+                              )}
                             </div>
-                          )}
-                        </div>
 
-                        {needsGrading && (
-                          <div className="mt-4 pt-4 border-t border-slate-100">
-                            {gradingAnswerId === answer.id ? (
-                              <div className="flex items-center gap-4">
-                                <input 
-                                  type="number"
-                                  placeholder={`Points (Max ${answer.question?.score})`}
-                                  value={scoreAwarded}
-                                  onChange={e => setScoreAwarded(Number(e.target.value))}
-                                  max={answer.question?.score}
-                                  min={0}
-                                  className="w-48 px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-100 outline-none"
-                                />
-                                <button 
-                                  onClick={() => handleGrade(attempt.id, answer.id)}
-                                  className="px-6 py-2 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition-colors"
-                                >
-                                  Submit Grade
-                                </button>
-                                <button 
-                                  onClick={() => setGradingAnswerId(null)}
-                                  className="text-sm text-slate-500 font-bold hover:text-slate-700"
-                                >
-                                  Cancel
-                                </button>
+                            <div className="prose prose-sm max-w-none text-slate-900 font-semibold prose-p:my-0 prose-pre:my-2 prose-pre:p-3 prose-pre:bg-slate-900 prose-pre:text-slate-50 prose-pre:rounded-lg overflow-x-auto mb-4">
+                              <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>{answer.question?.prompt}</ReactMarkdown>
+                            </div>
+
+                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4">
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Candidate's Answer</p>
+                              {answer.question?.type === 'coding' ? (
+                                <pre className="text-sm font-mono text-slate-800 whitespace-pre-wrap">{answer.answer}</pre>
+                              ) : (
+                                <div className="prose prose-sm max-w-none text-slate-700 prose-p:my-0 prose-pre:my-1 prose-pre:p-2 prose-pre:bg-slate-900 prose-pre:text-slate-50 prose-pre:rounded-lg overflow-x-auto">
+                                  <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
+                                    {Array.isArray(answer.answer) ? answer.answer.join(', ') : answer.answer}
+                                  </ReactMarkdown>
+                                </div>
+                              )}
+                            </div>
+
+                            {needsGrading && (
+                              <div className="mt-4 pt-4 border-t border-slate-100">
+                                {gradingAnswerId === answer.id ? (
+                                  <div className="flex items-center gap-4">
+                                    <input
+                                      type="number"
+                                      placeholder={`Points (Max ${answer.question?.score})`}
+                                      value={scoreAwarded}
+                                      onChange={e => setScoreAwarded(Number(e.target.value))}
+                                      max={answer.question?.score}
+                                      min={0}
+                                      className="w-48 px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-100 outline-none"
+                                    />
+                                    <button
+                                      onClick={() => handleGrade(attempt.id, answer.id)}
+                                      className="px-6 py-2 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition-colors"
+                                    >
+                                      Submit Grade
+                                    </button>
+                                    <button
+                                      onClick={() => setGradingAnswerId(null)}
+                                      className="text-sm text-slate-500 font-bold hover:text-slate-700"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => {
+                                      setGradingAnswerId(answer.id);
+                                      setScoreAwarded('');
+                                    }}
+                                    className="px-4 py-2 bg-white border-2 border-purple-100 text-purple-600 font-bold rounded-xl hover:bg-purple-50 transition-colors"
+                                  >
+                                    Grade this Answer
+                                  </button>
+                                )}
                               </div>
-                            ) : (
-                              <button 
-                                onClick={() => {
-                                  setGradingAnswerId(answer.id);
-                                  setScoreAwarded('');
-                                }}
-                                className="px-4 py-2 bg-white border-2 border-purple-100 text-purple-600 font-bold rounded-xl hover:bg-purple-50 transition-colors"
-                              >
-                                Grade this Answer
-                              </button>
                             )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </details>
-            ))
-          )}
+                        );
+                      })}
+                    </div>
+                  </details>
+                ))
+              )}
             </div>
           )}
 
@@ -455,11 +518,10 @@ export default function CandidateDetailPage() {
                               Duration: {interview.duration_minutes} mins
                             </div>
                           )}
-                          <div className={`mt-2 inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${
-                            interview.status === 'scheduled' ? 'bg-blue-50 text-blue-600' :
+                          <div className={`mt-2 inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${interview.status === 'scheduled' ? 'bg-blue-50 text-blue-600' :
                             interview.status === 'completed' ? 'bg-green-50 text-green-600' :
-                            'bg-slate-100 text-slate-600'
-                          }`}>
+                              'bg-slate-100 text-slate-600'
+                            }`}>
                             {interview.status}
                           </div>
                         </div>
@@ -481,9 +543,9 @@ export default function CandidateDetailPage() {
                                   <Video size={16} className="text-blue-500" /> Video Meeting
                                 </div>
                                 {interview.meeting_link ? (
-                                  <a 
-                                    href={interview.meeting_link} 
-                                    target="_blank" 
+                                  <a
+                                    href={interview.meeting_link}
+                                    target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-white px-3 py-1.5 rounded-lg shadow-sm"
                                   >
@@ -537,18 +599,18 @@ export default function CandidateDetailPage() {
           )}
 
           {activeTab === 'notes' && (
-            <NotesTab 
-              applicationId={application.id} 
-              notes={application.notes || []} 
+            <NotesTab
+              applicationId={application.id}
+              notes={application.notes || []}
               onUpdate={fetchApplication}
               baseEndpoint="/employer/applications"
             />
           )}
 
           {activeTab === 'ratings' && (
-            <RatingsTab 
-              applicationId={application.id} 
-              ratings={application.ratings || []} 
+            <RatingsTab
+              applicationId={application.id}
+              ratings={application.ratings || []}
               onUpdate={fetchApplication}
               baseEndpoint="/employer/applications"
             />
@@ -566,9 +628,9 @@ export default function CandidateDetailPage() {
             </div>
           )}
           {activeTab === 'offer' && (
-            <OfferTab 
-              applicationId={application.id} 
-              offer={application.offer} 
+            <OfferTab
+              applicationId={application.id}
+              offer={application.offer}
               onUpdate={fetchApplication}
               candidateName={application.user?.name}
             />

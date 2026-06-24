@@ -50,6 +50,9 @@ class CommercialSuiteSeeder extends Seeder
                     'max_question_bank' => 0,
                     'interviewer_limit' => 0,
                     'offer_letters' => false,
+                    'keyword_matching' => true,
+                    'ai_scoring' => false,
+                    'monthly_ai_credits' => 0,
                 ]
             ],
             [
@@ -81,6 +84,9 @@ class CommercialSuiteSeeder extends Seeder
                     'max_question_bank' => 500,
                     'interviewer_limit' => 5,
                     'offer_letters' => true,
+                    'keyword_matching' => true,
+                    'ai_scoring' => true,
+                    'monthly_ai_credits' => 200,
                 ]
             ],
             [
@@ -112,6 +118,9 @@ class CommercialSuiteSeeder extends Seeder
                     'max_question_bank' => 2000,
                     'interviewer_limit' => 50,
                     'offer_letters' => true,
+                    'keyword_matching' => true,
+                    'ai_scoring' => true,
+                    'monthly_ai_credits' => 1000,
                 ]
             ]
         ];

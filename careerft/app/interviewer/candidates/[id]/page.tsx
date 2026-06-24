@@ -124,7 +124,7 @@ export default function InterviewerCandidateDetailPage() {
               </div>
             </div>
           </div>
-          <button 
+          <button
             onClick={handleDelete}
             className="px-4 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors flex items-center gap-2 shrink-0"
           >
@@ -153,13 +153,82 @@ export default function InterviewerCandidateDetailPage() {
                 <span className="font-bold text-primary">Applied On</span>
               </div>
               <p className="text-sm font-medium text-slate-600">
-                {new Date(candidate.created_at).toLocaleDateString(undefined, { 
-                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                {new Date(candidate.created_at).toLocaleDateString(undefined, {
+                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                 })}
               </p>
             </div>
           </div>
 
+          {/* Application Scoring */}
+          {(job?.keyword_scoring_enabled || job?.ai_scoring_enabled) && (
+            <div className="flex-1 bg-white p-5 rounded-2xl border border-slate-100 flex flex-col justify-center">
+              <h4 className="text-sm font-black text-primary mb-3">Application Scoring</h4>
+              <div className="space-y-4 w-full">
+                {job?.keyword_scoring_enabled && (
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-xs font-bold text-slate-500">Keyword Match</p>
+                      <p className="text-sm font-black text-purple-600">{candidate.keyword_score != null ? `${candidate.keyword_score}%` : 'Pending'}</p>
+                    </div>
+                    {candidate.keyword_matched && candidate.keyword_matched.length > 0 && (
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-1">Matched Keywords</p>
+                        <div className="flex flex-wrap gap-1">
+                          {candidate.keyword_matched.map((kw: string, i: number) => (
+                            <span key={i} className="text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-600 font-bold rounded-md border border-emerald-100">{kw}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {job?.ai_scoring_enabled && (
+                  <div className={job?.keyword_scoring_enabled ? "pt-4 border-t border-slate-100" : ""}>
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-xs font-bold text-slate-500">AI Score</p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-black text-orange-600">{candidate.ai_score != null ? `${candidate.ai_score}/100` : 'Pending'}</span>
+                        {candidate.ai_recommendation && (
+                          <span className={`text-[9px] px-1.5 py-0.5 font-bold uppercase tracking-widest rounded text-white ${candidate.ai_recommendation === 'hire' || candidate.ai_recommendation === 'strong_hire' ? 'bg-emerald-500' :
+                            candidate.ai_recommendation === 'reject' ? 'bg-rose-500' : 'bg-orange-500'
+                            }`}>
+                            {candidate.ai_recommendation.replace('_', ' ')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {candidate.ai_summary && (
+                      <div className="mb-4">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-secondary mb-1">Summary</p>
+                        <p className="text-[11px] text-slate-600 font-medium leading-snug">{candidate.ai_summary}</p>
+                      </div>
+                    )}
+                    {candidate.ai_strengths && candidate.ai_strengths.length > 0 && (
+                      <div className="mb-4">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-1">Strengths</p>
+                        <ul className="space-y-0.5">
+                          {candidate.ai_strengths.map((strength: string, i: number) => (
+                            <li key={i} className="text-[11px] text-slate-600 flex items-start gap-1 before:content-['✓'] before:text-emerald-500 before:font-bold">{strength}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {candidate.ai_concerns && candidate.ai_concerns.length > 0 && (
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-rose-500 mb-1">Concerns</p>
+                        <ul className="space-y-0.5">
+                          {candidate.ai_concerns.map((concern: string, i: number) => (
+                            <li key={i} className="text-[11px] text-slate-600 flex items-start gap-1 before:content-['!'] before:text-rose-500 before:font-bold">{concern}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <div className="mt-6 flex flex-col md:flex-row gap-6">
             {/* Pipeline Stage Update */}
             <div className="flex-1 bg-white p-5 rounded-2xl border border-slate-100">
@@ -195,6 +264,7 @@ export default function InterviewerCandidateDetailPage() {
                 <span className="text-xs font-bold text-slate-400">No Resume</span>
               )}
             </div>
+
           </div>
         </div>
 
@@ -203,9 +273,8 @@ export default function InterviewerCandidateDetailPage() {
           <div className="flex overflow-x-auto border-b border-slate-200 gap-6 md:gap-8 px-6 md:px-8 pt-6 custom-scrollbar">
             <button
               onClick={() => handleTabChange('notes')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'notes' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'notes' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Notes
               {candidate?.notes?.length > 0 && (
@@ -216,9 +285,8 @@ export default function InterviewerCandidateDetailPage() {
             </button>
             <button
               onClick={() => handleTabChange('ratings')}
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'ratings' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'ratings' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Ratings
               {candidate?.ratings?.length > 0 && (
@@ -230,9 +298,8 @@ export default function InterviewerCandidateDetailPage() {
             <button
               onClick={() => handleTabChange('timeline')}
               id="interviewer-application-timeline-tab"
-              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${
-                activeTab === 'timeline' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
-              }`}
+              className={`whitespace-nowrap pb-3 font-black text-sm md:text-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 ${activeTab === 'timeline' ? 'border-[var(--primary)] text-[var(--primary)]' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
               Timeline
             </button>
@@ -240,18 +307,18 @@ export default function InterviewerCandidateDetailPage() {
 
           <div className="p-6 md:p-8">
             {activeTab === 'notes' && (
-              <NotesTab 
-                applicationId={candidate.id} 
-                notes={candidate.notes || []} 
+              <NotesTab
+                applicationId={candidate.id}
+                notes={candidate.notes || []}
                 onUpdate={fetchCandidate}
                 baseEndpoint="/interviewer/candidates"
               />
             )}
 
             {activeTab === 'ratings' && (
-              <RatingsTab 
-                applicationId={candidate.id} 
-                ratings={candidate.ratings || []} 
+              <RatingsTab
+                applicationId={candidate.id}
+                ratings={candidate.ratings || []}
                 onUpdate={fetchCandidate}
                 baseEndpoint="/interviewer/candidates"
               />

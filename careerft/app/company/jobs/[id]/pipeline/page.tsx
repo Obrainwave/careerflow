@@ -122,8 +122,8 @@ export default function PipelineBuilderPage() {
 
   return (
     <div className="max-w-4xl mx-auto pt-0 pb-6">
-      <button onClick={() => router.back()} className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 mb-6 transition-colors">
-        <ChevronLeft size={16} /> Back to Jobs
+      <button onClick={() => router.push(`/company/jobs/${params.id}/edit`)} className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 mb-6 transition-colors">
+        <ChevronLeft size={16} /> Back to Job Edit
       </button>
 
       <div className="flex justify-between items-start mb-8">

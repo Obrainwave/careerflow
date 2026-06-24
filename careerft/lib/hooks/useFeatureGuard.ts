@@ -10,12 +10,15 @@ type FeatureKey =
   | 'tab_monitoring'
   | 'snapshot_proctoring'
   | 'video_proctoring'
-  | 'question_bank';
+  | 'question_bank'
+  | 'keyword_matching'
+  | 'ai_scoring';
 
 type LimitKey =
   | 'max_job_posts'
   | 'max_applicants_per_job'
-  | 'max_question_bank';
+  | 'max_question_bank'
+  | 'monthly_ai_credits';
 
 export const useFeatureGuard = () => {
   const { subscription, loading } = useSubscription();

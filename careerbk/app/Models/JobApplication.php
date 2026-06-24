@@ -31,6 +31,16 @@ class JobApplication extends Model
         'country_id',
         'email_sent',
         'email_opened',
+        'keyword_score',
+        'keyword_matched',
+        'keyword_missing',
+        'ai_score',
+        'ai_recommendation',
+        'ai_summary',
+        'ai_strengths',
+        'ai_concerns',
+        'ai_scored_at',
+        'ai_status',
     ];
 
     protected $casts = [
@@ -40,6 +50,11 @@ class JobApplication extends Model
         'is_viewed' => 'boolean',
         'email_sent' => 'boolean',
         'email_opened' => 'boolean',
+        'keyword_matched' => 'array',
+        'keyword_missing' => 'array',
+        'ai_strengths' => 'array',
+        'ai_concerns' => 'array',
+        'ai_scored_at' => 'datetime',
     ];
 
     public function jobPosting(): BelongsTo

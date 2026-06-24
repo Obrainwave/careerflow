@@ -223,6 +223,7 @@ Route::prefix('employer')
         Route::get('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'show']);
         Route::patch('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'update']);
         Route::delete('/applications/{id}', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'destroy']);
+        Route::post('/applications/{id}/retry-ai-scoring', [\App\Http\Controllers\Api\Employer\AiScoringController::class, 'retry']);
         Route::get('/applications/{id}/timeline', [\App\Http\Controllers\Api\Employer\ApplicationController::class, 'timeline'])
             ->name('employer.application.timeline');
 

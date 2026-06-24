@@ -399,6 +399,12 @@ export default function BillingPage() {
                       {features.interviewer_limit == -1 || features.interviewer_limit >= 999999 ? 'Unlimited' : features.interviewer_limit}
                     </span>
                   </div>
+                  <div className="flex justify-between items-center text-xs font-bold text-soft border-b border-gray-100 pb-2">
+                    <span>AI Credits Cap:</span>
+                    <span className="text-[var(--primary)] font-black px-2 py-0.5 bg-soft/40 rounded-lg">
+                      {features.monthly_ai_credits == -1 || features.monthly_ai_credits >= 999999 ? 'Unlimited' : features.monthly_ai_credits}
+                    </span>
+                  </div>
                   
                   {[
                     { key: 'question_bank', label: 'Custom Question Bank' },
@@ -410,6 +416,8 @@ export default function BillingPage() {
                     { key: 'priority_support', label: 'Priority 24/7 Dedicated Support' },
                     { key: 'instant_job_posting', label: 'Instant Job Posting (No Approval)' },
                     { key: 'offer_letters', label: 'Generate Offer Letters' },
+                    { key: 'keyword_matching', label: 'Keyword Matching' },
+                    { key: 'ai_scoring', label: 'AI Candidate Scoring' },
                   ].sort((a, b) => {
                     const aEnabled = features[a.key] ? 1 : 0;
                     const bEnabled = features[b.key] ? 1 : 0;

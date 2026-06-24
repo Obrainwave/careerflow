@@ -23,6 +23,9 @@ interface SubscriptionData {
       max_job_posts: number;
       max_applicants_per_job: number;
       max_question_bank: number;
+      keyword_matching: boolean;
+      ai_scoring: boolean;
+      monthly_ai_credits: number;
     };
   };
   usages: FeatureUsages;

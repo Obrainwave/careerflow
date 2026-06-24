@@ -109,7 +109,18 @@ class ApplicationController extends Controller
                 'ip_address'     => $ip,
                 'country'        => $country,
                 'state'          => $state,
+                'ai_status'      => $job->ai_scoring_enabled ? 'pending' : null,
             ]);
+
+            // Dispatch Keyword Scoring Job if enabled
+            if ($job->keyword_scoring_enabled && $application->resume) {
+                \App\Jobs\ProcessApplicationKeywordScore::dispatch($application->id);
+            }
+
+            // Dispatch AI Scoring Job if enabled
+            if ($job->ai_scoring_enabled) {
+                \App\Jobs\ProcessApplicationAiScore::dispatch($application->id);
+            }
            
             // Handle candidate progression and notification properly
             if ($firstStage) {

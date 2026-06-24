@@ -307,6 +307,55 @@ Scraped content:
     }
 
     /**
+     * Score a candidate against a job description.
+     */
+    public function scoreCandidate(string $jobDescription, string $resumeContent, string $coverLetter = '')
+    {
+        $providers = AiProvider::active()->byType('text')->get();
+
+        if ($providers->isEmpty()) {
+            Log::error("No active AI providers for candidate scoring.");
+            return null;
+        }
+
+        $prompt = "You are an expert ATS (Applicant Tracking System). Evaluate this candidate's resume against the job description and cover letter (if provided).
+Return ONLY a valid JSON object matching this exact structure:
+{
+  \"score\": (integer 0-100),
+  \"recommendation\": (string e.g. \"Strong Match\", \"Average Match\", \"Poor Match\"),
+  \"strengths\": [(array of short strings, max 5)],
+  \"concerns\": [(array of short strings, max 5)],
+  \"summary\": (string brief overview of alignment)
+}
+
+Job Description:
+{$jobDescription}
+
+Candidate Resume:
+{$resumeContent}
+
+Cover Letter:
+" . ($coverLetter ?: 'Not provided');
+
+        foreach ($providers as $provider) {
+            try {
+                $response = $this->callProvider($provider, $prompt, true);
+                if ($response) {
+                    $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
+                    $data = json_decode($cleaned, true);
+                    if ($data && isset($data['score'])) {
+                        return $data;
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning("AI Provider {$provider->name} candidate scoring failed: " . $e->getMessage());
+                continue;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Internal helper to call text providers (OpenAI-compatible mostly).
      */
     protected function callProvider(AiProvider $provider, string $content, bool $jsonMode = false)

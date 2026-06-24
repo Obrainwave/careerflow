@@ -71,6 +71,8 @@ class JobController extends Controller
                 'state_id' => 'nullable|exists:states,id',
                 'city_id' => 'nullable|exists:cities,id',
                 'is_active' => 'nullable|boolean',
+                'ai_scoring_enabled' => 'nullable|boolean',
+                'keyword_scoring_enabled' => 'nullable|boolean',
             ], [
                 'pipeline_id.required_if' => 'The pipeline is required.',
             ]);
@@ -110,6 +112,8 @@ class JobController extends Controller
                 'city_id' => $request->city_id,
                 'pipeline_id' => $request->pipeline_id,
                 'is_active' => $request->boolean('is_active', true),
+                'ai_scoring_enabled' => $request->boolean('ai_scoring_enabled', false),
+                'keyword_scoring_enabled' => $request->boolean('keyword_scoring_enabled', false),
                 'status' => $instantJobPosting ? 'approved' : 'pending',
             ]);
 
@@ -168,7 +172,7 @@ class JobController extends Controller
             $request->validate([
                 'category_id' => 'sometimes|exists:categories,id',
                 'title' => 'sometimes|string|max:255',
-                'description' => 'sometimes|string',
+                'description' => 'required|string',
                 'location' => 'required|string|in:remote,on-site,hybrid',
                 'type' => 'nullable|string',
                 'application_type' => 'nullable|string|in:internal,external',
@@ -180,6 +184,8 @@ class JobController extends Controller
                 'state_id' => 'nullable|exists:states,id',
                 'city_id' => 'nullable|exists:cities,id',
                 'pipeline_id' => 'nullable|required_if:application_type,internal|exists:recruitment_pipelines,id',
+                'ai_scoring_enabled' => 'nullable|boolean',
+                'keyword_scoring_enabled' => 'nullable|boolean',
             ], [
                 'pipeline_id.required_if' => 'The pipeline is required.',
             ]);
@@ -201,7 +207,9 @@ class JobController extends Controller
                 'country_id',
                 'state_id',
                 'city_id',
-                'pipeline_id'
+                'pipeline_id',
+                'ai_scoring_enabled',
+                'keyword_scoring_enabled'
             ]));
 
             if ($request->application_type !== 'external' && $request->has('pipeline_id') && $request->pipeline_id != $oldPipelineId) {

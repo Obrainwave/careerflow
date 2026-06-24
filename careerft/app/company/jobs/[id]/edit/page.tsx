@@ -8,8 +8,10 @@ import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Briefcase, Globe, Lay
 import RichEditor from '@/app/components/shared/RichEditor';
 import { formatNumber } from '@/lib/util';
 import Link from 'next/link';
+import { useFeatureGuard } from '@/lib/hooks/useFeatureGuard';
 
 export default function EditJobPage() {
+  const { requireFeature, requireLimit } = useFeatureGuard();
   const router = useRouter();
   const params = useParams();
   const [step, setStep] = useState(1);
@@ -41,6 +43,8 @@ export default function EditJobPage() {
     pipeline_id: '',
     is_active: true,
     resume_required: true,
+    ai_scoring_enabled: false,
+    keyword_scoring_enabled: false,
   });
 
   // Handled by the new useEffect above
@@ -149,6 +153,8 @@ export default function EditJobPage() {
           pipeline_id: res.pipeline_id || '',
           is_active: res.is_active ?? true,
           resume_required: res.resume_required ?? true,
+          ai_scoring_enabled: res.ai_scoring_enabled ?? false,
+          keyword_scoring_enabled: res.keyword_scoring_enabled ?? false,
         });
         if (res.pipeline) {
           setPipelines(prev => {
@@ -200,24 +206,24 @@ export default function EditJobPage() {
     <div className="max-w-4xl mx-auto py-2">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-primary">Edit Job Listing</h1>
-        <p className="text-slate-500 mt-1">Update your job post details and requirements</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-primary">Edit Job Listing</h1>
+          <p className="text-slate-500 mt-1">Update your job post details and requirements</p>
         </div>
         <div className="flex items-center gap-2">
-        <Link
-          href="/company/jobs"
-          className="flex items-center justify-center text-center gap-2 px-6 py-2 bg-secondary/10 border border-secondary text-secondary font-semibold rounded-xl shadow-xs hover:scale-105 active:scale-95 transition-all"
-        >
-          <List size={18} />
-          <span>Job List</span>
-        </Link>
-        <Link
-          href="/company/jobs/create"
-          className="flex items-center justify-center text-center gap-2 px-4 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
-        >
-          <Plus size={18} />
-          <span>Post New Job</span>
-        </Link>
+          <Link
+            href="/company/jobs"
+            className="flex items-center justify-center text-center gap-2 px-6 py-2 bg-secondary/10 border border-secondary text-secondary font-semibold rounded-xl shadow-xs hover:scale-105 active:scale-95 transition-all"
+          >
+            <List size={18} />
+            <span>Job List</span>
+          </Link>
+          <Link
+            href="/company/jobs/create"
+            className="flex items-center justify-center text-center gap-2 px-4 py-2 bg-[var(--secondary)] text-white font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all"
+          >
+            <Plus size={18} />
+            <span>Post New Job</span>
+          </Link>
         </div>
       </div>
 
@@ -294,6 +300,8 @@ export default function EditJobPage() {
                 </button>
               </div>
             </div>
+
+
 
             {/* Application Choice */}
             <div className="space-y-4">
@@ -496,13 +504,43 @@ export default function EditJobPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Detailed Description</label>
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Detailed Description *</label>
               <RichEditor
                 simple={true}
                 height="300px"
                 content={formData.description}
                 onChange={(html) => setFormData(prev => ({ ...prev, description: html }))}
               />
+            </div>
+
+            <div className="mt-6 p-4 border border-slate-100 rounded-xl bg-slate-50">
+              <h4 className="text-sm font-bold text-slate-900 mb-4">Application Scoring Settings</h4>
+              <div className="space-y-3">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.keyword_scoring_enabled}
+                    onChange={e => setFormData(prev => ({ ...prev, keyword_scoring_enabled: e.target.checked }))}
+                    className="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Enable Keyword Matching</p>
+                    <p className="text-xs text-slate-500">Automatically calculate a keyword match score based on candidate resumes and this job description.</p>
+                  </div>
+                </label>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.ai_scoring_enabled}
+                    onChange={e => setFormData(prev => ({ ...prev, ai_scoring_enabled: e.target.checked }))}
+                    className="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Enable AI Scoring</p>
+                    <p className="text-xs text-slate-500">Automatically grade applications using AI (deducts AI credits per application).</p>
+                  </div>
+                </label>
+              </div>
             </div>
           </div>
         )}
@@ -516,8 +554,8 @@ export default function EditJobPage() {
                   key={pipeline.id}
                   onClick={() => setFormData(p => ({ ...p, pipeline_id: pipeline.id }))}
                   className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${formData.pipeline_id === pipeline.id
-                      ? 'border-blue-600 bg-blue-50/50 shadow-md'
-                      : 'border-slate-100 hover:border-slate-200'
+                    ? 'border-blue-600 bg-blue-50/50 shadow-md'
+                    : 'border-slate-100 hover:border-slate-200'
                     }`}
                 >
                   <div className="flex justify-between items-start mb-4">
@@ -593,6 +631,19 @@ export default function EditJobPage() {
                     {formData.is_active ? <span className="text-emerald-600">Active</span> : <span className="text-rose-600">Inactive</span>}
                   </p>
                 </div>
+
+                <div>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Keyword Matching</h4>
+                  <p className="font-bold mt-1">
+                    {formData.keyword_scoring_enabled ? <span className="text-purple-600">Enabled</span> : <span className="text-slate-600">Disabled</span>}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">AI Scoring</h4>
+                  <p className="font-bold mt-1">
+                    {formData.ai_scoring_enabled ? <span className="text-orange-600">Enabled</span> : <span className="text-slate-600">Disabled</span>}
+                  </p>
+                </div>
                 <div>
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resume Requirement</h4>
                   <p className="font-bold mt-1">
@@ -649,9 +700,24 @@ export default function EditJobPage() {
               type="button"
               onClick={() => {
                 if (step === 1 && !formData.title) return toast.error('Title is required');
+                if (step === 1 && (!formData.description || formData.description === '<p><br></p>' || formData.description.trim() === '')) return toast.error('Detailed Description is required');
                 if (step === 1 && formData.application_type === 'external' && !formData.external_url) return toast.error('External URL is required');
-                if (step === 1 && formData.application_type === 'external') {
-                  setStep(3); // skip pipeline
+                if (step === 1) {
+                  const proceed = () => {
+                    if (formData.application_type === 'external') {
+                      setStep(3); // skip pipeline
+                    } else {
+                      setStep(2);
+                    }
+                  };
+
+                  if (formData.ai_scoring_enabled) {
+                    requireFeature('ai_scoring', () => {
+                      requireLimit('monthly_ai_credits', proceed);
+                    });
+                  } else {
+                    proceed();
+                  }
                   return;
                 }
                 if (step === 2 && !formData.pipeline_id) return toast.error('Please select a pipeline');

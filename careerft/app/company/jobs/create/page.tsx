@@ -19,10 +19,10 @@ export default function CreateJobPage() {
   const [companies, setCompanies] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [pipelines, setPipelines] = useState<any[]>([]);
-  
+
   const [isSponsorOpen, setIsSponsorOpen] = useState(false);
   const [createdJob, setCreatedJob] = useState<any | null>(null);
-  
+
   const [countries, setCountries] = useState<any[]>([]);
   const [states, setStates] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
@@ -46,6 +46,8 @@ export default function CreateJobPage() {
     pipeline_id: '',
     is_active: true,
     resume_required: true,
+    ai_scoring_enabled: false,
+    keyword_scoring_enabled: true,
   });
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function CreateJobPage() {
       ]);
       const compsList = compsRes.data || compsRes || [];
       setCompanies(compsList);
-      
+
       const flatCats = catsRes.data || catsRes || [];
       setCategories(formatCategoriesToTree(flatCats));
 
@@ -171,14 +173,12 @@ export default function CreateJobPage() {
           return (
             <React.Fragment key={num}>
               <div className="flex flex-col items-center flex-1">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
-                  step >= num ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'
-                }`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${step >= num ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'
+                  }`}>
                   {step > num ? <CheckCircle2 size={16} /> : num}
                 </div>
-                <span className={`text-[10px] mt-2 font-black uppercase tracking-widest ${
-                  step >= num ? 'text-slate-900' : 'text-slate-400'
-                }`}>
+                <span className={`text-[10px] mt-2 font-black uppercase tracking-widest ${step >= num ? 'text-slate-900' : 'text-slate-400'
+                  }`}>
                   {num === 1 ? 'Job Details' : num === 2 ? 'Pipeline Selection' : 'Review'}
                 </span>
               </div>
@@ -209,7 +209,7 @@ export default function CreateJobPage() {
                     <p className="text-[10px] text-slate-500">Visible to candidates</p>
                   </div>
                 </div>
-                <button 
+                <button
                   type="button"
                   onClick={() => setFormData(p => ({ ...p, is_active: !p.is_active }))}
                   className={`relative w-12 h-6 rounded-full transition-colors ${formData.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}
@@ -230,7 +230,7 @@ export default function CreateJobPage() {
                     <p className="text-[10px] text-slate-500">For internal applications</p>
                   </div>
                 </div>
-                <button 
+                <button
                   type="button"
                   onClick={() => setFormData(p => ({ ...p, resume_required: !p.resume_required }))}
                   className={`relative w-12 h-6 rounded-full transition-colors ${formData.resume_required ? 'bg-blue-600' : 'bg-slate-300'}`}
@@ -240,11 +240,13 @@ export default function CreateJobPage() {
               </div>
             </div>
 
+
+
             {/* Application Choice */}
             <div className="space-y-4">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Where should candidates apply?</label>
               <div className="grid grid-cols-2 gap-4">
-                <div 
+                <div
                   onClick={() => setFormData(p => ({ ...p, application_type: 'internal' }))}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden group ${formData.application_type === 'internal' ? 'border-blue-600 bg-blue-50/50 shadow-md' : 'border-gray-100 bg-white hover:border-gray-200'}`}
                 >
@@ -258,7 +260,7 @@ export default function CreateJobPage() {
                   <p className="text-[10px] font-bold text-slate-400 leading-relaxed uppercase tracking-wider">Receive resumes directly on our platform.</p>
                 </div>
 
-                <div 
+                <div
                   onClick={() => setFormData(p => ({ ...p, application_type: 'external' }))}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden group ${formData.application_type === 'external' ? 'border-blue-600 bg-blue-50/50 shadow-md' : 'border-gray-100 bg-white hover:border-gray-200'}`}
                 >
@@ -277,8 +279,8 @@ export default function CreateJobPage() {
                 <div className="animate-in slide-in-from-top-2 duration-300">
                   <div className="relative">
                     <LinkIcon size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                    <input 
-                      type="url" 
+                    <input
+                      type="url"
                       required
                       value={formData.external_url}
                       onChange={e => setFormData(prev => ({ ...prev, external_url: e.target.value }))}
@@ -289,13 +291,13 @@ export default function CreateJobPage() {
                 </div>
               )}
             </div>
-            
+
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Job Title</label>
               <div className="relative">
                 <Briefcase size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={formData.title}
                   onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="e.g. Senior Software Engineer"
@@ -307,7 +309,7 @@ export default function CreateJobPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Category</label>
-                <select 
+                <select
                   value={formData.category_id}
                   onChange={e => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -321,7 +323,7 @@ export default function CreateJobPage() {
 
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Job Type</label>
-                <select 
+                <select
                   value={formData.type}
                   onChange={e => setFormData(prev => ({ ...prev, type: e.target.value }))}
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -332,11 +334,11 @@ export default function CreateJobPage() {
                   <option value="internship">Internship</option>
                 </select>
               </div>
-               <div className="space-y-2">
+              <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Workplace Type</label>
                 <div className="relative">
                   <Globe size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <select 
+                  <select
                     value={formData.location}
                     onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
                     className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -354,7 +356,7 @@ export default function CreateJobPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in slide-in-from-top-2">
                 <div className="space-y-2">
                   <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Country (Optional)</label>
-                  <select 
+                  <select
                     value={formData.country_id}
                     onChange={e => setFormData(prev => ({ ...prev, country_id: e.target.value, state_id: '', city_id: '' }))}
                     className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
@@ -365,7 +367,7 @@ export default function CreateJobPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">State (Optional)</label>
-                  <select 
+                  <select
                     value={formData.state_id}
                     onChange={e => setFormData(prev => ({ ...prev, state_id: e.target.value, city_id: '' }))}
                     disabled={!formData.country_id}
@@ -377,7 +379,7 @@ export default function CreateJobPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">City (Optional)</label>
-                  <select 
+                  <select
                     value={formData.city_id}
                     onChange={e => setFormData(prev => ({ ...prev, city_id: e.target.value }))}
                     disabled={!formData.state_id}
@@ -393,7 +395,7 @@ export default function CreateJobPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Min Salary</label>
-                <input 
+                <input
                   type="number"
                   value={formData.salary_min}
                   onChange={e => setFormData(prev => ({ ...prev, salary_min: e.target.value }))}
@@ -402,7 +404,7 @@ export default function CreateJobPage() {
               </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Max Salary</label>
-                <input 
+                <input
                   type="number"
                   value={formData.salary_max}
                   onChange={e => setFormData(prev => ({ ...prev, salary_max: e.target.value }))}
@@ -411,7 +413,7 @@ export default function CreateJobPage() {
               </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Currency</label>
-                <select 
+                <select
                   value={formData.currency}
                   onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 cursor-pointer appearance-none"
@@ -426,7 +428,7 @@ export default function CreateJobPage() {
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Salary Period</label>
                 <div className="relative">
                   <Clock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                  <select 
+                  <select
                     value={formData.salary_period}
                     onChange={e => setFormData(prev => ({ ...prev, salary_period: e.target.value }))}
                     className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 cursor-pointer appearance-none"
@@ -441,13 +443,43 @@ export default function CreateJobPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Detailed Description</label>
-              <RichEditor 
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Detailed Description *</label>
+              <RichEditor
                 simple={true}
                 height="300px"
-                content={formData.description} 
-                onChange={(html) => setFormData(prev => ({ ...prev, description: html }))} 
+                content={formData.description}
+                onChange={(html) => setFormData(prev => ({ ...prev, description: html }))}
               />
+            </div>
+
+            <div className="mt-6 p-4 border border-slate-100 rounded-xl bg-slate-50">
+              <h4 className="text-sm font-bold text-slate-900 mb-4">Application Scoring Settings</h4>
+              <div className="space-y-3">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.keyword_scoring_enabled}
+                    onChange={e => setFormData(prev => ({ ...prev, keyword_scoring_enabled: e.target.checked }))}
+                    className="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Enable Keyword Matching</p>
+                    <p className="text-xs text-slate-500">Automatically calculate a keyword match score based on candidate resumes and this job description.</p>
+                  </div>
+                </label>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.ai_scoring_enabled}
+                    onChange={e => setFormData(prev => ({ ...prev, ai_scoring_enabled: e.target.checked }))}
+                    className="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Enable AI Scoring</p>
+                    <p className="text-xs text-slate-500">Automatically grade applications using AI (deducts AI credits per application).</p>
+                  </div>
+                </label>
+              </div>
             </div>
           </div>
         )}
@@ -457,7 +489,7 @@ export default function CreateJobPage() {
             <h2 className="text-lg font-bold text-slate-900 mb-6">Select Recruitment Pipeline</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {pipelines.map(pipeline => (
-                <div 
+                <div
                   key={pipeline.id}
                   onClick={() => {
                     const hasTechnicalTests = pipeline.stages?.some((s: any) => ['coding', 'quiz'].includes(s.type));
@@ -469,11 +501,10 @@ export default function CreateJobPage() {
                       setFormData(p => ({ ...p, pipeline_id: pipeline.id }));
                     }
                   }}
-                  className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${
-                    formData.pipeline_id === pipeline.id 
-                    ? 'border-blue-600 bg-blue-50/50 shadow-md' 
+                  className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${formData.pipeline_id === pipeline.id
+                    ? 'border-blue-600 bg-blue-50/50 shadow-md'
                     : 'border-slate-100 hover:border-slate-200'
-                  }`}
+                    }`}
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>
@@ -501,7 +532,7 @@ export default function CreateJobPage() {
           <div className="space-y-6">
             <h2 className="text-lg font-bold text-slate-900 mb-6">Review & Publish</h2>
             <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-6">
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Job Title</h4>
@@ -548,6 +579,19 @@ export default function CreateJobPage() {
                     {formData.is_active ? <span className="text-emerald-600">Active</span> : <span className="text-rose-600">Inactive</span>}
                   </p>
                 </div>
+
+                <div>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Keyword Matching</h4>
+                  <p className="font-bold mt-1">
+                    {formData.keyword_scoring_enabled ? <span className="text-purple-600">Enabled</span> : <span className="text-slate-600">Disabled</span>}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">AI Scoring</h4>
+                  <p className="font-bold mt-1">
+                    {formData.ai_scoring_enabled ? <span className="text-orange-600">Enabled</span> : <span className="text-slate-600">Disabled</span>}
+                  </p>
+                </div>
                 <div>
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resume Requirement</h4>
                   <p className="font-bold mt-1">
@@ -574,7 +618,7 @@ export default function CreateJobPage() {
 
               <div className="pt-4 border-t border-slate-200">
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Description Preview</h4>
-                <div 
+                <div
                   className="prose prose-sm max-w-none text-slate-600 bg-white p-4 rounded-xl border border-slate-200 max-h-48 overflow-y-auto"
                   dangerouslySetInnerHTML={{ __html: formData.description || '<p class="italic text-slate-400">No description provided.</p>' }}
                 />
@@ -586,7 +630,7 @@ export default function CreateJobPage() {
 
         {/* Footer Actions */}
         <div className="mt-8 pt-8 border-t border-slate-100 flex justify-between">
-          <button 
+          <button
             type="button"
             onClick={() => {
               if (step === 3 && formData.application_type === 'external') setStep(1);
@@ -598,26 +642,37 @@ export default function CreateJobPage() {
             <ChevronLeft size={18} />
             {step === 1 ? 'Cancel' : 'Back'}
           </button>
-          
+
           {step < 3 ? (
-            <button 
+            <button
               type="button"
               onClick={() => {
                 if (step === 1 && !formData.title) return toast.error('Title is required');
+                if (step === 1 && (!formData.description || formData.description === '<p><br></p>' || formData.description.trim() === '')) return toast.error('Detailed Description is required');
                 if (step === 1 && formData.application_type === 'external' && !formData.external_url) return toast.error('External URL is required');
                 if (step === 1) {
-                  requireLimit('max_job_posts', () => {
+                  const proceed = () => {
                     if (formData.application_type === 'external') {
                       setStep(3); // skip pipeline
                     } else {
                       setStep(2);
+                    }
+                  };
+
+                  requireLimit('max_job_posts', () => {
+                    if (formData.ai_scoring_enabled) {
+                      requireFeature('ai_scoring', () => {
+                        requireLimit('monthly_ai_credits', proceed);
+                      });
+                    } else {
+                      proceed();
                     }
                   });
                   return;
                 }
 
                 if (step === 2 && !formData.pipeline_id) return toast.error('Please select a pipeline');
-                
+
                 if (step === 2) {
                   setStep(3);
                   return;
@@ -630,21 +685,21 @@ export default function CreateJobPage() {
               <ChevronRight size={18} />
             </button>
           ) : (
-            <button 
+            <button
               onClick={handleSubmit}
               disabled={loading}
               className="h-12 px-8 bg-blue-600 hover:bg-primary text-white font-black text-sm rounded-xl flex items-center gap-2"
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
-             <span className="hidden md:block">Publish Job Listing</span>
+              <span className="hidden md:block">Publish Job Listing</span>
               <span className="block md:hidden">Publish</span>
             </button>
           )}
         </div>
       </div>
 
-      <SponsorJobModal 
-        isOpen={isSponsorOpen} 
+      <SponsorJobModal
+        isOpen={isSponsorOpen}
         onClose={() => {
           setIsSponsorOpen(false);
           if (formData.application_type === 'internal') {
@@ -652,8 +707,8 @@ export default function CreateJobPage() {
           } else {
             router.push(`/company/jobs`);
           }
-        }} 
-        job={createdJob} 
+        }}
+        job={createdJob}
       />
     </div>
   );

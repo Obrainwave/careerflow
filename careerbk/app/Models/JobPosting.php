@@ -31,6 +31,8 @@ class JobPosting extends Model
         'city_id',
         'pipeline_id',
         'pipeline_snapshot',
+        'ai_scoring_enabled',
+        'keyword_scoring_enabled',
     ];
 
     protected $casts = [
@@ -43,6 +45,8 @@ class JobPosting extends Model
         'is_advert_placed' => 'boolean',
         'promotion_ends_at' => 'datetime',
         'pipeline_snapshot' => 'json',
+        'ai_scoring_enabled' => 'boolean',
+        'keyword_scoring_enabled' => 'boolean',
     ];
 
     public function category()
