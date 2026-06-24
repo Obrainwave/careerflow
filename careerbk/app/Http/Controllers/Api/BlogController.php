@@ -59,11 +59,11 @@ class BlogController extends Controller
                             )
                         ) AS relevance_score
                     ", [$vectorLiteral, $terms ?: $q])
-                    ->where(function ($sub) use ($q, $terms) {
-                        $sub->whereNotNull('vector_description')
-                            ->whereRaw("to_tsvector('english', title || ' ' || content) @@ to_tsquery('english', ?)", [$terms ?: $q])
-                            ->orWhere('title', 'ILIKE', "%{$q}%");
-                    });
+                        ->where(function ($sub) use ($q, $terms) {
+                            $sub->whereNotNull('vector_description')
+                                ->whereRaw("to_tsvector('english', title || ' ' || content) @@ to_tsquery('english', ?)", [$terms ?: $q])
+                                ->orWhere('title', 'ILIKE', "%{$q}%");
+                        });
                 } else {
                     $query->where(function ($sub) use ($q, $terms) {
                         if ($terms) {
@@ -110,20 +110,20 @@ class BlogController extends Controller
                 $query->orderBy('updated_at', 'desc');
             }
 
-            $results = $query->paginate(10);
+            $results = $query->paginate(15);
 
             // --- Analytics: Log Search Query ---
             if ($q = $request->query('q')) {
                 SearchQueryLog::create([
-                    'user_id'       => $request->user()?->id,
-                    'query'         => $q,
+                    'user_id' => $request->user()?->id,
+                    'query' => $q,
                     'results_count' => $results['total'] ?? 0,
-                    'location'      => null,
-                    'metadata'      => [
+                    'location' => null,
+                    'metadata' => [
                         'category_id' => $request->query('category_id'),
-                        'flow'        => 'blog',
-                        'ip'          => $request->ip(),
-                        'user_agent'  => $request->userAgent(),
+                        'flow' => 'blog',
+                        'ip' => $request->ip(),
+                        'user_agent' => $request->userAgent(),
                     ],
                 ]);
             }
@@ -132,11 +132,11 @@ class BlogController extends Controller
         } catch (\Exception $e) {
             Log::error('BlogController@index failed: ' . $e->getMessage(), [
                 'filters' => $request->all(),
-                'trace'   => $e->getTraceAsString(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
-                'error'   => 'Failed to fetch blog posts',
+                'error' => 'Failed to fetch blog posts',
                 'details' => $e->getMessage(),
             ], 500);
         }
@@ -160,13 +160,13 @@ class BlogController extends Controller
             Log::error('BlogController@show failed: ' . $e->getMessage(), ['slug' => $slug]);
 
             return response()->json([
-                'error'   => 'Failed to fetch blog post',
+                'error' => 'Failed to fetch blog post',
                 'details' => $e->getMessage(),
             ], 500);
         }
     }
 
-        /**
+    /**
      * GET /api/blog/{slug}/related
      */
     public function related(string $slug)
@@ -177,7 +177,7 @@ class BlogController extends Controller
             $categoryIds = $post->category->getRelatedBranchIds();
 
             $posts = BlogPost::select('id', 'title', 'slug', 'category_id')->with(['category'])
-               ->where('status', 'published')
+                ->where('status', 'published')
                 ->where('id', '!=', $post->id)
                 ->whereIn('category_id', $categoryIds)
                 ->latest()
@@ -240,7 +240,7 @@ class BlogController extends Controller
 
             return response()->json([
                 'previous' => $previous,
-                'next'     => $next,
+                'next' => $next,
             ]);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['error' => 'Blog post not found'], 404);
@@ -257,15 +257,15 @@ class BlogController extends Controller
     {
         try {
             $post = BlogPost::where('slug', $slug)->firstOrFail();
-            
+
             $query = BlogComment::with('user.settings')
                 ->where('blog_post_id', $post->id);
 
             // If user logged in, show approved + their own pending. Otherwise, just approved.
             if ($user = $request->user('sanctum')) {
-                $query->where(function($q) use ($user) {
+                $query->where(function ($q) use ($user) {
                     $q->where('is_approved', true)
-                      ->orWhere('user_id', $user->id);
+                        ->orWhere('user_id', $user->id);
                 });
             } else {
                 $query->where('is_approved', true);
@@ -302,7 +302,7 @@ class BlogController extends Controller
     {
         try {
             $post = BlogPost::where('slug', $slug)->where('status', 'published')->firstOrFail();
-            
+
             $user = $request->user('sanctum');
 
             if ($user) {
@@ -320,7 +320,7 @@ class BlogController extends Controller
             $comment = new BlogComment();
             $comment->blog_post_id = $post->id;
             $comment->content = $request->input('content');
-            
+
             if ($user) {
                 $comment->user_id = $user->id;
                 $comment->is_approved = true;
@@ -416,7 +416,7 @@ class BlogController extends Controller
             } elseif ($action === 'heartbeat') {
                 $durationIncrement = (int) $request->input('duration', 10);
                 $visit->read_duration = ($visit->read_duration ?? 0) + $durationIncrement;
-                
+
                 // If user reads for more than 15 seconds, mark bounce as false
                 if ($visit->read_duration >= 15) {
                     $visit->bounce = false;

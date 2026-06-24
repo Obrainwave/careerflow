@@ -333,6 +333,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   const [pinnedJobs, setPinnedJobs] = useState<ApiJob[]>([]);
   const [featuredJobs, setFeaturedJobs] = useState<ApiJob[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchingMore, setFetchingMore] = useState(false);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
@@ -349,12 +350,15 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   }, [showTaxonomy, flow]);
 
   const fetchData = useCallback(async (activeFilters: JobFilters, currentPage: number, currentFlow: FlowType) => {
-    setLoading(true);
+    if (currentPage === 1) setLoading(true);
+    else setFetchingMore(true);
+    
     onLoadingChange?.(true);
     try {
       if (currentFlow === 'jobs') {
         const jobsRes = await jobBoardApi.getJobs({ ...activeFilters, page: currentPage });
-        setJobs(jobsRes.data ?? []);
+        const newJobs = jobsRes.data ?? [];
+        setJobs(prev => currentPage === 1 ? newJobs : [...prev, ...newJobs]);
         setHasMore(jobsRes.next_page_url != null);
 
         if (onMetaChange) {
@@ -390,13 +394,15 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         } else {
           setBlogs([]);
         }
-        setDestinations([]);
+        if (currentPage === 1) setDestinations([]);
       } else if (currentFlow === 'blog') {
         const blogsRes = await jobBoardApi.getBlogPosts({ ...activeFilters, page: currentPage });
         const newBlogs = blogsRes.data ?? [];
         setBlogs(prev => currentPage === 1 ? newBlogs : [...prev, ...newBlogs]);
-        setJobs([]);
-        setDestinations([]);
+        if (currentPage === 1) {
+          setJobs([]);
+          setDestinations([]);
+        }
         setHasMore(blogsRes.next_page_url != null);
 
         if (onMetaChange) {
@@ -439,9 +445,11 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
           }
         }
 
-        setDestinations(dests);
-        setJobs([]);
-        setBlogs([]);
+        setDestinations(prev => currentPage === 1 ? dests : [...prev, ...dests]);
+        if (currentPage === 1) {
+          setJobs([]);
+          setBlogs([]);
+        }
         setHasMore(destRes.next_page_url != null);
       } else {
         setJobs([]);
@@ -456,6 +464,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
       setDestinations([]);
     } finally {
       setLoading(false);
+      setFetchingMore(false);
       onLoadingChange?.(false);
     }
   }, []);
@@ -472,11 +481,104 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   };
 
   if (loading) {
+    if (flow === 'jobs') {
+      return (
+        <div className="space-y-3">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="rounded-2xl p-5 md:p-6 border shadow-sm bg-white flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 border-slate-100">
+              <div className="flex items-start gap-4 w-full md:w-auto">
+                <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl bg-slate-100 animate-pulse shrink-0" />
+                <div className="flex-1 md:hidden">
+                  <div className="h-4 w-32 bg-slate-100 animate-pulse rounded mb-2" />
+                  <div className="h-3 w-24 bg-slate-100 animate-pulse rounded" />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0 w-full">
+                <div className="flex gap-2 mb-3">
+                  <div className="h-4 w-12 bg-slate-100 animate-pulse rounded" />
+                  <div className="h-4 w-16 bg-slate-100 animate-pulse rounded" />
+                </div>
+                <div className="hidden md:block">
+                  <div className="h-5 w-48 bg-slate-100 animate-pulse rounded mb-2" />
+                  <div className="h-4 w-32 bg-slate-100 animate-pulse rounded mb-4" />
+                </div>
+                <div className="flex gap-4">
+                  <div className="h-3 w-20 bg-slate-100 animate-pulse rounded" />
+                  <div className="h-3 w-20 bg-slate-100 animate-pulse rounded" />
+                </div>
+              </div>
+              <div className="hidden md:flex flex-col items-end gap-2 shrink-0">
+                <div className="h-8 w-24 bg-slate-100 animate-pulse rounded-xl" />
+                <div className="h-3 w-16 bg-slate-100 animate-pulse rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    } else if (flow === 'blog') {
+      return (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="rounded-[1rem] border shadow-sm bg-white overflow-hidden flex flex-col md:flex-row md:max-h-[260px] border-slate-100">
+              <div className="w-full md:w-72 h-48 md:h-auto shrink-0 bg-slate-100 animate-pulse" />
+              <div className="px-6 py-3 md:px-8 md:py-4 flex-1 flex flex-col justify-center">
+                <div className="hidden md:flex gap-2 mb-3">
+                  <div className="h-6 w-20 bg-slate-100 animate-pulse rounded-lg" />
+                  <div className="h-6 w-16 bg-slate-100 animate-pulse rounded-lg" />
+                </div>
+                <div className="h-6 w-64 bg-slate-100 animate-pulse rounded mb-4" />
+                <div className="space-y-2 mb-6">
+                  <div className="h-4 w-full bg-slate-100 animate-pulse rounded" />
+                  <div className="h-4 w-5/6 bg-slate-100 animate-pulse rounded" />
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" />
+                    <div className="space-y-1">
+                      <div className="h-3 w-24 bg-slate-100 animate-pulse rounded" />
+                      <div className="h-2 w-16 bg-slate-100 animate-pulse rounded" />
+                    </div>
+                  </div>
+                  <div className="h-3 w-16 bg-slate-100 animate-pulse rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    } else if (flow === 'travel') {
+      const isGrid = variant === 'grid';
+      return (
+        <div className={isGrid ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "space-y-3"}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="rounded-[1rem] border shadow-sm bg-white overflow-hidden flex flex-col relative border-slate-100">
+              <div className="h-64 overflow-hidden relative bg-slate-100 animate-pulse">
+                <div className="absolute bottom-6 left-8 flex flex-col gap-2">
+                  <div className="h-4 w-16 bg-slate-200/50 animate-pulse rounded" />
+                  <div className="h-4 w-24 bg-slate-200/50 animate-pulse rounded" />
+                  <div className="h-8 w-48 bg-slate-200/50 animate-pulse rounded" />
+                </div>
+                <div className="absolute top-6 right-6 flex flex-col gap-2">
+                  <div className="h-6 w-20 bg-slate-200/50 animate-pulse rounded-xl" />
+                  <div className="h-6 w-20 bg-slate-200/50 animate-pulse rounded-xl" />
+                </div>
+              </div>
+              <div className="p-8 space-y-4">
+                <div className="h-4 w-full bg-slate-100 animate-pulse rounded" />
+                <div className="h-4 w-5/6 bg-slate-100 animate-pulse rounded" />
+                <div className="h-4 w-2/3 bg-slate-100 animate-pulse rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
         <Loader2 size={32} className="animate-spin" style={{ color: 'var(--secondary)' }} />
         <p className="text-sm font-medium" style={{ color: 'color-mix(in srgb, var(--primary) 50%, transparent)' }}>
-          {flow === 'jobs' ? 'Fetching latest roles...' : flow === 'travel' ? 'Finding top destinations...' : 'Loading insights...'}
+          Loading insights...
         </p>
       </div>
     );
@@ -644,9 +746,11 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         <div className="pt-4 flex justify-center">
           <button
             onClick={loadMore}
-            className="px-8 py-3 rounded-xl font-bold border border-secondary text-secondary transition-all hover:bg-slate-50"
+            disabled={fetchingMore}
+            className="px-8 py-3 rounded-xl font-bold border border-secondary text-secondary transition-all hover:bg-slate-50 flex items-center gap-2 disabled:opacity-50"
           >
-            Load More {flow === 'jobs' ? 'Roles' : flow === 'travel' ? 'Destinations' : 'Posts'}
+            {fetchingMore && <Loader2 size={16} className="animate-spin" />}
+            {fetchingMore ? 'Loading...' : `Load More ${flow === 'jobs' ? 'Roles' : flow === 'travel' ? 'Destinations' : 'Posts'}`}
           </button>
         </div>
       )}

@@ -19,9 +19,9 @@ class DestinationController extends Controller
                 ->orderBy('created_at', 'desc');
 
             if ($request->has('search')) {
-                $query->where(function($q) use ($request) {
+                $query->where(function ($q) use ($request) {
                     $q->where('name', 'ILIKE', '%' . $request->search . '%')
-                      ->orWhere('country', 'ILIKE', '%' . $request->search . '%');
+                        ->orWhere('country', 'ILIKE', '%' . $request->search . '%');
                 });
             }
 
@@ -56,7 +56,7 @@ class DestinationController extends Controller
                 );
             }
 
-            return response()->json($query->paginate($request->query('per_page', 10)));
+            return response()->json($query->paginate(2));
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to fetch destinations'], 500);
         }
@@ -120,7 +120,7 @@ class DestinationController extends Controller
 
             return response()->json([
                 'previous' => $previous,
-                'next'     => $next,
+                'next' => $next,
             ]);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['error' => 'Destination not found'], 404);
