@@ -952,10 +952,53 @@ class AnalyticsController extends Controller
                 ];
             }
 
+            // 4. Daily Audience Metrics (Daily for current month)
+            $dailyPageViewsAndSessions = DB::table('page_views')
+                ->selectRaw("DATE_TRUNC('day', created_at) as date, COUNT(*) as page_views, COUNT(DISTINCT session_id) as sessions")
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->groupBy('date')
+                ->orderBy('date')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'date' => Carbon::parse($item->date)->format('M d'),
+                        'page_views' => (int) $item->page_views,
+                        'sessions' => (int) $item->sessions,
+                    ];
+                });
+
+            $dailyNewUsers = DB::table('users')
+                ->selectRaw("DATE_TRUNC('day', created_at) as date, COUNT(*) as new_users")
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->groupBy('date')
+                ->orderBy('date')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'date' => Carbon::parse($item->date)->format('M d'),
+                        'new_users' => (int) $item->new_users,
+                    ];
+                });
+
+            $dailyAudienceMetrics = [];
+            for ($i = 1; $i <= $daysInMonth; $i++) {
+                $dateString = Carbon::now()->startOfMonth()->addDays($i - 1)->format('M d');
+                $pvSessionMatch = $dailyPageViewsAndSessions->firstWhere('date', $dateString);
+                $newUsersMatch = $dailyNewUsers->firstWhere('date', $dateString);
+
+                $dailyAudienceMetrics[] = [
+                    'date' => $dateString,
+                    'sessions' => $pvSessionMatch ? $pvSessionMatch['sessions'] : 0,
+                    'page_views' => $pvSessionMatch ? $pvSessionMatch['page_views'] : 0,
+                    'new_users' => $newUsersMatch ? $newUsersMatch['new_users'] : 0,
+                ];
+            }
+
             return response()->json([
                 'network_activities' => $networkActivities,
                 'traffic_sources' => $trafficSourceFormatted,
                 'audience_metrics' => $audienceMetrics,
+                'daily_audience_metrics' => $dailyAudienceMetrics,
             ]);
 
         } catch (\Exception $e) {

@@ -66,7 +66,7 @@ export default function DashboardCharts() {
 
       {/* Side-by-Side Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Traffic Source - Pie Chart */}
         <div className="lg:col-span-1 rounded-[1.5rem] p-6 border flex flex-col" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
           <div className="mb-2">
@@ -110,15 +110,38 @@ export default function DashboardCharts() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                 <Tooltip cursor={{ fill: 'color-mix(in srgb, var(--primary) 5%, transparent)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 'bold', paddingTop: '10px' }} />
-                <Bar dataKey="sessions" name="Sessions" stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
-                <Bar dataKey="new_users" name="New Users" stackId="a" fill="#a855f7" />
-                <Bar dataKey="page_views" name="Page Views" stackId="a" fill="#dee7f1" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="new_users" name="New Users" stackId="a" fill="#a855f7" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="sessions" name="Sessions" stackId="a" fill="#da0c84ff" />
+                <Bar dataKey="page_views" name="Page Views" stackId="a" fill="#0764ceff" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
       </div>
+
+      {/* Daily Website Audience Metrics - Grouped Bar Chart */}
+      <div className="rounded-[1.5rem] p-6 border" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
+        <div className="mb-6">
+          <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>Daily Website Audience Metrics</h3>
+          <p className="text-xs font-medium text-slate-500">Daily sessions, new users, and page views for the current month</p>
+        </div>
+        <div className="h-[280px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.daily_audience_metrics} margin={{ top: 0, right: 0, left: -20, bottom: 0 }} barCategoryGap="10%" barGap={1}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="color-mix(in srgb, var(--primary) 10%, transparent)" />
+              <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} dy={10} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
+              <Tooltip cursor={{ fill: 'color-mix(in srgb, var(--primary) 5%, transparent)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }} />
+              <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 'bold', paddingTop: '10px' }} />
+              <Bar dataKey="new_users" name="New Users" fill="#811ae2ff" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="sessions" name="Sessions" fill="#105bd3ff" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="page_views" name="Page Views" fill="#f17c1cff" radius={[2, 2, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
     </div>
   );
 }

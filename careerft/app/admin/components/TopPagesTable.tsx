@@ -61,7 +61,7 @@ export default function TopPagesTable() {
       <div className="p-6 md:p-8 border-b border-slate-100 bg-white">
         <h3 className="text-xl font-black tracking-tight flex items-center gap-2 text-primary">
           <Eye size={20} className="text-secondary" />
-          Top 20 Most Viewed Pages
+          Top 50 Most Viewed Pages
         </h3>
         <p className="text-sm font-medium text-slate-500 mt-1">
           The most popular destinations across your platform based on traffic volume.
