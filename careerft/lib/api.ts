@@ -289,6 +289,8 @@ export const adminApi = {
   // Lightweight stats endpoint used by admin UI cards
   getStats: () => apiRequest('/admin/analytics/stats'),
   getTopPages: () => apiRequest('/admin/analytics/top-pages'),
+  getTopPagesBySource: () => apiRequest('/admin/analytics/top-pages-by-source'),
+  getPagesBySource: (source: string, page: number = 1) => apiRequest(`/admin/analytics/pages-by-source?source=${encodeURIComponent(source)}&page=${page}`),
   getPageViewsDetail: (url: string, page: number = 1) => apiRequest(`/admin/analytics/page-views-detail?url=${encodeURIComponent(url)}&page=${page}`),
   getAudienceMetrics: () => apiRequest('/admin/analytics/audience'),
   getRecruitmentAnalytics: () => apiRequest('/admin/analytics/recruitment'),

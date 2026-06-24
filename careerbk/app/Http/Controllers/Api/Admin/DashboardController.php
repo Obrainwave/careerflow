@@ -204,4 +204,160 @@ class DashboardController extends Controller
             ]
         ]);
     }
+
+    public function topPagesBySource()
+    {
+        try {
+            $categories = ['Google', 'Facebook', 'LinkedIn', 'Twitter', 'Direct / Other'];
+            $results = [];
+
+            foreach ($categories as $source) {
+                $query = DB::table('page_views')
+                    ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'))
+                    ->where(function ($q) {
+                        $q->where('device_type', '!=', 'bot')->orWhereNull('device_type');
+                    });
+
+                if ($source === 'Google') {
+                    $query->where(function ($q) {
+                        $q->where('source', 'ilike', '%google%')->orWhere('referrer', 'ilike', '%google.%');
+                    });
+                } elseif ($source === 'Facebook') {
+                    $query->where(function ($q) {
+                        $q->where('source', 'ilike', '%facebook%')
+                          ->orWhere('referrer', 'ilike', '%facebook.com%')
+                          ->orWhere('referrer', 'ilike', '%fb.com%')
+                          ->orWhere('referrer', 'ilike', '%instagram.com%');
+                    });
+                } elseif ($source === 'LinkedIn') {
+                    $query->where(function ($q) {
+                        $q->where('source', 'ilike', '%linkedin%')->orWhere('referrer', 'ilike', '%linkedin.com%');
+                    });
+                } elseif ($source === 'Twitter') {
+                    $query->where(function ($q) {
+                        $q->where('source', 'ilike', '%twitter%')
+                          ->orWhere('referrer', 'ilike', '%t.co%')
+                          ->orWhere('referrer', 'ilike', '%twitter.com%')
+                          ->orWhere('referrer', 'ilike', '%x.com%');
+                    });
+                } else { // Direct / Other
+                    $query->where(function ($q) {
+                        $q->where(function ($sq) {
+                            $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
+                        })->where(function ($sq) {
+                            $sq->whereNull('referrer')
+                              ->orWhere('referrer', '')
+                              ->orWhere(function ($ssq) {
+                                  $ssq->where('referrer', 'not ilike', '%google%')
+                                      ->where('referrer', 'not ilike', '%facebook%')
+                                      ->where('referrer', 'not ilike', '%fb.com%')
+                                      ->where('referrer', 'not ilike', '%instagram%')
+                                      ->where('referrer', 'not ilike', '%linkedin%')
+                                      ->where('referrer', 'not ilike', '%twitter%')
+                                      ->where('referrer', 'not ilike', '%t.co%')
+                                      ->where('referrer', 'not ilike', '%x.com%');
+                              });
+                        });
+                    });
+                }
+
+                $topPage = $query->groupBy(DB::raw('COALESCE(clean_url, url)'))
+                    ->orderByDesc('total_views')
+                    ->first();
+
+                if ($topPage) {
+                    $results[] = [
+                        'source' => $source,
+                        'url' => $topPage->url,
+                        'total_views' => (int) $topPage->total_views,
+                        'unique_views' => (int) $topPage->unique_views,
+                    ];
+                } else {
+                    $results[] = [
+                        'source' => $source,
+                        'url' => 'N/A',
+                        'total_views' => 0,
+                        'unique_views' => 0,
+                    ];
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $results
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to fetch top pages by source', 'details' => $e->getMessage()], 500);
+        }
+    }
+
+    public function pagesBySource(Request $request)
+    {
+        $request->validate([
+            'source' => 'required|string'
+        ]);
+
+        $source = $request->input('source');
+
+        $query = DB::table('page_views')
+            ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
+            ->where(function ($q) {
+                $q->where('device_type', '!=', 'bot')->orWhereNull('device_type');
+            });
+
+        if (strtolower($source) === 'google') {
+            $query->where(function ($q) {
+                $q->where('source', 'ilike', '%google%')->orWhere('referrer', 'ilike', '%google.%');
+            });
+        } elseif (strtolower($source) === 'facebook') {
+            $query->where(function ($q) {
+                $q->where('source', 'ilike', '%facebook%')
+                  ->orWhere('referrer', 'ilike', '%facebook.com%')
+                  ->orWhere('referrer', 'ilike', '%fb.com%')
+                  ->orWhere('referrer', 'ilike', '%instagram.com%');
+            });
+        } elseif (strtolower($source) === 'linkedin') {
+            $query->where(function ($q) {
+                $q->where('source', 'ilike', '%linkedin%')->orWhere('referrer', 'ilike', '%linkedin.com%');
+            });
+        } elseif (strtolower($source) === 'twitter') {
+            $query->where(function ($q) {
+                $q->where('source', 'ilike', '%twitter%')
+                  ->orWhere('referrer', 'ilike', '%t.co%')
+                  ->orWhere('referrer', 'ilike', '%twitter.com%')
+                  ->orWhere('referrer', 'ilike', '%x.com%');
+            });
+        } elseif (strtolower($source) === 'direct' || strtolower($source) === 'direct / other') {
+            $query->where(function ($q) {
+                $q->where(function ($sq) {
+                    $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
+                })->where(function ($sq) {
+                    $sq->whereNull('referrer')
+                      ->orWhere('referrer', '')
+                      ->orWhere(function ($ssq) {
+                          $ssq->where('referrer', 'not ilike', '%google%')
+                              ->where('referrer', 'not ilike', '%facebook%')
+                              ->where('referrer', 'not ilike', '%fb.com%')
+                              ->where('referrer', 'not ilike', '%instagram%')
+                              ->where('referrer', 'not ilike', '%linkedin%')
+                              ->where('referrer', 'not ilike', '%twitter%')
+                              ->where('referrer', 'not ilike', '%t.co%')
+                              ->where('referrer', 'not ilike', '%x.com%');
+                      });
+                });
+            });
+        }
+
+        $paginated = $query->groupBy(DB::raw('COALESCE(clean_url, url)'))
+            ->orderByDesc('total_views')
+            ->paginate(50);
+
+        return response()->json([
+            'success' => true,
+            'data' => $paginated->items(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'total' => $paginated->total()
+        ]);
+    }
 }

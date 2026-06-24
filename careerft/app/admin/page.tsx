@@ -17,6 +17,7 @@ import { motion } from 'framer-motion';
 import { adminApi } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import DashboardCharts from './components/DashboardCharts';
+import TopPagesBySourceTable from './components/TopPagesBySourceTable';
 import TopPagesTable from './components/TopPagesTable';
 
 export default function AdminDashboard() {
@@ -187,99 +188,10 @@ export default function AdminDashboard() {
       {/* Dashboard Analytics Charts */}
       <DashboardCharts />
 
-      {/* Compose New and Action Area */}
-      {/*
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="lg:col-span-1 rounded-[1.5rem] border-2 border-dashed flex flex-col justify-center gap-4 transition-all cursor-pointer group p-6 md:p-8 min-h-[220px] relative overflow-hidden"
-          style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--secondary) 25%, transparent)' }}
-          onClick={() => { if (!showComposeOptions) setShowComposeOptions(true); }}
-        >
-          {showComposeOptions ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full h-full flex flex-col justify-between gap-3 relative z-10"
-            >
-              <div className="flex items-center justify-between border-b pb-2 mb-1" style={{ borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
-                <span className="text-xs font-black uppercase tracking-widest text-slate-400">Compose Option</span>
-                <button
-                  onClick={(e) => { e.stopPropagation(); setShowComposeOptions(false); }}
-                  className="text-xs font-bold text-slate-400 hover:text-red-500 hover:bg-red-50/50 px-2 py-0.5 rounded-lg transition-colors border border-slate-100"
-                >
-                  ✕ Close
-                </button>
-              </div>
-              <div className="flex flex-col gap-2">
-                {[
-                  { label: 'Create Job', path: '/admin/jobs?new=true' },
-                  { label: 'Create Post', path: '/admin/blogs?new=true' },
-                  { label: 'Create Travel', path: '/admin/travel?new=true' },
-                  { label: 'Create Resume template', path: '/admin/resume-templates?new=true' },
-                ].map((opt) => (
-                  <button
-                    key={opt.label}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(opt.path);
-                    }}
-                    className="w-full text-left text-xs font-bold px-3.5 py-2.5 rounded-xl border bg-slate-50 hover:bg-indigo-50 hover:text-[#7C3AED] hover:border-indigo-100 transition-all active:scale-98 flex items-center justify-between"
-                  >
-                    <span>{opt.label}</span>
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-4 w-full h-full">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform" style={{ background: 'var(--secondary)', boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' }}>
-                <Plus size={32} />
-              </div>
-              <span className="font-semibold text-sm tracking-wider uppercase" style={{ color: 'color-mix(in srgb, var(--primary) 70%, transparent)' }}>Compose Content</span>
-            </div>
-          )}
-        </motion.div>
+      {/* Top Performing Pages by Traffic Source */}
+      <TopPagesBySourceTable />
 
-     
-        <div
-          className="lg:col-span-2 rounded-[1.5rem] p-8 border space-y-4"
-          style={{
-            background: 'var(--admin-card-bg)',
-            borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)',
-            boxShadow: '0 15px 40px -15px color-mix(in srgb, var(--primary) 4%, transparent)'
-          }}
-        >
-          <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>
-            System Settings & Shortcuts
-          </h3>
-          <p className="text-sm font-medium text-slate-500 leading-relaxed">
-            As an administrator, you have complete oversight of scraping sessions, user moderations, active payment gateway configurations, email marketing campaigns, and subscription plans.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            {[
-              { label: 'Jobs Management', path: '/admin/jobs' },
-              { label: 'User Accounts', path: '/admin/users' },
-              { label: 'Scraping Sessions', path: '/admin/scraping-sources' },
-              { label: 'Pricing Plans', path: '/admin/pricing' },
-            ].map((btn) => (
-              <button
-                key={btn.label}
-                onClick={() => router.push(btn.path)}
-                className="text-xs font-bold px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-[#7C3AED] hover:border-indigo-100 cursor-pointer transition-all active:scale-95"
-              >
-                {btn.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      */}
-
-      {/* Top 20 Viewed Pages Table */}
+      {/* Top 50 Viewed Pages Table */}
       <TopPagesTable />
     </div>
   );
