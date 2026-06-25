@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ShareButtons from '@/app/components/ShareButtons';
+import TravelTelemetry from '../components/TravelTelemetry';
 import { Globe, MapPin, Wifi, DollarSign, ChevronRight, ChevronLeft, ExternalLink, ArrowLeft, Link as LinkIcon } from 'lucide-react';
 import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit, FaInstagram, FaQuora, FaMedium, FaTiktok, FaPinterest } from "react-icons/fa6";
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
@@ -118,6 +119,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-0 space-y-8 pb-24">
+      <TravelTelemetry slug={slug} />
       {/* Breadcrumb & Back */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">

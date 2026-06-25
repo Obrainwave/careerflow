@@ -22,11 +22,12 @@ class BlogController extends Controller
     {
         try {
             $query = BlogPost::with(['category', 'socialPosts', 'author'])
-                ->withCount('visits');
+                ->withCount('visits')
+                ->withSum('visits', 'views');
 
             $sort = $request->query('sort');
             if ($sort === 'views') {
-                $query->orderBy('visits_count', 'desc')->orderBy('updated_at', 'desc');
+                $query->orderByRaw('COALESCE(visits_sum_views, 0) desc, updated_at desc');
             } elseif ($sort === 'oldest') {
                 $query->orderBy('updated_at', 'asc');
             } else {

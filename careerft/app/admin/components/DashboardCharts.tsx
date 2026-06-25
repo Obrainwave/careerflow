@@ -110,7 +110,7 @@ export default function DashboardCharts() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                 <Tooltip cursor={{ fill: 'color-mix(in srgb, var(--primary) 5%, transparent)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 'bold', paddingTop: '10px' }} />
-                <Bar dataKey="new_users" name="New Users" stackId="a" fill="#a855f7" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="new_users" name="New Users" stackId="a" fill="#0d0d0eff" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="sessions" name="Sessions" stackId="a" fill="#da0c84ff" />
                 <Bar dataKey="page_views" name="Page Views" stackId="a" fill="#0764ceff" radius={[4, 4, 0, 0]} />
               </BarChart>

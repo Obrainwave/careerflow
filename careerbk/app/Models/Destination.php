@@ -82,6 +82,11 @@ class Destination extends Model
         });
     }
 
+    public function visits()
+    {
+        return $this->hasMany(DestinationVisit::class, 'destination_id');
+    }
+
     public function socialPosts()
     {
         return $this->morphMany(SocialPost::class, 'entity');

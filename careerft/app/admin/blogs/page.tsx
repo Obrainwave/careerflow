@@ -33,6 +33,7 @@ import toast from 'react-hot-toast';
 
 interface Blog {
   visits_count: number;
+  visits_sum_views?: number;
   id: number;
   title: string;
   slug: string;
@@ -511,9 +512,14 @@ export default function AdminBlogsPage() {
                           {blog.status === 'published' ? <CheckCircle size={12} /> : <Clock size={12} />}
                           {blog.status}
                         </span>
-                        <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-slate-400">
-                          <Eye size={12} className="text-slate-300" />
-                          {blog.visits_count || 0} Views
+                        <div className="flex flex-col gap-0.5 items-center justify-center text-[10px] font-bold text-slate-400">
+                          <div className="flex items-center gap-1">
+                            <Eye size={12} className="text-slate-300" />
+                            {blog.visits_sum_views || 0} Views
+                          </div>
+                          <div className="text-[9px] text-slate-400 font-medium">
+                            {blog.visits_count || 0} Unique
+                          </div>
                         </div>
                       </div>
                     </td>

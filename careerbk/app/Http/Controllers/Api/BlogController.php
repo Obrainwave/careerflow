@@ -97,14 +97,15 @@ class BlogController extends Controller
             // --- Sorting ---
             $sort = $request->query('sort');
 
-            $query->withCount('visits');
+            $query->withCount('visits')
+                ->withSum('visits', 'views');
 
             if (isset($relevanceActive) && (!$sort || $sort === 'newest')) {
                 $query->orderByDesc('relevance_score');
             } elseif ($sort === 'oldest') {
                 $query->orderBy('updated_at', 'asc');
             } elseif ($sort === 'popular') {
-                $query->orderBy('visits_count', 'desc')->orderBy('updated_at', 'desc');
+                $query->orderByRaw('COALESCE(visits_sum_views, 0) desc, updated_at desc');
             } else {
                 // Default sorting is newest (updated_at desc)
                 $query->orderBy('updated_at', 'desc');
@@ -413,6 +414,9 @@ class BlogController extends Controller
                 $visit->visitor_ip = $request->ip();
                 $visit->referrer = $request->input('referrer');
                 $visit->bounce = $visit->bounce ?? true; // defaults to true
+                if ($visit->exists) {
+                    $visit->views = ($visit->views ?? 1) + 1;
+                }
             } elseif ($action === 'heartbeat') {
                 $durationIncrement = (int) $request->input('duration', 10);
                 $visit->read_duration = ($visit->read_duration ?? 0) + $durationIncrement;

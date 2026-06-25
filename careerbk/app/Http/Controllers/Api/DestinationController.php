@@ -128,4 +128,60 @@ class DestinationController extends Controller
             return response()->json(['error' => 'Failed to fetch adjacent destinations'], 500);
         }
     }
+
+    /**
+     * POST /api/destinations/{slug}/track
+     *
+     * Track destination post telemetry: pageview, read heartbeat.
+     */
+    public function track(Request $request, string $slug)
+    {
+        try {
+            $destination = Destination::where('slug', $slug)
+                ->where('is_active', true)
+                ->firstOrFail();
+
+            $sessionId = $request->input('session_id');
+            if (!$sessionId) {
+                return response()->json(['error' => 'session_id is required'], 400);
+            }
+
+            $action = $request->input('action', 'view'); // view | heartbeat
+
+            $visit = \App\Models\DestinationVisit::firstOrNew([
+                'destination_id' => $destination->id,
+                'session_id' => $sessionId,
+            ]);
+
+            if ($action === 'view') {
+                $visit->visitor_ip = $request->ip();
+                $visit->referrer = $request->input('referrer');
+                $visit->bounce = $visit->bounce ?? true; // defaults to true
+                if ($visit->exists) {
+                    $visit->views = ($visit->views ?? 1) + 1;
+                }
+            } elseif ($action === 'heartbeat') {
+                $durationIncrement = (int) $request->input('duration', 10);
+                $visit->read_duration = ($visit->read_duration ?? 0) + $durationIncrement;
+
+                // If user reads for more than 15 seconds, mark bounce as false
+                if ($visit->read_duration >= 15) {
+                    $visit->bounce = false;
+                }
+            }
+
+            $visit->save();
+
+            return response()->json([
+                'success' => true,
+                'read_duration' => $visit->read_duration,
+                'bounce' => $visit->bounce,
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Destination not found'], 404);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('DestinationController@track failed: ' . $e->getMessage(), ['slug' => $slug, 'request' => $request->all()]);
+            return response()->json(['error' => 'Failed to track destination telemetry', 'details' => $e->getMessage()], 500);
+        }
+    }
 }

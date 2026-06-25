@@ -189,7 +189,12 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
     if (!post) return;
 
     if (!sessionIdRef.current) {
-      sessionIdRef.current = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      let sessionId = sessionStorage.getItem('careerflow_session_id');
+      if (!sessionId) {
+        sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        sessionStorage.setItem('careerflow_session_id', sessionId);
+      }
+      sessionIdRef.current = sessionId;
     }
 
     const referrer = typeof document !== 'undefined' ? document.referrer : '';
@@ -557,7 +562,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           `}</style>
           <div className="blog-content prose prose-slate max-w-none prose-lg [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_tbody]:table [&_tbody]:w-full">
             {/* The actual HTML content from the editor */}
-            <div dangerouslySetInnerHTML={{ __html: highlightCodeBlocks(post.content) }} />
+            <div dangerouslySetInnerHTML={{ __html: mounted ? highlightCodeBlocks(post.content) : post.content }} />
             {post.tags && post.tags.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {post.tags.map((tag) => (

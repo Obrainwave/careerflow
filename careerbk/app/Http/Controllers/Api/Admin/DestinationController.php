@@ -14,7 +14,10 @@ class DestinationController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Destination::with(['category', 'socialPosts'])->orderBy('updated_at', 'desc');
+            $query = Destination::with(['category', 'socialPosts'])
+                ->withCount('visits')
+                ->withSum('visits', 'views')
+                ->orderBy('updated_at', 'desc');
 
             if ($request->has('search')) {
                 $query->where('name', 'ILIKE', '%' . $request->search . '%')
@@ -43,8 +46,24 @@ class DestinationController extends Controller
                 );
             }
 
-            return response()->json($query->paginate($request->query('per_page', 15)));
+            $paginator = $query->paginate($request->query('per_page', 15));
+
+            $stats = [
+                'total' => Destination::count(),
+                'active' => Destination::where('is_active', true)->count(),
+                'inactive' => Destination::where('is_active', false)->count(),
+                'total_views' => \App\Models\DestinationVisit::sum('views'),
+                'month_views' => \App\Models\DestinationVisit::whereMonth('created_at', now()->month)
+                    ->whereYear('created_at', now()->year)
+                    ->sum('views'),
+                'month_unique_views' => \App\Models\DestinationVisit::whereMonth('created_at', now()->month)
+                    ->whereYear('created_at', now()->year)
+                    ->count(),
+            ];
+
+            return response()->json(array_merge($paginator->toArray(), ['stats' => $stats]));
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Admin\DestinationController@index failed: ' . $e->getMessage());
             return response()->json(['error' => 'Failed to fetch destinations'], 500);
         }
     }

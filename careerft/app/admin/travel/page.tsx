@@ -16,7 +16,11 @@ import {
   ExternalLink,
   XCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  BarChart2,
+  CheckCircle,
+  Eye,
+  Users
 } from 'lucide-react';
 import AdminTravelDrawer from './AdminTravelDrawer';
 import AdminAffiliateDrawer from './AdminAffiliateDrawer';
@@ -44,6 +48,8 @@ interface Destination {
   thumbnail?: string;
   category?: { name: string };
   social_posts?: any[];
+  visits_count?: number;
+  visits_sum_views?: number;
 }
 
 interface Affiliate {
@@ -216,6 +222,87 @@ export default function AdminTravelPage() {
 
       <ScrapingStatusIndicator type="travel" />
 
+      {/* Stats Cards */}
+      {activeTab === 'destinations' && (() => {
+        const total = meta?.stats?.total ?? destinations.length;
+        const active = meta?.stats?.active ?? 0;
+        const inactive = meta?.stats?.inactive ?? 0;
+        const totalViews = meta?.stats?.total_views ?? 0;
+        const monthViews = meta?.stats?.month_views ?? 0;
+        const monthUniqueViews = meta?.stats?.month_unique_views ?? 0;
+
+        const cards = [
+          {
+            label: 'Total Articles',
+            value: loading ? '—' : total,
+            icon: <BarChart2 size={20} />,
+            gradient: 'from-blue-500 to-indigo-600',
+            bg: 'bg-blue-50',
+            text: 'text-blue-600',
+            border: 'border-blue-100',
+            sub: 'Total nomad hubs',
+          },
+          {
+            label: 'Active',
+            value: loading ? '—' : active,
+            icon: <CheckCircle size={20} />,
+            gradient: 'from-emerald-500 to-teal-600',
+            bg: 'bg-emerald-50',
+            text: 'text-emerald-600',
+            border: 'border-emerald-100',
+            sub: 'Available to public',
+          },
+          {
+            label: 'Inactive',
+            value: loading ? '—' : inactive,
+            icon: <XCircle size={20} />,
+            gradient: 'from-amber-400 to-orange-500',
+            bg: 'bg-amber-50',
+            text: 'text-amber-600',
+            border: 'border-amber-100',
+            sub: 'Maintenance mode',
+          },
+          {
+            label: 'Total Views',
+            value: loading ? '—' : totalViews.toLocaleString(),
+            icon: <Eye size={20} />,
+            gradient: 'from-violet-500 to-purple-600',
+            bg: 'bg-violet-50',
+            text: 'text-violet-600',
+            border: 'border-violet-100',
+            sub: `This month: ${monthViews.toLocaleString()} views (${monthUniqueViews.toLocaleString()} unique)`,
+          },
+        ];
+
+        return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-in fade-in duration-300">
+            {cards.map((card) => (
+              <div
+                key={card.label}
+                className={`relative overflow-hidden rounded-2xl bg-white border ${card.border} shadow-sm p-5 flex flex-col gap-3 group hover:shadow-md transition-all duration-300`}
+              >
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient} rounded-t-2xl`} />
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+                    {card.label}
+                  </span>
+                  <span className={`${card.bg} ${card.text} ${card.border} border p-2 rounded-xl group-hover:scale-110 transition-transform`}>
+                    {card.icon}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-3xl font-black text-slate-900 tabular-nums">
+                    {card.value}
+                  </div>
+                  <span className="text-[12px] font-medium text-slate-400 mt-1 block">
+                    {card.sub}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Tabs */}
       <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
@@ -311,6 +398,17 @@ export default function AdminTravelPage() {
                         <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
                           <MapPin size={12} />
                           {dest.country || 'International'}
+                        </div>
+                        {/* Views & Unique Views */}
+                        <div className="flex items-center gap-3 mt-3 text-[10px] font-bold text-slate-500">
+                          <span className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-md border border-slate-100/50">
+                            <Eye size={12} className="text-slate-400" />
+                            {dest.visits_sum_views || 0} views
+                          </span>
+                          <span className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-md border border-slate-100/50">
+                            <Users size={12} className="text-slate-400" />
+                            {dest.visits_count || 0} unique
+                          </span>
                         </div>
                         {dest.social_posts && dest.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
                           <div className="flex items-center gap-1 mt-2">
