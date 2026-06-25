@@ -360,4 +360,93 @@ class DashboardController extends Controller
             'total' => $paginated->total()
         ]);
     }
+
+    public function sourceDailyTraffic(Request $request)
+    {
+        $request->validate([
+            'source' => 'required|string'
+        ]);
+
+        $source = $request->input('source');
+        $startDate = Carbon::now()->subDays(29)->startOfDay();
+        $endDate = Carbon::now()->endOfDay();
+
+        $dailyTraffic = DB::table('page_views')
+            ->selectRaw("DATE_TRUNC('day', created_at) as date, COUNT(*) as page_views, COUNT(DISTINCT session_id) as sessions")
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->where(function ($q) {
+                $q->where('device_type', '!=', 'bot')->orWhereNull('device_type');
+            });
+
+        if (strtolower($source) === 'google') {
+            $dailyTraffic->where(function ($q) {
+                $q->where('source', 'ilike', '%google%')->orWhere('referrer', 'ilike', '%google.%');
+            });
+        } elseif (strtolower($source) === 'facebook') {
+            $dailyTraffic->where(function ($q) {
+                $q->where('source', 'ilike', '%facebook%')
+                  ->orWhere('referrer', 'ilike', '%facebook.com%')
+                  ->orWhere('referrer', 'ilike', '%fb.com%')
+                  ->orWhere('referrer', 'ilike', '%instagram.com%');
+            });
+        } elseif (strtolower($source) === 'linkedin') {
+            $dailyTraffic->where(function ($q) {
+                $q->where('source', 'ilike', '%linkedin%')->orWhere('referrer', 'ilike', '%linkedin.com%');
+            });
+        } elseif (strtolower($source) === 'twitter') {
+            $dailyTraffic->where(function ($q) {
+                $q->where('source', 'ilike', '%twitter%')
+                  ->orWhere('referrer', 'ilike', '%t.co%')
+                  ->orWhere('referrer', 'ilike', '%twitter.com%')
+                  ->orWhere('referrer', 'ilike', '%x.com%');
+            });
+        } else { // Direct / Other
+            $dailyTraffic->where(function ($q) {
+                $q->where(function ($sq) {
+                    $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
+                })->where(function ($sq) {
+                    $sq->whereNull('referrer')
+                      ->orWhere('referrer', '')
+                      ->orWhere(function ($ssq) {
+                          $ssq->where('referrer', 'not ilike', '%google%')
+                              ->where('referrer', 'not ilike', '%facebook%')
+                              ->where('referrer', 'not ilike', '%fb.com%')
+                              ->where('referrer', 'not ilike', '%instagram%')
+                              ->where('referrer', 'not ilike', '%linkedin%')
+                              ->where('referrer', 'not ilike', '%twitter%')
+                              ->where('referrer', 'not ilike', '%t.co%')
+                              ->where('referrer', 'not ilike', '%x.com%');
+                      });
+                });
+            });
+        }
+
+        $dailyTraffic = $dailyTraffic->groupBy('date')
+            ->orderBy('date')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'date' => Carbon::parse($item->date)->format('M d'),
+                    'page_views' => (int) $item->page_views,
+                    'sessions' => (int) $item->sessions,
+                ];
+            });
+
+        $formattedTraffic = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $dateString = Carbon::now()->subDays($i)->format('M d');
+            $match = $dailyTraffic->firstWhere('date', $dateString);
+            $formattedTraffic[] = [
+                'date' => $dateString,
+                'page_views' => $match ? $match['page_views'] : 0,
+                'sessions' => $match ? $match['sessions'] : 0,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'source' => $source,
+            'data' => $formattedTraffic
+        ]);
+    }
 }

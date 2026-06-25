@@ -339,6 +339,7 @@ Route::prefix('admin')
         Route::get('/analytics/page-views-detail', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'pageViewsDetail']);
         Route::get('/analytics/top-pages-by-source', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'topPagesBySource']);
         Route::get('/analytics/pages-by-source', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'pagesBySource']);
+        Route::get('/analytics/source-daily-traffic', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'sourceDailyTraffic']);
         Route::get('/analytics/audience', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'audienceMetrics']);
         Route::get('/analytics/recruitment', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'recruitmentStats']);
         Route::get('/analytics/users', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'userStats']);

@@ -291,6 +291,7 @@ export const adminApi = {
   getTopPages: () => apiRequest('/admin/analytics/top-pages'),
   getTopPagesBySource: () => apiRequest('/admin/analytics/top-pages-by-source'),
   getPagesBySource: (source: string, page: number = 1) => apiRequest(`/admin/analytics/pages-by-source?source=${encodeURIComponent(source)}&page=${page}`),
+  getSourceDailyTraffic: (source: string) => apiRequest(`/admin/analytics/source-daily-traffic?source=${encodeURIComponent(source)}`),
   getPageViewsDetail: (url: string, page: number = 1) => apiRequest(`/admin/analytics/page-views-detail?url=${encodeURIComponent(url)}&page=${page}`),
   getAudienceMetrics: () => apiRequest('/admin/analytics/audience'),
   getRecruitmentAnalytics: () => apiRequest('/admin/analytics/recruitment'),
