@@ -33,6 +33,7 @@ function SocialCallbackContent() {
 
         // Store user details for client-side checks
         localStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('auth_token', 'social_authenticated');
         toast.success(`Welcome back, ${data.user.name}!`);
 
         // Redirect based on role
