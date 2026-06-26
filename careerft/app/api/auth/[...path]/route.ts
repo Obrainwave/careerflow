@@ -68,6 +68,49 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
     return NextResponse.json(data, { status: res.status });
   }
 
+  if (path.startsWith('social/redirect/')) {
+    try {
+      const res = await fetch(`${API_BASE}/auth/${path}`, {
+        headers: { 'Accept': 'application/json' },
+      });
+      const data = await res.json();
+      return NextResponse.json(data, { status: res.status });
+    } catch (err) {
+      console.error(`Proxy social redirect exception:`, err);
+      return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
+    }
+  }
+
+  if (path.startsWith('social/callback/')) {
+    try {
+      const url = new URL(req.url);
+      const searchParams = url.searchParams.toString();
+      const res = await fetch(`${API_BASE}/auth/${path}?${searchParams}`, {
+        headers: { 'Accept': 'application/json' },
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        return NextResponse.json(data, { status: res.status });
+      }
+
+      const response = NextResponse.json({ user: data.user });
+      if (data.token) {
+        response.cookies.set('cf_token', data.token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          maxAge: 60 * 60 * 24 * 7,
+          path: '/',
+        });
+      }
+      return response;
+    } catch (err) {
+      console.error(`Proxy social callback exception:`, err);
+      return NextResponse.json({ error: 'Auth service unavailable' }, { status: 503 });
+    }
+  }
+
   return NextResponse.json({ error: 'Not Found' }, { status: 404 });
 }
 

@@ -29,6 +29,9 @@ class User extends Authenticatable
         'verification_code',
         'verification_expires_at',
         'suspended_at',
+        'google_id',
+        'github_id',
+        'email_verified_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];

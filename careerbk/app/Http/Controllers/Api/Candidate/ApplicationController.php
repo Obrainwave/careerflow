@@ -48,8 +48,8 @@ class ApplicationController extends Controller
         try {
             $request->validate([
                 'job_posting_id' => 'required|exists:job_postings,id',
-                'resume_id'      => 'nullable|exists:resumes,id',
-                'cover_letter'   => 'nullable|string|max:5000',
+                'resume_id' => 'nullable|exists:resumes,id',
+                'cover_letter' => 'nullable|string|max:5000',
             ]);
 
             $job = JobPosting::findOrFail($request->job_posting_id);
@@ -86,7 +86,7 @@ class ApplicationController extends Controller
                     if ($details) {
                         $country = $details['country'] ?? null;
                         $state = $details['state'] ?? null;
-                        
+
                         // Synchronize candidate user profile location as well
                         if (!empty($details['city']) && !empty($details['country'])) {
                             $location = "{$details['city']}, {$details['country']}";
@@ -99,17 +99,17 @@ class ApplicationController extends Controller
             }
 
             $firstStage = \App\Models\PipelineStage::where('pipeline_id', $job->pipeline_id)->orderBy('order')->first();
-          
+
             $application = JobApplication::create([
                 'job_posting_id' => $job->id,
-                'user_id'        => $request->user()->id,
-                'resume_id'      => $request->resume_id,
-                'cover_letter'   => $request->cover_letter,
+                'user_id' => $request->user()->id,
+                'resume_id' => $request->resume_id,
+                'cover_letter' => $request->cover_letter,
                 'pipeline_stage_id' => $firstStage ? $firstStage->id : null,
-                'ip_address'     => $ip,
-                'country'        => $country,
-                'state'          => $state,
-                'ai_status'      => $job->ai_scoring_enabled ? 'pending' : null,
+                'ip_address' => $ip,
+                'country' => $country,
+                'state' => $state,
+                'ai_status' => $job->ai_scoring_enabled ? 'pending' : 'skipped',
             ]);
 
             // Dispatch Keyword Scoring Job if enabled
@@ -121,7 +121,7 @@ class ApplicationController extends Controller
             if ($job->ai_scoring_enabled) {
                 \App\Jobs\ProcessApplicationAiScore::dispatch($application->id);
             }
-           
+
             // Handle candidate progression and notification properly
             if ($firstStage) {
                 if ($firstStage->progression_mode === 'automatic') {
@@ -144,7 +144,7 @@ class ApplicationController extends Controller
                     $jobTitle = $job->title;
                     $candidateName = $request->user()->name;
                     $url = config('app.frontend_url') . "/company/jobs/{$job->id}/applications";
-                    
+
                     Mail::to($employer->email)->queue(new NewApplicationMail(
                         $employer->name,
                         $jobTitle,
@@ -160,6 +160,7 @@ class ApplicationController extends Controller
         } catch (ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {
+            Log::critical('Failed to submit application: ' . $e->getMessage());
             return response()->json(['error' => 'Failed to submit application'], 500);
         }
     }
@@ -186,7 +187,7 @@ class ApplicationController extends Controller
     {
         try {
             $application = JobApplication::where('user_id', $request->user()->id)->findOrFail($id);
-            
+
             // Only allow withdrawal if not already in final stages? 
             // For now, allow any withdrawal.
             $application->delete();

@@ -38,6 +38,10 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [\App\Http\Controllers\Api\Auth\ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password');
     Route::post('/reset-password', [\App\Http\Controllers\Api\Auth\ForgotPasswordController::class, 'resetPassword'])->name('auth.reset-password');
 
+    // Social Login Routes
+    Route::get('/social/redirect/{provider}', [\App\Http\Controllers\Api\Auth\SocialAuthController::class, 'redirect'])->name('auth.social.redirect');
+    Route::get('/social/callback/{provider}', [\App\Http\Controllers\Api\Auth\SocialAuthController::class, 'callback'])->name('auth.social.callback');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', \App\Http\Controllers\Api\Auth\MeController::class)->name('auth.me');
         Route::post('/logout', \App\Http\Controllers\Api\Auth\LogoutController::class)->name('auth.logout');

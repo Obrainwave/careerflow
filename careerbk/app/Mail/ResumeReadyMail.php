@@ -27,7 +27,7 @@ class ResumeReadyMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your AI Resume PDF is Ready for Download',
+            subject: 'Your Resume PDF is Ready for Download',
         );
     }
 

@@ -11,6 +11,7 @@
         "laravel/horizon": "^5.46",
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
+        "laravel/socialite": "^5.28",
         "laravel/tinker": "^3.0",
         "mustache/mustache": "^3.2",
         "sendinblue/api-v3-sdk": "^8.4",
