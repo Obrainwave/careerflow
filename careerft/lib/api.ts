@@ -305,8 +305,29 @@ export const candidateApi = {
     apiRequest(`/candidate/tracker/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteTrackedApplication: (id: number) => 
     apiRequest(`/candidate/tracker/${id}`, { method: 'DELETE' }),
-  exportTrackedApplications: () => {
-    window.location.href = '/api/backend/candidate/tracker/export';
+  exportTrackedApplications: async () => {
+    const url = `${API_BASE_URL}/candidate/tracker/export`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'text/csv, application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to export applications CSV');
+    }
+
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = blobUrl;
+    a.download = `tracked_applications_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(blobUrl);
+    document.body.removeChild(a);
   },
 };
 

@@ -269,7 +269,15 @@ export default function ApplicationTrackerPage() {
         </div>
         <div className="flex items-center gap-3 w-full md:w-auto">
           <button
-            onClick={() => candidateApi.exportTrackedApplications()}
+            onClick={async () => {
+              const toastId = toast.loading('Preparing Excel CSV export...');
+              try {
+                await candidateApi.exportTrackedApplications();
+                toast.success('Excel CSV downloaded successfully!', { id: toastId });
+              } catch (err: any) {
+                toast.error(err.message || 'Failed to export applications', { id: toastId });
+              }
+            }}
             className="flex flex-1 md:flex-none items-center justify-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 hover:text-emerald-600 hover:border-emerald-200 font-bold rounded-xl hover:scale-105 active:scale-95 transition-all shadow-sm"
             title="Export applications to Excel CSV"
           >
