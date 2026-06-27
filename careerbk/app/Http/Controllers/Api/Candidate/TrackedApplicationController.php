@@ -34,7 +34,12 @@ class TrackedApplicationController extends Controller
                 });
             }
 
-            $applications = $query->orderBy('application_date', 'desc')->orderBy('created_at', 'desc')->paginate(20);
+            if ($request->boolean('all') || $request->input('per_page') == -1) {
+                $applications = ['data' => $query->orderBy('application_date', 'desc')->orderBy('created_at', 'desc')->get()];
+            } else {
+                $perPage = (int) $request->input('per_page', 20);
+                $applications = $query->orderBy('application_date', 'desc')->orderBy('created_at', 'desc')->paginate($perPage);
+            }
 
             return response()->json($applications);
         } catch (\Exception $e) {
@@ -207,14 +212,6 @@ class TrackedApplicationController extends Controller
 
             $fileName = "job_applications_" . date('Y-m-d') . ".csv";
 
-            $headers = [
-                "Content-type" => "text/csv; charset=UTF-8",
-                "Content-Disposition" => "attachment; filename=\"{$fileName}\"",
-                "Pragma" => "no-cache",
-                "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-                "Expires" => "0"
-            ];
-
             $columns = [
                 'Company',
                 'Position',
@@ -229,36 +226,43 @@ class TrackedApplicationController extends Controller
                 'Created At'
             ];
 
-            $callback = function() use ($applications, $columns) {
-                $file = fopen('php://output', 'w');
-                // Add UTF-8 BOM for proper Excel encoding of special characters
-                fputs($file, "\xEF\xBB\xBF");
-                fputcsv($file, $columns);
+            $output = fopen('php://temp', 'r+');
+            // Add UTF-8 BOM for proper Excel encoding of special characters
+            fputs($output, "\xEF\xBB\xBF");
+            fputcsv($output, $columns);
 
-                foreach ($applications as $app) {
-                    $appDate = $app->application_date ? \Carbon\Carbon::parse($app->application_date)->format('Y-m-d') : '';
-                    $followDate = $app->follow_up_date ? \Carbon\Carbon::parse($app->follow_up_date)->format('Y-m-d') : '';
-                    $createdAt = $app->created_at ? \Carbon\Carbon::parse($app->created_at)->format('Y-m-d H:i:s') : '';
+            foreach ($applications as $app) {
+                $appDate = $app->application_date ? \Carbon\Carbon::parse($app->application_date)->format('Y-m-d') : '';
+                $followDate = $app->follow_up_date ? \Carbon\Carbon::parse($app->follow_up_date)->format('Y-m-d') : '';
+                $createdAt = $app->created_at ? \Carbon\Carbon::parse($app->created_at)->format('Y-m-d H:i:s') : '';
 
-                    fputcsv($file, [
-                        $app->company,
-                        $app->position,
-                        $appDate,
-                        ucwords(str_replace('_', ' ', $app->source)),
-                        ucwords(str_replace('_', ' ', $app->status)),
-                        $app->salary_min ?? '',
-                        $app->salary_max ?? '',
-                        $app->salary_currency ?? 'USD',
-                        $followDate,
-                        $app->notes ?? '',
-                        $createdAt
-                    ]);
-                }
+                fputcsv($output, [
+                    $app->company,
+                    $app->position,
+                    $appDate,
+                    ucwords(str_replace('_', ' ', $app->source)),
+                    ucwords(str_replace('_', ' ', $app->status)),
+                    $app->salary_min ?? '',
+                    $app->salary_max ?? '',
+                    $app->salary_currency ?? 'USD',
+                    $followDate,
+                    $app->notes ?? '',
+                    $createdAt
+                ]);
+            }
 
-                fclose($file);
-            };
+            rewind($output);
+            $csvContent = stream_get_contents($output);
+            fclose($output);
 
-            return response()->stream($callback, 200, $headers);
+            return response($csvContent, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+                'Content-Length' => (string) strlen($csvContent),
+                'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+                'Pragma' => 'public',
+                'Expires' => '0'
+            ]);
         } catch (\Exception $e) {
             Log::error("Failed to export tracked applications: " . $e->getMessage());
             return response()->json(['error' => 'Failed to export applications'], 500);

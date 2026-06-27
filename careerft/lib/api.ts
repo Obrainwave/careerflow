@@ -306,19 +306,53 @@ export const candidateApi = {
   deleteTrackedApplication: (id: number) => 
     apiRequest(`/candidate/tracker/${id}`, { method: 'DELETE' }),
   exportTrackedApplications: async () => {
-    const url = `${API_BASE_URL}/candidate/tracker/export`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Accept': 'text/csv, application/json',
-      },
+    const res = await apiRequest('/candidate/tracker?all=true');
+    const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+
+    const columns = [
+      'Company',
+      'Position',
+      'Application Date',
+      'Source',
+      'Status',
+      'Min Salary',
+      'Max Salary',
+      'Currency',
+      'Follow-Up Date',
+      'Notes',
+      'Created At'
+    ];
+
+    const escapeCsvCell = (val: any) => {
+      if (val === null || val === undefined) return '""';
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const rows = list.map((app: any) => {
+      const appDate = app.application_date ? String(app.application_date).slice(0, 10) : '';
+      const followDate = app.follow_up_date ? String(app.follow_up_date).slice(0, 10) : '';
+      const createdAt = app.created_at ? String(app.created_at).slice(0, 19).replace('T', ' ') : '';
+      const source = app.source ? String(app.source).replace(/_/g, ' ') : '';
+      const status = app.status ? String(app.status).replace(/_/g, ' ') : '';
+
+      return [
+        escapeCsvCell(app.company),
+        escapeCsvCell(app.position),
+        escapeCsvCell(appDate),
+        escapeCsvCell(source),
+        escapeCsvCell(status),
+        escapeCsvCell(app.salary_min ?? ''),
+        escapeCsvCell(app.salary_max ?? ''),
+        escapeCsvCell(app.salary_currency || 'USD'),
+        escapeCsvCell(followDate),
+        escapeCsvCell(app.notes ?? ''),
+        escapeCsvCell(createdAt)
+      ].join(',');
     });
 
-    if (!response.ok) {
-      throw new Error('Failed to export applications CSV');
-    }
-
-    const blob = await response.blob();
+    const csvContent = '\uFEFF' + [columns.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.style.display = 'none';
