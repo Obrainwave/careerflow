@@ -12,8 +12,12 @@ import {
   LogOut,
   X,
   Megaphone,
-  Settings
+  Settings,
+  BarChart3
 } from 'lucide-react';
+
+import { candidateApi } from '@/lib/api';
+import { calculateProfileCompleteness } from '@/lib/profileCompleteness';
 
 interface SidebarProps {
   onLogout: () => void;
@@ -24,6 +28,19 @@ interface SidebarProps {
 export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const [user, setUser] = React.useState<any>(null);
+  const [resume, setResume] = React.useState<any>(null);
+
+  const loadResume = async () => {
+    try {
+      const res = await candidateApi.getMyResumes();
+      const list = res.data || res;
+      if (Array.isArray(list) && list.length > 0) {
+        setResume(list[0]);
+      }
+    } catch (e) {
+      // ignore silently
+    }
+  };
 
   React.useEffect(() => {
     const loadUser = () => {
@@ -33,27 +50,22 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
       }
     };
     loadUser();
+    loadResume();
+
     window.addEventListener('userUpdated', loadUser);
+    window.addEventListener('resumeUpdated', loadResume);
     return () => {
       window.removeEventListener('userUpdated', loadUser);
+      window.removeEventListener('resumeUpdated', loadResume);
     };
   }, []);
 
-  const getCompletionPercentage = () => {
-    if (!user) return 20;
-    let pct = 20; // base registered
-    if (user.name && user.name.trim().length > 0) pct += 20;
-    if (user.phone && user.phone.trim().length > 0) pct += 20;
-    if (user.location && user.location.trim().length > 0) pct += 20;
-    if (user.avatar && user.avatar.trim().length > 0) pct += 20;
-    return pct;
-  };
-
-  const pct = getCompletionPercentage();
+  const pct = calculateProfileCompleteness(user, resume);
 
   const menuItems = [
     { label: 'Overview', icon: LayoutDashboard, href: '/candidate' },
     { label: 'Applications', icon: Briefcase, href: '/candidate/applications' },
+    { label: 'Application Tracker', icon: BarChart3, href: '/candidate/tracker' },
     { label: 'My Adverts', icon: Megaphone, href: '/candidate/adverts' },
     { label: 'My Resumes', icon: FileText, href: '/candidate/resumes' },
     { label: 'Saved Jobs', icon: Bookmark, href: '/candidate/saved' },

@@ -176,6 +176,11 @@ Route::prefix('candidate')
 
         // Assessment Error Reporting
         Route::post('/assessment-errors', [\App\Http\Controllers\Api\Candidate\AssessmentErrorReportController::class, 'store']);
+
+        // Personal Application Tracker
+        Route::get('/tracker/stats', [\App\Http\Controllers\Api\Candidate\TrackedApplicationController::class, 'stats']);
+        Route::get('/tracker/export', [\App\Http\Controllers\Api\Candidate\TrackedApplicationController::class, 'export']);
+        Route::apiResource('/tracker', \App\Http\Controllers\Api\Candidate\TrackedApplicationController::class)->except(['show']);
     });
 
 // Travel Flow (Phase 7)

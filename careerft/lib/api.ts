@@ -288,6 +288,26 @@ export const candidateApi = {
   // Assessment Errors
   submitAssessmentError: (data: { assessment_id: number; question_id?: number | null; message: string }) => 
     apiRequest('/candidate/assessment-errors', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Personal Application Tracker
+  getTrackerStats: () => apiRequest('/candidate/tracker/stats'),
+  getTrackedApplications: (page: number = 1, status?: string, source?: string, search?: string) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    if (status && status !== 'all') params.set('status', status);
+    if (source && source !== 'all') params.set('source', source);
+    if (search) params.set('search', search);
+    return apiRequest(`/candidate/tracker?${params.toString()}`);
+  },
+  createTrackedApplication: (data: any) => 
+    apiRequest('/candidate/tracker', { method: 'POST', body: JSON.stringify(data) }),
+  updateTrackedApplication: (id: number, data: any) => 
+    apiRequest(`/candidate/tracker/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteTrackedApplication: (id: number) => 
+    apiRequest(`/candidate/tracker/${id}`, { method: 'DELETE' }),
+  exportTrackedApplications: () => {
+    window.location.href = '/api/backend/candidate/tracker/export';
+  },
 };
 
 

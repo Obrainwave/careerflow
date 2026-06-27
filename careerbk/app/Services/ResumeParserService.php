@@ -210,6 +210,8 @@ class ResumeParserService
                     $detectedSection = 'references';
                 } elseif (preg_match('/\b(summary|profile|objective|objectives|about)\b/i', $cleaned)) {
                     $detectedSection = 'summary';
+                } elseif (preg_match('/\b(highlights?|additional|achievements?|awards?|publications?|volunteering|other)\b/i', $cleaned)) {
+                    $detectedSection = 'other';
                 }
             }
 
@@ -298,13 +300,19 @@ class ResumeParserService
             $fullName = substr(reset($lines), 0, 50); // Fallback to first line
         }
 
-        // 6. Job Title (robust checks: exact keywords + line following name)
+        // 6. Job Title (robust checks: capture full title line for any role indicator)
         $jobTitle = '';
-        $titleKeywordsPattern = '/\b(software developer|software engineer|frontend developer|frontend engineer|backend developer|backend engineer|fullstack developer|fullstack engineer|devops engineer|mobile developer|ui\/ux designer|product manager|project manager|data scientist|data analyst|qa engineer|systems administrator|marketing specialist|sales manager|business analyst|civil engineer|mechanical engineer|electrical engineer|chemical engineer|network engineer|security engineer|graphic designer|content writer|copywriter|art director|creative director|operations manager|general manager|account manager|hr manager|financial analyst|accountant|auditor|legal counsel|customer support agent|support specialist)\b/i';
+        $titleKeywordsPattern = '/\b(developer|engineer|designer|manager|architect|consultant|analyst|specialist|administrator|director|lead|head|founder|ceo|cto|cpo|vp|president|officer|coordinator|executive|lead|scientist|auditor|accountant|writer|copywriter|recruiting|recruiter|strategist|supervisor)\b/i';
 
         foreach (array_slice($lines, 0, 15) as $line) {
-            if (preg_match($titleKeywordsPattern, $line, $titleMatches)) {
-                $jobTitle = $titleMatches[0];
+            $cleanedLine = trim(preg_replace('/^[\*\-\•\s]+/', '', $line));
+            if (empty($cleanedLine)) continue;
+            if (strpos($cleanedLine, '@') !== false) continue;
+            if (preg_match('/(linkedin\.com|github\.com|twitter\.com|x\.com|http)/i', $cleanedLine)) continue;
+            if (strlen($cleanedLine) > 65) continue;
+
+            if (preg_match($titleKeywordsPattern, $cleanedLine)) {
+                $jobTitle = $cleanedLine;
                 break;
             }
         }
@@ -312,19 +320,18 @@ class ResumeParserService
         if (empty($jobTitle) && !empty($fullName)) {
             $foundName = false;
             foreach ($lines as $line) {
-                if ($line === $fullName) {
+                $cleanedLine = trim(preg_replace('/^[\*\-\•\s]+/', '', $line));
+                if ($cleanedLine === $fullName) {
                     $foundName = true;
                     continue;
                 }
                 if ($foundName) {
-                    $cleanedLine = trim($line);
                     if (empty($cleanedLine)) continue;
                     if (strpos($cleanedLine, '@') !== false) continue;
-                    if (preg_match('/[0-9]/', $cleanedLine)) continue; // ignore lines with numbers (removes phone, addresses, zip codes)
-                    if (strpos($cleanedLine, ',') !== false) continue; // ignore comma-delimited locations (e.g. City, State)
-                    if (preg_match('/(linkedin|github|portfolio|curriculum|resume|phone|email|location|address|street|state|country|zip|postal|nigeria|lagos|london|york|california|canada|berlin|paris|tokyo)/i', $cleanedLine)) continue;
+                    if (preg_match('/[0-9]{5,}/', $cleanedLine)) continue; // ignore long numbers (phones)
+                    if (preg_match('/(linkedin|github|portfolio|curriculum|resume|phone|email|location|address|street|state|country|zip|postal)/i', $cleanedLine)) continue;
                     
-                    if (strlen($cleanedLine) > 3 && strlen($cleanedLine) < 50) {
+                    if (strlen($cleanedLine) > 3 && strlen($cleanedLine) < 60) {
                         $jobTitle = $cleanedLine;
                         break;
                     }
@@ -629,9 +636,11 @@ class ResumeParserService
                 // If it has a separator, split name and description
                 if ($hasSeparator) {
                     $sep = $sepMatches[0];
-                    $parts = explode($sep, $name, 2);
-                    $name = trim($parts[0]);
-                    $desc = '• ' . trim($parts[1]);
+                    if (strpos($name, $sep) !== false) {
+                        $parts = explode($sep, $name, 2);
+                        $name = trim($parts[0]);
+                        $desc = isset($parts[1]) && trim($parts[1]) !== '' ? '• ' . trim($parts[1]) : '';
+                    }
                 }
                 
                 $currentProj = [
@@ -702,13 +711,18 @@ class ResumeParserService
             $cleaned = preg_replace('/^[\*\-\•\s]+/', '', trim($line));
             if (empty($cleaned)) continue;
 
-            if (strpos($cleaned, ',') !== false && count($lines) == 1) {
-                $parts = explode(',', $cleaned);
-                foreach ($parts as $p) {
-                    $languages[] = trim(preg_replace('/\([^\)]+\)/', '', $p));
+            // Skip instruction prompts or new section headers
+            if (preg_match('/^(provide|please|list|include|select|additional|highlights|summary|experience|education|skills|projects)/i', $cleaned)) {
+                continue;
+            }
+
+            $parts = explode(',', $cleaned);
+            foreach ($parts as $p) {
+                $item = trim(preg_replace('/\([^\)]+\)/', '', $p));
+                // A valid language name is concise (<= 25 chars, <= 3 words)
+                if (!empty($item) && strlen($item) <= 25 && str_word_count($item) <= 3) {
+                    $languages[] = $item;
                 }
-            } else {
-                $languages[] = trim(preg_replace('/\([^\)]+\)/', '', $cleaned));
             }
         }
 
@@ -730,13 +744,17 @@ class ResumeParserService
             $cleaned = preg_replace('/^[\*\-\•\s]+/', '', trim($line));
             if (empty($cleaned)) continue;
 
-            if (strpos($cleaned, ',') !== false && count($lines) == 1) {
-                $parts = explode(',', $cleaned);
-                foreach ($parts as $p) {
-                    $hobbies[] = trim($p);
+            // Skip instruction prompts or new section headers
+            if (preg_match('/^(provide|please|list|include|select|additional|highlights|summary|experience|education|skills|projects)/i', $cleaned)) {
+                continue;
+            }
+
+            $parts = explode(',', $cleaned);
+            foreach ($parts as $p) {
+                $item = trim($p);
+                if (!empty($item) && strlen($item) <= 35 && str_word_count($item) <= 5) {
+                    $hobbies[] = $item;
                 }
-            } else {
-                $hobbies[] = trim($cleaned);
             }
         }
 
