@@ -113,6 +113,9 @@ Route::get('/resume', [\App\Http\Controllers\Api\ResumeController::class, 'index
 Route::post('/resume/save', [\App\Http\Controllers\Api\ResumeController::class, 'store'])
     ->middleware(['auth:sanctum', 'throttle:10,1'])
     ->name('resume.store');
+Route::post('/resume/parse', [\App\Http\Controllers\Api\ResumeController::class, 'parse'])
+    ->middleware(['auth:sanctum', 'throttle:5,1'])
+    ->name('resume.parse');
 Route::delete('/resume/{id}', [\App\Http\Controllers\Api\ResumeController::class, 'destroy'])
     ->middleware(['auth:sanctum'])
     ->name('resume.destroy');

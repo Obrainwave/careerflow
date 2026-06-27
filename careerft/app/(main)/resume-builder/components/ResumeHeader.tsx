@@ -8,10 +8,11 @@ import { ChevronRight, Download, Save } from 'lucide-react';
 interface ResumeHeaderProps {
   onDownload?: () => void;
   onSave?: () => void;
+  onSaveAndExit?: () => void;
   savingStatus?: 'idle' | 'saving' | 'saved' | 'error';
 }
 
-export default function ResumeHeader({ onDownload, onSave, savingStatus }: ResumeHeaderProps) {
+export default function ResumeHeader({ onDownload, onSave, onSaveAndExit, savingStatus }: ResumeHeaderProps) {
   const router = useRouter();
 
   const handleDownloadClick = () => {
@@ -51,10 +52,18 @@ export default function ResumeHeader({ onDownload, onSave, savingStatus }: Resum
           <button 
             onClick={onSave}
             disabled={savingStatus === 'saving'}
-            className="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all disabled:opacity-50"
+            className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all disabled:opacity-50"
           >
             <Save size={18} />
             <span>Save Draft</span>
+          </button>
+          <button 
+            onClick={onSaveAndExit}
+            disabled={savingStatus === 'saving'}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all disabled:opacity-50"
+          >
+            <Save size={18} />
+            <span>Save & Exit</span>
           </button>
           <button 
             onClick={handleDownloadClick}

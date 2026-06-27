@@ -253,6 +253,14 @@ export const candidateApi = {
   saveResume: (data: object) => apiRequest(`/resume/save`, { method: 'POST', body: JSON.stringify(data) }),
   deleteResume: (id: number) => apiRequest(`/resume/${id}`, { method: 'DELETE' }),
   getResumeStatus: (id: number) => apiRequest(`/resume/${id}/status`),
+  parseResume: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiRequest('/resume/parse', {
+      method: 'POST',
+      body: formData,
+    });
+  },
 
   // Saved Jobs (Phase 10 Add-on)
   getSavedJobs: () => apiRequest('/candidate/saved-jobs'),

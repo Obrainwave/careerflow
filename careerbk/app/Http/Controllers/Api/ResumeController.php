@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Log;
+use App\Services\ResumeParserService;
 
 class ResumeController extends Controller
 {
@@ -285,6 +286,38 @@ class ResumeController extends Controller
             return response()->json(['message' => 'Resume deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to delete resume'], 500);
+        }
+    }
+
+    /**
+     * POST /api/resume/parse
+     * Parse uploaded resume file (PDF or DOCX) into structured JSON.
+     */
+    public function parse(Request $request, ResumeParserService $parserService)
+    {
+        try {
+            $request->validate([
+                'file' => 'required|file|mimes:pdf,docx|max:3072',
+            ]);
+
+            $file = $request->file('file');
+            $data = $parserService->parse($file);
+
+            return response()->json([
+                'success' => true,
+                'data' => $data
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'error' => 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('ResumeController@parse failed: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            return response()->json([
+                'error' => 'Failed to parse resume file',
+                'message' => $e->getMessage(),
+            ], 500);
         }
     }
 }

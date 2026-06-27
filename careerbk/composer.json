@@ -16,6 +16,7 @@
         "mustache/mustache": "^3.2",
         "sendinblue/api-v3-sdk": "^8.4",
         "sentry/sentry-laravel": "^4.25",
+        "smalot/pdfparser": "^2.12",
         "spatie/browsershot": "^5.3",
         "stevebauman/location": "^7.6"
     },

@@ -168,8 +168,3 @@ class SocialAuthController extends Controller
         ]);
     }
 }
-
-// I want us to enhance the resume builder feature.
-
-// I want us to give user to upload their resume file (pdf or docx) and we populate the resume builder form with it automatically for the user to edit before saving it or downloading it again.
-

@@ -11,7 +11,7 @@ import TemplateSelector from '@/app/(main)/resume-builder/components/TemplateSel
 import GenerationProgress from '@/app/(main)/resume-builder/components/GenerationProgress';
 import { apiRequest, authApi, candidateApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { Sliders, X } from 'lucide-react';
+import { Sliders, X, UploadCloud, Loader2 } from 'lucide-react';
 
 
 export type ExperienceItem = {
@@ -70,15 +70,15 @@ export type ResumeDraft = {
   hobbies: string[];
 };
 
-export type Section = 
+export type Section =
   | 'Template'
-  | 'Personal Info' 
-  | 'Education' 
-  | 'Experience' 
-  | 'Skills' 
-  | 'Projects' 
-  | 'Certifications' 
-  | 'Languages' 
+  | 'Personal Info'
+  | 'Education'
+  | 'Experience'
+  | 'Skills'
+  | 'Projects'
+  | 'Certifications'
+  | 'Languages'
   | 'References'
   | 'Hobbies'
   | 'Social Links';
@@ -89,7 +89,8 @@ export default function ResumeBuilderPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  
+  const [isParsing, setIsParsing] = useState(false);
+
   // Map sections to steps
   const sectionToStep: Record<Section, number> = {
     'Template': 1,
@@ -109,13 +110,13 @@ export default function ResumeBuilderPage() {
 
   const sections: Section[] = [
     'Template',
-    'Personal Info', 
-    'Education', 
-    'Experience', 
-    'Skills', 
-    'Projects', 
-    'Certifications', 
-    'Languages', 
+    'Personal Info',
+    'Education',
+    'Experience',
+    'Skills',
+    'Projects',
+    'Certifications',
+    'Languages',
     'References',
     'Hobbies',
     'Social Links'
@@ -155,7 +156,7 @@ export default function ResumeBuilderPage() {
     const loadInitialData = async () => {
       const userStr = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
       const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-      
+
       // 1. If not logged in, load from LocalStorage or use default
       if (!userStr || userStr === 'null' || !token || token === 'null') {
         const saved = localStorage.getItem('resume_builder_draft');
@@ -248,7 +249,7 @@ export default function ResumeBuilderPage() {
         if (saved) {
           try {
             setDraft(JSON.parse(saved));
-          } catch (e) {}
+          } catch (e) { }
         }
       }
     };
@@ -296,7 +297,7 @@ export default function ResumeBuilderPage() {
     // Only auto-save if user is logged in
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-    
+
     if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
       if (!autoSaveModalShown.current) {
         setShowAuthModal(true);
@@ -358,7 +359,7 @@ export default function ResumeBuilderPage() {
   const handleManualSave = async () => {
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-    
+
     if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
       setShowAuthModal(true);
       return;
@@ -376,7 +377,7 @@ export default function ResumeBuilderPage() {
           auto_save: true
         }),
       });
-      
+
       if (res.ok) {
         const data = await res.json();
         if (data.id) {
@@ -404,6 +405,125 @@ export default function ResumeBuilderPage() {
     }
   };
 
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check auth
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+    if (!token || token === 'null') {
+      setShowAuthModal(true);
+      return;
+    }
+
+    // Check size (3MB limit)
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error('File size exceeds the 3MB limit.');
+      return;
+    }
+
+    // Check type
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'pdf' && ext !== 'docx') {
+      toast.error('Only PDF and DOCX files are allowed.');
+      return;
+    }
+
+    setIsParsing(true);
+    const toastId = toast.loading('Parsing resume & matching skills...');
+
+    try {
+      const responseData = await candidateApi.parseResume(file);
+      if (responseData && responseData.success && responseData.data) {
+        const data = responseData.data;
+        const mergedDraft: ResumeDraft = {
+          full_name: data.full_name || '',
+          email: data.email || '',
+          phone: data.phone || '',
+          location: data.location || '',
+          website: data.website || '',
+          job_title: data.job_title || '',
+          summary: data.summary || '',
+          experience: Array.isArray(data.experience) ? data.experience : [],
+          education: Array.isArray(data.education) ? data.education : [],
+          skills: Array.isArray(data.skills) ? data.skills : [],
+          projects: Array.isArray(data.projects) ? data.projects : [],
+          certifications: Array.isArray(data.certifications) ? data.certifications : [],
+          languages: Array.isArray(data.languages) ? data.languages : [],
+          references: Array.isArray(data.references) ? data.references : [],
+          social_links: Array.isArray(data.social_links) ? data.social_links : [],
+          hobbies: Array.isArray(data.hobbies) ? data.hobbies : [],
+        };
+
+        setDraft(mergedDraft);
+        toast.success('Resume parsed and form pre-filled successfully!', { id: toastId });
+      } else {
+        throw new Error('Invalid response format');
+      }
+    } catch (err: any) {
+      console.error('Parsing error:', err);
+      toast.error(err.message || 'An error occurred during resume parsing.', { id: toastId });
+    } finally {
+      setIsParsing(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveAndExit = async () => {
+    const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+
+    if (!user || user === 'null' || user === 'undefined' || !token || token === 'null' || token === 'undefined') {
+      setShowAuthModal(true);
+      return;
+    }
+
+    setSavingStatus('saving');
+    try {
+      const res = await fetch('/api/backend/resume/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          ...draft,
+          template_id: selectedTemplateId,
+          id: resumeId,
+          auto_save: false
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.id) {
+          setResumeId(data.id);
+          localStorage.setItem('resume_builder_id', data.id.toString());
+        }
+        setSavingStatus('saved');
+        setValidationErrors({});
+        toast.success('Resume saved successfully!');
+        setTimeout(() => {
+          setSavingStatus('idle');
+          router.push('/candidate/resumes');
+        }, 1000);
+      } else {
+        const errBody = await res.json().catch(() => ({}));
+        setSavingStatus('error');
+        if (res.status === 422 && errBody.errors) {
+          setValidationErrors(errBody.errors);
+          toast.error('Please fix the validation errors in your form.');
+        } else {
+          toast.error(errBody.error || 'Failed to save resume');
+        }
+      }
+    } catch (error) {
+      console.error('Save and exit error:', error);
+      setSavingStatus('error');
+      toast.error('An error occurred while saving');
+    }
+  };
+
   const handleDownload = async () => {
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
@@ -416,7 +536,7 @@ export default function ResumeBuilderPage() {
     try {
       setIsGenerating(true);
       setGenerationStatus('pending');
-      
+
       const res = await fetch('/api/backend/resume/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -435,11 +555,11 @@ export default function ResumeBuilderPage() {
         }
         throw new Error(errBody.error || 'Failed to start PDF generation');
       }
-      
+
       const data = await res.json();
       setResumeId(data.id);
       setValidationErrors({});
-      
+
       // Start polling
       startPolling(data.id);
     } catch (error: any) {
@@ -454,7 +574,7 @@ export default function ResumeBuilderPage() {
       try {
         const res = await apiRequest(`/resume/${id}/status`);
         setGenerationStatus(res.status);
-        
+
         if (res.status === 'ready') {
           clearInterval(pollInterval);
           toast.success('Your resume is ready!');
@@ -472,10 +592,10 @@ export default function ResumeBuilderPage() {
 
   const handleFinalDownload = async () => {
     if (!resumeId) return;
-    
+
     try {
       const response = await fetch(`/api/backend/resume/${resumeId}/download`);
-      
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Download failed');
@@ -491,7 +611,7 @@ export default function ResumeBuilderPage() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-      
+
       toast.success('Resume downloaded successfully!');
       setIsGenerating(false);
     } catch (error: any) {
@@ -502,12 +622,13 @@ export default function ResumeBuilderPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <ResumeHeader 
-        onDownload={handleDownload} 
+      <ResumeHeader
+        onDownload={handleDownload}
         onSave={handleManualSave}
-        savingStatus={savingStatus} 
+        onSaveAndExit={handleSaveAndExit}
+        savingStatus={savingStatus}
       />
-      
+
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="hidden md:block">
           <ResumeStepper activeStep={activeStep} />
@@ -515,7 +636,7 @@ export default function ResumeBuilderPage() {
 
         {/* Mobile Section Trigger */}
         <div className="lg:hidden sticky top-20 z-30 mb-6">
-          <button 
+          <button
             onClick={() => setIsSidebarOpen(true)}
             className="flex items-center justify-center gap-3 w-full py-4 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl hover:scale-[0.98] transition-all"
           >
@@ -526,7 +647,7 @@ export default function ResumeBuilderPage() {
             </span>
           </button>
         </div>
-        
+
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sidebar / Mobile Drawer */}
           <div className={`
@@ -534,11 +655,11 @@ export default function ResumeBuilderPage() {
             ${isSidebarOpen ? 'pointer-events-auto' : 'pointer-events-none lg:pointer-events-auto'}
           `}>
             {/* Overlay */}
-            <div 
-              className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`} 
+            <div
+              className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`}
               onClick={() => setIsSidebarOpen(false)}
             />
-            
+
             {/* Drawer Content */}
             <div className={`
               relative w-[85%] max-w-[320px] h-full bg-white p-6 overflow-y-auto lg:p-0 lg:w-full lg:bg-transparent lg:overflow-visible transition-transform duration-300 lg:transform-none
@@ -547,7 +668,7 @@ export default function ResumeBuilderPage() {
               {/* Mobile Header */}
               <div className="flex items-center justify-between mb-8 lg:hidden">
                 <h2 className="text-lg font-black text-[#071275]">Sections</h2>
-                <button 
+                <button
                   onClick={() => setIsSidebarOpen(false)}
                   className="p-2 rounded-xl bg-slate-50 text-slate-400"
                 >
@@ -556,31 +677,75 @@ export default function ResumeBuilderPage() {
               </div>
 
               <div className="self-start pb-10 lg:pb-0">
-                <ResumeSidebar 
-                  activeSection={activeSection} 
+                <ResumeSidebar
+                  activeSection={activeSection}
                   onSectionChange={(section) => {
                     setActiveSection(section);
                     setIsSidebarOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }} 
+                  }}
                 />
               </div>
             </div>
           </div>
-          
+
           {/* Form Area */}
           <div className="lg:col-span-5 bg-white rounded-3xl p-6 md:p-8 shadow-premium border border-soft min-h-[600px]">
             {activeSection === 'Template' ? (
               <div>
-                <div className="mb-8">
-                   <h2 className="text-xl font-black text-primary">Choose your design</h2>
-                   <p className="text-slate-500 text-sm mt-1">Select a template to start building your professional resume</p>
+                {/* Upload Existing Resume Card */}
+                <div className="mb-8 p-6 bg-gradient-to-br from-blue-50/70 to-indigo-50/20 rounded-3xl border border-dashed border-blue-200 shadow-sm relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100/20 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
+
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-blue-600 shadow-md border border-blue-100 shrink-0">
+                      <UploadCloud size={24} />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-base font-black text-[#071275]">Upload Existing Resume</h3>
+                      <p className="text-slate-500 text-xs mt-1">
+                        Upload your PDF or DOCX file to automatically pre-fill the builder fields.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5">
+                    {isParsing ? (
+                      <div className="flex flex-col items-center justify-center py-4 space-y-3 bg-white/50 rounded-2xl border border-blue-100">
+                        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                        <p className="text-xs font-black text-blue-600 uppercase tracking-widest animate-pulse">
+                          Parsing resume & matching skills...
+                        </p>
+                      </div>
+                    ) : (
+                      <label className="flex flex-col items-center justify-center h-24 border border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-blue-400 hover:bg-white/50 transition-all bg-white/30">
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <UploadCloud className="w-6 h-6 text-slate-400 mb-1" />
+                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                            Select PDF or DOCX file
+                          </p>
+                          <p className="text-[9px] text-slate-400 mt-0.5">Max size: 3MB</p>
+                        </div>
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept=".pdf,.docx"
+                          onChange={handleResumeUpload}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
-                <TemplateSelector 
-                  selectedId={selectedTemplateId} 
-                  onSelect={setSelectedTemplateId} 
+
+                <div className="mb-8">
+                  <h2 className="text-xl font-black text-primary">Choose your design</h2>
+                  <p className="text-slate-500 text-sm mt-1">Select a template to start building your professional resume</p>
+                </div>
+                <TemplateSelector
+                  selectedId={selectedTemplateId}
+                  onSelect={setSelectedTemplateId}
                 />
-                <button 
+                <button
                   onClick={() => setActiveSection('Personal Info')}
                   className="w-full mt-8 py-3 bg-[var(--primary)] text-white rounded-xl font-bold hover:scale-105 transition-all shadow-premium"
                 >
@@ -590,17 +755,17 @@ export default function ResumeBuilderPage() {
             ) : (
               <div className="flex flex-col h-full">
                 <div className="flex-1">
-                  <ResumeForm 
-                    section={activeSection} 
-                    draft={draft} 
-                    onUpdate={handleUpdateDraft} 
+                  <ResumeForm
+                    section={activeSection}
+                    draft={draft}
+                    onUpdate={handleUpdateDraft}
                     errors={validationErrors}
                   />
                 </div>
-                
+
                 <div className="mt-12 pt-8 border-t border-soft flex items-center justify-between">
                   {prevSection ? (
-                    <button 
+                    <button
                       onClick={() => {
                         setActiveSection(prevSection);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -612,7 +777,7 @@ export default function ResumeBuilderPage() {
                   ) : <div />}
 
                   {nextSection ? (
-                    <button 
+                    <button
                       onClick={() => {
                         setActiveSection(nextSection);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -622,29 +787,37 @@ export default function ResumeBuilderPage() {
                       Continue to {nextSection} →
                     </button>
                   ) : (
-                    <button 
-                      onClick={handleDownload}
-                      className="px-8 py-3 bg-secondary text-white rounded-xl font-bold hover:scale-105 transition-all shadow-premium"
-                    >
-                      Finish & Download Resume
-                    </button>
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={handleSaveAndExit}
+                        className="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 hover:scale-105 transition-all shadow-premium"
+                      >
+                        Save & Exit
+                      </button>
+                      <button
+                        onClick={handleDownload}
+                        className="px-8 py-3 bg-secondary text-white rounded-xl font-bold hover:scale-105 transition-all shadow-premium"
+                      >
+                        Finish & Download Resume
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
             )}
           </div>
-          
+
           {/* Preview Area */}
           <div className="lg:col-span-5 sticky top-48">
-            <ResumePreview 
-              draft={draft} 
+            <ResumePreview
+              draft={draft}
               templateId={selectedTemplateId}
             />
           </div>
         </div>
       </main>
 
-      <GenerationProgress 
+      <GenerationProgress
         isOpen={isGenerating}
         onClose={() => setIsGenerating(false)}
         status={generationStatus}
@@ -656,13 +829,13 @@ export default function ResumeBuilderPage() {
       {showAuthModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-premium relative animate-in fade-in zoom-in-95 duration-200">
-            <button 
+            <button
               onClick={() => setShowAuthModal(false)}
               className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors"
             >
               <X size={20} />
             </button>
-            
+
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -675,15 +848,15 @@ export default function ResumeBuilderPage() {
                 You need to log in to save and download your professional resume.
               </p>
             </div>
-            
+
             <div className="space-y-3">
-              <button 
+              <button
                 onClick={() => router.push('/login?redirect=/resume-builder')}
                 className="w-full py-3.5 bg-[var(--primary)] text-white rounded-xl font-bold hover:shadow-lg hover:-translate-y-0.5 transition-all"
               >
                 Log In
               </button>
-              <button 
+              <button
                 onClick={() => router.push('/register?redirect=/resume-builder')}
                 className="w-full py-3.5 bg-slate-50 text-slate-700 rounded-xl font-bold hover:bg-slate-100 transition-colors"
               >
