@@ -790,13 +790,13 @@ export default function ResumeBuilderPage() {
                     <div className="flex flex-col gap-2">
                       <button
                         onClick={handleSaveAndExit}
-                        className="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 hover:scale-105 transition-all shadow-premium"
+                        className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 hover:scale-105 transition-all shadow-premium"
                       >
                         Save & Exit
                       </button>
                       <button
                         onClick={handleDownload}
-                        className="px-8 py-3 bg-secondary text-white rounded-xl font-bold hover:scale-105 transition-all shadow-premium"
+                        className="px-8 py-2.5 bg-secondary text-white rounded-xl font-bold hover:scale-105 transition-all shadow-premium"
                       >
                         Finish & Download Resume
                       </button>

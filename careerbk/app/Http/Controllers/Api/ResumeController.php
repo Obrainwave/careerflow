@@ -255,16 +255,21 @@ class ResumeController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
 
+            return response()->json([
+                'error' => 'Failed to download resume',
+                'message' => 'We are having some trouble downloading your resume. Please try again later or contact our support team if the issue persists.'
+            ], 500);
+
             // Try fallback download method if it's a file exists issue
-            try {
-                $path = Storage::disk('local')->path($resume->pdf_path);
-                return response()->download($path, "Resume_{$id}.pdf");
-            } catch (\Exception $subE) {
-                return response()->json([
-                    'error' => 'Failed to download resume',
-                    'message' => $e->getMessage() // Providing message for easier debugging
-                ], 500);
-            }
+            // try {
+            //     $path = Storage::disk('local')->path($resume->pdf_path);
+            //     return response()->download($path, "Resume_{$id}.pdf");
+            // } catch (\Exception $subE) {
+            //     return response()->json([
+            //         'error' => 'Failed to download resume',
+            //         'message' => $e->getMessage() // Providing message for easier debugging
+            //     ], 500);
+            // }
         }
     }
 

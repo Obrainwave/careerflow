@@ -19,6 +19,8 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [companies, setCompanies] = useState<any[]>([]);
+  const [duplicateJob, setDuplicateJob] = useState<any | null>(null);
+  const [pendingPayload, setPendingPayload] = useState<any | null>(null);
   const [categories, setCategories] = useState<any[]>([]);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const [companySearch, setCompanySearch] = useState('');
@@ -226,10 +228,49 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
       if (job) {
         await adminApi.updateAdminJob(job.id, payload);
         toast.success('Job listing updated!');
+        onSuccess();
+        onClose();
       } else {
+        // Create mode: Check for duplicate first
+        if (formData.company_id) {
+          const checkRes = await adminApi.getAdminJobs({ company_id: formData.company_id });
+          const duplicate = (checkRes.data || []).find(
+            (j: any) => j.title.trim().toLowerCase() === formData.title.trim().toLowerCase()
+          );
+          if (duplicate) {
+            setPendingPayload(payload);
+            setDuplicateJob(duplicate);
+            setLoading(false);
+            return; // Show modal instead of creating
+          }
+        }
+
         await adminApi.createAdminJob(payload);
         toast.success('New job listing created!');
+        onSuccess();
+        onClose();
       }
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    setDuplicateJob(null);
+    setPendingPayload(null);
+    onClose();
+  };
+
+  const handleCreateAnyway = async () => {
+    if (!pendingPayload) return;
+    setLoading(true);
+    try {
+      await adminApi.createAdminJob(pendingPayload);
+      toast.success('New job listing created!');
+      setDuplicateJob(null);
+      setPendingPayload(null);
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -676,6 +717,80 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           </button>
         </div>
       </div>
+
+      {duplicateJob && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative border border-slate-100 flex flex-col gap-6 animate-in zoom-in-95 duration-200">
+            
+            {/* Header */}
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-100 shadow-sm">
+                <AlertCircle size={24} />
+              </div>
+              <div>
+                <h3 className="text-lg font-black text-slate-900">Duplicate Job Detected</h3>
+                <p className="text-slate-500 text-sm mt-1">
+                  An active listing with the same title already exists for this company.
+                </p>
+              </div>
+            </div>
+
+            {/* Existing Job Card Summary */}
+            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-5 space-y-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h4 className="font-bold text-slate-900 text-base">{duplicateJob.title}</h4>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                    {companies.find(c => String(c.id) === String(duplicateJob.company_id))?.name || 'Selected Company'}
+                  </p>
+                </div>
+                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm ${
+                  duplicateJob.is_active 
+                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' 
+                    : 'bg-slate-100 text-slate-500 border border-slate-200'
+                }`}>
+                  {duplicateJob.is_active ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-xs border-t border-slate-100/80 pt-3">
+                <div className="flex items-center gap-2 text-slate-600">
+                  <Briefcase size={14} className="text-slate-400" />
+                  <span className="capitalize">{duplicateJob.type || 'Full-time'}</span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-600">
+                  <Globe size={14} className="text-slate-400" />
+                  <span className="capitalize">{duplicateJob.location || 'Remote'}</span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-600 col-span-2">
+                  <Clock size={14} className="text-slate-400" />
+                  <span>Posted: {new Date(duplicateJob.created_at || Date.now()).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-4">
+              <button
+                type="button"
+                onClick={handleDiscard}
+                className="flex-1 py-3 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200/60 transition-all hover:scale-[1.02] active:scale-[0.98] text-sm"
+              >
+                Discard Job
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateAnyway}
+                disabled={loading}
+                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] text-sm flex items-center justify-center gap-2"
+              >
+                {loading ? <Loader2 size={16} className="animate-spin" /> : 'Create Anyway'}
+              </button>
+            </div>
+            
+          </div>
+        </div>
+      )}
     </div>
   );
 }
