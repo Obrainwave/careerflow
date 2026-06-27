@@ -297,7 +297,7 @@ class ResumeController extends Controller
     {
         try {
             $request->validate([
-                'file' => 'required|file|mimes:pdf,docx|max:3072',
+                'file' => 'required|file|mimes:pdf,docx|max:5120',
             ]);
 
             $file = $request->file('file');

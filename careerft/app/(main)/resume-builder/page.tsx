@@ -416,9 +416,9 @@ export default function ResumeBuilderPage() {
       return;
     }
 
-    // Check size (3MB limit)
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error('File size exceeds the 3MB limit.');
+    // Check size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size exceeds the 5MB limit.');
       return;
     }
 
@@ -724,7 +724,7 @@ export default function ResumeBuilderPage() {
                           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                             Select PDF or DOCX file
                           </p>
-                          <p className="text-[9px] text-slate-400 mt-0.5">Max size: 3MB</p>
+                          <p className="text-[9px] text-slate-400 mt-0.5">Max size: 5MB</p>
                         </div>
                         <input
                           type="file"
