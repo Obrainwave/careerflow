@@ -15,7 +15,7 @@ export default function Footer() {
             />
           </Link>
           <p className="text-white/40 text-sm font-medium leading-relaxed">
-            The next-generation career platform for remote talent and innovative companies.
+            Empowering professionals to find opportunities, grow their careers, and connect with innovative employers worldwide.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export default function Footer() {
 
       <div className="max-w-[1440px] mx-auto px-6 mt-10 pt-5 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
         <p className="text-white/20 text-[10px] font-black uppercase tracking-widest">
-          © 2026 CareerFlow. All Rights Reserved.
+          © 2026 ZuqoLab CareerFlow. All Rights Reserved.
         </p>
         <div className="flex gap-8">
           <a href="https://x.com/thebrainwave1" target="_blank" className="text-white/20 hover:text-white transition-colors"><span className="text-[10px] font-black uppercase tracking-widest">Twitter</span></a>

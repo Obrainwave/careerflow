@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
+use App\Models\Company;
 use App\Models\Destination;
 use App\Models\JobPosting;
 use Illuminate\Http\Request;
@@ -14,8 +15,8 @@ use Illuminate\Support\Facades\Log;
  *
  * Unlike the main /api/jobs and /api/blog endpoints, this endpoint:
  *  - Never calls the AI/embedding service (no network round-trips to OpenAI etc.)
- *  - Searches across jobs, blog posts, and destinations in a single request
- *  - Returns a small, fixed result set (max 5 per type) for dropdown rendering
+ *  - Searches across jobs, blog posts, destinations, and companies in a single request
+ *  - Returns a small, fixed result set (max 10 per type) for dropdown rendering
  *  - Uses ILIKE for reliable partial/case-insensitive matching
  *  - Adds full-text tsquery as an additional OR to improve recall
  *
@@ -29,9 +30,10 @@ class GlobalSearchController extends Controller
 
         if (strlen($q) < 2) {
             return response()->json([
-                'jobs'         => [],
-                'blogs'        => [],
+                'jobs' => [],
+                'blogs' => [],
                 'destinations' => [],
+                'companies' => [],
             ]);
         }
 
@@ -47,6 +49,7 @@ class GlobalSearchController extends Controller
         $jobs = [];
         $blogs = [];
         $destinations = [];
+        $companies = [];
 
         // --- Jobs ---
         try {
@@ -65,7 +68,7 @@ class GlobalSearchController extends Controller
                     }
                 })
                 ->orderByDesc('created_at')
-                ->limit(5)
+                ->limit(10)
                 ->get(['id', 'slug', 'title', 'location', 'company_id']);
         } catch (\Exception $e) {
             Log::error('GlobalSearchController jobs query failed: ' . $e->getMessage());
@@ -88,7 +91,7 @@ class GlobalSearchController extends Controller
                     }
                 })
                 ->orderByDesc('updated_at')
-                ->limit(5)
+                ->limit(10)
                 ->get(['id', 'slug', 'title', 'category_id']);
         } catch (\Exception $e) {
             Log::error('GlobalSearchController blogs query failed: ' . $e->getMessage());
@@ -104,16 +107,31 @@ class GlobalSearchController extends Controller
                         ->orWhere('excerpt', 'ILIKE', "%{$q}%");
                 })
                 ->orderByDesc('created_at')
-                ->limit(5)
+                ->limit(10)
                 ->get(['id', 'slug', 'name', 'country']);
         } catch (\Exception $e) {
             Log::error('GlobalSearchController destinations query failed: ' . $e->getMessage());
         }
 
+        // --- Companies ---
+        try {
+            $companies = Company::where(function ($sub) use ($q) {
+                    $sub->where('name', 'ILIKE', "%{$q}%")
+                        ->orWhere('website', 'ILIKE', "%{$q}%")
+                        ->orWhere('description', 'ILIKE', "%{$q}%");
+                })
+                ->orderByDesc('created_at')
+                ->limit(10)
+                ->get(['id', 'slug', 'name', 'logo', 'website']);
+        } catch (\Exception $e) {
+            Log::error('GlobalSearchController companies query failed: ' . $e->getMessage());
+        }
+
         return response()->json([
-            'jobs'         => $jobs,
-            'blogs'        => $blogs,
+            'jobs' => $jobs,
+            'blogs' => $blogs,
             'destinations' => $destinations,
+            'companies' => $companies,
         ]);
     }
 }

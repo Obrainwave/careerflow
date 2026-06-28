@@ -124,6 +124,7 @@ export const jobBoardApi = {
     jobs: { slug: string; title: string; company: { name: string } | null; location: string | null }[];
     blogs: { slug: string; title: string; category: { name: string } | null }[];
     destinations: { slug: string; name: string; country: string | null }[];
+    companies: { slug: string; name: string; logo: string | null; website: string | null }[];
   }> => apiRequest(`/search?q=${encodeURIComponent(q)}`),
 
   getJobs: (filters: JobFilters = {}) => {

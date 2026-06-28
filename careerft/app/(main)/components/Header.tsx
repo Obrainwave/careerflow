@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Search, Rocket, User, LogOut, Briefcase, BookOpen, Globe, Loader2, X, PlusCircle, Menu } from 'lucide-react';
+import { Search, Rocket, User, LogOut, Briefcase, BookOpen, Globe, Building2, Loader2, X, PlusCircle, Menu } from 'lucide-react';
 import { AuthUser, logout } from '../../../lib/auth-client';
 import { jobBoardApi } from '@/lib/api';
 
@@ -17,6 +17,7 @@ interface SearchResults {
   jobs: { slug: string; title: string; company: { name: string } | null; location: string | null }[];
   blogs: { slug: string; title: string; category: { name: string } | null }[];
   destinations: { slug: string; name: string; country: string | null }[];
+  companies: { slug: string; name: string; logo: string | null; website: string | null }[];
 }
 
 export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: HeaderProps) {
@@ -79,9 +80,10 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
         jobs: (data.jobs || []).slice(0, 5),
         blogs: (data.blogs || []).slice(0, 5),
         destinations: (data.destinations || []).slice(0, 5),
+        companies: (data.companies || []).slice(0, 5),
       });
     } catch {
-      setResults({ jobs: [], blogs: [], destinations: [] });
+      setResults({ jobs: [], blogs: [], destinations: [], companies: [] });
     } finally {
       setIsSearching(false);
     }
@@ -165,7 +167,8 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
   const hasResults = results && (
     results.jobs.length > 0 ||
     results.blogs.length > 0 ||
-    results.destinations.length > 0
+    results.destinations.length > 0 ||
+    results.companies.length > 0
   );
 
   const showDropdown = isSearchOpen && inputValue.trim().length >= 2;
@@ -369,6 +372,36 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
                             </p>
                             <p className="text-xs text-slate-400 truncate">
                               {dest.country ?? 'Destination'}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Companies Section */}
+                  {results.companies.length > 0 && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1 flex items-center gap-2">
+                        <Building2 size={11} className="text-amber-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Companies</span>
+                      </div>
+                      {results.companies.map((comp) => (
+                        <Link
+                          key={comp.slug}
+                          href={`/companies/${comp.slug}`}
+                          onClick={handleResultClick}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
+                            <Building2 size={14} className="text-amber-500" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-amber-600 transition-colors">
+                              {comp.name}
+                            </p>
+                            <p className="text-xs text-slate-400 truncate">
+                              {comp.website ?? 'Company'}
                             </p>
                           </div>
                         </Link>

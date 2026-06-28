@@ -199,8 +199,8 @@ function PinnedCarousel({ jobs }: { jobs: ApiJob[] }) {
               key={i}
               onClick={() => setCurrent(i)}
               className={`rounded-full transition-all duration-300 ${i === current
-                  ? 'w-5 h-1.5 bg-indigo-500'
-                  : 'w-1.5 h-1.5 bg-indigo-200 hover:bg-indigo-400'
+                ? 'w-5 h-1.5 bg-indigo-500'
+                : 'w-1.5 h-1.5 bg-indigo-200 hover:bg-indigo-400'
                 }`}
             />
           ))}
@@ -303,8 +303,8 @@ function FeaturedCarousel({ jobs }: { jobs: ApiJob[] }) {
               key={i}
               onClick={() => setCurrent(i)}
               className={`rounded-full transition-all duration-300 ${i === current
-                  ? 'w-5 h-1.5 bg-amber-500'
-                  : 'w-1.5 h-1.5 bg-amber-200 hover:bg-amber-400'
+                ? 'w-5 h-1.5 bg-amber-500'
+                : 'w-1.5 h-1.5 bg-amber-200 hover:bg-amber-400'
                 }`}
             />
           ))}
@@ -352,7 +352,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   const fetchData = useCallback(async (activeFilters: JobFilters, currentPage: number, currentFlow: FlowType) => {
     if (currentPage === 1) setLoading(true);
     else setFetchingMore(true);
-    
+
     onLoadingChange?.(true);
     try {
       if (currentFlow === 'jobs') {
@@ -518,7 +518,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
     } else if (flow === 'blog') {
       return (
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="rounded-[1rem] border shadow-sm bg-white overflow-hidden flex flex-col md:flex-row md:max-h-[260px] border-slate-100">
               <div className="w-full md:w-72 h-48 md:h-auto shrink-0 bg-slate-100 animate-pulse" />
               <div className="px-6 py-3 md:px-8 md:py-4 flex-1 flex flex-col justify-center">
