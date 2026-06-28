@@ -150,13 +150,9 @@ class JobPosting extends Model
     protected static function notifyCompanyFollowers($post)
     {
         try {
-            if ($post->company && $post->company->followers()->count() > 0) {
-                foreach ($post->company->followers as $follower) {
-                    \Illuminate\Support\Facades\Mail::to($follower->email)->queue(new \App\Mail\NewJobPostFollowerAlertMail($post, $follower));
-                }
-            }
+            \App\Jobs\SendNewJobPostFollowerAlertsJob::dispatch($post);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to notify company followers: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Failed to dispatch follower job alerts: ' . $e->getMessage());
         }
     }
 }

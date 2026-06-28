@@ -41,7 +41,7 @@
     @endphp
 
     <p style="font-size: 12px; color: #94a3b8; line-height: 1.7; text-align: center;">
-        You received this email because you follow <strong>{{ $job->company->name ?? 'this company' }}</strong> on CareerFlow.<br>
+        You received this email because you followed <strong>{{ $job->company->name ?? 'this company' }}</strong> on CareerFlow.<br>
         To unfollow this company and stop receiving job alerts, visit their <a href="{{ $unfollowUrl }}" style="color: #64748b; text-decoration: underline;">public profile page</a>.
     </p>
 @endsection
