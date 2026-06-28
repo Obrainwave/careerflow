@@ -1211,7 +1211,7 @@ export default function CandidateProfilePage() {
           </div>
 
           {/* Sticky Bottom Save Bar */}
-          <div className="sticky bottom-16 z-30 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 shadow-xl flex items-center justify-between gap-4">
+          <div className="sticky bottom-16 md:bottom-6 z-30 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 shadow-xl flex items-center justify-between gap-4">
             <p className="text-xs font-bold text-slate-500 hidden md:block">Make sure to save your changes to update your profile completeness score!</p>
             <button
               type="submit"

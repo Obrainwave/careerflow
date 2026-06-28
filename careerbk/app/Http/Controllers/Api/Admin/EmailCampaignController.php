@@ -159,7 +159,7 @@ class EmailCampaignController extends Controller
                 'format' => 'sometimes|required|string|in:html,text',
             ]);
 
-            $unsubscribeUrl = url("/api/marketing/unsubscribe?email=" . urlencode($request->email));
+            $unsubscribeUrl = rtrim(config('app.frontend_url'), '/') . '/unsubscribe?email=' . urlencode($request->email);
             
             $personalizedContent = str_replace(
                 ['{{name}}', '{{unsubscribe_url}}', '{{subject}}'],

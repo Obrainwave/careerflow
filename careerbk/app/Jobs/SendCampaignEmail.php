@@ -69,7 +69,7 @@ class SendCampaignEmail implements ShouldQueue
 
                 try {
                     // Inject personalized merge tags dynamically
-                    $unsubscribeUrl = url("/api/marketing/unsubscribe?email=" . urlencode($recipient['email']));
+                    $unsubscribeUrl = rtrim(config('app.frontend_url'), '/') . '/unsubscribe?email=' . urlencode($recipient['email']);
                     
                     $personalizedContent = str_replace(
                         ['{{name}}', '{{unsubscribe_url}}', '{{subject}}'],
