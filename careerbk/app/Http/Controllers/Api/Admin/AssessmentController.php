@@ -39,6 +39,7 @@ class AssessmentController extends Controller
             'time_limit_minutes' => 'nullable|integer',
             'max_attempts' => 'nullable|integer',
             'pass_score' => 'nullable|integer',
+            'question_count' => 'nullable|integer',
             'show_detailed_results' => 'nullable|boolean',
             'question_ids' => 'required|array',
             'question_ids.*' => 'exists:assessment_questions,id',
@@ -59,7 +60,7 @@ class AssessmentController extends Controller
                 'pass_score' => $request->pass_score ?? 50,
                 'show_result_summary' => true,
                 'show_detailed_results' => $request->show_detailed_results ?? false,
-                'question_count' => count($request->question_ids),
+                'question_count' => $request->question_count ?: count($request->question_ids),
                 'is_preparation' => true,
                 'is_active' => $request->is_active ?? true,
             ]);
@@ -87,6 +88,7 @@ class AssessmentController extends Controller
             'time_limit_minutes' => 'nullable|integer',
             'max_attempts' => 'nullable|integer',
             'pass_score' => 'nullable|integer',
+            'question_count' => 'nullable|integer',
             'show_detailed_results' => 'nullable|boolean',
             'question_ids' => 'nullable|array',
             'question_ids.*' => 'exists:assessment_questions,id',
@@ -97,12 +99,14 @@ class AssessmentController extends Controller
         try {
             $assessment->update($request->only([
                 'title', 'description', 'instructions', 'time_limit_minutes',
-                'max_attempts', 'pass_score', 'show_detailed_results', 'is_active'
+                'max_attempts', 'pass_score', 'question_count', 'show_detailed_results', 'is_active'
             ]));
 
             if ($request->has('question_ids')) {
                 $assessment->questions()->sync($request->question_ids);
-                $assessment->update(['question_count' => count($request->question_ids)]);
+                if (!$request->has('question_count') || !$request->question_count) {
+                    $assessment->update(['question_count' => count($request->question_ids)]);
+                }
             }
 
             DB::commit();

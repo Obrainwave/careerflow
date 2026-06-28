@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
+import { stripMarkdown } from '@/lib/util';
 import toast from 'react-hot-toast';
 import {
   Loader2, Plus, Edit2, Trash2, Search, Target, CheckCircle2,
@@ -21,6 +22,10 @@ export default function AdminInterviewPrepPage() {
   const [deletingAssessment, setDeletingAssessment] = useState<any>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Markdown Edit/Preview Tabs State
+  const [descTab, setDescTab] = useState<'write' | 'preview'>('write');
+  const [instTab, setInstTab] = useState<'write' | 'preview'>('write');
+
   // Question selection state for modal
   const [questionGroups, setQuestionGroups] = useState<any[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
@@ -34,6 +39,7 @@ export default function AdminInterviewPrepPage() {
     time_limit_minutes: 30,
     max_attempts: 0, // 0 = unlimited
     pass_score: 70,
+    question_count: 0, // 0 = show all selected
     show_detailed_results: true,
     is_active: true,
     question_ids: [] as number[],
@@ -91,6 +97,8 @@ export default function AdminInterviewPrepPage() {
 
   const handleOpenCreateModal = () => {
     setEditingAssessment(null);
+    setDescTab('write');
+    setInstTab('write');
     setFormData({
       title: '',
       description: '',
@@ -98,6 +106,7 @@ export default function AdminInterviewPrepPage() {
       time_limit_minutes: 30,
       max_attempts: 0,
       pass_score: 70,
+      question_count: 0,
       show_detailed_results: true,
       is_active: true,
       question_ids: [],
@@ -107,6 +116,8 @@ export default function AdminInterviewPrepPage() {
 
   const handleOpenEditModal = (item: any) => {
     setEditingAssessment(item);
+    setDescTab('write');
+    setInstTab('write');
     setFormData({
       title: item.title || '',
       description: item.description || '',
@@ -114,6 +125,7 @@ export default function AdminInterviewPrepPage() {
       time_limit_minutes: item.time_limit_minutes ?? 30,
       max_attempts: item.max_attempts ?? 0,
       pass_score: item.pass_score ?? 70,
+      question_count: item.question_count ?? 0,
       show_detailed_results: item.show_detailed_results ?? true,
       is_active: item.is_active ?? true,
       question_ids: item.questions ? item.questions.map((q: any) => q.id) : [],
@@ -192,7 +204,7 @@ export default function AdminInterviewPrepPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/80 backdrop-blur-md p-6 rounded-3xl border border-slate-100 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center font-bold">
+          <div className="w-14 h-14 rounded-2xl bg-blue-600/10 text-blue-600 flex items-center justify-center font-bold">
             <Target size={28} />
           </div>
           <div>
@@ -202,7 +214,7 @@ export default function AdminInterviewPrepPage() {
         </div>
         <button
           onClick={handleOpenCreateModal}
-          className="flex items-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-indigo-600/25 active:scale-95"
+          className="flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-600/25 active:scale-95"
         >
           <Plus size={18} />
           Create Prep Assessment
@@ -219,7 +231,7 @@ export default function AdminInterviewPrepPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchAssessments()}
-            className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+            className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
           />
         </div>
         <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{assessments.length} Assessments</span>
@@ -256,7 +268,7 @@ export default function AdminInterviewPrepPage() {
           <p className="text-sm text-slate-500 max-w-md mx-auto">Create candidate practice assessments to help job seekers evaluate their skills before applying.</p>
           <button
             onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white font-bold text-sm rounded-xl hover:bg-indigo-700 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700 transition-all"
           >
             <Plus size={16} /> Create First Assessment
           </button>
@@ -277,7 +289,7 @@ export default function AdminInterviewPrepPage() {
                     <button
                       onClick={() => toggleStatus(item)}
                       title={item.is_active ? 'Deactivate' : 'Activate'}
-                      className="p-2 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-50 transition-colors"
+                      className="p-2 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-50 transition-colors"
                     >
                       {item.is_active ? <XCircle size={18} /> : <CheckCircle2 size={18} />}
                     </button>
@@ -298,12 +310,14 @@ export default function AdminInterviewPrepPage() {
 
                 <div>
                   <h3 className="text-lg font-extrabold text-primary line-clamp-1">{item.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-2">{item.description || 'No description provided.'}</p>
+                  <p className="text-xs text-slate-500 mt-1 line-clamp-2 min-h-[2.5rem] leading-relaxed">
+                    {stripMarkdown(item.description) || 'No description provided.'}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-md text-xs text-slate-600 font-medium">
-                    <Clock size={16} className="text-indigo-600" />
+                    <Clock size={16} className="text-blue-600" />
                     <span>{item.time_limit_minutes ? `${item.time_limit_minutes} mins` : 'Untimed'}</span>
                   </div>
                   <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-md text-xs text-slate-600 font-medium">
@@ -312,7 +326,11 @@ export default function AdminInterviewPrepPage() {
                   </div>
                   <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-md text-xs text-slate-600 font-medium">
                     <FileText size={16} className="text-blue-600" />
-                    <span>{item.question_count || (item.questions ? item.questions.length : 0)} Questions</span>
+                    <span>
+                      {item.question_count && item.questions && item.question_count < item.questions.length
+                        ? `${item.question_count} Random (${item.questions.length} total)`
+                        : `${item.questions ? item.questions.length : 0} Questions`}
+                    </span>
                   </div>
                   <div className="flex items-center gap-1 bg-slate-50 px-3 py-2 rounded-md text-xs text-slate-600 font-medium">
                     <HelpCircle size={16} className="text-purple-600" />
@@ -355,35 +373,96 @@ export default function AdminInterviewPrepPage() {
                     placeholder="e.g. Frontend Developer Technical Practice"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Description</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Overview of skill areas covered..."
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-600"
-                    />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-bold uppercase text-slate-600">
+                        Description <span className="text-[10px] font-normal text-slate-400 normal-case">(Markdown supported)</span>
+                      </label>
+                      <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setDescTab('write')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${descTab === 'write' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDescTab('preview')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${descTab === 'preview' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                          Preview
+                        </button>
+                      </div>
+                    </div>
+                    {descTab === 'write' ? (
+                      <textarea
+                        rows={5}
+                        placeholder="Overview of skill areas covered... (Markdown supported)"
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-600 font-mono"
+                      />
+                    ) : (
+                      <div className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl min-h-[7.5rem] max-h-48 overflow-y-auto text-xs text-slate-800">
+                        {formData.description ? (
+                          <MarkdownRenderer content={formData.description} className="!text-xs" />
+                        ) : (
+                          <span className="text-slate-400 italic">Nothing to preview</span>
+                        )}
+                      </div>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Instructions</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Candidate instructions before starting..."
-                      value={formData.instructions}
-                      onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-600"
-                    />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-bold uppercase text-slate-600">
+                        Instructions <span className="text-[10px] font-normal text-slate-400 normal-case">(Markdown supported)</span>
+                      </label>
+                      <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setInstTab('write')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${instTab === 'write' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInstTab('preview')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${instTab === 'preview' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                          Preview
+                        </button>
+                      </div>
+                    </div>
+                    {instTab === 'write' ? (
+                      <textarea
+                        rows={5}
+                        placeholder="Candidate instructions before starting... (Markdown supported)"
+                        value={formData.instructions}
+                        onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-600 font-mono"
+                      />
+                    ) : (
+                      <div className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl min-h-[7.5rem] max-h-48 overflow-y-auto text-xs text-slate-800">
+                        {formData.instructions ? (
+                          <MarkdownRenderer content={formData.instructions} className="!text-xs" />
+                        ) : (
+                          <span className="text-slate-400 italic">Nothing to preview</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Configuration Options */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Time Limit (mins)</label>
                     <input
@@ -417,6 +496,18 @@ export default function AdminInterviewPrepPage() {
                       className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Random Questions</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={formData.question_ids.length || 100}
+                      placeholder={formData.question_ids.length > 0 ? `All (${formData.question_ids.length})` : '0 for all'}
+                      value={formData.question_count || ''}
+                      onChange={(e) => setFormData({ ...formData, question_count: parseInt(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium"
+                    />
+                  </div>
                 </div>
 
                 {/* Toggles */}
@@ -426,7 +517,7 @@ export default function AdminInterviewPrepPage() {
                       type="checkbox"
                       checked={formData.show_detailed_results}
                       onChange={(e) => setFormData({ ...formData, show_detailed_results: e.target.checked })}
-                      className="w-4 h-4 text-indigo-600 rounded-md focus:ring-indigo-500"
+                      className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                     />
                     <div>
                       <span className="text-sm font-bold text-slate-900">Allow candidates to see full result details</span>
@@ -439,7 +530,7 @@ export default function AdminInterviewPrepPage() {
                       type="checkbox"
                       checked={formData.is_active}
                       onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                      className="w-4 h-4 text-indigo-600 rounded-md focus:ring-indigo-500"
+                      className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                     />
                     <span className="text-sm font-bold text-slate-900">Publish Assessment (Active)</span>
                   </label>
@@ -449,7 +540,7 @@ export default function AdminInterviewPrepPage() {
                 <div className="space-y-3 pt-4 border-t border-slate-100">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-extrabold text-slate-900">Select Questions ({formData.question_ids.length} selected)</h4>
-                    <span className="text-xs text-indigo-600 font-bold">Question Bank</span>
+                    <span className="text-xs text-blue-600 font-bold">Question Bank</span>
                   </div>
 
                   {/* Group Tabs */}
@@ -459,9 +550,9 @@ export default function AdminInterviewPrepPage() {
                         key={g.id}
                         type="button"
                         onClick={() => setSelectedGroupId(g.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedGroupId === g.id ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedGroupId === g.id ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                       >
-                        {g.name}
+                        {g.name} ({g.questions_count ?? 0})
                       </button>
                     ))}
                   </div>
@@ -479,7 +570,7 @@ export default function AdminInterviewPrepPage() {
                           <div
                             key={q.id}
                             onClick={() => toggleQuestionSelection(q.id)}
-                            className={`p-3 rounded-xl border cursor-pointer flex items-start justify-between gap-3 transition-all ${isSelected ? 'bg-indigo-50/70 border-indigo-300 text-indigo-900' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'}`}
+                            className={`p-3 rounded-xl border cursor-pointer flex items-start justify-between gap-3 transition-all ${isSelected ? 'bg-blue-50/70 border-blue-300 text-blue-900' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'}`}
                           >
                             <div className="space-y-1 mr-4">
                               <div className="flex items-center gap-2">
@@ -512,7 +603,7 @@ export default function AdminInterviewPrepPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2"
+                  className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm hover:bg-blue-700 transition-all shadow-md flex items-center gap-2"
                 >
                   {saving && <Loader2 className="animate-spin" size={16} />}
                   {editingAssessment ? 'Update Assessment' : 'Create Assessment'}

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { candidateApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { Loader2, ArrowLeft, Clock, Award, FileText, ShieldCheck, Play, History, CheckCircle2 } from 'lucide-react';
+import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 
 export default function PrepAssessmentDetailPage() {
   const params = useParams();
@@ -82,7 +83,9 @@ export default function PrepAssessmentDetailPage() {
             Practice Assessment
           </span>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-primary leading-tight">{assessment.title}</h1>
-          <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">{assessment.description || 'Practice your skills and test your domain knowledge before real interviews.'}</p>
+          <div className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+            <MarkdownRenderer content={assessment.description || 'Practice your skills and test your domain knowledge before real interviews.'} className="!text-xs sm:!text-sm" />
+          </div>
         </div>
 
         {/* Info Grid */}
@@ -122,7 +125,7 @@ export default function PrepAssessmentDetailPage() {
           <div className="space-y-2 pt-1 sm:pt-2">
             <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">Instructions</h3>
             <div className="p-3.5 sm:p-4 bg-indigo-50/50 rounded-xl border border-indigo-100 text-xs text-slate-700 leading-relaxed">
-              {assessment.instructions}
+              <MarkdownRenderer content={assessment.instructions} className="!text-xs leading-relaxed" />
             </div>
           </div>
         )}

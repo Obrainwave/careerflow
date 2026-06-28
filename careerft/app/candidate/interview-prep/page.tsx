@@ -3,12 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { candidateApi, jobBoardApi } from '@/lib/api';
+import { stripMarkdown } from '@/lib/util';
 import toast from 'react-hot-toast';
 import {
   Loader2, Target, Search, Clock, Award, CheckCircle2, XCircle,
   FileText, ArrowRight, History, Play, Check, Filter, ShieldCheck, RotateCcw
 } from 'lucide-react';
 import Pagination from '@/app/components/shared/Pagination';
+import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 
 export default function CandidateInterviewPrepPage() {
   const [activeTab, setActiveTab] = useState<'browse' | 'history'>('browse');
@@ -215,8 +217,8 @@ export default function CandidateInterviewPrepPage() {
                       <h3 className="text-base sm:text-lg font-black text-primary group-hover:text-secondary transition-colors line-clamp-2 leading-snug">
                         {item.title}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 min-h-[2.5rem]">
-                        {item.description || 'Practice your skills with real interview questions.'}
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 min-h-[2.5rem] leading-relaxed">
+                        {stripMarkdown(item.description) || 'Practice your skills with real interview questions.'}
                       </p>
                     </div>
 

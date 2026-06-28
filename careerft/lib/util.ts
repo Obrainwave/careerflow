@@ -162,3 +162,19 @@ export function formatMoney(
     maximumFractionDigits: 2,
   }).format(value);
 }
+
+export function stripMarkdown(markdown: string | null | undefined): string {
+  if (!markdown) return '';
+  return markdown
+    .replace(/#+\s+/g, '')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    .replace(/`{1,3}(.*?)`{1,3}/g, '$1')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '')
+    .replace(/^\s*[-+*]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/^\s*>\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

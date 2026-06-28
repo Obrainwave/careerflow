@@ -125,7 +125,7 @@ export default function CandidatePrepAttemptResultsPage() {
             <div className="text-base sm:text-lg font-black text-slate-900 truncate">
               {summary_metrics.remaining_attempts}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium block truncate">Allowed by admin</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium block truncate">Allowed</span>
           </div>
         </div>
       </div>
@@ -252,7 +252,7 @@ export default function CandidatePrepAttemptResultsPage() {
           <ShieldCheck size={28} className="mx-auto text-slate-400" />
           <h4 className="text-xs sm:text-sm font-bold text-slate-800">Question Review Disabled</h4>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Question-level answer review and explanations are disabled by the administrator to protect assessment integrity.
+            Detailed result is not enabled for this assessment.
           </p>
         </div>
       )}
