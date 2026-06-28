@@ -76,6 +76,8 @@ Route::get('/jobs/featured', [\App\Http\Controllers\Api\JobController::class, 'f
 Route::get('/jobs/featured-grouped', [\App\Http\Controllers\Api\JobController::class, 'featuredGrouped']);
 Route::get('/jobs/{slug}', [\App\Http\Controllers\Api\JobController::class, 'show']);
 Route::get('/jobs/{slug}/related', [\App\Http\Controllers\Api\JobController::class, 'related']);
+// Fast global typeahead — no AI/embeddings, single request for header dropdown
+Route::get('/search', \App\Http\Controllers\Api\GlobalSearchController::class);
 Route::get('/blog', [\App\Http\Controllers\Api\BlogController::class, 'index']);
 Route::get('/blog/{slug}', [\App\Http\Controllers\Api\BlogController::class, 'show']);
 Route::get('/blog/{slug}/related', [\App\Http\Controllers\Api\BlogController::class, 'related']);

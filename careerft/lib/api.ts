@@ -116,6 +116,16 @@ export const authApi = {
 
 // --- Public Job Board API ---
 export const jobBoardApi = {
+  /**
+   * Fast global typeahead search — single request, no AI/embedding calls.
+   * Powers the header dropdown. Returns up to 5 results per type.
+   */
+  globalSearch: (q: string): Promise<{
+    jobs: { slug: string; title: string; company: { name: string } | null; location: string | null }[];
+    blogs: { slug: string; title: string; category: { name: string } | null }[];
+    destinations: { slug: string; name: string; country: string | null }[];
+  }> => apiRequest(`/search?q=${encodeURIComponent(q)}`),
+
   getJobs: (filters: JobFilters = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {

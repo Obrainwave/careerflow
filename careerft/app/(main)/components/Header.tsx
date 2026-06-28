@@ -73,23 +73,13 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     setIsSearchOpen(true);
 
     try {
-      const [jobsResult, blogsResult, travelResult] = await Promise.allSettled([
-        jobBoardApi.getJobs({ q, page: 1 }),
-        jobBoardApi.getBlogPosts({ q, page: 1 }),
-        jobBoardApi.getDestinations({ search: q, page: 1, per_page: 5 }),
-      ]);
-
-      const jobs = jobsResult.status === 'fulfilled'
-        ? ((jobsResult.value.data || jobsResult.value || []).slice(0, 5))
-        : [];
-      const blogs = blogsResult.status === 'fulfilled'
-        ? ((blogsResult.value.data || blogsResult.value || []).slice(0, 5))
-        : [];
-      const destinations = travelResult.status === 'fulfilled'
-        ? ((travelResult.value.data || travelResult.value || []).slice(0, 5))
-        : [];
-
-      setResults({ jobs, blogs, destinations });
+      // Single fast request — no AI/embeddings, instant typeahead
+      const data = await jobBoardApi.globalSearch(q);
+      setResults({
+        jobs: (data.jobs || []).slice(0, 5),
+        blogs: (data.blogs || []).slice(0, 5),
+        destinations: (data.destinations || []).slice(0, 5),
+      });
     } catch {
       setResults({ jobs: [], blogs: [], destinations: [] });
     } finally {
