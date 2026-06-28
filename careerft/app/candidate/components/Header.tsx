@@ -73,10 +73,10 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
     try {
       const data = await jobBoardApi.globalSearch(q);
       setResults({
-        jobs: (data.jobs || []).slice(0, 5),
-        blogs: (data.blogs || []).slice(0, 5),
-        destinations: (data.destinations || []).slice(0, 5),
-        companies: (data.companies || []).slice(0, 5),
+        jobs: (data.jobs || []).slice(0, 10),
+        blogs: (data.blogs || []).slice(0, 10),
+        destinations: (data.destinations || []).slice(0, 10),
+        companies: (data.companies || []).slice(0, 10),
       });
     } catch {
       setResults({ jobs: [], blogs: [], destinations: [], companies: [] });
@@ -328,7 +328,7 @@ export default function Header({ user, onMenuClick }: HeaderProps) {
             </div>
           )}
         </div>
-        <ChatUnreadBadge messagesHref="/candidate/applications" />
+        <ChatUnreadBadge messagesHref="/candidate/messages" />
         <NotificationDropdown />
         <div className="flex items-center gap-3 pl-4 border-l border-slate-100">
           <div className="text-right hidden sm:block">

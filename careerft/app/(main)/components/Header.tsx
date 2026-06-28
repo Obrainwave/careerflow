@@ -77,10 +77,10 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
       // Single fast request — no AI/embeddings, instant typeahead
       const data = await jobBoardApi.globalSearch(q);
       setResults({
-        jobs: (data.jobs || []).slice(0, 5),
-        blogs: (data.blogs || []).slice(0, 5),
-        destinations: (data.destinations || []).slice(0, 5),
-        companies: (data.companies || []).slice(0, 5),
+        jobs: (data.jobs || []).slice(0, 10),
+        blogs: (data.blogs || []).slice(0, 10),
+        destinations: (data.destinations || []).slice(0, 10),
+        companies: (data.companies || []).slice(0, 10),
       });
     } catch {
       setResults({ jobs: [], blogs: [], destinations: [], companies: [] });

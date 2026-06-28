@@ -24,8 +24,10 @@ import {
   MoreVertical,
   FileCheck,
   Video,
-  Copy
+  Copy,
+  Calendar
 } from 'lucide-react';
+import moment from 'moment';
 import { employerApi, jobBoardApi } from '@/lib/api';
 
 import SponsorJobModal from './components/SponsorJobModal';
@@ -357,6 +359,7 @@ export default function CompanyJobsPage() {
                 <thead>
                   <tr className="bg-slate-50/20 border-b border-gray-50">
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Job Details</th>
+                    <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Posted Date</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Status</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Review</th>
                     <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Applicants</th>
@@ -367,14 +370,14 @@ export default function CompanyJobsPage() {
                   {loading ? (
                     [...Array(3)].map((_, i) => (
                       <tr key={i} className="animate-pulse">
-                        <td colSpan={5} className="px-8 py-8">
+                        <td colSpan={6} className="px-8 py-8">
                           <div className="h-10 bg-slate-50 rounded-xl w-full" />
                         </td>
                       </tr>
                     ))
                   ) : jobs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-8 py-20 text-center">
+                      <td colSpan={6} className="px-8 py-20 text-center">
                         <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
                            <Briefcase size={24} className="text-slate-300" />
                         </div>
@@ -407,6 +410,19 @@ export default function CompanyJobsPage() {
                               </div>
                               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mt-0.5">{job.category?.name} • {job.type}</p>
                             </div>
+                          </div>
+                        </td>
+                        <td className="px-8 py-5 text-center whitespace-nowrap">
+                          <div className="flex flex-col items-center justify-center">
+                            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                              <Calendar size={13} className="text-slate-400 shrink-0" />
+                              <span>{(job.created_at || job.posted_at) ? moment(job.created_at || job.posted_at).format('MMM D, YYYY') : 'N/A'}</span>
+                            </div>
+                            {(job.created_at || job.posted_at) && (
+                              <span className="text-[10px] font-semibold text-slate-400 mt-0.5">
+                                {moment(job.created_at || job.posted_at).fromNow()}
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="px-8 py-5 text-center">

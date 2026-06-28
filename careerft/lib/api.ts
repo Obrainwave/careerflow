@@ -302,6 +302,25 @@ export const candidateApi = {
   submitAssessmentError: (data: { assessment_id: number; question_id?: number | null; message: string }) => 
     apiRequest('/candidate/assessment-errors', { method: 'POST', body: JSON.stringify(data) }),
 
+  // Interview Preparation Hub
+  getPrepAssessments: (filters: { page?: number; search?: string; category?: string; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.search) params.set('search', filters.search);
+    if (filters.category) params.set('category', filters.category);
+    if (filters.per_page) params.set('per_page', String(filters.per_page));
+    const qs = params.toString();
+    return apiRequest(`/candidate/prep-assessments${qs ? `?${qs}` : ''}`);
+  },
+  getPrepAssessment: (id: number) => apiRequest(`/candidate/prep-assessments/${id}`),
+  startPrepAttempt: (id: number) => apiRequest(`/candidate/prep-assessments/${id}/start`, { method: 'POST' }),
+  getPrepAttemptHistory: () => apiRequest('/candidate/prep-attempts/history'),
+  getPrepAttempt: (id: number) => apiRequest(`/candidate/prep-attempts/${id}?t=${Date.now()}`),
+  savePrepAnswer: (attemptId: number, questionId: number, answer: any) => 
+    apiRequest(`/candidate/prep-attempts/${attemptId}/answer`, { method: 'PATCH', body: JSON.stringify({ question_id: questionId, answer }) }),
+  submitPrepAttempt: (attemptId: number, answers: any) => 
+    apiRequest(`/candidate/prep-attempts/${attemptId}/submit`, { method: 'POST', body: JSON.stringify({ answers }) }),
+
   // Personal Application Tracker
   getTrackerStats: () => apiRequest('/candidate/tracker/stats'),
   getTrackedApplications: (page: number = 1, status?: string, source?: string, search?: string) => {
@@ -386,6 +405,7 @@ export const adminApi = {
   // Lightweight stats endpoint used by admin UI cards
   getStats: () => apiRequest('/admin/analytics/stats'),
   getTopPages: () => apiRequest('/admin/analytics/top-pages'),
+  getRecentlyViewedPages: () => apiRequest('/admin/analytics/recently-viewed-pages'),
   getTopPagesBySource: () => apiRequest('/admin/analytics/top-pages-by-source'),
   getPagesBySource: (source: string, page: number = 1) => apiRequest(`/admin/analytics/pages-by-source?source=${encodeURIComponent(source)}&page=${page}`),
   getSourceDailyTraffic: (source: string) => apiRequest(`/admin/analytics/source-daily-traffic?source=${encodeURIComponent(source)}`),
@@ -995,6 +1015,18 @@ export const adminApi = {
   },
   updateAssessmentErrorStatus: (id: number, status: string) => 
     apiRequest(`/admin/assessment-errors/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+
+  // Interview Preparation Hub
+  getPrepAssessments: (filters: { search?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.search) params.set('search', filters.search);
+    const qs = params.toString();
+    return apiRequest(`/admin/prep-assessments${qs ? `?${qs}` : ''}`);
+  },
+  getPrepAssessment: (id: number) => apiRequest(`/admin/prep-assessments/${id}`),
+  createPrepAssessment: (data: any) => apiRequest('/admin/prep-assessments', { method: 'POST', body: JSON.stringify(data) }),
+  updatePrepAssessment: (id: number, data: any) => apiRequest(`/admin/prep-assessments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deletePrepAssessment: (id: number) => apiRequest(`/admin/prep-assessments/${id}`, { method: 'DELETE' }),
 };
 
 // --- Employer API ---

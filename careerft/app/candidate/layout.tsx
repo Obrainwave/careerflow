@@ -64,10 +64,10 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
     { name: 'Messages', icon: MessageSquare, href: '/candidate/messages' },
     { name: 'Resumes', icon: FileText, href: '/candidate/resumes' },
     { name: 'Jobs', icon: Briefcase, href: '/jobs' },
-    { name: 'Settings', icon: Settings, href: '/candidate/settings' },
+    // { name: 'Settings', icon: Settings, href: '/candidate/settings' },
   ];
 
-  const isAssessmentPage = pathname.includes('/assessment/');
+  const isAssessmentPage = (pathname.includes('/assessment/') || pathname.includes('/interview-prep/attempt/')) && !pathname.includes('/results');
 
   if (isAssessmentPage) {
     return (

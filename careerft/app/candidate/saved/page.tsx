@@ -5,6 +5,7 @@ import { Bookmark, MapPin, ExternalLink, Trash2, Search, Briefcase, DollarSign }
 import { candidateApi } from '@/lib/api';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { getImageUrl } from '@/lib/util';
 
 export default function SavedJobsPage() {
   const [savedJobs, setSavedJobs] = useState<any[]>([]);
@@ -54,7 +55,7 @@ export default function SavedJobsPage() {
     const min = salaryMetadata.min;
     const max = salaryMetadata.max;
     const currency = salaryMetadata.currency || 'NGN';
-    
+
     let typeSuffix = '';
     const period = salaryMetadata.period || salaryMetadata.type;
     if (period) {
@@ -111,7 +112,7 @@ export default function SavedJobsPage() {
             <h3 className="text-xl font-black text-[#071275]">No saved jobs yet</h3>
             <p className="text-slate-400 mt-2 text-sm font-medium">Bookmark jobs that catch your eye while browsing to see them here.</p>
           </div>
-          <Link 
+          <Link
             href="/jobs"
             className="inline-flex items-center gap-2 px-8 py-3 bg-secondary text-white font-bold rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg shadow-blue-500/20"
           >
@@ -121,7 +122,7 @@ export default function SavedJobsPage() {
       ) : filteredJobs.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-100 p-16 text-center space-y-4">
           <p className="text-slate-500 font-bold">No saved jobs match "{searchQuery}"</p>
-          <button 
+          <button
             onClick={() => setSearchQuery('')}
             className="text-sm font-black text-blue-600 hover:underline"
           >
@@ -133,7 +134,7 @@ export default function SavedJobsPage() {
           {filteredJobs.map((job) => {
             const salary = getSalaryString(job.salary_metadata);
             return (
-              <div 
+              <div
                 key={job.id}
                 className="group bg-white rounded-2xl border border-slate-100 p-4 md:py-3 md:px-5 hover:shadow-md hover:border-slate-200 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden"
               >
@@ -141,12 +142,12 @@ export default function SavedJobsPage() {
                 <div className="flex items-center gap-4 min-w-0 flex-1">
                   <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0">
                     {job.company?.logo ? (
-                      <img src={job.company.logo} alt={job.company.name} className="w-full h-full object-contain" />
+                      <img src={getImageUrl(job.company.logo)} alt={job.company.name} className="w-full h-full object-contain" />
                     ) : (
                       <Briefcase className="text-slate-300" size={16} />
                     )}
                   </div>
-                  
+
                   <div className="min-w-0">
                     <h3 className="font-bold text-[#071275] group-hover:text-blue-600 transition-colors text-sm md:text-base truncate">
                       {job.title}
@@ -162,7 +163,7 @@ export default function SavedJobsPage() {
                   <span className="px-2.5 py-0.5 bg-blue-50 text-blue-600 rounded-lg text-[9px] font-black uppercase tracking-wider border border-blue-100/50">
                     {job.type || 'Full-Time'}
                   </span>
-                  
+
                   <div className="flex items-center gap-1.5 text-xs text-slate-400 font-bold">
                     <MapPin size={12} className="text-slate-300 shrink-0" />
                     <span className="truncate max-w-[120px]">{job.location || 'Remote'}</span>
@@ -200,7 +201,7 @@ export default function SavedJobsPage() {
                   >
                     <Trash2 size={16} />
                   </button>
-                  
+
                   <Link
                     href={`/jobs/${job.slug}`}
                     className="flex items-center gap-1 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 font-black rounded-lg text-[10px] uppercase tracking-widest transition-all shrink-0"

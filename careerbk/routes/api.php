@@ -186,6 +186,15 @@ Route::prefix('candidate')
         Route::get('/tracker/stats', [\App\Http\Controllers\Api\Candidate\TrackedApplicationController::class, 'stats']);
         Route::get('/tracker/export', [\App\Http\Controllers\Api\Candidate\TrackedApplicationController::class, 'export']);
         Route::apiResource('/tracker', \App\Http\Controllers\Api\Candidate\TrackedApplicationController::class)->except(['show']);
+
+        // Interview Preparation Hub
+        Route::get('/prep-assessments', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'index']);
+        Route::get('/prep-assessments/{id}', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'show']);
+        Route::post('/prep-assessments/{id}/start', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'start']);
+        Route::get('/prep-attempts/history', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'history']);
+        Route::get('/prep-attempts/{id}', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'showAttempt']);
+        Route::patch('/prep-attempts/{id}/answer', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'saveAnswer']);
+        Route::post('/prep-attempts/{id}/submit', [\App\Http\Controllers\Api\Candidate\AssessmentController::class, 'submit']);
     });
 
 // Travel Flow (Phase 7)
@@ -356,6 +365,7 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/analytics/overview', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'stats']);
         Route::get('/analytics/top-pages', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'topPages']);
+        Route::get('/analytics/recently-viewed-pages', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'recentlyViewedPages']);
         Route::get('/analytics/page-views-detail', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'pageViewsDetail']);
         Route::get('/analytics/top-pages-by-source', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'topPagesBySource']);
         Route::get('/analytics/pages-by-source', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'pagesBySource']);
@@ -424,12 +434,13 @@ Route::prefix('admin')
         Route::delete('/pipelines/{pipeline}/stages/{stage}', [\App\Http\Controllers\Api\Admin\PipelineController::class, 'destroyStage']);
         Route::post('/pipelines/{pipeline}/stages-reorder', [\App\Http\Controllers\Api\Admin\PipelineController::class, 'reorderStages']);
 
-        // ATS Phase 3 - Question Bank
+        // ATS Phase 3 - Question Bank & Prep Hub
         Route::apiResource('question-groups', \App\Http\Controllers\Api\Admin\QuestionGroupController::class);
         Route::get('/assessment-questions/stats', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'stats']);
         Route::post('/assessment-questions/ai-generate', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'aiGenerate']);
         Route::post('/assessment-questions/import', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'importCsv']);
         Route::apiResource('assessment-questions', \App\Http\Controllers\Api\Admin\AssessmentQuestionController::class);
+        Route::apiResource('prep-assessments', \App\Http\Controllers\Api\Admin\AssessmentController::class);
 
         // Assessment Error Reporting
         Route::get('/assessment-errors', [\App\Http\Controllers\Api\Admin\AssessmentErrorReportController::class, 'index']);

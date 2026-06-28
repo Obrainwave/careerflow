@@ -79,6 +79,7 @@ export const NAV_ITEMS = [
   { href: '/admin/advert-slots', icon: Megaphone, label: 'Advert Slots' },
   { href: '/admin/pipelines', icon: GitMerge, label: 'Pipeline Templates' },
   { href: '/admin/question-bank', icon: FileText, label: 'Question Bank' },
+  { href: '/admin/interview-prep', icon: FileText, label: 'Interview Prep Hub' },
   { href: '/admin/assessment-errors', icon: FileText, label: 'Assessment Errors' },
   { href: '/admin/resume-templates', icon: FileText, label: 'Resume Templates' },
   { href: '/admin/scraping-sources', icon: Globe, label: 'Scraping Sources' },

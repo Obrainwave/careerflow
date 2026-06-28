@@ -55,7 +55,7 @@ class DashboardController extends Controller
                 'applications_today' => $applicationsToday,
                 'revenue' => $revenue,
                 'monthly_growth' => $monthlyGrowth,
-                
+
                 // Old stats for backwards compatibility
                 'total_revenue' => $revenue,
                 'total_jobs' => JobPosting::count(),
@@ -82,7 +82,8 @@ class DashboardController extends Controller
     protected function calculateConversionRate()
     {
         $uniqueSearchers = SearchQueryLog::count();
-        if ($uniqueSearchers === 0) return 0;
+        if ($uniqueSearchers === 0)
+            return 0;
 
         $conversions = ConversionLog::where('type', 'resume_builder')->count();
         return round(($conversions / $uniqueSearchers) * 100, 2);
@@ -137,12 +138,27 @@ class DashboardController extends Controller
             ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
             ->groupBy(DB::raw('COALESCE(clean_url, url)'))
             ->orderByDesc('total_views')
-            ->limit(50)
+            ->limit(20)
             ->get();
 
         return response()->json([
             'success' => true,
             'data' => $topPages
+        ]);
+    }
+
+    public function recentlyViewedPages()
+    {
+        $recentPages = DB::table('page_views')
+            ->select(DB::raw('COALESCE(clean_url, url) as url'), DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('max(created_at) as last_viewed'))
+            ->groupBy(DB::raw('COALESCE(clean_url, url)'))
+            ->orderByDesc('last_viewed')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $recentPages
         ]);
     }
 
@@ -158,9 +174,9 @@ class DashboardController extends Controller
         $pageViews = DB::table('page_views')
             ->where(function ($query) use ($url) {
                 $query->where('clean_url', $url)
-                      ->orWhere(function ($q) use ($url) {
-                          $q->whereNull('clean_url')->where('url', $url);
-                      });
+                    ->orWhere(function ($q) use ($url) {
+                        $q->whereNull('clean_url')->where('url', $url);
+                    });
             })
             ->orderByDesc('created_at')
             ->paginate(50);
@@ -186,9 +202,9 @@ class DashboardController extends Controller
         $summary = DB::table('page_views')
             ->where(function ($query) use ($url) {
                 $query->where('clean_url', $url)
-                      ->orWhere(function ($q) use ($url) {
-                          $q->whereNull('clean_url')->where('url', $url);
-                      });
+                    ->orWhere(function ($q) use ($url) {
+                        $q->whereNull('clean_url')->where('url', $url);
+                    });
             })
             ->select(DB::raw('count(id) as total_views'), DB::raw('count(distinct session_id) as unique_views'), DB::raw('min(created_at) as first_viewed'), DB::raw('max(created_at) as last_viewed'))
             ->first();
@@ -225,9 +241,9 @@ class DashboardController extends Controller
                 } elseif ($source === 'Facebook') {
                     $query->where(function ($q) {
                         $q->where('source', 'ilike', '%facebook%')
-                          ->orWhere('referrer', 'ilike', '%facebook.com%')
-                          ->orWhere('referrer', 'ilike', '%fb.com%')
-                          ->orWhere('referrer', 'ilike', '%instagram.com%');
+                            ->orWhere('referrer', 'ilike', '%facebook.com%')
+                            ->orWhere('referrer', 'ilike', '%fb.com%')
+                            ->orWhere('referrer', 'ilike', '%instagram.com%');
                     });
                 } elseif ($source === 'LinkedIn') {
                     $query->where(function ($q) {
@@ -236,9 +252,9 @@ class DashboardController extends Controller
                 } elseif ($source === 'Twitter') {
                     $query->where(function ($q) {
                         $q->where('source', 'ilike', '%twitter%')
-                          ->orWhere('referrer', 'ilike', '%t.co%')
-                          ->orWhere('referrer', 'ilike', '%twitter.com%')
-                          ->orWhere('referrer', 'ilike', '%x.com%');
+                            ->orWhere('referrer', 'ilike', '%t.co%')
+                            ->orWhere('referrer', 'ilike', '%twitter.com%')
+                            ->orWhere('referrer', 'ilike', '%x.com%');
                     });
                 } else { // Direct / Other
                     $query->where(function ($q) {
@@ -246,17 +262,17 @@ class DashboardController extends Controller
                             $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
                         })->where(function ($sq) {
                             $sq->whereNull('referrer')
-                              ->orWhere('referrer', '')
-                              ->orWhere(function ($ssq) {
-                                  $ssq->where('referrer', 'not ilike', '%google%')
-                                      ->where('referrer', 'not ilike', '%facebook%')
-                                      ->where('referrer', 'not ilike', '%fb.com%')
-                                      ->where('referrer', 'not ilike', '%instagram%')
-                                      ->where('referrer', 'not ilike', '%linkedin%')
-                                      ->where('referrer', 'not ilike', '%twitter%')
-                                      ->where('referrer', 'not ilike', '%t.co%')
-                                      ->where('referrer', 'not ilike', '%x.com%');
-                              });
+                                ->orWhere('referrer', '')
+                                ->orWhere(function ($ssq) {
+                                    $ssq->where('referrer', 'not ilike', '%google%')
+                                        ->where('referrer', 'not ilike', '%facebook%')
+                                        ->where('referrer', 'not ilike', '%fb.com%')
+                                        ->where('referrer', 'not ilike', '%instagram%')
+                                        ->where('referrer', 'not ilike', '%linkedin%')
+                                        ->where('referrer', 'not ilike', '%twitter%')
+                                        ->where('referrer', 'not ilike', '%t.co%')
+                                        ->where('referrer', 'not ilike', '%x.com%');
+                                });
                         });
                     });
                 }
@@ -312,9 +328,9 @@ class DashboardController extends Controller
         } elseif (strtolower($source) === 'facebook') {
             $query->where(function ($q) {
                 $q->where('source', 'ilike', '%facebook%')
-                  ->orWhere('referrer', 'ilike', '%facebook.com%')
-                  ->orWhere('referrer', 'ilike', '%fb.com%')
-                  ->orWhere('referrer', 'ilike', '%instagram.com%');
+                    ->orWhere('referrer', 'ilike', '%facebook.com%')
+                    ->orWhere('referrer', 'ilike', '%fb.com%')
+                    ->orWhere('referrer', 'ilike', '%instagram.com%');
             });
         } elseif (strtolower($source) === 'linkedin') {
             $query->where(function ($q) {
@@ -323,9 +339,9 @@ class DashboardController extends Controller
         } elseif (strtolower($source) === 'twitter') {
             $query->where(function ($q) {
                 $q->where('source', 'ilike', '%twitter%')
-                  ->orWhere('referrer', 'ilike', '%t.co%')
-                  ->orWhere('referrer', 'ilike', '%twitter.com%')
-                  ->orWhere('referrer', 'ilike', '%x.com%');
+                    ->orWhere('referrer', 'ilike', '%t.co%')
+                    ->orWhere('referrer', 'ilike', '%twitter.com%')
+                    ->orWhere('referrer', 'ilike', '%x.com%');
             });
         } elseif (strtolower($source) === 'direct' || strtolower($source) === 'direct / other') {
             $query->where(function ($q) {
@@ -333,17 +349,17 @@ class DashboardController extends Controller
                     $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
                 })->where(function ($sq) {
                     $sq->whereNull('referrer')
-                      ->orWhere('referrer', '')
-                      ->orWhere(function ($ssq) {
-                          $ssq->where('referrer', 'not ilike', '%google%')
-                              ->where('referrer', 'not ilike', '%facebook%')
-                              ->where('referrer', 'not ilike', '%fb.com%')
-                              ->where('referrer', 'not ilike', '%instagram%')
-                              ->where('referrer', 'not ilike', '%linkedin%')
-                              ->where('referrer', 'not ilike', '%twitter%')
-                              ->where('referrer', 'not ilike', '%t.co%')
-                              ->where('referrer', 'not ilike', '%x.com%');
-                      });
+                        ->orWhere('referrer', '')
+                        ->orWhere(function ($ssq) {
+                            $ssq->where('referrer', 'not ilike', '%google%')
+                                ->where('referrer', 'not ilike', '%facebook%')
+                                ->where('referrer', 'not ilike', '%fb.com%')
+                                ->where('referrer', 'not ilike', '%instagram%')
+                                ->where('referrer', 'not ilike', '%linkedin%')
+                                ->where('referrer', 'not ilike', '%twitter%')
+                                ->where('referrer', 'not ilike', '%t.co%')
+                                ->where('referrer', 'not ilike', '%x.com%');
+                        });
                 });
             });
         }
@@ -385,9 +401,9 @@ class DashboardController extends Controller
         } elseif (strtolower($source) === 'facebook') {
             $dailyTraffic->where(function ($q) {
                 $q->where('source', 'ilike', '%facebook%')
-                  ->orWhere('referrer', 'ilike', '%facebook.com%')
-                  ->orWhere('referrer', 'ilike', '%fb.com%')
-                  ->orWhere('referrer', 'ilike', '%instagram.com%');
+                    ->orWhere('referrer', 'ilike', '%facebook.com%')
+                    ->orWhere('referrer', 'ilike', '%fb.com%')
+                    ->orWhere('referrer', 'ilike', '%instagram.com%');
             });
         } elseif (strtolower($source) === 'linkedin') {
             $dailyTraffic->where(function ($q) {
@@ -396,9 +412,9 @@ class DashboardController extends Controller
         } elseif (strtolower($source) === 'twitter') {
             $dailyTraffic->where(function ($q) {
                 $q->where('source', 'ilike', '%twitter%')
-                  ->orWhere('referrer', 'ilike', '%t.co%')
-                  ->orWhere('referrer', 'ilike', '%twitter.com%')
-                  ->orWhere('referrer', 'ilike', '%x.com%');
+                    ->orWhere('referrer', 'ilike', '%t.co%')
+                    ->orWhere('referrer', 'ilike', '%twitter.com%')
+                    ->orWhere('referrer', 'ilike', '%x.com%');
             });
         } else { // Direct / Other
             $dailyTraffic->where(function ($q) {
@@ -406,17 +422,17 @@ class DashboardController extends Controller
                     $sq->whereNull('source')->orWhere('source', '')->orWhere('source', 'Direct');
                 })->where(function ($sq) {
                     $sq->whereNull('referrer')
-                      ->orWhere('referrer', '')
-                      ->orWhere(function ($ssq) {
-                          $ssq->where('referrer', 'not ilike', '%google%')
-                              ->where('referrer', 'not ilike', '%facebook%')
-                              ->where('referrer', 'not ilike', '%fb.com%')
-                              ->where('referrer', 'not ilike', '%instagram%')
-                              ->where('referrer', 'not ilike', '%linkedin%')
-                              ->where('referrer', 'not ilike', '%twitter%')
-                              ->where('referrer', 'not ilike', '%t.co%')
-                              ->where('referrer', 'not ilike', '%x.com%');
-                      });
+                        ->orWhere('referrer', '')
+                        ->orWhere(function ($ssq) {
+                            $ssq->where('referrer', 'not ilike', '%google%')
+                                ->where('referrer', 'not ilike', '%facebook%')
+                                ->where('referrer', 'not ilike', '%fb.com%')
+                                ->where('referrer', 'not ilike', '%instagram%')
+                                ->where('referrer', 'not ilike', '%linkedin%')
+                                ->where('referrer', 'not ilike', '%twitter%')
+                                ->where('referrer', 'not ilike', '%t.co%')
+                                ->where('referrer', 'not ilike', '%x.com%');
+                        });
                 });
             });
         }

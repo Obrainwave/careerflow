@@ -10,7 +10,8 @@ import {
   Loader2, 
   Trash2,
   ExternalLink,
-  RefreshCw
+  RefreshCw,
+  User
 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -172,18 +173,27 @@ export default function ResumesPage() {
           <h1 className="text-2xl md:text-3xl font-black text-[#071275]">My Resumes</h1>
           <p className="text-slate-500 font-medium mt-1">Manage, preview, and download your professional resumes.</p>
         </div>
-        <Link 
-          href="/resume-builder"
-          onClick={() => {
-            localStorage.removeItem('resume_builder_id');
-            localStorage.removeItem('resume_builder_draft');
-            localStorage.removeItem('resume_builder_template_id');
-          }}
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-white rounded-xl font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all shadow-xl shadow-blue-500/20 active:scale-95"
-        >
-          <Plus size={18} strokeWidth={3} />
-          <span>Create New Resume</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/candidate/profile?tab=resume"
+            className="flex items-center justify-center gap-2 px-5 py-3 bg-blue-50 text-blue-600 border border-blue-100 rounded-xl font-black uppercase tracking-widest text-[11px] hover:bg-blue-100 transition-all active:scale-95"
+          >
+            <User size={18} />
+            <span>Update Profile & Resume</span>
+          </Link>
+          <Link 
+            href="/resume-builder"
+            onClick={() => {
+              localStorage.removeItem('resume_builder_id');
+              localStorage.removeItem('resume_builder_draft');
+              localStorage.removeItem('resume_builder_template_id');
+            }}
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-white rounded-xl font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all shadow-xl shadow-blue-500/20 active:scale-95"
+          >
+            <Plus size={18} strokeWidth={3} />
+            <span>Create New Resume</span>
+          </Link>
+        </div>
       </div>
 
       {loading ? (

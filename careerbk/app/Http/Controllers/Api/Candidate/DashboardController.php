@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Api\Candidate;
 use App\Http\Controllers\Controller;
 use App\Models\JobApplication;
 use App\Models\TrackedApplication;
-use App\Models\JobPosting;
 use App\Models\SavedJob;
-use App\Models\Resume;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -49,50 +47,13 @@ class DashboardController extends Controller
                     ];
                 });
 
-            // $resume = Resume::where('user_id', $userId)->select('id', 'user_id', 'job_title', 'skills', 'summary', 'experience')->latest()->first();
-            // $searchText = implode(' ', [
-            //     $resume->job_title,
-            //     $resume->summary,
-            //     implode(' ', $resume->skills ?? []),
-            //     collect($resume->experience ?? [])
-            //         ->pluck('role')
-            //         ->implode(' ')
-            // ]);
-
-
-            // 3. Recommended Jobs (fetch active & approved job postings)
-            $recommendedJobs = JobPosting::where('is_active', true)
-                ->where('status', 'approved')
-                ->with(['company', 'category'])
-                // ->where(function($q) use($skills) {
-                //     $q->where('des')
-                // })
-                ->latest()
-                ->limit(10)
-                ->get()
-                ->map(function ($job) {
-                    $salary = 'Salary Negotiable';
-                    $meta = $job->salary_metadata;
-                    if ($meta && is_array($meta)) {
-                        $min = isset($meta['min']) && $meta['min'] ? '$' . number_format($meta['min'] / 1000, 0) . 'k' : null;
-                        $max = isset($meta['max']) && $meta['max'] ? '$' . number_format($meta['max'] / 1000, 0) . 'k' : null;
-                        if ($min && $max) {
-                            $salary = "{$min} - {$max}";
-                        } elseif ($min) {
-                            $salary = "{$min}+";
-                        }
-                    }
-
-                    return [
-                        'id' => $job->id,
-                        'slug' => $job->slug,
-                        'title' => $job->title,
-                        'company' => $job->company->name ?? 'Unknown Company',
-                        'location' => $job->location,
-                        'salary' => $salary,
-                        'logo' => $job->company->logo ?? null,
-                    ];
-                });
+            // 3. Recommended Jobs — delegated to JobRecommendationService
+            $recommendedJobs = app(\App\Services\JobRecommendationService::class)
+                ->getRecommendations(
+                    userId: $userId,
+                    limit: 10,
+                    candidateLocation: $user->location ?? null
+                );
 
             // 4. Weekly Insights & Chart Data (combining tracked & platform applications)
             $now = Carbon::now();

@@ -12,14 +12,13 @@ export default function BottomNav({ items, pathname }: { items: NavItem[]; pathn
         const Icon = item.icon;
         const isActive = pathname === item.href || (item.href !== '/candidate' && pathname.startsWith(item.href));
         return (
-          <Link 
-            key={item.name} 
+          <Link
+            key={item.name}
             href={item.href}
-            className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all relative ${
-              isActive 
-                ? 'text-secondary scale-105 font-black' 
-                : 'text-slate-500 group-hover:text-slate-600'
-            }`}
+            className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all relative ${isActive
+              ? 'text-secondary scale-105 font-black'
+              : 'text-slate-500 group-hover:text-slate-600'
+              }`}
           >
             <div className={`p-1.5 rounded-lg transition-all ${isActive ? 'bg-secondary/10' : ''}`}>
               <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />

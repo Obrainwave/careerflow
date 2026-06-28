@@ -50,7 +50,7 @@ class AssessmentService
         DB::beginTransaction();
         try {
             $expiresAt = $assessment->time_limit_minutes 
-                ? Carbon::now()->addMinutes($assessment->time_limit_minutes)->addMinute() // 1 min grace period
+                ? Carbon::now()->addMinutes($assessment->time_limit_minutes)
                 : null;
 
             $attempt = CandidateAttempt::create([
@@ -95,6 +95,81 @@ class AssessmentService
     }
 
     /**
+     * Start a preparation practice attempt for a candidate.
+     */
+    public function startPreparationAttempt($user, Assessment $assessment)
+    {
+        if (!$assessment->is_preparation) {
+            throw new \Exception("This assessment is not an interview preparation assessment.");
+        }
+
+        if (!$assessment->is_active) {
+            throw new \Exception("This assessment is currently inactive.");
+        }
+
+        // Check if there is an in-progress attempt
+        $inProgress = CandidateAttempt::where('user_id', $user->id)
+            ->where('assessment_id', $assessment->id)
+            ->where('status', 'in_progress')
+            ->first();
+
+        if ($inProgress) {
+            return $inProgress;
+        }
+
+        // Check max attempts if configured
+        $existingAttempts = CandidateAttempt::where('user_id', $user->id)
+            ->where('assessment_id', $assessment->id)
+            ->count();
+
+        if ($assessment->max_attempts > 0 && $existingAttempts >= $assessment->max_attempts) {
+            throw new \Exception("Maximum attempts reached for this practice assessment.");
+        }
+
+        // Exclude coding challenges in Phase 1 as per product spec
+        $questions = $assessment->questions()
+            ->where('type', '!=', 'coding')
+            ->inRandomOrder()
+            ->take($assessment->question_count ?: 10)
+            ->get();
+
+        if ($questions->isEmpty()) {
+            throw new \Exception("This preparation assessment has no questions configured.");
+        }
+
+        DB::beginTransaction();
+        try {
+            $expiresAt = $assessment->time_limit_minutes
+                ? Carbon::now()->addMinutes($assessment->time_limit_minutes)
+                : null;
+
+            $attempt = CandidateAttempt::create([
+                'user_id' => $user->id,
+                'application_id' => null,
+                'assessment_id' => $assessment->id,
+                'attempt_number' => $existingAttempts + 1,
+                'status' => 'in_progress',
+                'started_at' => Carbon::now(),
+                'expires_at' => $expiresAt,
+            ]);
+
+            foreach ($questions as $question) {
+                AttemptAnswer::create([
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $question->id,
+                    'answer' => null,
+                ]);
+            }
+
+            DB::commit();
+            return $attempt;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /**
      * Submit and auto-grade an attempt.
      */
     public function submitAttempt(CandidateAttempt $attempt, array $answers)
@@ -128,20 +203,49 @@ class AssessmentService
                 $extraData = [];
 
                 // Auto-grading logic
-                if ($q->type === 'mcq' || $q->type === 'true_false') {
-                    if ($submittedAnswer !== null) {
-                        $isCorrect = ($submittedAnswer === $q->correct_answer);
+                if ($q->type === 'mcq' || $q->type === 'true_false' || $q->type === 'multiple_choice') {
+                    if ($submittedAnswer !== null && $submittedAnswer !== '') {
+                        $normalize = function ($val) {
+                            if (is_array($val)) {
+                                $val = reset($val);
+                            }
+                            if (is_bool($val)) {
+                                return $val ? 'true' : 'false';
+                            }
+                            $str = strtolower(trim((string)$val));
+                            if ($str === '1' || $str === 't' || $str === 'yes') return 'true';
+                            if ($str === '0' || $str === 'f' || $str === 'no') return 'false';
+                            return $str;
+                        };
+
+                        $normSubmitted = $normalize($submittedAnswer);
+                        $normCorrect = $normalize($q->correct_answer);
+                        $isCorrect = ($normSubmitted === $normCorrect && $normSubmitted !== '');
                         $scoreAwarded = $isCorrect ? $q->score : 0;
                     } else {
                         $isCorrect = false;
                         $scoreAwarded = 0;
                     }
-                } elseif ($q->type === 'multiselect') {
-                    if (is_array($submittedAnswer)) {
-                        $correctArr = is_array($q->correct_answer) ? $q->correct_answer : [];
-                        sort($submittedAnswer);
-                        sort($correctArr);
-                        $isCorrect = ($submittedAnswer === $correctArr);
+                } elseif ($q->type === 'multiselect' || $q->type === 'multiple_select') {
+                    if ($submittedAnswer !== null) {
+                        $normalizeArray = function ($val) {
+                            if (is_string($val)) {
+                                $val = json_decode($val, true) ?? explode(',', $val);
+                            }
+                            if (!is_array($val)) {
+                                $val = [$val];
+                            }
+                            $clean = array_map(function ($item) {
+                                return strtolower(trim((string)$item));
+                            }, $val);
+                            $clean = array_filter($clean, fn($i) => $i !== '');
+                            sort($clean);
+                            return array_values($clean);
+                        };
+
+                        $normSubmittedArr = $normalizeArray($submittedAnswer);
+                        $normCorrectArr = $normalizeArray($q->correct_answer);
+                        $isCorrect = ($normSubmittedArr === $normCorrectArr && count($normCorrectArr) > 0);
                         $scoreAwarded = $isCorrect ? $q->score : 0;
                     } else {
                         $isCorrect = false;
@@ -228,45 +332,49 @@ class AssessmentService
                 ]
             ]);
 
-            // Timeline: assessment submitted
-            try {
-                app(TimelineService::class)->log(
-                    $attempt->application_id,
-                    'assessment_submitted',
-                    [
-                        'assessment_id'           => $attempt->assessment_id,
-                        'assessment_title'         => $attempt->assessment->title ?? null,
-                        'score'                    => round($percentageScore, 1),
-                        'passed'                   => $requiresManualGrading ? null : $passed,
-                        'requires_manual_grading'  => $requiresManualGrading,
-                    ]
-                );
-            } catch (\Exception $te) {
-                \Illuminate\Support\Facades\Log::warning('Timeline log failed (assessment_submitted): ' . $te->getMessage());
-            }
-
-            // Notify Employer
-            try {
-                $application = $attempt->application;
-                $application->load(['user', 'jobPosting.company.user']);
-                $employer = $application->jobPosting->company->user;
-                $candidate = $application->user;
-
-                if ($employer && $candidate) {
-                    $employer->notify(new \App\Notifications\AssessmentSubmitted($attempt));
-
-                    \Illuminate\Support\Facades\Mail::to($employer->email)->queue(new \App\Mail\AssessmentGradedMail(
-                        $employer->name,
-                        $candidate->name,
-                        $application->jobPosting->title,
-                        $attempt->assessment->title,
-                        number_format($percentageScore, 1),
-                        $requiresManualGrading,
-                        config('app.frontend_url') . '/company/applications/' . $application->id
-                    ));
+            // Timeline & Employer Notifications (Only for ATS Job Application assessments)
+            if ($attempt->application_id) {
+                try {
+                    app(TimelineService::class)->log(
+                        $attempt->application_id,
+                        'assessment_submitted',
+                        [
+                            'assessment_id'           => $attempt->assessment_id,
+                            'assessment_title'         => $attempt->assessment->title ?? null,
+                            'score'                    => round($percentageScore, 1),
+                            'passed'                   => $requiresManualGrading ? null : $passed,
+                            'requires_manual_grading'  => $requiresManualGrading,
+                        ]
+                    );
+                } catch (\Exception $te) {
+                    \Illuminate\Support\Facades\Log::warning('Timeline log failed (assessment_submitted): ' . $te->getMessage());
                 }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Failed to send assessment submitted email: " . $e->getMessage());
+
+                // Notify Employer
+                try {
+                    $application = $attempt->application;
+                    if ($application) {
+                        $application->load(['user', 'jobPosting.company.user']);
+                        $employer = $application->jobPosting->company->user ?? null;
+                        $candidate = $application->user;
+
+                        if ($employer && $candidate) {
+                            $employer->notify(new \App\Notifications\AssessmentSubmitted($attempt));
+
+                            \Illuminate\Support\Facades\Mail::to($employer->email)->queue(new \App\Mail\AssessmentGradedMail(
+                                $employer->name,
+                                $candidate->name,
+                                $application->jobPosting->title,
+                                $attempt->assessment->title,
+                                number_format($percentageScore, 1),
+                                $requiresManualGrading,
+                                config('app.frontend_url') . '/company/applications/' . $application->id
+                            ));
+                        }
+                    }
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error("Failed to send assessment submitted email: " . $e->getMessage());
+                }
             }
 
             DB::commit();

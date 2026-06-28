@@ -15,29 +15,58 @@ import {
   FileText,
   TrendingUp,
   BarChart2,
-  Zap
+  Zap,
+  X
 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { candidateApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
+import { calculateProfileCompleteness } from '@/lib/profileCompleteness';
 
 export default function CandidateDashboard() {
   const [user, setUser] = useState<any>(null);
+  const [resume, setResume] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [stats, setStats] = useState({ applied: 0, interviewing: 0, saved: 0 });
   const [weeklyInsights, setWeeklyInsights] = useState<any>(null);
   const [activities, setActivities] = useState<any[]>([]);
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [savedJobIds, setSavedJobIds] = useState<Set<number>>(new Set());
 
-  useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+  const loadResumeData = async () => {
+    try {
+      const res = await candidateApi.getMyResumes();
+      const list = res.data || res;
+      if (Array.isArray(list) && list.length > 0) {
+        setResume(list[0]);
+      }
+    } catch (e) {
+      // ignore silently
     }
+  };
+
+  useEffect(() => {
+    const loadUserData = () => {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        setUser(JSON.parse(savedUser));
+      }
+    };
+    loadUserData();
+    loadResumeData();
     fetchDashboardData();
+
+    window.addEventListener('userUpdated', loadUserData);
+    window.addEventListener('resumeUpdated', loadResumeData);
+    return () => {
+      window.removeEventListener('userUpdated', loadUserData);
+      window.removeEventListener('resumeUpdated', loadResumeData);
+    };
   }, []);
+
+  const profileCompleteness = calculateProfileCompleteness(user, resume);
 
   const fetchDashboardData = async () => {
     setLoading(true);
@@ -129,7 +158,51 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-4 animate-in fade-in duration-300">
+      {/* Profile Completeness Alert Banner (Shown if completeness < 85% and not dismissed in current session) */}
+      {!bannerDismissed && profileCompleteness < 85 && (
+        <div className="bg-gradient-to-r from-amber-500 via-indigo-600 to-primary rounded-2xl p-4 sm:p-5 text-white shadow-md border border-amber-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
+          <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="flex items-start gap-3.5 min-w-0 flex-1 relative z-10">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-white/15 backdrop-blur-md rounded-xl border border-white/20 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 shadow-inner">
+              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
+            </div>
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[10px] font-black uppercase tracking-wider rounded-md">
+                  Action Required
+                </span>
+                <span className="text-xs font-bold text-white/90">
+                  {profileCompleteness}% Profile Completeness
+                </span>
+              </div>
+              <h3 className="text-sm sm:text-base font-black text-white leading-tight">
+                Stand Out to Top Employers! Update Your Resume & Skill Data
+              </h3>
+              <p className="text-xs text-white/80 leading-relaxed max-w-2xl">
+                Candidates with completed resumes and targeted skill tags get up to 4x more employer interview invitations and smart job recommendations.
+              </p>
+            </div>
+          </div>
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-3 shrink-0 relative z-10 pt-1 sm:pt-0">
+            <Link
+              href="/candidate/profile?tab=resume"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-primary hover:bg-amber-50 font-black rounded-xl text-xs shadow-md transition-all whitespace-nowrap"
+            >
+              Update Resume Data <ArrowRight size={14} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              aria-label="Dismiss banner"
+              className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/15 transition-colors cursor-pointer shrink-0"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Welcome Card */}
       <div className="bg-primary rounded-[1.5rem] p-8 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
         <div className="relative z-10 space-y-4">
@@ -167,7 +240,7 @@ export default function CandidateDashboard() {
       </div>
 
       {/* Weekly Insights & Activity Chart (Full Width Row on Top) */}
-      <section className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 space-y-6 shadow-sm">
+      <section className="bg-white rounded-xl p-6 md:p-8 border border-slate-100 space-y-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h3 className="text-lg font-black text-primary flex items-center gap-2">
@@ -176,7 +249,7 @@ export default function CandidateDashboard() {
             </h3>
             <p className="text-xs text-slate-400 font-bold mt-0.5">Automated comparison of your internal platform jobs vs tracked applications</p>
           </div>
-          <div className="flex items-center gap-4 text-xs font-bold shrink-0">
+          <div className="flex flex-wrap items-center pl-8 md:pl-0 gap-2 md:gap-4 text-xs font-bold">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-md bg-blue-600 shadow-sm" />
               <span className="text-slate-600">Internal Jobs</span>
@@ -210,7 +283,7 @@ export default function CandidateDashboard() {
 
             {/* Dual-Bar Weekly Comparison Chart */}
             <div className="lg:col-span-7 bg-slate-50/60 p-5 rounded-2xl border border-slate-100 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">4-Week Application Comparison</p>
                 <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">● Yellow Dot = Interview Secured</span>
               </div>
@@ -268,34 +341,43 @@ export default function CandidateDashboard() {
         )}
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Recent Activity */}
-        <section className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 space-y-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="text-md md:text-lg font-black text-primary flex items-center gap-2">
+        <section className="bg-white rounded-xl px-4 sm:px-6 md:px-8 py-6 md:py-8 border border-slate-100 shadow-sm flex flex-col max-h-[400px] md:max-h-[500px]">
+          <div className="flex items-center justify-between mb-6 shrink-0">
+            <h3 className="text-sm md:text-lg font-black text-primary flex items-center gap-2">
               <Clock className="text-secondary" size={20} />
               Recent Activity
             </h3>
-            <Link href="/candidate/applications" className="text-xs font-black uppercase tracking-wider text-secondary hover:text-primary transition-all">
+            <Link href="/candidate/applications" className="text-[10px] md:text-xs font-black uppercase tracking-wider text-secondary hover:text-primary transition-all">
               View all
             </Link>
           </div>
-          <div className="overflow-x-auto -mx-2 px-2 scrollbar-none">
-            <div className="space-y-4 min-w-[480px] md:min-w-0">
+          <div className="flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
+            <div className="space-y-3">
               {activities.length > 0 ? (
                 activities.map((act, i) => {
                   const details = getStatusDetails(act.status);
                   const Icon = details.icon;
                   return (
-                    <div key={i} className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group">
-                      <div className={`w-12 h-12 ${details.bg} ${details.color} border rounded-xl flex items-center justify-center shrink-0`}>
-                        <Icon size={20} />
+                    <div key={i} className="px-2.5 py-3.5 md:px-4 md:py-4 rounded-2xl bg-slate-50/50 hover:bg-slate-50 transition-all border border-slate-100/60 group flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className={`w-8 h-8 md:w-11 md:h-11 ${details.bg} ${details.color} border rounded-lg md:rounded-xl flex items-center justify-center shrink-0 mt-0.5 sm:mt-0`}>
+                          <Icon className="w-4 h-4 md:h-5 md:w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2 sm:block">
+                            <p className="font-bold text-primary text-xs sm:text-sm leading-snug break-words">{act.title}</p>
+                            <span className={`sm:hidden text-[7px] md:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg border ${details.bg} ${details.color} whitespace-nowrap shrink-0`}>
+                              {act.status}
+                            </span>
+                          </div>
+                          <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1 break-words">
+                            {act.company} <span className="text-slate-300 mx-1">•</span> {act.time}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-primary truncate text-sm">{act.title}</p>
-                        <p className="text-xs text-slate-400 font-bold">{act.company} • {act.time}</p>
-                      </div>
-                      <div className="text-right shrink-0">
+                      <div className="hidden sm:block text-right shrink-0">
                         <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${details.bg} ${details.color} whitespace-nowrap`}>
                           {act.status}
                         </span>
@@ -317,8 +399,8 @@ export default function CandidateDashboard() {
         </section>
 
         {/* Recommended Jobs */}
-        <section className="bg-white rounded-[2rem] px-3 md:px-8 py-6 md:py-8 border border-slate-100 space-y-6 shadow-sm">
-          <div className="flex items-center justify-between">
+        <section className="bg-white rounded-xl px-4 sm:px-6 md:px-8 py-6 md:py-8 border border-slate-100 shadow-sm flex flex-col max-h-[400px] md:max-h-[500px]">
+          <div className="flex items-center justify-between mb-6 shrink-0">
             <h3 className="text-sm md:text-lg font-black text-primary flex items-center gap-2">
               <Sparkles className="text-secondary" size={20} />
               Recommended For You
@@ -327,16 +409,16 @@ export default function CandidateDashboard() {
               See more
             </Link>
           </div>
-          <div className="overflow-x-auto -mx-2 px-2 scrollbar-none">
-            <div className="space-y-4 min-w-[480px] md:min-w-0">
+          <div className="flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
+            <div className="space-y-3">
               {recommendations.length > 0 ? (
                 recommendations.map((job, i) => {
                   const isSaved = savedJobIds.has(job.id);
                   return (
-                    <div key={i} className="p-5 rounded-2xl bg-slate-50/50 border border-slate-100 space-y-3 hover:shadow-lg hover:shadow-slate-200/20 transition-all flex flex-col justify-between group">
+                    <div key={i} className="px-2 md:px-4 py-4 rounded-2xl bg-slate-50/50 border border-slate-100 space-y-3 hover:shadow-lg hover:shadow-slate-200/20 transition-all flex flex-col justify-between group">
                       <div className="flex justify-between items-start gap-4">
-                        <div className="flex gap-4">
-                          <div className="w-10 h-10 bg-white rounded-xl border border-slate-100 overflow-hidden flex items-center justify-center shrink-0 shadow-sm relative">
+                        <div className="flex gap-3 min-w-0 flex-1">
+                          <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-xl border border-slate-100 overflow-hidden flex items-center justify-center shrink-0 shadow-sm relative">
                             {job.logo ? (
                               <img
                                 src={getImageUrl(job.logo)}
@@ -347,25 +429,32 @@ export default function CandidateDashboard() {
                               <Briefcase className="text-slate-300" size={20} />
                             )}
                           </div>
-                          <div>
-                            <Link href={`/jobs/${job.slug}`} className="font-black text-primary hover:text-secondary transition-all line-clamp-1 text-sm md:text-base">
+                          <div className="min-w-0 flex-1">
+                            <Link href={`/jobs/${job.slug}`} className="font-black text-primary hover:text-secondary transition-all line-clamp-1 text-sm md:text-base block">
                               {job.title}
                             </Link>
-                            <p className="text-xs font-bold text-secondary">{job.company}</p>
+                            <p className="text-xs font-bold text-secondary truncate">{job.company}</p>
                           </div>
                         </div>
-                        <button
-                          onClick={() => handleToggleSaveJob(job.id, job.title)}
-                          className={`p-2 rounded-xl transition-all shadow-sm shrink-0 ${isSaved
-                            ? 'bg-secondary text-white shadow-secondary/10'
-                            : 'bg-white text-slate-300 hover:text-secondary border border-slate-100 hover:border-slate-200'
-                            }`}
-                        >
-                          {isSaved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-                        </button>
+                        <div className="flex flex-col md:flex-row items-center gap-2 shrink-0">
+                          {job.match_score != null && job.match_score > 0 && (
+                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 whitespace-nowrap">
+                              {Math.min(job.match_score, 100)}% match
+                            </span>
+                          )}
+                          <button
+                            onClick={() => handleToggleSaveJob(job.id, job.title)}
+                            className={`p-2 rounded-xl transition-all shadow-sm shrink-0 ${isSaved
+                              ? 'bg-secondary text-white shadow-secondary/10'
+                              : 'bg-white text-slate-300 hover:text-secondary border border-slate-100 hover:border-slate-200'
+                              }`}
+                          >
+                            {isSaved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+                          </button>
+                        </div>
                       </div>
                       <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 border-t border-slate-100/50 pt-2">
-                        <span className="flex items-center gap-1 whitespace-nowrap">
+                        <span className="flex items-center gap-1 whitespace-nowrap uppercase">
                           <MapPin size={12} />
                           {job.location}
                         </span>

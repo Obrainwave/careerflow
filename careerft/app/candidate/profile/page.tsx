@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   User,
   Mail,
@@ -34,7 +35,15 @@ import { authApi, candidateApi } from '@/lib/api';
 import { calculateProfileCompleteness } from '@/lib/profileCompleteness';
 
 export default function CandidateProfilePage() {
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<'profile' | 'resume'>('profile');
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'resume' || (typeof window !== 'undefined' && window.location.hash === '#resume')) {
+      setActiveTab('resume');
+    }
+  }, [searchParams]);
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -386,7 +395,7 @@ export default function CandidateProfilePage() {
   const activeAvatarPreview = imagePreviewUrl || (profileData.avatar ? (profileData.avatar.startsWith('/') ? `http://localhost:8300${profileData.avatar}` : profileData.avatar) : '');
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300 pb-20">
+    <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-300 pb-20">
       {/* Header */}
       <div className="flex flex-col gap-6">
         <div>
@@ -399,7 +408,7 @@ export default function CandidateProfilePage() {
           <div className="absolute right-0 top-0 translate-x-10 -translate-y-10 w-64 h-64 bg-secondary/20 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-lg">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 bg-green-100 text-green-500 border border-secondary/30 rounded-full text-[10px] font-black uppercase tracking-wider">
                   Live Status Score
                 </span>
@@ -442,14 +451,14 @@ export default function CandidateProfilePage() {
             className={`flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'profile' ? 'bg-white text-primary shadow-md' : 'bg-slate-100 text-slate-600 hover:text-slate-900'}`}
           >
             <User size={18} />
-            Profile Details
+            Profile <span className='md:block hidden'>Details</span>
           </button>
           <button
             onClick={() => setActiveTab('resume')}
             className={`flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'resume' ? 'bg-white text-primary shadow-md' : 'bg-slate-100 text-slate-600 hover:text-slate-900'}`}
           >
             <FileText size={18} />
-            Resume Details
+            Resume <span className='md:block hidden'>Data</span>
           </button>
         </div>
       </div>
@@ -580,7 +589,7 @@ export default function CandidateProfilePage() {
                   className="px-6 py-3 bg-secondary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-lg shadow-secondary/15 disabled:opacity-50"
                 >
                   {savingProfile ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                  Save Profile Details
+                  Save Profile <span className='md:block hidden'>Details</span>
                 </button>
               </div>
             </form>
@@ -670,7 +679,7 @@ export default function CandidateProfilePage() {
                 className="px-6 py-3 bg-secondary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-lg shadow-secondary/15 disabled:opacity-50 self-end md:self-auto"
               >
                 {savingResume ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                Save Resume Data
+                Save Resume <span className='md:block hidden'>Data</span>
               </button>
             </div>
 
@@ -712,7 +721,7 @@ export default function CandidateProfilePage() {
                   <User size={20} />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-black text-primary text-sm md:text-base">Target Job Title & Summary</h4>
+                  <h4 className="font-black text-primary text-sm md:text-base">Job Title & Summary</h4>
                   <p className="text-xs text-slate-400 font-medium">Headline and personal statement</p>
                 </div>
               </div>
@@ -868,7 +877,7 @@ export default function CandidateProfilePage() {
                   <Wrench size={20} />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-black text-primary text-sm md:text-base">Skills & Technologies</h4>
+                  <h4 className="font-black text-primary text-sm md:text-base">Skills</h4>
                   <p className="text-xs text-slate-400 font-medium">{resumeData.skills.length} competencies listed</p>
                 </div>
               </div>
@@ -915,7 +924,7 @@ export default function CandidateProfilePage() {
                   <FolderGit2 size={20} />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-black text-primary text-sm md:text-base">Key Projects</h4>
+                  <h4 className="font-black text-primary text-sm md:text-base">Projects</h4>
                   <p className="text-xs text-slate-400 font-medium">{resumeData.projects.length} portfolio projects</p>
                 </div>
               </div>
@@ -968,7 +977,7 @@ export default function CandidateProfilePage() {
                   <Award size={20} />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-black text-primary text-sm md:text-base">Certifications & Licenses</h4>
+                  <h4 className="font-black text-primary text-sm md:text-base">Certifications</h4>
                   <p className="text-xs text-slate-400 font-medium">{resumeData.certifications.length} credentials earned</p>
                 </div>
               </div>
@@ -1021,7 +1030,7 @@ export default function CandidateProfilePage() {
                   <LanguagesIcon size={20} />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-black text-primary text-sm md:text-base">Languages Spoken</h4>
+                  <h4 className="font-black text-primary text-sm md:text-base">Languages</h4>
                   <p className="text-xs text-slate-400 font-medium">{resumeData.languages.length} languages listed</p>
                 </div>
               </div>
@@ -1202,7 +1211,7 @@ export default function CandidateProfilePage() {
           </div>
 
           {/* Sticky Bottom Save Bar */}
-          <div className="sticky bottom-6 z-30 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 shadow-xl flex items-center justify-between gap-4">
+          <div className="sticky bottom-16 z-30 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 shadow-xl flex items-center justify-between gap-4">
             <p className="text-xs font-bold text-slate-500 hidden md:block">Make sure to save your changes to update your profile completeness score!</p>
             <button
               type="submit"

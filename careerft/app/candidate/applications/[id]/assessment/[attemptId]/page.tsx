@@ -304,7 +304,7 @@ export default function CandidateQuizPage() {
 
   const attemptedCount = Object.keys(answers).filter(k => {
     const val = answers[Number(k)];
-    return val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
+    return val !== null && val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
   }).length;
 
   return (
@@ -370,7 +370,7 @@ export default function CandidateQuizPage() {
             {questions.map((q: any, idx: number) => {
               const isCurrent = currentQuestionIdx === idx;
               const val = answers[q.id];
-              const isAnswered = val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
+              const isAnswered = val !== null && val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
               
               let bgClass = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
               if (isCurrent) {

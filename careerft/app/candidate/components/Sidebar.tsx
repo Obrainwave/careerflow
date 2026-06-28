@@ -14,7 +14,8 @@ import {
   Megaphone,
   Settings,
   BarChart3,
-  MessageSquare
+  MessageSquare,
+  Target
 } from 'lucide-react';
 
 import { candidateApi } from '@/lib/api';
@@ -65,6 +66,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { label: 'Overview', icon: LayoutDashboard, href: '/candidate' },
+    { label: 'Interview Preparation Hub', icon: Target, href: '/candidate/interview-prep' },
     { label: 'Applications', icon: Briefcase, href: '/candidate/applications' },
     { label: 'Application Tracker', icon: BarChart3, href: '/candidate/tracker' },
     { label: 'My Resumes', icon: FileText, href: '/candidate/resumes' },
@@ -103,7 +105,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        <nav className="bg-secondary/10 rounded-3xl p-4 border border-slate-100 space-y-1">
+        <nav className="bg-blue-200 rounded-3xl p-4 border border-slate-100 space-y-1">
           {menuItems.map(item => {
             const isActive = pathname === item.href;
             return (
@@ -111,7 +113,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
                 key={item.label}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-500 hover:bg-slate-50 hover:text-blue-600'}`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'}`}
               >
                 <item.icon size={20} />
                 {item.label}
@@ -124,7 +126,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
               onClose();
               onLogout();
             }}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 transition-all mt-4 border-t border-slate-50 pt-4"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-red-50 text-red-500 hover:bg-red-100 transition-all mt-4"
           >
             <LogOut size={20} />
             Logout
@@ -140,7 +142,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
           </div>
           <p className="text-xs text-white/60 font-medium">{pct}% profile completion</p>
           <Link
-            href="/candidate/profile"
+            href={pct < 100 ? '/candidate/profile?tab=resume' : '/candidate/profile'}
             onClick={onClose}
             className="w-full py-2.5 bg-white text-blue-600 rounded-xl text-sm font-bold hover:bg-blue-50 transition-all flex items-center justify-center"
           >

@@ -18,6 +18,7 @@ import { adminApi } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import DashboardCharts from './components/DashboardCharts';
 import TopPagesBySourceTable from './components/TopPagesBySourceTable';
+import RecentlyViewedPagesTable from './components/RecentlyViewedPagesTable';
 import TopPagesTable from './components/TopPagesTable';
 
 export default function AdminDashboard() {
@@ -190,6 +191,9 @@ export default function AdminDashboard() {
 
       {/* Top Performing Pages by Traffic Source */}
       <TopPagesBySourceTable />
+
+      {/* 20 Recently Viewed Pages Table */}
+      <RecentlyViewedPagesTable />
 
       {/* Top 50 Viewed Pages Table */}
       <TopPagesTable />

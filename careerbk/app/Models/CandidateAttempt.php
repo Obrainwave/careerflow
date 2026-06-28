@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class CandidateAttempt extends Model
 {
     protected $fillable = [
+        'user_id',
         'application_id',
         'assessment_id',
         'attempt_number',
@@ -28,6 +29,11 @@ class CandidateAttempt extends Model
         'grading_metadata' => 'json',
         'score' => 'decimal:2',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function application()
     {
