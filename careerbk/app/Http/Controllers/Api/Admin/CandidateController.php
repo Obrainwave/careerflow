@@ -29,8 +29,8 @@ class CandidateController extends Controller
             if ($request->filled('q')) {
                 $q = $request->q;
                 $query->where(function($qBuilder) use ($q) {
-                    $qBuilder->where('name', 'like', "%{$q}%")
-                             ->orWhere('email', 'like', "%{$q}%");
+                    $qBuilder->where('name', 'ilike', "%{$q}%")
+                             ->orWhere('email', 'ilike', "%{$q}%");
                 });
             }
             

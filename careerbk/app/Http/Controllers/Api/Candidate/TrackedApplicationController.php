@@ -29,8 +29,8 @@ class TrackedApplicationController extends Controller
             if ($request->filled('search')) {
                 $search = $request->search;
                 $query->where(function ($q) use ($search) {
-                    $q->where('company', 'like', "%{$search}%")
-                      ->orWhere('position', 'like', "%{$search}%");
+                    $q->where('company', 'ilike', "%{$search}%")
+                      ->orWhere('position', 'ilike', "%{$search}%");
                 });
             }
 

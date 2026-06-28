@@ -21,7 +21,9 @@ class DestinationController extends Controller
             if ($request->has('search')) {
                 $query->where(function ($q) use ($request) {
                     $q->where('name', 'ILIKE', '%' . $request->search . '%')
-                        ->orWhere('country', 'ILIKE', '%' . $request->search . '%');
+                        ->orWhere('country', 'ILIKE', '%' . $request->search . '%')
+                        ->orWhere('description', 'ILIKE', '%' . $request->search . '%')
+                        ->orWhere('overview', 'ILIKE', '%' . $request->search . '%');
                 });
             }
 

@@ -20,8 +20,8 @@ class CompanyController extends Controller
 
         if ($request->filled('q')) {
             $q = $request->q;
-            $query->where('name', 'like', "%{$q}%")
-                  ->orWhere('website', 'like', "%{$q}%");
+            $query->where('name', 'ilike', "%{$q}%")
+                  ->orWhere('website', 'ilike', "%{$q}%");
         }
 
         return response()->json(

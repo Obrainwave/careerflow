@@ -29,10 +29,10 @@ class EmployerController extends Controller
             if ($request->filled('q')) {
                 $q = $request->q;
                 $query->where(function($qBuilder) use ($q) {
-                    $qBuilder->where('name', 'like', "%{$q}%")
-                             ->orWhere('email', 'like', "%{$q}%")
+                    $qBuilder->where('name', 'ilike', "%{$q}%")
+                             ->orWhere('email', 'ilike', "%{$q}%")
                              ->orWhereHas('company', function($cQ) use ($q) {
-                                 $cQ->where('name', 'like', "%{$q}%");
+                                 $cQ->where('name', 'ilike', "%{$q}%");
                              });
                 });
             }

@@ -15,11 +15,11 @@ class CompanyReviewController extends Controller
         if ($request->search) {
             $query->where(function($q) use ($request) {
                 $q->whereHas('company', function($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->search . '%');
+                    $q->where('name', 'ilike', '%' . $request->search . '%');
                 })->orWhereHas('user', function($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('email', 'like', '%' . $request->search . '%');
-                })->orWhere('comment', 'like', '%' . $request->search . '%');
+                    $q->where('name', 'ilike', '%' . $request->search . '%')
+                      ->orWhere('email', 'ilike', '%' . $request->search . '%');
+                })->orWhere('comment', 'ilike', '%' . $request->search . '%');
             });
         }
 

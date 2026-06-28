@@ -25,6 +25,9 @@ class CandidateManagementController extends Controller
         $companyId = $request->user()->company->id;
         $jobIds = JobPosting::where('company_id', $companyId)->pluck('id');
 
+        // Build the search term early so it can be pushed down to the DB query
+        $search = !empty($request->search) ? $request->search : null;
+
         // Fetch candidates
         $candidates = Candidate::with(['user', 'user.applications' => function($q) use ($jobIds) {
             $q->whereIn('job_posting_id', $jobIds)->with('jobPosting');
@@ -32,6 +35,13 @@ class CandidateManagementController extends Controller
         ->where('company_id', $companyId)
         ->orWhereHas('user.applications', function($q) use ($jobIds) {
             $q->whereIn('job_posting_id', $jobIds);
+        })
+        ->when($search, function ($q) use ($search) {
+            // DB-level search: filter candidates whose user matches name or email
+            $q->whereHas('user', function ($uq) use ($search) {
+                $uq->where('name', 'ilike', "%{$search}%")
+                   ->orWhere('email', 'ilike', "%{$search}%");
+            });
         })
         ->get()
         ->map(function ($candidate) {
@@ -45,16 +55,6 @@ class CandidateManagementController extends Controller
                 'created_at' => $candidate->created_at,
             ];
         });
-
-        // Filter search if provided
-        if ($request->has('search') && !empty($request->search)) {
-            $search = strtolower($request->search);
-            $candidates = $candidates->filter(function($c) use ($search) {
-                $name = strtolower($c['user']->name ?? '');
-                $email = strtolower($c['user']->email ?? '');
-                return str_contains($name, $search) || str_contains($email, $search);
-            });
-        }
 
         return response()->json([
             'data' => $candidates->values()
@@ -156,7 +156,7 @@ class CandidateManagementController extends Controller
     /**
      * Import Candidates from CSV
      */
-    public function import(Request $request, BrevoService $brevo)
+    public function import(Request $request)
     {
         $request->validate([
             'job_id' => 'required|exists:job_postings,id',

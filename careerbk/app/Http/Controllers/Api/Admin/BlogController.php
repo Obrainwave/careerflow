@@ -35,7 +35,11 @@ class BlogController extends Controller
             }
 
             if ($search = $request->query('search')) {
-                $query->where('title', 'ILIKE', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'ILIKE', "%{$search}%")
+                      ->orWhere('excerpt', 'ILIKE', "%{$search}%")
+                      ->orWhere('content', 'ILIKE', "%{$search}%");
+                });
             }
 
             if ($categoryId = $request->query('category_id')) {

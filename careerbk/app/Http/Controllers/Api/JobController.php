@@ -49,13 +49,14 @@ class JobController extends Controller
                 $aiEnabled = Setting::get('ai_enabled', true);
                 $embedding = $aiEnabled ? $this->tryGetEmbedding($q) : null;
 
-                // Sanitize for tsquery (prefix matching)
+                // Sanitize for tsquery — use OR (|) so ANY matching word returns results,
+                // preventing zero-result queries when only one term is indexed.
                 $terms = collect(explode(' ', $q))
                     ->filter()
                     ->map(fn($t) => preg_replace('/[^a-zA-Z0-9]/', '', $t))
                     ->filter()
                     ->map(fn($t) => "{$t}:*")
-                    ->implode(' & ');
+                    ->implode(' | ');
 
                 if ($embedding) {
                     $relevanceActive = true;
@@ -71,9 +72,17 @@ class JobController extends Controller
                         ) AS relevance_score
                     ", [$vectorLiteral, $terms ?: $q])
                         ->where(function ($sub) use ($q, $terms) {
+                            // Vector semantic match
                             $sub->whereNotNull('vector_description')
-                                ->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms ?: $q])
-                                ->orWhere('title', 'ILIKE', "%{$q}%");
+                                // Full-text match (OR-based, very flexible)
+                                ->orWhere(function ($ft) use ($q, $terms) {
+                                    if ($terms) {
+                                        $ft->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms]);
+                                    }
+                                })
+                                // Keyword fallback always active
+                                ->orWhere('title', 'ILIKE', "%{$q}%")
+                                ->orWhere('description', 'ILIKE', "%{$q}%");
                         });
                 } else {
                     $query->where(function ($sub) use ($q, $terms) {
