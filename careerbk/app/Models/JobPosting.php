@@ -112,23 +112,29 @@ class JobPosting extends Model
         parent::boot();
 
         static::created(function ($post) {
-            if ($post->is_active && $post->status === 'published') {
+            if ($post->is_active && ($post->status === 'published' || $post->status === 'approved')) {
                 // Submit to Google (jobs only)
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
                 // Submit to Bing via IndexNow
                 \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
+
+                static::notifyCompanyFollowers($post);
             }
         });
 
         static::updated(function ($post) {
-            $isPublicNow = $post->is_active && $post->status === 'published';
-            $wasPublicBefore = $post->getOriginal('is_active') && $post->getOriginal('status') === 'published';
+            $isPublicNow = $post->is_active && ($post->status === 'published' || $post->status === 'approved');
+            $wasPublicBefore = $post->getOriginal('is_active') && ($post->getOriginal('status') === 'published' || $post->getOriginal('status') === 'approved');
 
             if ($isPublicNow) {
                 // Submit to Google (jobs only)
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_UPDATED');
                 // Submit to Bing via IndexNow for updated/created job
                 \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
+
+                if (!$wasPublicBefore) {
+                    static::notifyCompanyFollowers($post);
+                }
             } elseif ($wasPublicBefore && !$isPublicNow) {
                 \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
                 \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
@@ -139,5 +145,18 @@ class JobPosting extends Model
             \App\Jobs\SendGoogleIndexingRequest::dispatch(config('app.frontend_url') . '/jobs/' . $post->slug, 'URL_DELETED');
             \App\Jobs\SendIndexNowRequest::dispatch([config('app.frontend_url') . '/jobs/' . $post->slug]);
         });
+    }
+
+    protected static function notifyCompanyFollowers($post)
+    {
+        try {
+            if ($post->company && $post->company->followers()->count() > 0) {
+                foreach ($post->company->followers as $follower) {
+                    \Illuminate\Support\Facades\Mail::to($follower->email)->queue(new \App\Mail\NewJobPostFollowerAlertMail($post, $follower));
+                }
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to notify company followers: ' . $e->getMessage());
+        }
     }
 }

@@ -156,8 +156,12 @@ class MessageController extends Controller
                 'is_read' => false
             ]);
 
-            // Broadcast on the presence channel
-            broadcast(new MessageSent($message))->toOthers();
+            // Broadcast on the presence channel safely
+            try {
+                broadcast(new MessageSent($message))->toOthers();
+            } catch (\Exception $broadcastEx) {
+                Log::warning("Realtime broadcast for message failed: " . $broadcastEx->getMessage());
+            }
 
             return response()->json($message, 201);
         } catch (\Exception $e) {
@@ -199,7 +203,11 @@ class MessageController extends Controller
             })->findOrFail($id);
 
             // Broadcast the soft deletion in real-time before actual deletion
-            broadcast(new MessageDeleted($message))->toOthers();
+            try {
+                broadcast(new MessageDeleted($message))->toOthers();
+            } catch (\Exception $broadcastEx) {
+                Log::warning("Realtime broadcast for message deletion failed: " . $broadcastEx->getMessage());
+            }
 
             $message->delete();
 

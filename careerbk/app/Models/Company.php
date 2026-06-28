@@ -67,4 +67,10 @@ class Company extends Model
     {
         return $this->hasMany(CompanyReview::class);
     }
+
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'company_followers')->withTimestamps();
+    }
 }
+

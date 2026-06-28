@@ -91,6 +91,7 @@ Route::get('/states/{id}/cities', [\App\Http\Controllers\Api\CountryController::
 Route::get('/companies', [\App\Http\Controllers\Api\CompanyController::class, 'index']);
 Route::get('/companies/{slug}', [\App\Http\Controllers\Api\CompanyController::class, 'show']);
 Route::get('/companies/{slug}/reviews', [\App\Http\Controllers\Api\CompanyReviewController::class, 'index']);
+Route::get('/companies/{slug}/unfollow', [\App\Http\Controllers\Api\CompanyFollowerController::class, 'directUnfollow']);
 Route::post('/advert-requests', [\App\Http\Controllers\Api\AdvertRequestController::class, 'store']);
 Route::get('/advert-slots', [\App\Http\Controllers\Api\AdvertBookingController::class, 'slots']);
 Route::get('/adverts/active', [\App\Http\Controllers\Api\AdvertBookingController::class, 'serve']);
@@ -98,6 +99,8 @@ Route::get('/sitemap-urls', [\App\Http\Controllers\Api\SitemapController::class,
 
 // Booking requires auth so user_id is never null on the transaction
 Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/companies/{slug}/follow/status', [\App\Http\Controllers\Api\CompanyFollowerController::class, 'status']);
+    Route::post('/companies/{slug}/follow', [\App\Http\Controllers\Api\CompanyFollowerController::class, 'toggleFollow']);
     Route::post('/companies/{slug}/reviews', [\App\Http\Controllers\Api\CompanyReviewController::class, 'store']);
     Route::post('/advert-slots/book', [\App\Http\Controllers\Api\AdvertBookingController::class, 'book']);
     Route::get('/advert-bookings/my-bookings', [\App\Http\Controllers\Api\AdvertBookingController::class, 'index']);
@@ -282,6 +285,8 @@ Route::prefix('employer')
 
         // Candidate Management
         Route::get('/candidates', [\App\Http\Controllers\Api\Employer\CandidateManagementController::class, 'index']);
+        Route::get('/followers', [\App\Http\Controllers\Api\Employer\FollowersController::class, 'index']);
+        Route::post('/followers/{id}/score', [\App\Http\Controllers\Api\Employer\FollowersController::class, 'scoreCandidate']);
         Route::post('/candidates', [\App\Http\Controllers\Api\Employer\CandidateManagementController::class, 'store'])
             ->middleware('feature:max_applicants_per_job,limit');
         Route::post('/candidates/import', [\App\Http\Controllers\Api\Employer\CandidateManagementController::class, 'import'])

@@ -157,4 +157,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(CompanyReview::class);
     }
+
+    public function followedCompanies()
+    {
+        return $this->belongsToMany(Company::class, 'company_followers')->withTimestamps();
+    }
 }
+

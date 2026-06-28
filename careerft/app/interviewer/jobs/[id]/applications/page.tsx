@@ -695,8 +695,8 @@ export default function JobApplicationsKanban() {
           onClose={() => setActiveChatApp(null)}
           jobId={Number(jobId)}
           jobTitle={jobTitle}
-          partnerId={activeChatApp.user?.id}
-          partnerName={activeChatApp.user?.name}
+          partnerId={Number(activeChatApp.user?.id || activeChatApp.user_id || activeChatApp.candidate_id || activeChatApp.candidate?.user_id || activeChatApp.candidate?.id)}
+          partnerName={activeChatApp.user?.name || activeChatApp.candidate?.name || activeChatApp.candidate_name || "Candidate"}
           currentUser={currentUser}
         />
       )}

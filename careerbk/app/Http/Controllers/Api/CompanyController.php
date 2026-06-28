@@ -36,7 +36,7 @@ class CompanyController extends Controller
     {
         try {
             $company = Company::where('slug', $slug)
-                ->withCount('reviews')
+                ->withCount(['reviews', 'followers'])
                 ->withAvg('reviews', 'rating')
                 ->firstOrFail();
 
@@ -51,7 +51,13 @@ class CompanyController extends Controller
                     ->latest();
             }]);
 
-            return response()->json($company);
+            $user = $request->user('sanctum') ?? auth('sanctum')->user();
+            $isFollowing = $user ? $user->followedCompanies()->where('company_id', $company->id)->exists() : false;
+
+            $companyData = $company->toArray();
+            $companyData['is_following'] = $isFollowing;
+
+            return response()->json($companyData);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['error' => 'Company not found'], 404);
         } catch (\Exception $e) {

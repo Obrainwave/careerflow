@@ -244,10 +244,10 @@ function CandidateApplicationsContent() {
         <ChatDrawer
           isOpen={!!activeChatApp}
           onClose={() => setActiveChatApp(null)}
-          jobId={Number(activeChatApp.job_posting?.id)}
-          jobTitle={activeChatApp.job_posting?.title || "Job Application"}
-          partnerId={Number(activeChatApp.job_posting?.company?.user_id)}
-          partnerName={activeChatApp.job_posting?.company?.name || "Employer"}
+          jobId={Number(activeChatApp.job_posting?.id || activeChatApp.jobPosting?.id || activeChatApp.job_posting_id)}
+          jobTitle={activeChatApp.job_posting?.title || activeChatApp.jobPosting?.title || "Job Application"}
+          partnerId={Number(activeChatApp.job_posting?.company?.user_id || activeChatApp.jobPosting?.company?.user_id || activeChatApp.job_posting?.company?.user?.id || activeChatApp.jobPosting?.company?.user?.id || activeChatApp.company?.user_id || activeChatApp.company?.user?.id || activeChatApp.company_user_id || activeChatApp.employer_user_id || activeChatApp.employer_id)}
+          partnerName={activeChatApp.job_posting?.company?.name || activeChatApp.jobPosting?.company?.name || activeChatApp.company?.name || "Employer"}
           currentUser={currentUser}
         />
       )}

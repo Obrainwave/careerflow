@@ -22,6 +22,15 @@ class DashboardController extends Controller
             
             $company = Company::where('user_id', $request->user()->id)->first();
             $profileViews = $company ? $company->profile_views : 0;
+            $followersCount = $company ? $company->followers()->count() : 0;
+            
+            $aiCreditsLimit = 0;
+            $aiCreditsUsed = 0;
+            if ($company) {
+                $subscriptionService = app(\App\Services\SubscriptionService::class);
+                $aiCreditsLimit = $subscriptionService->getLimit($company, 'monthly_ai_credits', 0);
+                $aiCreditsUsed = $subscriptionService->getFeatureUsage($company, 'monthly_ai_credits');
+            }
             
             $stats = [
                 'total' => JobPosting::whereIn('company_id', $companyIds)->count(),
@@ -32,6 +41,9 @@ class DashboardController extends Controller
                 'total_applicants' => JobApplication::whereIn('job_posting_id', $jobIds)->count(),
                 'unread_messages' => Message::where('receiver_id', $request->user()->id)->where('is_read', false)->count(),
                 'profile_views' => $profileViews,
+                'followers_count' => $followersCount,
+                'ai_credits_limit' => $aiCreditsLimit,
+                'ai_credits_used' => $aiCreditsUsed,
             ];
 
             // Get recent applicants (candidates)
@@ -53,10 +65,45 @@ class DashboardController extends Controller
                     ];
                 });
 
+            // Compute last 6 months metrics for dashboard charts
+            $monthlyMetrics = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $date = \Carbon\Carbon::now()->subMonths($i);
+                $year = $date->year;
+                $month = $date->month;
+                $monthName = $date->format('M');
+
+                $jobsCount = JobPosting::whereIn('company_id', $companyIds)
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $month)
+                    ->count();
+
+                $appsCount = JobApplication::whereIn('job_posting_id', $jobIds)
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $month)
+                    ->count();
+
+                $hiredCount = JobApplication::whereIn('job_posting_id', $jobIds)
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $month)
+                    ->whereHas('stage', function ($q) {
+                        $q->whereRaw('LOWER(name) LIKE ? OR LOWER(name) LIKE ?', ['%offer%', '%hire%']);
+                    })
+                    ->count();
+
+                $monthlyMetrics[] = [
+                    'month' => $monthName,
+                    'jobs' => $jobsCount,
+                    'applications' => $appsCount,
+                    'hired' => $hiredCount,
+                ];
+            }
+
             // Return both flat layout (backwards compatibility) and nested layout for rich dashboards
             return response()->json(array_merge($stats, [
                 'stats' => $stats,
                 'recent_applicants' => $recentApplicants,
+                'monthly_metrics' => $monthlyMetrics,
                 'company_slug' => $company ? $company->slug : null,
             ]));
         } catch (\Exception $e) {

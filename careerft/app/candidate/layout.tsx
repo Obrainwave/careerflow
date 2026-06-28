@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Briefcase, FileText, Megaphone, User, Loader2, Settings } from 'lucide-react';
+import { LayoutDashboard, Briefcase, FileText, Megaphone, User, Loader2, Settings, MessageSquare } from 'lucide-react';
 import { authApi } from '@/lib/api';
 import { logout } from '@/lib/auth-client';
 import Header from './components/Header';
@@ -61,6 +61,7 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
   const candidateNav = [
     { name: 'Dashboard', icon: LayoutDashboard, href: '/candidate' },
     { name: 'Applied', icon: Briefcase, href: '/candidate/applications' },
+    { name: 'Messages', icon: MessageSquare, href: '/candidate/messages' },
     { name: 'Resumes', icon: FileText, href: '/candidate/resumes' },
     { name: 'Jobs', icon: Briefcase, href: '/jobs' },
     { name: 'Settings', icon: Settings, href: '/candidate/settings' },

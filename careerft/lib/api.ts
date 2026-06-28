@@ -133,6 +133,8 @@ export const jobBoardApi = {
   getCompany: (slug: string) => apiRequest(`/companies/${slug}`),
   getCompanyReviews: (slug: string, page: number = 1) => apiRequest(`/companies/${slug}/reviews?page=${page}`),
   submitCompanyReview: (slug: string, payload: any) => apiRequest(`/companies/${slug}/reviews`, { method: 'POST', body: JSON.stringify(payload) }),
+  toggleFollowCompany: (slug: string) => apiRequest(`/companies/${slug}/follow`, { method: 'POST' }),
+  getCompanyFollowStatus: (slug: string) => apiRequest(`/companies/${slug}/follow/status`),
 
   getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number; sort?: string } = {}) => {
     const params = new URLSearchParams();
@@ -1132,6 +1134,15 @@ export const employerApi = {
   // Application Timeline & Analytics (Phase 8)
   getApplicationTimeline: (id: number) => apiRequest(`/employer/applications/${id}/timeline`),
   getAnalytics: () => apiRequest('/employer/analytics'),
+
+  // Company Followers
+  getCompanyFollowers: (page: number = 1, search?: string) => {
+    let url = `/employer/followers?page=${page}`;
+    if (search) url += `&search=${encodeURIComponent(search)}`;
+    return apiRequest(url);
+  },
+  scoreCandidateFollower: (candidateId: number, data: { job_posting_id?: number; prompt?: string } = {}) => 
+    apiRequest(`/employer/followers/${candidateId}/score`, { method: 'POST', body: JSON.stringify(data) }),
 };
 
 // --- Realtime Chat API ---

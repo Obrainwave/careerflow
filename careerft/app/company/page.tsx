@@ -2,8 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { getCurrentUser } from '../../lib/auth';
-import { Briefcase, Users, MessageSquare, Eye } from 'lucide-react';
+import { Briefcase, Users, Sparkles, Eye, Heart } from 'lucide-react';
 import RecentApplicants from './components/RecentApplicants';
+import CompanyDashboardCharts from './components/CompanyDashboardCharts';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -36,9 +37,13 @@ export default async function CompanyDashboardPage() {
     closed: 0,
     total_applicants: 0,
     unread_messages: 0,
-    profile_views: 0
+    profile_views: 0,
+    followers_count: 0,
+    ai_credits_limit: 0,
+    ai_credits_used: 0
   };
   let recentApplicants: any[] = [];
+  let monthlyMetrics: any[] = [];
   let companySlug: string | null = null;
 
   if (token) {
@@ -46,51 +51,63 @@ export default async function CompanyDashboardPage() {
     if (data) {
       stats = data.stats || stats;
       recentApplicants = data.recent_applicants || [];
+      monthlyMetrics = data.monthly_metrics || [];
       companySlug = data.company_slug || null;
     }
   }
 
   const statsItems = [
-    { 
-      label: 'Active Jobs', 
-      value: stats.approved, 
-      trend: 'Live & recruiting', 
+    {
+      label: 'Active Jobs',
+      value: stats.approved,
+      trend: 'Live & recruiting',
       icon: Briefcase,
-      color: 'var(--secondary)', 
+      color: '#f85329ff',
       bg: 'color-mix(in srgb, var(--secondary) 8%, transparent)',
       glow: 'color-mix(in srgb, var(--secondary) 15%, transparent)',
       trendColor: 'text-green-700'
     },
-    { 
-      label: 'Total Applicants', 
-      value: stats.total_applicants, 
-      trend: 'Across all listings', 
+    {
+      label: 'Applicants',
+      value: stats.total_applicants,
+      trend: 'Across all listings',
       icon: Users,
-      color: '#3b82f6', 
+      color: 'var(--secondary)',
       bg: 'rgba(59, 130, 246, 0.08)',
       glow: 'rgba(59, 130, 246, 0.15)',
       trendColor: 'text-yellow-600'
     },
-    { 
-      label: 'Inbox Messages', 
-      value: stats.unread_messages, 
-      trend: 'Unread candidates chats', 
-      icon: MessageSquare,
-      color: '#10b981', 
+    {
+      label: 'Followers',
+      value: (stats as any).followers_count || 0,
+      trend: 'Interested candidates',
+      icon: Heart,
+      color: '#ec4899',
+      bg: 'rgba(236, 72, 153, 0.08)',
+      glow: 'rgba(236, 72, 153, 0.15)',
+      trendColor: 'text-pink-600'
+    },
+    {
+      label: 'AI Credits',
+      value: (stats as any).ai_credits_limit === -1 || (stats as any).ai_credits_limit >= 999999
+        ? 'Unlimited'
+        : `${(stats as any).ai_credits_used || 0}/${(stats as any).ai_credits_limit || 0}`,
+      trend: 'Monthly usage summary',
+      icon: Sparkles,
+      color: '#10b981',
       bg: 'rgba(16, 185, 129, 0.08)',
       glow: 'rgba(16, 185, 129, 0.15)',
-      trendColor: 'text-red-600'
+      trendColor: 'text-emerald-600'
     },
-    { 
-      label: 'Profile Views', 
-      value: stats.profile_views, 
-      trend: '+12% this week', 
+    {
+      label: 'Profile Views',
+      value: stats.profile_views,
+      trend: 'Total page views',
       icon: Eye,
-      color: '#8b5cf6', 
+      color: '#8b5cf6',
       bg: 'rgba(139, 92, 246, 0.08)',
       glow: 'rgba(139, 92, 246, 0.15)',
       trendColor: 'text-blue-700',
-
     },
   ];
 
@@ -107,11 +124,11 @@ export default async function CompanyDashboardPage() {
         </div>
         <div className="flex items-center gap-3 shrink-0">
           {companySlug && (
-            <Link 
+            <Link
               href={`/companies/${companySlug}`}
               target="_blank"
               className="px-5 py-3 rounded-xl font-bold text-sm border shadow-sm transition-all hover:bg-slate-50/50 inline-block text-center"
-              style={{ 
+              style={{
                 color: 'var(--primary)',
                 borderColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
                 background: 'var(--admin-card-bg)',
@@ -120,10 +137,10 @@ export default async function CompanyDashboardPage() {
               View Public Page
             </Link>
           )}
-          <Link 
-            href="/company/jobs/create" 
+          <Link
+            href="/company/jobs/create"
             className="px-6 py-3 rounded-xl font-bold text-sm text-white shadow-lg transition-all hover:scale-105 inline-block text-center"
-            style={{ 
+            style={{
               background: 'var(--secondary)',
               boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)'
             }}
@@ -133,11 +150,11 @@ export default async function CompanyDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
         {statsItems.map((stat) => (
           <div
             key={stat.label}
-            className={`relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm p-5 flex flex-col gap-3 group hover:shadow-md transition-all duration-300`}
+            className={`relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm p-5 flex flex-col gap-2 group hover:shadow-md transition-all duration-300`}
           >
             {/* Gradient accent bar */}
             <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl" style={{ background: `linear-gradient(90deg, ${stat.color}, ${stat.glow || stat.color})` }} />
@@ -152,7 +169,7 @@ export default async function CompanyDashboardPage() {
             </div>
 
             <div>
-              <div className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">
+              <div className="text-xl md:text-2xl font-black text-slate-900 tabular-nums">
                 {stat.value}
               </div>
               <div className="text-xs font-medium text-slate-400 mt-0.5">{stat.trend}</div>
@@ -160,6 +177,9 @@ export default async function CompanyDashboardPage() {
           </div>
         ))}
       </div>
+
+      {/* Analytics Charts */}
+      <CompanyDashboardCharts stats={stats} monthlyMetrics={monthlyMetrics} />
 
       <div className="rounded-2xl md:rounded-[1.5rem] p-6 md:p-8 border" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}>
         <h3 className="text-lg md:text-xl font-bold mb-4 md:mb-6" style={{ color: 'var(--primary)' }}>Recent Applicants</h3>

@@ -15,13 +15,13 @@ class AiService
     {
         /** @var \Illuminate\Database\Eloquent\Collection<int, AiProvider> $providers */
         $providers = AiProvider::active()->byType('text')->get();
-        
+
         // Strip tags and trim to reduce token count (Crucial for long articles)
         $cleanContent = strip_tags($content);
         $cleanContent = trim(mb_substr($cleanContent, 0, 30000)); // Safety truncation
-        
+
         Log::info('AiService@rewriteContent clean content length: ' . strlen($cleanContent));
-        
+
         $prompt = $customPrompt ? "Instruction: {$customPrompt}\n\nContent to process:\n{$cleanContent}" : $cleanContent;
 
         foreach ($providers as $provider) {
@@ -29,7 +29,7 @@ class AiService
             try {
 
                 $response = $this->callProvider($provider, $prompt);
-                
+
                 Log::info("AI Provider {$provider->name} response length: " . ($response ? strlen($response) : 'null'));
                 if ($response) {
                     Log::info("AI Provider {$provider->name} response snippet: " . mb_substr($response, 0, 100));
@@ -109,7 +109,7 @@ Scraped content:
 
                 $response = $this->callProvider($provider, $prompt, true);
 
-                Log::info("AI extractJobDetails raw response snippet: " . mb_substr((string) $response, 0, 800));
+                // Log::info("AI extractJobDetails raw response snippet: " . mb_substr((string) $response, 0, 800));
 
                 if ($response) {
                     $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
@@ -132,14 +132,15 @@ Scraped content:
                     if ($data && is_array($data)) {
                         $normalizedJobs = [];
                         foreach ($data as $job) {
-                            if (!is_array($job)) continue;
+                            if (!is_array($job))
+                                continue;
                             $normalized = [];
                             foreach ($job as $key => $value) {
                                 $normalized[strtolower($key)] = is_string($value) ? trim($value) : $value;
                             }
                             $normalizedJobs[] = $normalized;
                         }
-                        Log::info("AI extractJobDetails parsed " . count($normalizedJobs) . " jobs. First job sample: " . json_encode(array_slice($normalizedJobs[0] ?? [], 0, 3)));
+                        // Log::info("AI extractJobDetails parsed " . count($normalizedJobs) . " jobs. First job sample: " . json_encode(array_slice($normalizedJobs[0] ?? [], 0, 3)));
                         return $normalizedJobs;
                     }
                 }
@@ -178,7 +179,7 @@ Scraped content:
                 {$content}";
 
                 $response = $this->callProvider($provider, $prompt, true);
-                
+
                 if ($response) {
                     $response = preg_replace('/```json\s*|\s*```/', '', $response);
                     $data = json_decode($response, true);
@@ -204,16 +205,18 @@ Scraped content:
      */
     protected function fallbackExtraction(string $content)
     {
-        return [[
-            'title' => 'Unknown Job Title',
-            'company_name' => 'Unknown Company',
-            'category_name' => 'General Jobs',
-            'location' => 'Remote / Not Specified',
-            'description' => $content,
-            'type' => 'Full-time',
-            'salary_range' => null,
-            'url' => null
-        ]];
+        return [
+            [
+                'title' => 'Unknown Job Title',
+                'company_name' => 'Unknown Company',
+                'category_name' => 'General Jobs',
+                'location' => 'Remote / Not Specified',
+                'description' => $content,
+                'type' => 'Full-time',
+                'salary_range' => null,
+                'url' => null
+            ]
+        ];
     }
 
     /**
@@ -246,14 +249,16 @@ Scraped content:
 
         // Cap to 8000 chars to keep costs low
         $text = trim(mb_substr($text, 0, 8000));
-        if (empty($text)) return [];
+        if (empty($text))
+            return [];
 
         $prompt = "You are a business contact data extractor. The text below contains search results for: \"{$keyword}\".\n\nExtract every company contact you can find. Return ONLY a valid JSON array of objects.\n\nEach object MUST have these EXACT keys (use null if not found):\n- name    (string) Company or business name\n- email   (string or null) Contact email address\n- phone   (string or null) Contact phone number\n- address (string or null) Physical address\n- website (string or null) Company website URL\n\nRULES:\n- Output ONLY the raw JSON array — no markdown, no explanation.\n- If no contacts found, return: []\n- Never invent data. Only use what is explicitly in the text.\n\nText:\n{$text}";
 
         foreach ($providers as $provider) {
             try {
                 $response = $this->callProvider($provider, $prompt, true);
-                if (!$response) continue;
+                if (!$response)
+                    continue;
 
                 $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
                 $data = json_decode($cleaned, true);
@@ -267,11 +272,12 @@ Scraped content:
                 if ($data && is_array($data)) {
                     $out = [];
                     foreach ($data as $item) {
-                        if (!is_array($item)) continue;
+                        if (!is_array($item))
+                            continue;
                         $out[] = [
-                            'name'    => $item['name']    ?? null,
-                            'email'   => $item['email']   ?? null,
-                            'phone'   => $item['phone']   ?? null,
+                            'name' => $item['name'] ?? null,
+                            'email' => $item['email'] ?? null,
+                            'phone' => $item['phone'] ?? null,
                             'address' => $item['address'] ?? null,
                             'website' => $item['website'] ?? null,
                         ];
@@ -307,9 +313,21 @@ Scraped content:
     }
 
     /**
-     * Score a candidate against a job description.
+     *
+     * Calculate AI credits to deduct based on actual token usage.
      */
-    public function scoreCandidate(string $jobDescription, string $resumeContent, string $coverLetter = '')
+    public function calculateCreditsFromTokens(int $promptTokens, int $completionTokens): int
+    {
+        $totalTokens = $promptTokens + $completionTokens;
+        if ($totalTokens <= 0)
+            return 1;
+        return max(5, (int) ceil($totalTokens / 1000));
+    }
+
+    /**
+     * Score a candidate against a job description and optional supplementary prompt.
+     */
+    public function scoreCandidate(string $jobDescription, string $resumeContent, string $coverLetter = '', string $supplementaryPrompt = '')
     {
         $providers = AiProvider::active()->byType('text')->get();
 
@@ -318,8 +336,13 @@ Scraped content:
             return null;
         }
 
-        $prompt = "You are an expert ATS (Applicant Tracking System). Evaluate this candidate's resume against the job description and cover letter (if provided).
-Return ONLY a valid JSON object matching this exact structure:
+        $prompt = "You are an expert ATS (Applicant Tracking System). Evaluate this candidate's resume against the target job description and cover letter (if provided).";
+
+        if (!empty(trim($supplementaryPrompt))) {
+            $prompt .= "\n\nCRITICAL EMPLOYER EVALUATION INSTRUCTION:\n" . trim($supplementaryPrompt);
+        }
+
+        $prompt .= "\n\nReturn ONLY a valid JSON object matching this exact structure:
 {
   \"score\": (integer 0-100),
   \"recommendation\": (string e.g. \"Strong Match\", \"Average Match\", \"Poor Match\"),
@@ -328,7 +351,7 @@ Return ONLY a valid JSON object matching this exact structure:
   \"summary\": (string brief overview of alignment)
 }
 
-Job Description:
+Target Job Description / Context:
 {$jobDescription}
 
 Candidate Resume:
@@ -339,11 +362,20 @@ Cover Letter:
 
         foreach ($providers as $provider) {
             try {
-                $response = $this->callProvider($provider, $prompt, true);
-                if ($response) {
-                    $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
+                $result = $this->callProviderDetailed($provider, $prompt, true);
+                if ($result && !empty($result['content'])) {
+                    $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($result['content']));
                     $data = json_decode($cleaned, true);
                     if ($data && isset($data['score'])) {
+                        $promptTokens = $result['prompt_tokens'] ?? 0;
+                        $completionTokens = $result['completion_tokens'] ?? 0;
+                        $creditsDeducted = $this->calculateCreditsFromTokens($promptTokens, $completionTokens);
+
+                        $data['prompt_tokens'] = $promptTokens;
+                        $data['completion_tokens'] = $completionTokens;
+                        $data['total_tokens'] = $promptTokens + $completionTokens;
+                        $data['credits_deducted'] = $creditsDeducted;
+
                         return $data;
                     }
                 }
@@ -352,27 +384,25 @@ Cover Letter:
                 continue;
             }
         }
+        //  throw new \Exception("Provider {$provider->name} returned status ");
         return null;
     }
 
     /**
-     * Internal helper to call text providers (OpenAI-compatible mostly).
+     * Internal helper to call text providers and return response with token metrics.
      */
-    protected function callProvider(AiProvider $provider, string $content, bool $jsonMode = false)
+    protected function callProviderDetailed(AiProvider $provider, string $content, bool $jsonMode = false): ?array
     {
         $driver = strtolower($provider->driver);
-        
-        // Handle Google Gemini specifically
+
         if ($driver === 'google') {
-            return $this->callGoogleGemini($provider, $content, $jsonMode);
+            return $this->callGoogleGeminiDetailed($provider, $content, $jsonMode);
         }
 
-        // Handle Anthropic / Claude specifically
         if ($driver === 'anthropic' || $driver === 'claude') {
-            return $this->callAnthropicClaude($provider, $content, $jsonMode);
+            return $this->callAnthropicClaudeDetailed($provider, $content, $jsonMode);
         }
 
-        // Default URLs for common drivers if not provided
         $url = $provider->base_url;
         if (!$url) {
             $url = match ($driver) {
@@ -381,12 +411,11 @@ Cover Letter:
                 default => 'https://api.openai.com/v1/chat/completions'
             };
         } else {
-            // If base_url is provided, ensure it ends with /chat/completions for OpenAI-compatible drivers
             if (!str_ends_with($url, '/chat/completions') && !str_ends_with($url, '/generateContent')) {
                 $url = rtrim($url, '/') . '/chat/completions';
             }
         }
-        
+
         $payload = [
             'model' => $provider->model,
             'messages' => [
@@ -395,37 +424,48 @@ Cover Letter:
             ],
         ];
 
-        // Omit temperature for reasoning models (o1, o3, gpt-5.5) which only support default value 1
         $lowerModel = strtolower($provider->model);
         if (!str_contains($lowerModel, 'o1') && !str_contains($lowerModel, 'o3') && !str_contains($lowerModel, 'gpt-5.5')) {
             $payload['temperature'] = 0.3;
         }
 
-        if ($jsonMode && !str_contains($lowerModel, 'o1')) {
-            // response_format might also be rejected by strict reasoning models, but standard OpenAI models need it
+        if ($jsonMode && !str_contains($lowerModel, 'o1') && in_array($driver, ['openai', 'deepseek'])) {
             $payload['response_format'] = ['type' => 'json_object'];
         }
 
-        $response = Http::withToken($provider->api_key)
-            ->post($url, $payload);
+        $response = Http::withToken($provider->api_key)->post($url, $payload);
 
         if ($response->successful()) {
-            return $response->json('choices.0.message.content');
+            $json = $response->json();
+            return [
+                'content' => $json['choices'][0]['message']['content'] ?? null,
+                'prompt_tokens' => $json['usage']['prompt_tokens'] ?? 0,
+                'completion_tokens' => $json['usage']['completion_tokens'] ?? 0,
+            ];
         }
 
         throw new \Exception("Provider {$provider->name} returned status " . $response->status() . ": " . $response->body());
     }
 
     /**
-     * Call Google Gemini API natively.
+     * Internal helper to call text providers (backward compatibility).
      */
-    protected function callGoogleGemini(AiProvider $provider, string $content, bool $jsonMode = false)
+    protected function callProvider(AiProvider $provider, string $content, bool $jsonMode = false)
+    {
+        $res = $this->callProviderDetailed($provider, $content, $jsonMode);
+        return $res['content'] ?? null;
+    }
+
+    /**
+     * Call Google Gemini API natively returning token usage.
+     */
+    protected function callGoogleGeminiDetailed(AiProvider $provider, string $content, bool $jsonMode = false): ?array
     {
         $model = $provider->model ?: 'gemini-1.5-flash';
         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$provider->api_key}";
 
-        $systemInstruction = $jsonMode 
-            ? 'You are a data extractor. Always return valid JSON.' 
+        $systemInstruction = $jsonMode
+            ? 'You are a data extractor. Always return valid JSON.'
             : 'You are a professional career content rewriter.';
 
         $payload = [
@@ -449,21 +489,32 @@ Cover Letter:
         $response = Http::post($url, $payload);
 
         if ($response->successful()) {
-            return $response->json('candidates.0.content.parts.0.text');
+            $json = $response->json();
+            return [
+                'content' => $json['candidates'][0]['content']['parts'][0]['text'] ?? null,
+                'prompt_tokens' => $json['usageMetadata']['promptTokenCount'] ?? 0,
+                'completion_tokens' => $json['usageMetadata']['candidatesTokenCount'] ?? 0,
+            ];
         }
 
         throw new \Exception("Google Gemini returned status " . $response->status() . ": " . $response->body());
     }
 
+    protected function callGoogleGemini(AiProvider $provider, string $content, bool $jsonMode = false)
+    {
+        $res = $this->callGoogleGeminiDetailed($provider, $content, $jsonMode);
+        return $res['content'] ?? null;
+    }
+
     /**
-     * Call Anthropic Claude API natively.
+     * Call Anthropic Claude API natively returning token usage.
      */
-    protected function callAnthropicClaude(AiProvider $provider, string $content, bool $jsonMode = false)
+    protected function callAnthropicClaudeDetailed(AiProvider $provider, string $content, bool $jsonMode = false): ?array
     {
         $url = $provider->base_url ?: 'https://api.anthropic.com/v1/messages';
-        
-        $systemInstruction = $jsonMode 
-            ? "You are a data extractor. Always return valid JSON. Output ONLY the raw JSON, no markdown formatting." 
+
+        $systemInstruction = $jsonMode
+            ? "You are a data extractor. Always return valid JSON. Output ONLY the raw JSON, no markdown formatting."
             : "You are a professional career content rewriter.";
 
         $payload = [
@@ -483,10 +534,21 @@ Cover Letter:
         ])->post($url, $payload);
 
         if ($response->successful()) {
-            return $response->json('content.0.text');
+            $json = $response->json();
+            return [
+                'content' => $json['content'][0]['text'] ?? null,
+                'prompt_tokens' => $json['usage']['input_tokens'] ?? 0,
+                'completion_tokens' => $json['usage']['output_tokens'] ?? 0,
+            ];
         }
 
         throw new \Exception("Anthropic Claude returned status " . $response->status() . ": " . $response->body());
+    }
+
+    protected function callAnthropicClaude(AiProvider $provider, string $content, bool $jsonMode = false)
+    {
+        $res = $this->callAnthropicClaudeDetailed($provider, $content, $jsonMode);
+        return $res['content'] ?? null;
     }
 
     /**
@@ -496,7 +558,7 @@ Cover Letter:
     {
         // Zuqo AI or OpenAI embedding format
         $url = $provider->base_url ?: 'https://api.openai.com/v1/embeddings';
-        
+
         $response = Http::withToken($provider->api_key)
             ->post($url, [
                 'model' => $provider->model,

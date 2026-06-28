@@ -89,7 +89,7 @@ class RegisterController extends Controller
 
             if ($accountType === 2) {
                 // Create the Company profile record
-                $slug = Str::slug($data['company_name']) . '-' . $user->id;
+                $slug = Str::slug($data['company_name']) . '-' . random_int(111, 999) . $user->id;
 
                 Company::create([
                     'user_id' => $user->id,

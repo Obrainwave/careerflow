@@ -1,9 +1,11 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Briefcase, Star, Globe, MapPin, Phone, Mail, User, ShieldCheck } from 'lucide-react';
+import { cookies } from 'next/headers';
+import { Briefcase, Star, Globe, MapPin, Phone, Mail, User, ShieldCheck, Users } from 'lucide-react';
 import { getImageUrl } from '@/lib/util';
 import CompanyReviews from './CompanyReviews';
+import FollowButton from './FollowButton';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -38,6 +40,8 @@ interface Company {
   address?: string;
   description?: string;
   profile_views: number;
+  followers_count?: number;
+  is_following?: boolean;
   job_postings?: JobPosting[];
   reviews_count?: number;
   reviews_avg_rating?: number;
@@ -45,7 +49,17 @@ interface Company {
 
 async function getCompanyProfile(slug: string): Promise<Company | null> {
   try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('cf_token')?.value;
+    const headers: Record<string, string> = {
+      'Accept': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(`${API_BASE}/companies/${slug}`, {
+      headers,
       cache: 'no-store',
     });
     if (!res.ok) return null;
@@ -129,19 +143,27 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
                   href={company.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs md:text-sm font-bold text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs md:text-sm font-bold text-blue-600 hover:underline block"
                 >
                   <Globe size={15} />
                   {company.website.replace(/(^\w+:|^)\/\//, '')}
                 </a>
               )}
+
+              <div className="pt-2">
+                <FollowButton
+                  slug={company.slug}
+                  initialFollowersCount={company.followers_count ?? 0}
+                  initialIsFollowing={company.is_following ?? false}
+                />
+              </div>
             </div>
           </div>
 
           {/* Premium Quick Stats Container */}
-          <div className="flex items-center gap-4 w-full md:w-auto">
+          <div className="flex flex-row items-center gap-1 md:gap-3 w-full md:w-auto overflow-x-auto flex-nowrap pb-1 max-w-full custom-scrollbar shrink-0">
             <div
-              className="flex-1 md:flex-initial text-center p-4 rounded-2xl border min-w-[100px] md:min-w-[120px]"
+              className="flex-1 md:flex-initial text-center p-3.5 md:p-4 rounded-2xl border min-w-[100px] md:min-w-[110px] shrink-0"
               style={{
                 background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
                 borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
@@ -155,7 +177,21 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
             </div>
 
             <div
-              className="flex-1 md:flex-initial text-center p-4 rounded-2xl border min-w-[100px] md:min-w-[120px]"
+              className="flex-1 md:flex-initial text-center p-3.5 md:p-4 rounded-2xl border min-w-[100px] md:min-w-[110px] shrink-0"
+              style={{
+                background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'
+              }}
+            >
+              <div className="flex justify-center mb-1 text-pink-500">
+                <Users size={18} />
+              </div>
+              <h4 className="text-lg md:text-2xl font-black" style={{ color: 'var(--primary)' }}>{company.followers_count ?? 0}</h4>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Followers</p>
+            </div>
+
+            <div
+              className="flex-1 md:flex-initial text-center p-3.5 md:p-4 rounded-2xl border min-w-[100px] md:min-w-[110px] shrink-0"
               style={{
                 background: 'color-mix(in srgb, var(--primary) 2%, transparent)',
                 borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)'

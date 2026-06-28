@@ -92,14 +92,15 @@ class ProcessApplicationAiScore implements ShouldQueue
                     'ai_status' => 'completed',
                 ]);
 
-                // Deduct Credit (Rule 3)
-                $subscriptionService->incrementFeatureUsage($company, 'monthly_ai_credits', 1);
+                // Deduct Dynamic Credits based on tokens
+                $creditsDeducted = $result['credits_deducted'] ?? 1;
+                $subscriptionService->incrementFeatureUsage($company, 'monthly_ai_credits', $creditsDeducted);
 
                 // Log History
                 CompanyCreditHistory::create([
                     'company_id' => $company->id,
                     'company_subscription_id' => $activeSub->id,
-                    'ai_credits_used' => 1,
+                    'ai_credits_used' => $creditsDeducted,
                 ]);
             });
         } else {

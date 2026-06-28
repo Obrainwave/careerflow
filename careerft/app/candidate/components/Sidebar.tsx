@@ -3,17 +3,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Briefcase, 
-  User, 
+import {
+  LayoutDashboard,
+  FileText,
+  Briefcase,
+  User,
   Bookmark,
   LogOut,
   X,
   Megaphone,
   Settings,
-  BarChart3
+  BarChart3,
+  MessageSquare
 } from 'lucide-react';
 
 import { candidateApi } from '@/lib/api';
@@ -66,9 +67,10 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
     { label: 'Overview', icon: LayoutDashboard, href: '/candidate' },
     { label: 'Applications', icon: Briefcase, href: '/candidate/applications' },
     { label: 'Application Tracker', icon: BarChart3, href: '/candidate/tracker' },
-    { label: 'My Adverts', icon: Megaphone, href: '/candidate/adverts' },
     { label: 'My Resumes', icon: FileText, href: '/candidate/resumes' },
     { label: 'Saved Jobs', icon: Bookmark, href: '/candidate/saved' },
+    { label: 'Messages', icon: MessageSquare, href: '/candidate/messages' },
+    { label: 'My Adverts', icon: Megaphone, href: '/candidate/adverts' },
     { label: 'My Profile', icon: User, href: '/candidate/profile' },
     { label: 'Settings', icon: Settings, href: '/candidate/settings' },
   ];
@@ -77,7 +79,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
     <>
       {/* Backdrop for mobile */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-slate-900/50 z-40 lg:hidden backdrop-blur-sm transition-all"
           onClick={onClose}
         />
@@ -105,8 +107,8 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
           {menuItems.map(item => {
             const isActive = pathname === item.href;
             return (
-              <Link 
-                key={item.label} 
+              <Link
+                key={item.label}
                 href={item.href}
                 onClick={onClose}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-500 hover:bg-slate-50 hover:text-blue-600'}`}
@@ -137,7 +139,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
             <div className="h-full bg-white transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
           </div>
           <p className="text-xs text-white/60 font-medium">{pct}% profile completion</p>
-          <Link 
+          <Link
             href="/candidate/profile"
             onClick={onClose}
             className="w-full py-2.5 bg-white text-blue-600 rounded-xl text-sm font-bold hover:bg-blue-50 transition-all flex items-center justify-center"
