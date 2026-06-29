@@ -6,7 +6,7 @@ import { stripMarkdown } from '@/lib/util';
 import toast from 'react-hot-toast';
 import {
   Loader2, Plus, Edit2, Trash2, Search, Target, CheckCircle2,
-  XCircle, Clock, Award, HelpCircle, FileText, Check, AlertCircle, AlertTriangle
+  XCircle, Clock, Award, HelpCircle, FileText, Check, AlertCircle, AlertTriangle, Shuffle, Sparkles
 } from 'lucide-react';
 import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 
@@ -31,6 +31,9 @@ export default function AdminInterviewPrepPage() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [availableQuestions, setAvailableQuestions] = useState<any[]>([]);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [randomSelectCount, setRandomSelectCount] = useState<string>('5');
+  const [selectedQuestionsMap, setSelectedQuestionsMap] = useState<Record<number, any>>({});
+  const [filterSelectedOnly, setFilterSelectedOnly] = useState<boolean>(false);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -87,7 +90,19 @@ export default function AdminInterviewPrepPage() {
       const res = await adminApi.getAssessmentQuestions(groupId, { per_page: 100 });
       const questions = res.data || res || [];
       // Exclude coding questions for Phase 1 as required
-      setAvailableQuestions(questions.filter((q: any) => q.type !== 'coding'));
+      const validQuestions = questions.filter((q: any) => q.type !== 'coding');
+      setAvailableQuestions(validQuestions);
+
+      // Keep map updated with newly fetched available questions if they are selected
+      setSelectedQuestionsMap((prev) => {
+        const updated = { ...prev };
+        validQuestions.forEach((q: any) => {
+          if (formData.question_ids.includes(q.id)) {
+            updated[q.id] = q;
+          }
+        });
+        return updated;
+      });
     } catch (error) {
       toast.error('Failed to load questions');
     } finally {
@@ -99,6 +114,9 @@ export default function AdminInterviewPrepPage() {
     setEditingAssessment(null);
     setDescTab('write');
     setInstTab('write');
+    setRandomSelectCount('5');
+    setSelectedQuestionsMap({});
+    setFilterSelectedOnly(false);
     setFormData({
       title: '',
       description: '',
@@ -118,6 +136,17 @@ export default function AdminInterviewPrepPage() {
     setEditingAssessment(item);
     setDescTab('write');
     setInstTab('write');
+    setRandomSelectCount('5');
+    setFilterSelectedOnly(false);
+
+    const initialMap: Record<number, any> = {};
+    if (item.questions) {
+      item.questions.forEach((q: any) => {
+        initialMap[q.id] = q;
+      });
+    }
+    setSelectedQuestionsMap(initialMap);
+
     setFormData({
       title: item.title || '',
       description: item.description || '',
@@ -133,7 +162,10 @@ export default function AdminInterviewPrepPage() {
     setIsModalOpen(true);
   };
 
-  const toggleQuestionSelection = (questionId: number) => {
+  const toggleQuestionSelection = (question: any) => {
+    const questionObj = typeof question === 'object' ? question : availableQuestions.find(q => q.id === question) || selectedQuestionsMap[question];
+    const questionId = typeof question === 'number' ? question : question.id;
+
     setFormData((prev) => {
       const exists = prev.question_ids.includes(questionId);
       const updated = exists
@@ -141,6 +173,51 @@ export default function AdminInterviewPrepPage() {
         : [...prev.question_ids, questionId];
       return { ...prev, question_ids: updated };
     });
+
+    setSelectedQuestionsMap((prev) => {
+      const updated = { ...prev };
+      if (updated[questionId]) {
+        delete updated[questionId];
+      } else if (questionObj) {
+        updated[questionId] = questionObj;
+      }
+      return updated;
+    });
+  };
+
+  const handleAutoSelectRandom = () => {
+    const count = parseInt(randomSelectCount);
+    if (!count || count <= 0) {
+      toast.error('Please enter a valid number of questions');
+      return;
+    }
+    if (availableQuestions.length === 0) {
+      toast.error('No questions available in this group');
+      return;
+    }
+
+    const unselected = availableQuestions.filter(q => !formData.question_ids.includes(q.id));
+    if (unselected.length === 0) {
+      toast.error('All questions in this group are already selected');
+      return;
+    }
+
+    const shuffled = [...unselected].sort(() => 0.5 - Math.random());
+    const picked = shuffled.slice(0, count);
+    const pickedIds = picked.map(q => q.id);
+
+    setFormData((prev) => ({
+      ...prev,
+      question_ids: [...prev.question_ids, ...pickedIds],
+    }));
+
+    setSelectedQuestionsMap((prev) => {
+      const updated = { ...prev };
+      picked.forEach(q => { updated[q.id] = q; });
+      return updated;
+    });
+
+    toast.success(`Randomly selected ${picked.length} questions from current group`);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -328,7 +405,7 @@ export default function AdminInterviewPrepPage() {
                     <FileText size={16} className="text-blue-600" />
                     <span>
                       {item.question_count && item.questions && item.question_count < item.questions.length
-                        ? `${item.question_count} Random (${item.questions.length} total)`
+                        ? `${item.question_count} Qs (${item.questions.length} total)`
                         : `${item.questions ? item.questions.length : 0} Questions`}
                     </span>
                   </div>
@@ -352,7 +429,7 @@ export default function AdminInterviewPrepPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-3xl w-full p-6 md:p-8 space-y-6 shadow-2xl border border-slate-100 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-xl font-black text-slate-900">
+              <h2 className="text-xl font-black text-primary">
                 {editingAssessment ? 'Edit Prep Assessment' : 'Create Prep Assessment'}
               </h2>
               <button
@@ -520,7 +597,7 @@ export default function AdminInterviewPrepPage() {
                       className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                     />
                     <div>
-                      <span className="text-sm font-bold text-slate-900">Allow candidates to see full result details</span>
+                      <span className="text-sm font-bold text-slate-700">Allow candidates to see full result details</span>
                       <p className="text-xs text-slate-500">Candidates can review correct answers and explanations after completing the practice assessment.</p>
                     </div>
                   </label>
@@ -532,20 +609,71 @@ export default function AdminInterviewPrepPage() {
                       onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                       className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                     />
-                    <span className="text-sm font-bold text-slate-900">Publish Assessment (Active)</span>
+                    <span className="text-sm font-bold text-slate-700">Publish Assessment (Active)</span>
                   </label>
-                </div>
-
-                {/* Question Selection */}
+                </div>                {/* Question Selection */}
                 <div className="space-y-3 pt-4 border-t border-slate-100">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-extrabold text-slate-900">Select Questions ({formData.question_ids.length} selected)</h4>
-                    <span className="text-xs text-blue-600 font-bold">Question Bank</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                    <div>
+                      <h4 className="text-sm font-extrabold text-primary">Question Pool ({formData.question_ids.length} selected)</h4>
+                      <p className="text-[11px] text-slate-500">Select manually or enter a quantity to auto-pick random questions from group.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
+                        <input
+                          type="number"
+                          min={1}
+                          max={availableQuestions.length || 50}
+                          value={randomSelectCount}
+                          onChange={(e) => setRandomSelectCount(e.target.value)}
+                          className="w-18 px-2 py-1 text-xs font-bold text-center border-0 focus:outline-none"
+                          placeholder="Qty"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAutoSelectRandom}
+                          className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition-all shadow-xs cursor-pointer whitespace-nowrap"
+                        >
+                          Pick Random
+                        </button>
+                      </div>
+                      {formData.question_ids.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, question_ids: [] });
+                            setSelectedQuestionsMap({});
+                          }}
+                          className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          Clear All
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Group Tabs */}
-                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-                    {questionGroups.map((g) => (
+                  {/* Filter / Group Tabs */}
+                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none items-center">
+                    <button
+                      type="button"
+                      onClick={() => setFilterSelectedOnly(false)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${!filterSelectedOnly ? 'bg-primary text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                    >
+                      Browse Groups
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFilterSelectedOnly(true)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${filterSelectedOnly ? 'bg-blue-600 text-white shadow-xs' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'}`}
+                    >
+                      Selected Questions ({formData.question_ids.length})
+                    </button>
+
+                    {!filterSelectedOnly && (
+                      <div className="h-4 w-px bg-slate-200 mx-1 shrink-0" />
+                    )}
+
+                    {!filterSelectedOnly && questionGroups.map((g) => (
                       <button
                         key={g.id}
                         type="button"
@@ -558,8 +686,39 @@ export default function AdminInterviewPrepPage() {
                   </div>
 
                   {/* Question list box */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-2">
-                    {loadingQuestions ? (
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-h-64 overflow-y-auto space-y-2">
+                    {filterSelectedOnly ? (
+                      formData.question_ids.length === 0 ? (
+                        <div className="py-6 text-center text-slate-400 text-xs">No questions currently selected.</div>
+                      ) : (
+                        formData.question_ids.map((id) => {
+                          const q = selectedQuestionsMap[id] || availableQuestions.find(item => item.id === id) || { id, title: `Question #${id}` };
+                          return (
+                            <div
+                              key={q.id}
+                              className="p-3 rounded-xl border bg-blue-50/70 border-blue-300 text-blue-900 flex items-start justify-between gap-3 transition-all"
+                            >
+                              <div className="space-y-1 mr-4">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-200/60 text-blue-800">{q.type || 'MCQ'}</span>
+                                  {q.score && <span className="text-[10px] font-semibold text-blue-600">Score: {q.score}</span>}
+                                </div>
+                                <div className="text-xs font-semibold text-slate-800 line-clamp-2">
+                                  <MarkdownRenderer content={q.prompt || q.question_text || q.title || ''} className="!text-xs !font-semibold" />
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleQuestionSelection(q)}
+                                className="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold rounded-lg transition-all shrink-0 flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 size={13} /> Remove
+                              </button>
+                            </div>
+                          );
+                        })
+                      )
+                    ) : loadingQuestions ? (
                       <div className="py-8 text-center text-slate-400"><Loader2 className="animate-spin inline mr-2" size={18} /> Loading questions...</div>
                     ) : availableQuestions.length === 0 ? (
                       <div className="py-6 text-center text-slate-400 text-xs">No practice questions in this group.</div>
@@ -569,7 +728,7 @@ export default function AdminInterviewPrepPage() {
                         return (
                           <div
                             key={q.id}
-                            onClick={() => toggleQuestionSelection(q.id)}
+                            onClick={() => toggleQuestionSelection(q)}
                             className={`p-3 rounded-xl border cursor-pointer flex items-start justify-between gap-3 transition-all ${isSelected ? 'bg-blue-50/70 border-blue-300 text-blue-900' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'}`}
                           >
                             <div className="space-y-1 mr-4">
