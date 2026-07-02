@@ -32,7 +32,7 @@
     </ul>
 
     <div style="text-align: center; margin: 32px 0;">
-        <a href="{{ config('app.frontend_url') }}/auth/login" style="display: inline-block; background-color: #1a45d0; color: #ffffff; text-decoration: none; font-weight: 600; padding: 14px 28px; border-radius: 8px; font-size: 16px;">
+        <a href="{{ config('app.frontend_url') }}/login" style="display: inline-block; background-color: #1a45d0; color: #ffffff; text-decoration: none; font-weight: 600; padding: 14px 28px; border-radius: 8px; font-size: 16px;">
             Log in to Your Dashboard
         </a>
     </div>
