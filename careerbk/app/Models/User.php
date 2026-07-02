@@ -124,9 +124,14 @@ class User extends Authenticatable
         $settings = $this->settings()->first();
         if (!$settings) {
             $userType = $this->isCompany() ? 'employer' : 'candidate';
+            $defaultCurrency = 'USD';
+            if (request()) {
+                $defaultCurrency = app(\App\Services\CurrencyService::class)->detectVisitorCurrency(request());
+            }
+
             $settings = $this->settings()->create([
                 'user_type' => $userType,
-                'currency' => 'NGN',
+                'currency' => $defaultCurrency,
                 'receive_chats' => true,
                 'receive_updates' => true,
                 'preferences' => [

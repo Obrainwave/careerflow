@@ -111,6 +111,23 @@ class JobPosting extends Model
     {
         parent::boot();
 
+        static::saving(function ($job) {
+            if (isset($job->salary_metadata)) {
+                $meta = is_string($job->salary_metadata) ? json_decode($job->salary_metadata, true) : $job->salary_metadata;
+                if (is_array($meta)) {
+                    $currency = $meta['currency'] ?? 'USD';
+                    $min = $meta['min'] ?? null;
+                    $max = $meta['max'] ?? null;
+
+                    $currencyService = app(\App\Services\CurrencyService::class);
+                    $meta['min_usd'] = $min !== null ? $currencyService->convertToUsd((float)$min, $currency) : null;
+                    $meta['max_usd'] = $max !== null ? $currencyService->convertToUsd((float)$max, $currency) : null;
+
+                    $job->salary_metadata = $meta;
+                }
+            }
+        });
+
         static::created(function ($post) {
             if ($post->is_active && ($post->status === 'published' || $post->status === 'approved')) {
                 // Submit to Google (jobs only)

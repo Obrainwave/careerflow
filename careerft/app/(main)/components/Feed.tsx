@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { JobCard, BlogCard, AdUnit, DestinationCard, LiveAdvertBanner } from '../components/Cards';
 import { jobBoardApi, JobFilters } from '@/lib/api';
-import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray } from '@/lib/util';
+import { getImageUrl, getCategoryTaxonomy, getCategoryTaxonomyArray, formatSalary, getCurrencySymbol } from '@/lib/util';
 import { Loader2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { FlowType } from '../layout';
 
@@ -70,47 +70,6 @@ interface ApiDestination {
   affiliates?: { name: string; type: string; deep_link: string }[];
 }
 
-const currencySymbols: Record<string, string> = {
-  USD: '$',
-  EUR: '€',
-  GBP: '£',
-  NGN: '₦',
-  JPY: '¥',
-  CAD: 'C$',
-  AUD: 'A$',
-};
-
-function getCurrencySymbol(currency?: string | null): string {
-  if (!currency) return '$';
-  const clean = currency.trim().toUpperCase();
-  return currencySymbols[clean] || currency;
-}
-
-function formatSalary(meta: ApiJob['salary_metadata']): string {
-  if (!meta) return 'Salary not listed';
-  const symbol = getCurrencySymbol(meta.currency);
-
-  const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
-
-  const min = meta.min ? `${symbol}${formatNum(meta.min)}` : null;
-  const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
-
-  let typeSuffix = '';
-  const period = meta.period || meta.type;
-  if (period) {
-    const t = String(period).toLowerCase();
-    if (t === 'hourly' || t === 'per_hour' || t === 'hour') typeSuffix = '/hr';
-    else if (t === 'monthly' || t === 'per_month' || t === 'month') typeSuffix = '/mo';
-    else if (t === 'yearly' || t === 'per_year' || t === 'year' || t === 'annually') typeSuffix = '/yr';
-    else if (t === 'weekly' || t === 'per_week' || t === 'week') typeSuffix = '/wk';
-    else typeSuffix = `/${t}`;
-  }
-
-  if (min && max) return `${min}–${max}${typeSuffix}`;
-  if (min) return `${min}+${typeSuffix}`;
-  if (max) return `Up to ${max}${typeSuffix}`;
-  return 'Salary not listed';
-}
 
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();

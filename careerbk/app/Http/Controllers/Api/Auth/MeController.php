@@ -17,6 +17,12 @@ class MeController extends Controller
         try {
             $user = $request->user();
 
+            $country = null;
+            if ($user->location) {
+                $parts = explode(',', $user->location);
+                $country = trim(end($parts));
+            }
+
             return response()->json([
                 'id'       => $user->id,
                 'name'     => $user->name,
@@ -26,6 +32,7 @@ class MeController extends Controller
                 'phone'    => $user->phone,
                 'website'  => $user->website,
                 'location' => $user->location,
+                'country'  => $country,
             ]);
         } catch (\Exception $e) {
             Log::error('MeController failed: ' . $e->getMessage());

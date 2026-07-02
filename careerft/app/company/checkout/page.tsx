@@ -15,6 +15,7 @@ import {
   Info
 } from 'lucide-react';
 import { employerApi } from '@/lib/api';
+import { isNairaAllowed } from '@/lib/util';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -26,10 +27,10 @@ function CheckoutContent() {
   const [selectedGateway, setSelectedGateway] = useState('paystack');
   const [error, setError] = useState('');
 
-  // Automatically adjust gateway based on plan's currency
+  // Automatically adjust gateway based on plan's currency and location
   useEffect(() => {
     if (selectedPlan) {
-      if (selectedPlan.currency === 'USD') {
+      if (selectedPlan.currency === 'USD' || !isNairaAllowed()) {
         setSelectedGateway('nowpayments');
       } else {
         setSelectedGateway('paystack');
@@ -181,7 +182,7 @@ function CheckoutContent() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              {selectedPlan?.currency === 'USD' ? (
+              {(selectedPlan?.currency === 'USD' || !isNairaAllowed()) ? (
                 <div 
                   onClick={() => setSelectedGateway('nowpayments')}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center gap-2 text-center select-none md:col-span-3 ${

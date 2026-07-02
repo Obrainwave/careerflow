@@ -45,6 +45,7 @@ class SettingController extends Controller
             ['key' => 'site_name', 'value' => 'CareerFlow', 'group' => 'general', 'type' => 'text', 'label' => 'Site Name', 'description' => 'The name of your platform.'],
             ['key' => 'site_description', 'value' => 'Premium Job Board for Modern Professionals', 'group' => 'general', 'type' => 'textarea', 'label' => 'Site Description', 'description' => 'Used for SEO and social sharing.'],
             ['key' => 'admin_email', 'value' => 'admin@careerflow.com', 'group' => 'general', 'type' => 'text', 'label' => 'Admin Email', 'description' => 'Notifications will be sent to this address.'],
+            ['key' => 'exchange_rates', 'value' => '{"USD":1.0,"EUR":0.90,"GBP":0.78,"CAD":1.35,"AUD":1.50,"ZAR":18.5,"GHS":14.5,"KES":130.0,"INR":83.5,"BRL":5.40,"CHF":0.90,"SGD":1.35,"MYR":4.70,"AED":3.67,"CNY":7.25,"SAR":3.75,"NGN":1500.0}', 'group' => 'general', 'type' => 'textarea', 'label' => 'Exchange Rates', 'description' => 'Base exchange rate values relative to USD (JSON format). Updated automatically via cron.'],
             
             // Email (Brevo)
             ['key' => 'brevo_sender_name', 'value' => 'CareerFlow', 'group' => 'email', 'type' => 'text', 'label' => 'Sender Name', 'description' => 'Name displayed in outgoing emails.'],

@@ -46,6 +46,14 @@ class SettingSeeder extends Seeder
                 'label' => 'Frontend URL',
                 'description' => 'Base URL of your frontend application for generating links in emails.'
             ],
+            [
+                'key' => 'exchange_rates',
+                'value' => '{"USD":1.0,"EUR":0.90,"GBP":0.78,"CAD":1.35,"AUD":1.50,"ZAR":18.5,"GHS":14.5,"KES":130.0,"INR":83.5,"BRL":5.40,"CHF":0.90,"SGD":1.35,"MYR":4.70,"AED":3.67,"CNY":7.25,"SAR":3.75,"NGN":1500.0}',
+                'group' => 'general',
+                'type' => 'textarea',
+                'label' => 'Exchange Rates',
+                'description' => 'Base exchange rate values relative to USD (JSON format). Updated automatically via cron.'
+            ],
             
             // Email (Brevo)
             [

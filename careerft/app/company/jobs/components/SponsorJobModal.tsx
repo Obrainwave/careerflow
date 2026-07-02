@@ -13,6 +13,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { employerApi } from '@/lib/api';
+import { isNairaAllowed } from '@/lib/util';
 import toast from 'react-hot-toast';
 
 interface SponsorJobModalProps {
@@ -76,9 +77,9 @@ export default function SponsorJobModal({ isOpen, onClose, job }: SponsorJobModa
       return;
     }
     setStep(2);
-    // Autofill gateways based on currency
+    // Autofill gateways based on currency and location
     const currency = selectedPackage.display_currency || 'NGN';
-    if (currency === 'USD') {
+    if (currency === 'USD' || !isNairaAllowed()) {
       setAvailableGateways(['nowpayments']);
       setGateway('nowpayments');
     } else {
@@ -425,7 +426,7 @@ export default function SponsorJobModal({ isOpen, onClose, job }: SponsorJobModa
                     <div className="space-y-3">
                       <label className="text-[10px] font-black text-soft uppercase tracking-wider">Select Payment Gateway</label>
                       
-                      {selectedPackage.display_currency === 'USD' ? (
+                      {(selectedPackage.display_currency === 'USD' || !isNairaAllowed()) ? (
                         <div className="bg-blue-50/20 border border-blue-100 rounded-2xl p-4 flex items-start gap-3">
                           <AlertCircle className="text-blue-600 shrink-0 mt-0.5" size={16} />
                           <div>

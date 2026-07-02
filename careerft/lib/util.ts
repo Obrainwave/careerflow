@@ -26,6 +26,18 @@ export function toSentenceCase(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+export function isNairaAllowed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) return false;
+    const user = JSON.parse(userStr);
+    return user?.country?.toLowerCase() === 'nigeria';
+  } catch {
+    return false;
+  }
+}
+
 const currencySymbols: Record<string, string> = {
   USD: '$',
   EUR: '€',
@@ -34,22 +46,37 @@ const currencySymbols: Record<string, string> = {
   JPY: '¥',
   CAD: 'C$',
   AUD: 'A$',
+  ZAR: 'R',
+  GHS: 'GH₵',
+  KES: 'KSh',
+  INR: '₹',
+  BRL: 'R$',
+  CHF: 'CHF',
+  SGD: 'S$',
+  MYR: 'RM',
+  AED: 'AED',
+  CNY: '¥',
+  SAR: 'SR',
 };
 
 export function getCurrencySymbol(currency?: string | null): string {
-  if (!currency) return '$';
-  const clean = currency.trim().toUpperCase();
-  return currencySymbols[clean] || currency;
+    if (!currency) return '$';
+    const clean = currency.trim().toUpperCase();
+    return currencySymbols[clean] || currency;
 }
 
 export function formatSalary(meta: any): string {
   if (!meta) return 'Salary not listed';
-  const symbol = getCurrencySymbol(meta.currency);
+  
+    let currency = meta.currency || 'USD';
+    let min = meta.min ? Number(meta.min) : null;
+    let max = meta.max ? Number(meta.max) : null;
 
+  const symbol = getCurrencySymbol(currency);
   const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
 
-  const min = meta.min ? `${symbol}${formatNum(meta.min)}` : null;
-  const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
+  const formattedMin = min ? `${symbol}${formatNum(min)}` : null;
+  const formattedMax = max ? `${symbol}${formatNum(max)}` : null;
 
   let typeSuffix = '';
   const period = meta.period || meta.type;
@@ -62,9 +89,9 @@ export function formatSalary(meta: any): string {
     else typeSuffix = `/${t}`;
   }
 
-  if (min && max) return `${min} – ${max}${typeSuffix}`;
-  if (min) return `${min}+${typeSuffix}`;
-  if (max) return `Up to ${max}${typeSuffix}`;
+  if (formattedMin && formattedMax) return `${formattedMin} – ${formattedMax}${typeSuffix}`;
+  if (formattedMin) return `${formattedMin}+${typeSuffix}`;
+  if (formattedMax) return `Up to ${formattedMax}${typeSuffix}`;
   return 'Salary not listed';
 }
 
@@ -153,11 +180,17 @@ export function formatMoney(
   currency: string = 'USD',
   locale: string = 'en-US'
 ): string {
-  const value = typeof amount === 'string' ? Number(amount) : amount;
+  let value = typeof amount === 'string' ? Number(amount) : amount;
+  let cleanCurrency = currency.trim().toUpperCase();
+
+  if (cleanCurrency === 'NGN' && !isNairaAllowed()) {
+    cleanCurrency = 'USD';
+    value = value / 750;
+  }
 
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency,
+    currency: cleanCurrency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(value);

@@ -118,12 +118,17 @@ class JobController extends Controller
                 $query->where('type', $type);
             }
 
+            $currencyService = app(\App\Services\CurrencyService::class);
+            $visitorCurrency = $currencyService->detectVisitorCurrency($request);
+
             if ($salaryMin = $request->query('salary_min')) {
-                $query->whereRaw("(salary_metadata->>'min')::numeric >= ?", [(int) $salaryMin]);
+                $minUsd = $currencyService->convertToUsd((float)$salaryMin, $visitorCurrency);
+                $query->whereRaw("(salary_metadata->>'min_usd')::numeric >= ?", [$minUsd]);
             }
 
             if ($salaryMax = $request->query('salary_max')) {
-                $query->whereRaw("(salary_metadata->>'max')::numeric <= ?", [(int) $salaryMax]);
+                $maxUsd = $currencyService->convertToUsd((float)$salaryMax, $visitorCurrency);
+                $query->whereRaw("(salary_metadata->>'max_usd')::numeric <= ?", [$maxUsd]);
             }
 
             if ($companyId = $request->query('company_id')) {
@@ -160,10 +165,10 @@ class JobController extends Controller
                     $query->orderBy('created_at', 'asc');
                     break;
                 case 'salary_high':
-                    $query->orderByRaw("(salary_metadata->>'max')::numeric DESC NULLS LAST");
+                    $query->orderByRaw("(salary_metadata->>'max_usd')::numeric DESC NULLS LAST");
                     break;
                 case 'salary_low':
-                    $query->orderByRaw("(salary_metadata->>'min')::numeric ASC NULLS LAST");
+                    $query->orderByRaw("(salary_metadata->>'min_usd')::numeric ASC NULLS LAST");
                     break;
                 case 'newest':
                 default:

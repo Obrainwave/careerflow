@@ -27,8 +27,10 @@ class PricingController extends Controller
                 ->orderBy('price_ngn')
                 ->get()
                 ->map(function ($plan) use ($currencyService, $currency) {
-                    $plan->display_price = $currencyService->getPriceForModel($plan, $currency);
-                    $plan->display_currency = $currency;
+                    $plan->price = $currencyService->getPriceForModel($plan, $currency);
+                    $plan->currency = $currency;
+                    $plan->display_price = $plan->price;
+                    $plan->display_currency = $plan->currency;
                     return $plan;
                 });
 

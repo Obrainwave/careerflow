@@ -26,7 +26,14 @@ class Setting extends Model
         $setting = self::where('key', $key)->first();
         if (!$setting) return $default;
 
-        return self::castValue($setting->value, $setting->type);
+        $val = self::castValue($setting->value, $setting->type);
+        if ($key === 'exchange_rates' && is_string($val)) {
+            $decoded = json_decode($val, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return $decoded;
+            }
+        }
+        return $val;
     }
 
     /**

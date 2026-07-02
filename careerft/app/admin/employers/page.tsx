@@ -45,6 +45,12 @@ export interface Employer {
     total_jobs_count?: number;
     active_jobs_count?: number;
     last_date_posted?: string | null;
+    active_subscription?: {
+      end_date?: string;
+      pricing_plan?: {
+        name: string;
+      };
+    };
   };
 }
 
@@ -56,6 +62,9 @@ export default function AdminEmployersPage() {
 
   const [editingUser, setEditingUser] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
+  const [pricingPlans, setPricingPlans] = useState<any[]>([]);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [viewingUser, setViewingUser] = useState<Employer | null>(null);
@@ -76,6 +85,10 @@ export default function AdminEmployersPage() {
   useEffect(() => {
     fetchEmployers();
   }, [filters]);
+
+  useEffect(() => {
+    adminApi.getPricingPlans().then((res: any) => setPricingPlans(res.data || res)).catch(() => { });
+  }, []);
 
   const handleToggleVerification = async (id: number) => {
     try {
@@ -116,15 +129,56 @@ export default function AdminEmployersPage() {
     }
   };
 
-  const handleUpdateEmployer = async (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setEditingUser({
+      name: '',
+      email: '',
+      password: '',
+      company_name: '',
+      phone: '',
+      website: '',
+      currency: 'USD',
+      pricing_plan_id: '',
+      duration_days: ''
+    });
+    setModalMode('create');
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (user: any) => {
+    setEditingUser({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      password: '',
+      company_name: user.company?.name || '',
+      phone: user.company?.contact_phone || user.phone || '',
+      website: user.company?.website || '',
+      currency: user.settings?.currency || 'USD',
+      pricing_plan_id: '',
+      duration_days: ''
+    });
+    setModalMode('edit');
+    setIsModalOpen(true);
+  };
+
+  const handleSaveEmployer = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSaving(true);
     try {
-      await adminApi.updateEmployer(editingUser.id, editingUser);
-      toast.success('Employer updated successfully');
+      if (modalMode === 'create') {
+        await adminApi.createEmployer(editingUser);
+        toast.success('Employer created successfully');
+      } else {
+        await adminApi.updateEmployer(editingUser.id, editingUser);
+        toast.success('Employer updated successfully');
+      }
       setIsModalOpen(false);
       fetchEmployers();
     } catch (err: any) {
-      toast.error(err.message || 'Update failed');
+      toast.error(err.message || 'Action failed');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -138,6 +192,12 @@ export default function AdminEmployersPage() {
           </h1>
           <p className="text-slate-500 font-medium mt-1">Monitor, verify, and manage employer accounts.</p>
         </div>
+        <button
+          onClick={openCreateModal}
+          className="bg-[#1a45d0] text-white px-5 py-3 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-blue-500/20 hover:bg-[#071275] transition-all"
+        >
+          + Create Employer
+        </button>
       </div>
       {/* Stats Cards */}
       {meta?.stats && (() => {
@@ -409,43 +469,134 @@ export default function AdminEmployersPage() {
       {isModalOpen && editingUser && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl p-10 animate-in zoom-in-95 duration-200">
-            <h2 className="text-2xl font-black text-[#071275] mb-6">Edit Employer</h2>
-            <form onSubmit={handleUpdateEmployer} className="space-y-6">
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
-                <input
-                  type="text"
-                  className="w-full px-5 py-3.5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-bold"
-                  value={editingUser.name}
-                  onChange={e => setEditingUser({ ...editingUser, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Email Address</label>
-                <input
-                  type="email"
-                  className="w-full px-5 py-3.5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 font-bold"
-                  value={editingUser.email}
-                  onChange={e => setEditingUser({ ...editingUser, email: e.target.value })}
-                  required
-                />
+          <div className="relative bg-white w-full h-full max-w-2xl rounded-2xl shadow-2xl px-10 py-6 animate-in zoom-in-95 duration-200">
+            <h2 className="text-2xl font-black text-primary mb-6">
+              {modalMode === 'create' ? 'Create Employer' : 'Edit Employer'}
+            </h2>
+            <form onSubmit={handleSaveEmployer} className="space-y-6 max-h-[70vh] overflow-y-auto px-2 -mx-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Full Name *</label>
+                  <input
+                    type="text"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.name}
+                    onChange={e => setEditingUser({ ...editingUser, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Email Address *</label>
+                  <input
+                    type="email"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.email}
+                    onChange={e => setEditingUser({ ...editingUser, email: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Company Name *</label>
+                  <input
+                    type="text"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.company_name}
+                    onChange={e => setEditingUser({ ...editingUser, company_name: e.target.value })}
+                    required={modalMode === 'create'}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Phone</label>
+                  <input
+                    type="text"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.phone}
+                    onChange={e => setEditingUser({ ...editingUser, phone: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Website</label>
+                  <input
+                    type="url"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.website}
+                    onChange={e => setEditingUser({ ...editingUser, website: e.target.value })}
+                    placeholder="https://"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Currency</label>
+                  <select
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.currency}
+                    onChange={e => setEditingUser({ ...editingUser, currency: e.target.value })}
+                  >
+                    <option value="USD">USD ($)</option>
+                    <option value="NGN">NGN (₦)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="CAD">CAD ($)</option>
+                    <option value="AUD">AUD ($)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Pricing Plan</label>
+                  <select
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.pricing_plan_id}
+                    onChange={e => setEditingUser({ ...editingUser, pricing_plan_id: e.target.value })}
+                  >
+                    <option value="">-- No Plan Change --</option>
+                    {(pricingPlans || []).map(plan => (
+                      <option key={plan.id} value={plan.id}>{plan.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Custom Period (Days)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.duration_days}
+                    onChange={e => setEditingUser({ ...editingUser, duration_days: e.target.value })}
+                    placeholder="Defaults to Plan Duration"
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">
+                    {modalMode === 'create' ? 'Password *' : 'New Password (Optional)'}
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
+                    value={editingUser.password}
+                    onChange={e => setEditingUser({ ...editingUser, password: e.target.value })}
+                    required={modalMode === 'create'}
+                    placeholder={modalMode === 'create' ? "Set temporary password" : "Leave blank to keep unchanged"}
+                  />
+                </div>
               </div>
 
-              <div className="pt-4 flex gap-4">
+              <div className="pt-4 flex gap-4 sticky bottom-0 bg-white pb-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-slate-200 transition-all"
+                  className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-slate-200 transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-4 bg-[#1a45d0] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/20 hover:bg-[#071275] transition-all"
+                  disabled={isSaving}
+                  className="flex-1 py-3 bg-secondary text-white rounded-xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/20 hover:bg-[#071275] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  Save Changes
+                  {isSaving && <Loader2 className="animate-spin" size={16} />}
+                  {modalMode === 'create' ? (isSaving ? 'Creating...' : 'Create Employer') : (isSaving ? 'Saving...' : 'Save Changes')}
                 </button>
               </div>
             </form>

@@ -137,6 +137,7 @@ export const jobBoardApi = {
     const qs = params.toString();
     return apiRequest(`/jobs${qs ? `?${qs}` : ''}`);
   },
+  getVisitorCurrency: () => apiRequest('/currency/detect'),
   getJobStats: () => apiRequest('/jobs/stats'),
 
   getJob: (slug: string) => apiRequest(`/jobs/${slug}`),

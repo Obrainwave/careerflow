@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { employerApi } from '@/lib/api';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, isNairaAllowed } from '@/lib/util';
 import RichEditor from '@/app/components/shared/RichEditor';
 
 export default function SettingsPage() {
@@ -423,27 +423,29 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Naira Option */}
-                <div 
-                  onClick={() => setFormData(prev => ({ ...prev, currency: 'NGN' }))}
-                  className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between h-32 ${
-                    formData.currency === 'NGN' 
-                      ? 'border-[var(--secondary)] bg-blue-50/20 shadow-sm' 
-                      : 'border-soft bg-white hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex justify-between items-start">
-                    <span className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center font-black text-blue-600 text-lg">₦</span>
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                      formData.currency === 'NGN' ? 'border-[var(--secondary)] bg-[var(--secondary)] text-white' : 'border-soft'
-                    }`}>
-                      {formData.currency === 'NGN' && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
+                {isNairaAllowed() && (
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, currency: 'NGN' }))}
+                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between h-32 ${
+                      formData.currency === 'NGN' 
+                        ? 'border-[var(--secondary)] bg-blue-50/20 shadow-sm' 
+                        : 'border-soft bg-white hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start">
+                      <span className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center font-black text-blue-600 text-lg">₦</span>
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                        formData.currency === 'NGN' ? 'border-[var(--secondary)] bg-[var(--secondary)] text-white' : 'border-soft'
+                      }`}>
+                        {formData.currency === 'NGN' && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-[var(--primary)]">Nigerian Naira (NGN)</h4>
+                      <p className="text-[10px] text-soft font-semibold leading-relaxed mt-0.5">Pay local rates seamlessly using Paystack, Monnify, or Flutterwave.</p>
                     </div>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-black text-[var(--primary)]">Nigerian Naira (NGN)</h4>
-                    <p className="text-[10px] text-soft font-semibold leading-relaxed mt-0.5">Pay local rates seamlessly using Paystack, Monnify, or Flutterwave.</p>
-                  </div>
-                </div>
+                )}
 
                 {/* USD Option */}
                 <div 

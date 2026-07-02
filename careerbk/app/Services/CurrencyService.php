@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use App\Models\PaymentGateway;
+use App\Models\Setting;
 
 class CurrencyService
 {
@@ -16,75 +17,36 @@ class CurrencyService
      */
     public function detectCurrency(Request $request): string
     {
-        // 0. Prioritize authenticated user settings preference!
-        if ($request->user()) {
-            try {
-                $userSettings = $request->user()->settings;
-                if ($userSettings && in_array(strtoupper($userSettings->currency), ['NGN', 'USD'])) {
-                    return strtoupper($userSettings->currency);
+        // 0. Unauthenticated public visitors should always see USD
+        if (!$request->user()) {
+            return 'USD';
+        }
+
+        // 1. Authenticated users: Check if they are in Nigeria
+        $user = $request->user();
+        $isNigeria = false;
+        if ($user->location) {
+            $parts = explode(',', $user->location);
+            $country = trim(end($parts));
+            $isNigeria = strcasecmp($country, 'nigeria') === 0;
+        }
+
+        try {
+            $userSettings = $user->settings;
+            if ($userSettings) {
+                $prefCurrency = strtoupper($userSettings->currency);
+                if ($prefCurrency === 'NGN') {
+                    return $isNigeria ? 'NGN' : 'USD';
                 }
-            } catch (\Exception $e) {
-                // ignore and fallback
-            }
-        }
-
-        // 1. Allow explicit override via query, headers, or session (very useful for testing/manually switching)
-        if ($request->has('currency')) {
-            $currency = strtoupper($request->query('currency'));
-            if (in_array($currency, ['NGN', 'USD'])) {
-                return $currency;
-            }
-        }
-
-        if ($request->hasHeader('X-Preferred-Currency')) {
-            $currency = strtoupper($request->header('X-Preferred-Currency'));
-            if (in_array($currency, ['NGN', 'USD'])) {
-                return $currency;
-            }
-        }
-
-        // 2. Check standard Reverse Proxy / Cloudflare Country headers
-        $countryHeaders = [
-            'CF-IPCountry',
-            'X-Country-Code',
-            'X-AppEngine-Country',
-            'CloudFront-Viewer-Country'
-        ];
-
-        foreach ($countryHeaders as $header) {
-            if ($request->hasHeader($header)) {
-                $countryCode = strtoupper($request->header($header));
-                if ($countryCode === 'NG') {
-                    return 'NGN';
-                }
-                // If it is another explicitly identified country, default to USD
-                if (!empty($countryCode) && strlen($countryCode) === 2) {
+                if ($prefCurrency === 'USD') {
                     return 'USD';
                 }
             }
+        } catch (\Exception $e) {
+            // fallback
         }
 
-        // 3. Fallback to IP geolocation lookup (cached to avoid hitting rate limits)
-        $ip = $this->getClientIp($request);
-
-        // Don't geolocate local/private IPs
-        if ($ip && !in_array($ip, ['127.0.0.1', '::1', 'localhost']) && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-            try {
-                return Cache::remember("ip_currency_{$ip}", 86400, function () use ($ip) {
-                    $response = Http::timeout(3)->get("http://ip-api.com/json/{$ip}?fields=status,countryCode");
-                    if ($response->successful() && $response->json('status') === 'success') {
-                        $country = strtoupper($response->json('countryCode'));
-                        return $country === 'NG' ? 'NGN' : 'USD';
-                    }
-                    return 'NGN'; // Default to NGN if GeoIP API fails
-                });
-            } catch (\Exception $e) {
-                Log::warning("CurrencyService IP lookup failed: " . $e->getMessage());
-            }
-        }
-
-        // Default to NGN
-        return 'NGN';
+        return $isNigeria ? 'NGN' : 'USD';
     }
 
     /**
@@ -175,34 +137,142 @@ class CurrencyService
         return $allGateways;
     }
 
-    /**
-     * Get current NGN to USD exchange rate from public API (cached for 1 hour).
-     */
-    public function getNairaToUsdRate(): float
-    {
-        try {
-            return Cache::remember('ngn_usd_exchange_rate', 3600, function () {
-                $response = Http::timeout(3)->get('https://open.er-api.com/v6/latest/USD');
-                if ($response->successful()) {
-                    $rate = $response->json('rates.NGN');
-                    if ($rate && $rate > 0) {
-                        return (float) $rate;
-                    }
-                }
-                return 1500.00;
-            });
-        } catch (\Exception $e) {
-            Log::warning("CurrencyService NGN exchange rate lookup failed, falling back to 1500. Error: " . $e->getMessage());
-            return 1500.00;
-        }
-    }
+    const SUPPORTED_CURRENCIES = [
+        'USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'ZAR', 'GHS',
+        'KES', 'INR', 'BRL', 'CHF', 'SGD', 'MYR', 'AED', 'CNY', 'SAR'
+    ];
 
     /**
      * Convert NGN amount to USD amount.
      */
     public function convertNgnToUsd(float $amount): float
     {
-        $rate = $this->getNairaToUsdRate();
-        return $amount / $rate;
+        return $this->convertToUsd($amount, 'NGN');
+    }
+
+    /**
+     * Convert any amount from target currency to USD based on settings rates or public API.
+     */
+    public function convertToUsd(float $amount, string $currency): float
+    {
+        $currency = strtoupper(trim($currency));
+        if ($currency === 'USD') {
+            return $amount;
+        }
+
+        $adminRates = Setting::get('exchange_rates');
+        if (is_array($adminRates) && isset($adminRates[$currency])) {
+            $rate = $adminRates[$currency];
+            if (is_numeric($rate) && (float)$rate > 0) {
+                return $amount / (float)$rate;
+            }
+        }
+
+        try {
+            $rates = Cache::remember('usd_exchange_rates', 3600, function () {
+                $response = Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
+                if ($response->successful()) {
+                    return $response->json('rates') ?? [];
+                }
+                return [];
+            });
+
+            if (!empty($rates) && isset($rates[$currency]) && $rates[$currency] > 0) {
+                return $amount / (float) $rates[$currency];
+            }
+        } catch (\Exception $e) {
+            Log::warning("CurrencyService exchange rate lookup failed for {$currency}. Error: " . $e->getMessage());
+        }
+
+        if ($currency === 'NGN') {
+            return $amount / 1500.00;
+        }
+
+        return $amount;
+    }
+
+    /**
+     * Dynamically detect the visitor's local currency based on headers or IP geo-location.
+     */
+    public function detectVisitorCurrency(Request $request): string
+    {
+        if ($request->has('currency')) {
+            $currency = strtoupper($request->query('currency'));
+            if (in_array($currency, self::SUPPORTED_CURRENCIES) || $currency === 'NGN') {
+                return $currency;
+            }
+        }
+
+        if ($request->user('sanctum')) {
+            try {
+                $user = $request->user('sanctum');
+                if ($user->location) {
+                    $parts = explode(',', $user->location);
+                    $country = strtolower(trim(end($parts)));
+                    $countryMap = [
+                        'nigeria' => 'NGN', 'united kingdom' => 'GBP', 'uk' => 'GBP',
+                        'germany' => 'EUR', 'france' => 'EUR', 'italy' => 'EUR', 'spain' => 'EUR', 'netherlands' => 'EUR',
+                        'canada' => 'CAD', 'australia' => 'AUD', 'south africa' => 'ZAR',
+                        'ghana' => 'GHS', 'kenya' => 'KES', 'india' => 'INR', 'brazil' => 'BRL',
+                        'switzerland' => 'CHF', 'japan' => 'JPY', 'singapore' => 'SGD',
+                        'malaysia' => 'MYR', 'united arab emirates' => 'AED', 'uae' => 'AED',
+                        'china' => 'CNY', 'saudi arabia' => 'SAR', 'usa' => 'USD', 'united states' => 'USD'
+                    ];
+                    if (isset($countryMap[$country])) {
+                        return $countryMap[$country];
+                    }
+                }
+
+                $userSettings = $user->settings()->first();
+                if ($userSettings && !empty($userSettings->currency)) {
+                    return strtoupper($userSettings->currency);
+                }
+            } catch (\Exception $e) {
+                // fallback
+            }
+        }
+
+        $countryHeaders = [
+            'CF-IPCountry',
+            'X-Country-Code',
+            'X-AppEngine-Country',
+            'CloudFront-Viewer-Country'
+        ];
+
+        $countryToCurrency = [
+            'NG' => 'NGN', 'GB' => 'GBP', 'DE' => 'EUR', 'FR' => 'EUR', 'IT' => 'EUR', 'ES' => 'EUR', 'NL' => 'EUR',
+            'CA' => 'CAD', 'AU' => 'AUD', 'ZA' => 'ZAR', 'GH' => 'GHS', 'KE' => 'KES', 'IN' => 'INR',
+            'BR' => 'BRL', 'CH' => 'CHF', 'JP' => 'JPY', 'SG' => 'SGD', 'MY' => 'MYR', 'AE' => 'AED',
+            'CN' => 'CNY', 'SA' => 'SAR', 'US' => 'USD'
+        ];
+
+        foreach ($countryHeaders as $header) {
+            if ($request->hasHeader($header)) {
+                $countryCode = strtoupper($request->header($header));
+                if (isset($countryToCurrency[$countryCode])) {
+                    return $countryToCurrency[$countryCode];
+                }
+            }
+        }
+
+        $ip = $this->getClientIp($request);
+        if ($ip && !in_array($ip, ['127.0.0.1', '::1', 'localhost']) && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
+            try {
+                return Cache::remember("visitor_ip_currency_{$ip}", 86400, function () use ($ip, $countryToCurrency) {
+                    $response = Http::timeout(3)->get("http://ip-api.com/json/{$ip}?fields=status,countryCode");
+                    if ($response->successful() && $response->json('status') === 'success') {
+                        $countryCode = strtoupper($response->json('countryCode'));
+                        if (isset($countryToCurrency[$countryCode])) {
+                            return $countryToCurrency[$countryCode];
+                        }
+                    }
+                    return 'USD';
+                });
+            } catch (\Exception $e) {
+                // fallback
+            }
+        }
+
+        return 'USD';
     }
 }

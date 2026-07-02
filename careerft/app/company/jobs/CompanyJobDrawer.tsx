@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { employerApi, jobBoardApi } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { isNairaAllowed } from '@/lib/util';
 import RichEditor from '@/app/components/shared/RichEditor';
 
 interface CompanyJobDrawerProps {
@@ -90,7 +91,7 @@ export default function CompanyJobDrawer({ isOpen, onClose, onSuccess, job, onPr
           salary_min: '',
           salary_max: '',
           salary_period: 'Yearly',
-          currency: 'USD',
+          currency: isNairaAllowed() ? 'NGN' : 'USD',
           application_type: 'internal',
           external_url: '',
           is_active: true,
@@ -494,10 +495,24 @@ export default function CompanyJobDrawer({ isOpen, onClose, onSuccess, job, onPr
                       onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                       className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
                     >
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
-                      <option value="NGN">NGN</option>
+                      <option value="USD">USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                      <option value="NGN">NGN (₦)</option>
+                      <option value="CAD">CAD (C$)</option>
+                      <option value="AUD">AUD (A$)</option>
+                      <option value="ZAR">ZAR (R)</option>
+                      <option value="GHS">GHS (GH₵)</option>
+                      <option value="KES">KES (KSh)</option>
+                      <option value="INR">INR (₹)</option>
+                      <option value="BRL">BRL (R$)</option>
+                      <option value="CHF">CHF (CHF)</option>
+                      <option value="JPY">JPY (¥)</option>
+                      <option value="SGD">SGD (S$)</option>
+                      <option value="MYR">MYR (RM)</option>
+                      <option value="AED">AED (AED)</option>
+                      <option value="CNY">CNY (¥)</option>
+                      <option value="SAR">SAR (SR)</option>
                     </select>
                   </div>
                 </div>

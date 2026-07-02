@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Bookmark, ChevronRight, ArrowRight } from 'lucide-react';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, formatSalary } from '@/lib/util';
 import { useAuth } from '@/lib/hooks/useAuth';
 import toast from 'react-hot-toast';
 
@@ -21,22 +21,7 @@ export default function FeaturedJobsClient({ groupedJobs }: FeaturedJobsClientPr
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'tech' | 'finance' | 'marketing' | 'others'>('tech');
 
-  const formatSalary = (meta: any) => {
-    if (!meta) return 'Salary not listed';
-    const currencySymbols: Record<string, string> = {
-      USD: '$', EUR: '€', GBP: '£', NGN: '₦', JPY: '¥', CAD: 'C$', AUD: 'A$',
-    };
-    const symbol = currencySymbols[meta.currency?.trim().toUpperCase()] || meta.currency || '$';
-    const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
-    const min = meta.min ? `${symbol}${formatNum(meta.min)}` : null;
-    const max = meta.max ? `${symbol}${formatNum(meta.max)}` : null;
-    const t = String(meta.period || meta.type || '').toLowerCase();
-    const suffix = t.includes('hour') ? '/hr' : t.includes('month') ? '/mo' : t.includes('year') ? '/yr' : '';
-    if (min && max) return `${min}–${max}${suffix}`;
-    if (min) return `${min}+${suffix}`;
-    if (max) return `Up to ${max}${suffix}`;
-    return 'Salary not listed';
-  };
+
 
   const timeAgo = (dateStr: string) => {
     if (!dateStr) return 'Just now';

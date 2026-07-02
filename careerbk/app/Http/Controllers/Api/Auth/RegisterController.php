@@ -105,6 +105,40 @@ class RegisterController extends Controller
                 ]);
             }
 
+            $defaultCurrency = 'USD';
+            if ($location) {
+                $parts = explode(',', $location);
+                $country = strtolower(trim(end($parts)));
+                $countryMap = [
+                    'nigeria' => 'NGN', 'united kingdom' => 'GBP', 'uk' => 'GBP',
+                    'germany' => 'EUR', 'france' => 'EUR', 'italy' => 'EUR', 'spain' => 'EUR', 'netherlands' => 'EUR',
+                    'canada' => 'CAD', 'australia' => 'AUD', 'south africa' => 'ZAR',
+                    'ghana' => 'GHS', 'kenya' => 'KES', 'india' => 'INR', 'brazil' => 'BRL',
+                    'switzerland' => 'CHF', 'japan' => 'JPY', 'singapore' => 'SGD',
+                    'malaysia' => 'MYR', 'united arab emirates' => 'AED', 'uae' => 'AED',
+                    'china' => 'CNY', 'saudi arabia' => 'SAR', 'usa' => 'USD', 'united states' => 'USD'
+                ];
+                if (isset($countryMap[$country])) {
+                    $defaultCurrency = $countryMap[$country];
+                }
+            }
+
+            $user->settings()->create([
+                'user_type' => $accountType === 2 ? 'employer' : 'candidate',
+                'currency' => $defaultCurrency,
+                'receive_chats' => true,
+                'receive_updates' => true,
+                'preferences' => [
+                    'receive_employer_emails' => true,
+                    'send_sponsor_emails' => true,
+                    'show_image_in_comments' => true,
+                    'weekly_job_updates_alert' => true,
+                    'weekly_travel_updates_alert' => true,
+                    'new_job_post_alert' => false,
+                    'weekly_blog_updates_alert' => true,
+                ]
+            ]);
+
             DB::commit();
 
             // --- Send Verification Email Asynchronously ---

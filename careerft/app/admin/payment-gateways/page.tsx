@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Plus, 
-  Search, 
-  Edit2, 
-  Trash2, 
-  ShieldCheck, 
+import {
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  ShieldCheck,
   CreditCard,
   CheckCircle2,
   XCircle,
@@ -108,14 +108,14 @@ export default function AdminGatewaysPage() {
 
   return (
     <div className="space-y-10 animate-in fade-in duration-500">
-      
+
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-[var(--primary)]">Payment Gateways</h1>
           <p className="text-soft mt-2 font-medium">Configure and toggle active payment drivers for your platform.</p>
         </div>
-        <button 
+        <button
           onClick={() => handleOpenDrawer()}
           className="flex items-center justify-center gap-2 px-8 py-2 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
@@ -125,7 +125,7 @@ export default function AdminGatewaysPage() {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {loading && gateways.length === 0 ? (
           <div className="col-span-full py-20 text-center">
             <Loader2 className="animate-spin text-[var(--secondary)] mx-auto mb-4" size={40} />
@@ -139,13 +139,13 @@ export default function AdminGatewaysPage() {
                   <CreditCard size={32} />
                 </div>
                 <div className="flex gap-2">
-                  <button 
+                  <button
                     onClick={() => handleOpenDrawer(gw)}
                     className="p-3 bg-soft/50 rounded-xl text-soft hover:text-[var(--secondary)] transition-all"
                   >
                     <Edit2 size={18} />
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleDelete(gw.id)}
                     className="p-3 bg-soft/50 rounded-xl text-soft hover:text-red-500 transition-all"
                   >
@@ -213,10 +213,10 @@ export default function AdminGatewaysPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-3">
                   <label className="text-[11px] font-black uppercase tracking-widest text-[var(--primary)] px-1">Display Name</label>
-                  <input 
+                  <input
                     type="text" required
                     value={formData.name}
-                    onChange={e => setFormData({...formData, name: e.target.value})}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Paystack"
                     className="w-full h-12 px-6 rounded-xl bg-soft/50 border border-secondary/20 focus:border-blue-100 outline-none font-bold text-sm transition-all"
                   />
@@ -224,7 +224,7 @@ export default function AdminGatewaysPage() {
                 <div className="space-y-3">
                   <label className="text-[11px] font-black uppercase tracking-widest text-[var(--primary)] px-1">Driver Identifier</label>
                   <div className="relative">
-                    <select 
+                    <select
                       required
                       value={formData.driver}
                       onChange={e => {
@@ -236,7 +236,7 @@ export default function AdminGatewaysPage() {
                           else if (driver === 'monnify') name = 'Monnify';
                           else if (driver === 'nowpayments') name = 'NowPayments';
                         }
-                        setFormData({...formData, driver, name});
+                        setFormData({ ...formData, driver, name });
                       }}
                       disabled={!!editingGateway}
                       className="w-full h-12 pl-6 pr-10 rounded-xl bg-soft/50 border border-secondary/20 focus:border-blue-100 outline-none font-bold text-sm transition-all disabled:opacity-50 cursor-pointer appearance-none"
@@ -257,23 +257,23 @@ export default function AdminGatewaysPage() {
                   <Key size={18} className="text-[var(--secondary)]" />
                   <h4 className="text-sm font-black text-[var(--primary)] uppercase tracking-wider">API Configuration</h4>
                 </div>
-                
+
                 {/* Secret Key / API Key Input */}
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-soft px-1">
                     {formData.driver === 'nowpayments' ? 'API Key' : 'Secret Key'}
                   </label>
-                  <input 
+                  <input
                     type="password"
                     required
                     value={formData.config.secret_key}
                     onChange={e => setFormData({
-                      ...formData, 
+                      ...formData,
                       config: { ...formData.config, secret_key: e.target.value }
                     })}
                     placeholder={
-                      formData.driver === 'nowpayments' 
-                        ? 'e.g. 7Z5W8G1-XXXXXXX-XXXXXXX-XXXXXXX' 
+                      formData.driver === 'nowpayments'
+                        ? 'e.g. 7Z5W8G1-XXXXXXX-XXXXXXX-XXXXXXX'
                         : 'e.g. sk_live_...'
                     }
                     className="w-full h-12 px-5 rounded-xl bg-white border border-secondary/20 focus:border-blue-200 outline-none font-bold text-sm"
@@ -285,17 +285,17 @@ export default function AdminGatewaysPage() {
                   <label className="text-[10px] font-black uppercase tracking-widest text-soft px-1">
                     {formData.driver === 'nowpayments' ? 'IPN Secret Key' : (formData.driver === 'monnify' ? 'API Key / Public Key' : 'Public Key')}
                   </label>
-                  <input 
+                  <input
                     type={formData.driver === 'nowpayments' ? 'password' : 'text'}
                     required
                     value={formData.config.public_key}
                     onChange={e => setFormData({
-                      ...formData, 
+                      ...formData,
                       config: { ...formData.config, public_key: e.target.value }
                     })}
                     placeholder={
-                      formData.driver === 'nowpayments' 
-                        ? 'e.g. ipn_secret_...' 
+                      formData.driver === 'nowpayments'
+                        ? 'e.g. ipn_secret_...'
                         : (formData.driver === 'monnify' ? 'e.g. MK_PROD_...' : 'e.g. pk_live_...')
                     }
                     className="w-full h-12 px-5 rounded-xl bg-white border border-secondary/20 focus:border-blue-200 outline-none font-bold text-sm"
@@ -306,12 +306,12 @@ export default function AdminGatewaysPage() {
                 {formData.driver === 'monnify' && (
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase tracking-widest text-soft px-1">Contract Code / Merchant ID</label>
-                    <input 
+                    <input
                       type="text"
                       required
                       value={formData.config.merchant_id || ''}
                       onChange={e => setFormData({
-                        ...formData, 
+                        ...formData,
                         config: { ...formData.config, merchant_id: e.target.value }
                       })}
                       placeholder="e.g. 1234567890"
@@ -322,25 +322,25 @@ export default function AdminGatewaysPage() {
               </div>
 
               <div className="flex items-center gap-4 p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-                <input 
+                <input
                   type="checkbox"
                   id="is_active"
                   checked={formData.is_active}
-                  onChange={e => setFormData({...formData, is_active: e.target.checked})}
+                  onChange={e => setFormData({ ...formData, is_active: e.target.checked })}
                   className="w-6 h-6 rounded-lg accent-emerald-500"
                 />
                 <label htmlFor="is_active" className="text-sm font-bold text-emerald-800 cursor-pointer flex-1"> Enable this gateway for all payments</label>
               </div>
 
               <div className="flex gap-4 pt-4">
-                <button 
+                <button
                   type="button"
                   onClick={() => setIsDrawerOpen(false)}
                   className="flex-1 h-12 rounded-xl font-bold text-soft border-1 border-soft hover:bg-soft/10 transition-all"
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={loading}
                   className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center"

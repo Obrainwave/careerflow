@@ -116,6 +116,24 @@ export default function EmployerDrawer({ viewingUser, onClose, onEdit }: Employe
               </p>
             </div>
 
+            <div className="space-y-1 pt-2">
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Subscription Plan</p>
+              {viewingUser.company?.active_subscription ? (
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 flex flex-col gap-1">
+                  <p className="text-sm font-black text-blue-700">
+                    {viewingUser.company.active_subscription.pricing_plan?.name || 'Unknown Plan'}
+                  </p>
+                  <p className="text-xs font-bold text-blue-600/80">
+                    {viewingUser.company.active_subscription.end_date 
+                      ? `Expires: ${new Date(viewingUser.company.active_subscription.end_date).toLocaleDateString()}` 
+                      : 'Lifetime Plan'}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm font-bold text-slate-500">No active subscription</p>
+              )}
+            </div>
+
             {viewingUser.company && (
               <div className="space-y-3 pt-2">
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400">Company Profile</p>

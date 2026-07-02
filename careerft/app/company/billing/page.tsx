@@ -172,9 +172,21 @@ export default function BillingPage() {
   };
 
   // Calculations
-  const completedTxns = transactions.filter(t => t.status === 'completed');
-  const spentNGN = completedTxns.filter(t => t.currency === 'NGN').reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
-  const spentUSD = completedTxns.filter(t => t.currency === 'USD').reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+  const completedTxns = transactions.filter(t => t.status === 'success' || t.status === 'completed');
+  const spentUSD = completedTxns.reduce((sum, t) => {
+    const explicitUsd = parseFloat(t.amount_usd || 0);
+    if (explicitUsd) return sum + explicitUsd;
+    if (t.currency === 'USD') return sum + parseFloat(t.amount || 0);
+    if (t.currency === 'NGN') return sum + (parseFloat(t.amount || 0) / 1500);
+    return sum;
+  }, 0);
+  const spentNGN = completedTxns.reduce((sum, t) => {
+    const explicitNgn = parseFloat(t.amount_ngn || 0);
+    if (explicitNgn) return sum + explicitNgn;
+    if (t.currency === 'NGN') return sum + parseFloat(t.amount || 0);
+    if (t.currency === 'USD') return sum + (parseFloat(t.amount || 0) * 1500);
+    return sum;
+  }, 0);
 
   const activePlan = activeSubscription?.pricing_plan;
   const isExpired = activeSubscription?.status === 'expired';
@@ -256,28 +268,13 @@ export default function BillingPage() {
           </div>
           <p className="text-[10px] font-black text-softer uppercase tracking-widest mb-1">Total Spent</p>
           <div className="space-y-0.5">
-            {currency === 'USD' ? (
-              <>
-                <p className="text-2xl font-black text-[var(--primary)]">
-                  ${spentUSD.toLocaleString()}
-                </p>
-                {spentNGN > 0 && (
-                  <p className="text-xs font-bold text-soft">
-                    ₦{spentNGN.toLocaleString()} (Local)
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="text-2xl font-black text-[var(--primary)]">
-                  ₦{spentNGN.toLocaleString()}
-                </p>
-                {spentUSD > 0 && (
-                  <p className="text-xs font-bold text-soft">
-                    ${spentUSD.toLocaleString()} (Crypto)
-                  </p>
-                )}
-              </>
+            <p className="text-2xl font-black text-[var(--primary)]">
+              ${spentUSD.toLocaleString()}
+            </p>
+            {currency === 'NGN' && spentNGN > 0 && (
+              <p className="text-xs font-bold text-soft">
+                ₦{spentNGN.toLocaleString()} (Local)
+              </p>
             )}
           </div>
         </div>
@@ -430,20 +427,22 @@ export default function BillingPage() {
                   ))}
                 </div>
 
-                {isCurrent && parseFloat(currency === 'USD' ? plan.price_usd : plan.price_ngn) === 0 ? (
-                  <button 
-                    disabled 
-                    className="w-full h-11 bg-soft/50 text-soft rounded-xl font-black text-xs uppercase tracking-widest cursor-not-allowed"
-                  >
-                    Active Tier
-                  </button>
-                ) : (
-                  <button 
-                    onClick={() => handleUpgradeClick(plan)}
-                    className={`w-full h-11 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md ${isCurrent ? 'bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/90' : 'bg-[var(--primary)] text-white hover:scale-[1.02] active:scale-[0.98]'}`}
-                  >
-                    {isCurrent ? 'Extend Plan' : (parseFloat(currency === 'USD' ? plan.price_usd : plan.price_ngn) === 0 ? 'Downgrade to Free' : 'Upgrade Plan')}
-                  </button>
+                {!plan.is_default && (
+                  isCurrent && parseFloat(currency === 'USD' ? plan.price_usd : plan.price_ngn) === 0 ? (
+                    <button 
+                      disabled 
+                      className="w-full h-11 bg-soft/50 text-soft rounded-xl font-black text-xs uppercase tracking-widest cursor-not-allowed"
+                    >
+                      Active Tier
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={() => handleUpgradeClick(plan)}
+                      className={`w-full h-11 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md ${isCurrent ? 'bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/90' : 'bg-[var(--primary)] text-white hover:scale-[1.02] active:scale-[0.98]'}`}
+                    >
+                      {isCurrent ? 'Extend Plan' : 'Upgrade Plan'}
+                    </button>
+                  )
                 )}
               </div>
             );
@@ -715,13 +714,7 @@ export default function BillingPage() {
                 </div>
               </div>
 
-              {/* Currency swap prompt banner */}
-              <div className="px-4 py-2.5 bg-amber-50/50 border border-amber-100 rounded-xl flex items-start gap-2.5 text-[10px] text-amber-800 font-bold leading-relaxed">
-                <Info size={14} className="shrink-0 text-amber-600 mt-0.5" />
-                <span>
-                  Paying in <strong>{currency}</strong>. If you want to pay with another currency or use different gateways (like USD Crypto vs NGN Local Gateways), close this modal and go to your <a href="/company/settings" className="underline text-amber-900 hover:text-amber-950">Settings Page</a> to switch.
-                </span>
-              </div>
+
 
               {/* Gateway selector */}
               <div className="space-y-3">

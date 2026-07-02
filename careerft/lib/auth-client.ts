@@ -7,6 +7,8 @@ export interface AuthUser {
   role: 'admin' | 'superadmin' | 'company' | 'user' | 'interviewer';
   avatar: string | null;
   phone: string | null;
+  location: string | null;
+  country: string | null;
 }
 
 /**

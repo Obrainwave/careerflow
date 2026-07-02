@@ -63,3 +63,6 @@ Schedule::command('alerts:weekly-blog-updates')->weeklyOn(1, '10:00');
 
 // New job post alerts — daily at 07:00 for candidates who opted in
 Schedule::command('careerflow:send-job-alerts')->dailyAt('07:00');
+
+// Synchronize exchange rates daily at 8 AM
+Schedule::command('app:sync-exchange-rates')->dailyAt('08:00');

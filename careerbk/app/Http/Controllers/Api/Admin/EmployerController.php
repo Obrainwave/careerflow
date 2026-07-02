@@ -8,6 +8,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Models\Company;
+use App\Models\PricingPlan;
+use App\Services\SubscriptionService;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\AdminCreatedEmployerMail;
+use App\Models\Transaction;
+use App\Services\CurrencyService;
 
 class EmployerController extends Controller
 {
@@ -42,7 +52,8 @@ class EmployerController extends Controller
                   ->withCount(['jobPostings as active_jobs_count' => function($j) {
                       $j->where('status', 'approved')->where('is_active', true);
                   }])
-                  ->withMax('jobPostings as last_date_posted', 'created_at');
+                  ->withMax('jobPostings as last_date_posted', 'created_at')
+                  ->with('activeSubscription.pricingPlan');
             }, 'settings']);
 
             $paginated = $query->orderByDesc('created_at')
@@ -69,28 +80,112 @@ class EmployerController extends Controller
     {
         try {
             $validated = $request->validate([
-                'name'     => 'required|string|max:255',
-                'email'    => ['required', 'email', Rule::unique('users')],
-                'password' => 'required|string|min:8',
+                'name'               => 'required|string|max:255',
+                'email'              => ['required', 'email', Rule::unique('users')],
+                'password'           => 'required|string|min:8',
+                'company_name'       => 'required|string|max:255',
+                'phone'              => 'nullable|string|max:20',
+                'website'            => 'nullable|string|url|max:255',
+                'currency'           => 'nullable|string|size:3',
+                'pricing_plan_id'    => 'nullable|exists:pricing_plans,id',
+                'duration_days'      => 'nullable|integer|min:1',
             ]);
+
+            DB::beginTransaction();
 
             $user = new User();
             $user->name = $validated['name'];
             $user->email = $validated['email'];
+            $user->phone = $validated['phone'] ?? null;
             $user->account = 2; // Employer
             $user->password = Hash::make($validated['password']);
+            $user->email_verified_at = now();
             $user->save();
+
+            $slug = Str::slug($validated['company_name']) . '-' . random_int(111, 999) . $user->id;
+
+            $company = Company::create([
+                'user_id' => $user->id,
+                'name'    => $validated['company_name'],
+                'slug'    => $slug,
+                'website' => $validated['website'] ?? null,
+                'contact_phone' => $validated['phone'] ?? null,
+                'contact_email' => $validated['email'],
+            ]);
+
+            $user->settings()->create([
+                'user_type' => 'employer',
+                'currency'  => $validated['currency'] ?? 'USD',
+                'receive_chats' => true,
+                'receive_updates' => true,
+                'preferences' => [
+                    'receive_employer_emails' => true,
+                    'send_sponsor_emails' => true,
+                    'show_image_in_comments' => true,
+                    'weekly_job_updates_alert' => true,
+                    'weekly_travel_updates_alert' => true,
+                    'new_job_post_alert' => false,
+                    'weekly_blog_updates_alert' => true,
+                ]
+            ]);
+
+            if (!empty($validated['pricing_plan_id'])) {
+                $plan = PricingPlan::find($validated['pricing_plan_id']);
+                if ($plan) {
+                    if (!empty($validated['duration_days'])) {
+                        // Temporarily override duration for this assignment
+                        $plan->duration_days = (int)$validated['duration_days'];
+                    }
+                    app(SubscriptionService::class)->activateSubscription($company, $plan, null);
+
+                    $currency = $validated['currency'] ?? 'USD';
+                    $amount = app(CurrencyService::class)->getPriceForModel($plan, $currency);
+                    
+                    if ($amount > 0) {
+                        Transaction::create([
+                            'user_id' => $user->id,
+                            'company_id' => $company->id,
+                            'pricing_plan_id' => $plan->id,
+                            'amount' => $amount,
+                            'currency' => $currency,
+                            'amount_ngn' => $currency === 'NGN' ? $amount : null,
+                            'amount_usd' => $currency === 'USD' ? $amount : null,
+                            'gateway' => 'offline',
+                            'reference' => 'OFFLINE_' . Str::random(12),
+                            'page_type' => 'subscription',
+                            'status' => 'completed',
+                            'metadata' => [
+                                'type' => 'subscription',
+                                'pricing_plan_id' => $plan->id,
+                                'admin_created' => true,
+                            ]
+                        ]);
+                    }
+                }
+            } else {
+                app(SubscriptionService::class)->assignDefaultPlan($company);
+            }
+
+            DB::commit();
+
+            try {
+                Mail::to($user->email)->send(new AdminCreatedEmployerMail($user, $company->name, $validated['password']));
+            } catch (\Exception $e) {
+                Log::error("Failed to send AdminCreatedEmployerMail: " . $e->getMessage());
+            }
 
             return response()->json([
                 'message' => 'Employer created successfully',
-                'user'    => $user
+                'user'    => $user->load(['company', 'settings'])
             ], 201);
         } catch (ValidationException $e) {
+            DB::rollBack();
             return response()->json([
                 'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json(['error' => 'Failed to create employer', 'details' => $e->getMessage()], 500);
         }
     }
@@ -107,30 +202,96 @@ class EmployerController extends Controller
             }
 
             $validated = $request->validate([
-                'name'     => 'required|string|max:255',
-                'email'    => ['required', 'email', Rule::unique('users')->ignore($employer->id)],
-                'password' => 'nullable|string|min:8',
+                'name'               => 'required|string|max:255',
+                'email'              => ['required', 'email', Rule::unique('users')->ignore($employer->id)],
+                'password'           => 'nullable|string|min:8',
+                'company_name'       => 'nullable|string|max:255',
+                'phone'              => 'nullable|string|max:20',
+                'website'            => 'nullable|string|url|max:255',
+                'currency'           => 'nullable|string|size:3',
+                'pricing_plan_id'    => 'nullable|exists:pricing_plans,id',
+                'duration_days'      => 'nullable|integer|min:1',
             ]);
+
+            DB::beginTransaction();
 
             $employer->name = $validated['name'];
             $employer->email = $validated['email'];
+            if (isset($validated['phone'])) {
+                $employer->phone = $validated['phone'];
+            }
 
             if (!empty($validated['password'])) {
                 $employer->password = Hash::make($validated['password']);
             }
-
             $employer->save();
+
+            if ($employer->company) {
+                if (!empty($validated['company_name'])) {
+                    $employer->company->name = $validated['company_name'];
+                }
+                if (array_key_exists('website', $validated)) {
+                    $employer->company->website = $validated['website'];
+                }
+                if (array_key_exists('phone', $validated)) {
+                    $employer->company->contact_phone = $validated['phone'];
+                }
+                $employer->company->save();
+
+                if (!empty($validated['pricing_plan_id'])) {
+                    $plan = PricingPlan::find($validated['pricing_plan_id']);
+                    if ($plan) {
+                        if (!empty($validated['duration_days'])) {
+                            $plan->duration_days = (int)$validated['duration_days'];
+                        }
+                        app(SubscriptionService::class)->activateSubscription($employer->company, $plan, null);
+
+                        $currency = $validated['currency'] ?? $employer->settings?->currency ?? 'USD';
+                        $amount = app(CurrencyService::class)->getPriceForModel($plan, $currency);
+                        
+                        if ($amount > 0) {
+                            Transaction::create([
+                                'user_id' => $employer->id,
+                                'company_id' => $employer->company->id,
+                                'pricing_plan_id' => $plan->id,
+                                'amount' => $amount,
+                                'currency' => $currency,
+                                'amount_ngn' => $currency === 'NGN' ? $amount : null,
+                                'amount_usd' => $currency === 'USD' ? $amount : null,
+                                'gateway' => 'offline',
+                                'reference' => 'OFFLINE_' . Str::random(12),
+                                'page_type' => 'subscription',
+                                'status' => 'completed',
+                                'metadata' => [
+                                    'type' => 'subscription',
+                                    'pricing_plan_id' => $plan->id,
+                                    'admin_created' => true,
+                                ]
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            if ($employer->settings && !empty($validated['currency'])) {
+                $employer->settings->currency = $validated['currency'];
+                $employer->settings->save();
+            }
+
+            DB::commit();
 
             return response()->json([
                 'message' => 'Employer updated successfully',
-                'user'    => $employer
+                'user'    => $employer->load(['company', 'settings'])
             ]);
         } catch (ValidationException $e) {
+            DB::rollBack();
             return response()->json([
                 'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json(['error' => 'Failed to update employer', 'details' => $e->getMessage()], 500);
         }
     }

@@ -11,8 +11,10 @@ Route::post('/ingest', [\App\Http\Controllers\Api\IngestController::class, 'stor
 Route::post('/analytics/vitals', [\App\Http\Controllers\Api\AnalyticsController::class, 'logVital']);
 Route::get('/currency/detect', function (Request $request, \App\Services\CurrencyService $currencyService) {
     $currency = $currencyService->detectCurrency($request);
+    $visitorCurrency = $currencyService->detectVisitorCurrency($request);
     return response()->json([
         'currency' => $currency,
+        'visitor_currency' => $visitorCurrency,
         'gateways' => $currencyService->getGateways($currency)
     ]);
 });

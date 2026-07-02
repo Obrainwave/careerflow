@@ -29,6 +29,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { candidateApi } from '@/lib/api';
+import { getCurrencySymbol, isNairaAllowed } from '@/lib/util';
 import toast from 'react-hot-toast';
 
 interface TrackedApp {
@@ -243,10 +244,15 @@ export default function ApplicationTrackerPage() {
   };
 
   const formatSalary = (min: number | null, max: number | null, currency: string) => {
-    const symbol = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
-    if (min && max) return `${symbol}${(min / 1000).toFixed(0)}k - ${symbol}${(max / 1000).toFixed(0)}k`;
-    if (min) return `${symbol}${(min / 1000).toFixed(0)}k+`;
-    if (max) return `Up to ${symbol}${(max / 1000).toFixed(0)}k`;
+    let cleanCurrency = currency || 'USD';
+    let cleanMin = min;
+    let cleanMax = max;
+
+
+    const symbol = getCurrencySymbol(cleanCurrency);
+    if (cleanMin && cleanMax) return `${symbol}${(cleanMin / 1000).toFixed(0)}k - ${symbol}${(cleanMax / 1000).toFixed(0)}k`;
+    if (cleanMin) return `${symbol}${(cleanMin / 1000).toFixed(0)}k+`;
+    if (cleanMax) return `Up to ${symbol}${(cleanMax / 1000).toFixed(0)}k`;
     return 'N/A';
   };
 
