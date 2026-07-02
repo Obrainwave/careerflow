@@ -12,20 +12,24 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 
-class SocialMediaController extends Controller {
-    public function getAccounts() {
+class SocialMediaController extends Controller
+{
+    public function getAccounts()
+    {
         return response()->json([
             'data' => SocialAccount::all()
         ]);
     }
 
-    public function getLinkedinConfig(Request $request) {
+    public function getLinkedinConfig(Request $request)
+    {
         return response()->json([
             'client_id' => config('services.linkedin.client_id')
         ]);
     }
 
-    public function handleLinkedinCallback(Request $request) {
+    public function handleLinkedinCallback(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'code' => 'required|string',
             'redirect_uri' => 'required|string',
@@ -75,7 +79,8 @@ class SocialMediaController extends Controller {
         ]);
     }
 
-    public function saveToken(Request $request) {
+    public function saveToken(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'platform' => 'required|string',
             'token' => 'required|string',
@@ -133,7 +138,8 @@ class SocialMediaController extends Controller {
         return response()->json(['error' => 'Unsupported platform for token exchange'], 400);
     }
 
-    public function syncAccounts(Request $request) {
+    public function syncAccounts(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'platform' => 'required|string',
         ]);
@@ -143,10 +149,10 @@ class SocialMediaController extends Controller {
         }
 
         $platform = $request->platform;
-        
+
         if ($platform === 'facebook') {
             $account = SocialAccount::where('platform', 'facebook')->first();
-            
+
             if (!$account || !$account->access_token) {
                 return response()->json(['error' => 'No User Access Token found. Please save your token first.'], 400);
             }
@@ -164,9 +170,9 @@ class SocialMediaController extends Controller {
             }
 
             $pagesData = $response->json()['data'] ?? [];
-            
+
             // Format to store only what we need
-            $formattedPages = array_map(function($page) {
+            $formattedPages = array_map(function ($page) {
                 return [
                     'id' => $page['id'],
                     'name' => $page['name'],
@@ -184,7 +190,7 @@ class SocialMediaController extends Controller {
             ]);
         } elseif ($platform === 'linkedin') {
             $account = SocialAccount::where('platform', 'linkedin')->first();
-            
+
             if (!$account || !$account->access_token) {
                 return response()->json(['error' => 'No LinkedIn Access Token found. Please connect your account first.'], 400);
             }
@@ -194,10 +200,10 @@ class SocialMediaController extends Controller {
                 'Authorization' => 'Bearer ' . $account->access_token,
                 'LinkedIn-Version' => '202312', // Use a recent version
             ])->get("https://api.linkedin.com/v2/organizationAcls", [
-                'q' => 'roleAssignee',
-                'role' => 'ADMINISTRATOR',
-                'state' => 'APPROVED'
-            ]);
+                        'q' => 'roleAssignee',
+                        'role' => 'ADMINISTRATOR',
+                        'state' => 'APPROVED'
+                    ]);
 
             if ($response->failed()) {
                 return response()->json([
@@ -211,7 +217,7 @@ class SocialMediaController extends Controller {
 
             foreach ($elements as $element) {
                 $orgUrn = $element['organization']; // e.g. urn:li:organization:1234
-                
+
                 // Extract just the ID to fetch details
                 $parts = explode(':', $orgUrn);
                 $orgId = end($parts);
@@ -244,11 +250,12 @@ class SocialMediaController extends Controller {
         return response()->json(['error' => 'Unsupported platform'], 400);
     }
 
-    public function share(Request $request) {
+    public function share(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'entity_type' => 'required|string',
             'entity_id' => 'required|integer',
-            'platforms' => 'required|string', 
+            'platforms' => 'required|string',
             'content' => 'required|string',
             'image' => 'nullable',
             'scheduled_at' => 'nullable|date',
@@ -285,7 +292,7 @@ class SocialMediaController extends Controller {
                     } elseif ($entityClass === 'App\Models\Destination') {
                         $postUrl = rtrim($frontendUrl, '/') . '/travel/' . $entity->slug;
                     }
-                    
+
                     if ($postUrl) {
                         $content .= "\n\nRead more: " . $postUrl;
                     }
@@ -314,13 +321,14 @@ class SocialMediaController extends Controller {
         ]);
     }
 
-    public function deleteSchedule($id) {
+    public function deleteSchedule($id)
+    {
         $post = SocialPost::find($id);
-        
+
         if (!$post) {
             return response()->json(['error' => 'Scheduled post not found'], 404);
         }
-        
+
         if ($post->status !== 'pending' && $post->status !== 'processing') {
             return response()->json(['error' => 'Cannot delete a post that is already published or failed'], 400);
         }
@@ -330,7 +338,8 @@ class SocialMediaController extends Controller {
         return response()->json(['message' => 'Scheduled post removed successfully']);
     }
 
-    public function aiRewrite(Request $request, \App\Services\AiService $ai) {
+    public function aiRewrite(Request $request, \App\Services\AiService $ai)
+    {
         try {
             $request->validate([
                 'content' => 'required|string',
@@ -338,15 +347,17 @@ class SocialMediaController extends Controller {
             ]);
 
             $customPrompt = $request->input('prompt', '');
-            
+
             // Build the strict prompt
-            $systemPrompt = "Rewrite the following content for a highly engaging social media post. ";
+            $systemPrompt = "Rewrite the following content into a highly engaging, professional social media post. ";
+
             if ($customPrompt) {
                 $systemPrompt .= "Follow these specific instructions: {$customPrompt}. ";
             } else {
-                $systemPrompt .= "Make it real, authentic, catchy, professional, and concise. ";
+                $systemPrompt .= "The tone must be authentic, authoritative, and concise. Do NOT use cliché or exaggerated openers like 'Exciting opportunity', 'Dream job alert', or 'Your next big move'. Instead, start with a strong, professional hook that highlights the most important details immediately. Focus on clarity and real value. ";
             }
-            $systemPrompt .= "You MUST append relevant #hashtags at the end. You MUST also append the exact phrase 'Kindly follow us to see more updates from us.' at the very end. Keep the entire response strictly under 3000 characters. DO NOT use markdown formatting (like ** or # headings), return plain text only with well formatted line breaks and spacing for readability in a text area.";
+
+            $systemPrompt .= "At the bottom of the post, you MUST include 5 to 8 highly relevant and popular hashtags. Ensure EVERY hashtag strictly begins with the '#' symbol (e.g., #Career #TechJobs). Finally, you MUST append the exact phrase 'Kindly follow us to see more updates from us.' as the very last line. Keep the entire response strictly under 3000 characters. DO NOT use markdown formatting (like ** or markdown headers), return plain text only with well-formatted line breaks and spacing for readability.";
 
             $rewritten = $ai->rewriteContent($request->input('content'), $systemPrompt);
 
@@ -356,7 +367,7 @@ class SocialMediaController extends Controller {
 
             // Clean any stray HTML just in case
             $cleaned = strip_tags($rewritten);
-            
+
             return response()->json(['content' => $cleaned]);
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Admin\SocialMediaController@aiRewrite failed: ' . $e->getMessage());
