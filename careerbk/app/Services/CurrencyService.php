@@ -151,6 +151,38 @@ class CurrencyService
     }
 
     /**
+     * Get the current NGN to USD exchange rate
+     */
+    public function getNairaToUsdRate(): float
+    {
+        $adminRates = Setting::get('exchange_rates');
+        if (is_array($adminRates) && isset($adminRates['NGN'])) {
+            $rate = $adminRates['NGN'];
+            if (is_numeric($rate) && (float)$rate > 0) {
+                return (float)$rate;
+            }
+        }
+
+        try {
+            $rates = Cache::remember('usd_exchange_rates', 3600, function () {
+                $response = Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
+                if ($response->successful()) {
+                    return $response->json('rates') ?? [];
+                }
+                return [];
+            });
+
+            if (!empty($rates) && isset($rates['NGN']) && $rates['NGN'] > 0) {
+                return (float)$rates['NGN'];
+            }
+        } catch (\Exception $e) {
+            // Log warning handled by cache fail or ignore
+        }
+
+        return 1500.00; // Hard fallback
+    }
+
+    /**
      * Convert any amount from target currency to USD based on settings rates or public API.
      */
     public function convertToUsd(float $amount, string $currency): float
