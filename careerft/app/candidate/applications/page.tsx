@@ -106,7 +106,7 @@ function CandidateApplicationsContent() {
         </div>
         <Link
           href="/jobs"
-          className="flex w-full md:w-auto items-center justify-center gap-2 px-8 py-2.5 md:py-3 bg-[var(--secondary)] text-white font-bold rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg"
+          className="flex w-full md:w-auto items-center justify-center gap-2 px-8 py-2 md:py-2.5 bg-[var(--secondary)] text-white font-bold rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg"
         >
           <Search size={16} />
           Browse Jobs

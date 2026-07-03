@@ -56,8 +56,14 @@ export default function AssessmentBuilderPage() {
       const assessmentsRes = await employerApi.getAssessments(stageId);
       const existing = assessmentsRes.length > 0 ? assessmentsRes[0] : null;
 
-      const groupsRes = await employerApi.getQuestionGroups();
-      const groupsData = Array.isArray(groupsRes) ? groupsRes : (groupsRes?.data || []);
+      // Fetch both custom and global question groups
+      const [customRes, globalRes] = await Promise.all([
+        employerApi.getQuestionGroups({ type: 'custom', per_page: 100 }),
+        employerApi.getQuestionGroups({ type: 'global', per_page: 100 })
+      ]);
+      const customData = Array.isArray(customRes) ? customRes : (customRes?.data || []);
+      const globalData = Array.isArray(globalRes) ? globalRes : (globalRes?.data || []);
+      const groupsData = [...customData, ...globalData];
       setQuestionGroups(groupsData);
 
       const subRes = await employerApi.getSubscription();
