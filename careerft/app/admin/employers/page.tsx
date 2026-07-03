@@ -155,7 +155,7 @@ export default function AdminEmployersPage() {
       phone: user.company?.contact_phone || user.phone || '',
       website: user.company?.website || '',
       currency: user.settings?.currency || 'USD',
-      pricing_plan_id: '',
+      pricing_plan_id: user.company?.active_subscription?.pricing_plan_id || '',
       duration_days: ''
     });
     setModalMode('edit');
@@ -408,7 +408,7 @@ export default function AdminEmployersPage() {
                           {user.email_verified_at ? <Lock size={18} /> : <Unlock size={18} />}
                         </button>
                         <button
-                          onClick={() => { setEditingUser(user); setIsModalOpen(true); }}
+                          onClick={() => openEditModal(user)}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
                           title="Edit employer"
                         >
@@ -480,7 +480,7 @@ export default function AdminEmployersPage() {
                   <input
                     type="text"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.name}
+                    value={editingUser.name || ''}
                     onChange={e => setEditingUser({ ...editingUser, name: e.target.value })}
                     required
                   />
@@ -490,7 +490,7 @@ export default function AdminEmployersPage() {
                   <input
                     type="email"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.email}
+                    value={editingUser.email || ''}
                     onChange={e => setEditingUser({ ...editingUser, email: e.target.value })}
                     required
                   />
@@ -501,7 +501,7 @@ export default function AdminEmployersPage() {
                   <input
                     type="text"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.company_name}
+                    value={editingUser.company_name || ''}
                     onChange={e => setEditingUser({ ...editingUser, company_name: e.target.value })}
                     required={modalMode === 'create'}
                   />
@@ -511,7 +511,7 @@ export default function AdminEmployersPage() {
                   <input
                     type="text"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.phone}
+                    value={editingUser.phone || ''}
                     onChange={e => setEditingUser({ ...editingUser, phone: e.target.value })}
                   />
                 </div>
@@ -521,7 +521,7 @@ export default function AdminEmployersPage() {
                   <input
                     type="url"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.website}
+                    value={editingUser.website || ''}
                     onChange={e => setEditingUser({ ...editingUser, website: e.target.value })}
                     placeholder="https://"
                   />
@@ -530,7 +530,7 @@ export default function AdminEmployersPage() {
                   <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Currency</label>
                   <select
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
-                    value={editingUser.currency}
+                    value={editingUser.currency || ''}
                     onChange={e => setEditingUser({ ...editingUser, currency: e.target.value })}
                   >
                     <option value="USD">USD ($)</option>

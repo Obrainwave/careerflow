@@ -57,7 +57,8 @@ export default function AssessmentBuilderPage() {
       const existing = assessmentsRes.length > 0 ? assessmentsRes[0] : null;
 
       const groupsRes = await employerApi.getQuestionGroups();
-      setQuestionGroups(groupsRes);
+      const groupsData = Array.isArray(groupsRes) ? groupsRes : (groupsRes?.data || []);
+      setQuestionGroups(groupsData);
 
       const subRes = await employerApi.getSubscription();
       setSubscription(subRes);
@@ -100,8 +101,8 @@ export default function AssessmentBuilderPage() {
         }
       }
 
-      if (groupsRes.length > 0) {
-        await handleSelectGroup(groupsRes[0].id);
+      if (groupsData.length > 0) {
+        await handleSelectGroup(groupsData[0].id);
       }
 
     } catch (error) {
