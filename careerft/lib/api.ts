@@ -1187,6 +1187,11 @@ export const employerApi = {
   },
   scoreCandidateFollower: (candidateId: number, data: { job_posting_id?: number; prompt?: string } = {}) => 
     apiRequest(`/employer/followers/${candidateId}/score`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // API Keys
+  getApiKeys: () => apiRequest('/employer/api-keys'),
+  createApiKey: (data: { name: string }) => apiRequest('/employer/api-keys', { method: 'POST', body: JSON.stringify(data) }),
+  revokeApiKey: (id: number) => apiRequest(`/employer/api-keys/${id}`, { method: 'DELETE' }),
 };
 
 // --- Realtime Chat API ---

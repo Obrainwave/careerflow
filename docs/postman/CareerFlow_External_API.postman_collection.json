@@ -1,0 +1,108 @@
+{
+	"info": {
+		"name": "CareerFlow Employer External API",
+		"description": "API endpoints for employers to fetch jobs, blogs, and categories programmatically.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Get Blogs",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/v1/blogs",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"blogs"
+					],
+					"query": [
+						{ "key": "category", "value": "tech", "description": "Category slug", "disabled": true },
+						{ "key": "q", "value": "remote", "description": "Keyword search", "disabled": true },
+						{ "key": "date_from", "value": "2026-01-01", "disabled": true },
+						{ "key": "date_to", "value": "2026-12-31", "disabled": true },
+						{ "key": "page", "value": "1", "disabled": true }
+					]
+				}
+			}
+		},
+		{
+			"name": "Get Jobs",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/v1/jobs",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"jobs"
+					],
+					"query": [
+						{ "key": "category", "value": "engineering", "description": "Category slug", "disabled": true },
+						{ "key": "q", "value": "software", "description": "Keyword search", "disabled": true },
+						{ "key": "date_from", "value": "2026-01-01", "disabled": true },
+						{ "key": "date_to", "value": "2026-12-31", "disabled": true },
+						{ "key": "page", "value": "1", "disabled": true }
+					]
+				}
+			}
+		},
+		{
+			"name": "Get Categories",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/v1/categories",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories"
+					],
+					"query": [
+						{ "key": "type", "value": "job", "description": "Can be 'job' or 'blog'", "disabled": true }
+					]
+				}
+			}
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{api_key}}",
+				"type": "string"
+			}
+		]
+	}
+}

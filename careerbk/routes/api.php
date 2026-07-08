@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AnalyticsController as PageViewAnalytics;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -216,6 +217,11 @@ Route::prefix('employer')
     ->middleware(['auth:sanctum'])
     ->name('employer.')
     ->group(function () {
+        // API Keys
+        Route::get('/api-keys', [\App\Http\Controllers\Api\Employer\ApiKeyController::class, 'index']);
+        Route::post('/api-keys', [\App\Http\Controllers\Api\Employer\ApiKeyController::class, 'store']);
+        Route::delete('/api-keys/{id}', [\App\Http\Controllers\Api\Employer\ApiKeyController::class, 'destroy']);
+
         // Job Management
         Route::get('/jobs/stats', [\App\Http\Controllers\Api\Employer\DashboardController::class, 'stats']);
         Route::post('jobs', [\App\Http\Controllers\Api\Employer\JobController::class, 'store'])->middleware('feature:max_job_posts,limit');
@@ -338,12 +344,12 @@ Route::prefix('interviewer')
         Route::get('/jobs/{id}', [\App\Http\Controllers\Api\Interviewer\JobController::class, 'show']);
         Route::get('/jobs/{id}/applications', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'jobApplications']);
         Route::get('/jobs/{id}/activity-logs', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'jobActivityLogs']);
-        
+
         Route::get('/candidates', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'index']);
         Route::get('/candidates/{id}', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'show']);
         Route::put('/candidates/{id}/stage', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'updateStage']);
         Route::delete('/candidates/{id}', [\App\Http\Controllers\Api\Interviewer\CandidateController::class, 'destroy']);
-        
+
         // Team Collaboration
         Route::post('/candidates/{id}/notes', [\App\Http\Controllers\Api\Shared\NoteController::class, 'store']);
         Route::put('/candidates/{id}/notes/{noteId}', [\App\Http\Controllers\Api\Shared\NoteController::class, 'update']);
@@ -489,8 +495,19 @@ Route::prefix('admin')
         Route::delete('/social/schedule/{id}', [\App\Http\Controllers\Api\Admin\SocialMediaController::class, 'deleteSchedule']);
     });
 
+// External API Endpoints (Employer)
+Route::prefix('v1')
+    ->middleware([
+        \App\Http\Middleware\ExternalApiMiddleware::class
+    ])
+    ->name('external.')
+    ->group(function () {
+        Route::get('/blogs', [\App\Http\Controllers\Api\Employer\ExternalApiController::class, 'blogs']);
+        Route::get('/jobs', [\App\Http\Controllers\Api\Employer\ExternalApiController::class, 'jobs']);
+        Route::get('/categories', [\App\Http\Controllers\Api\Employer\ExternalApiController::class, 'categories']);
+    });
+
 // Page Views Analytics routes
-use App\Http\Controllers\Api\AnalyticsController as PageViewAnalytics;
 Route::post('/analytics/pageview', [PageViewAnalytics::class, 'track']);
 Route::post('/analytics/broadcasting/auth', [PageViewAnalytics::class, 'broadcastingAuth']);
 Route::get('/admin/analytics/stats', [PageViewAnalytics::class, 'stats']);

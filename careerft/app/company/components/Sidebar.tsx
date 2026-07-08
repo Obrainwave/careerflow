@@ -17,7 +17,8 @@ import {
   UserCheck,
   Calendar,
   BarChart3,
-  Heart
+  Heart,
+  Code
 } from 'lucide-react';
 import { chatApi } from '@/lib/api';
 
@@ -72,6 +73,7 @@ export function Sidebar({ expanded, isOpen, onClose }: SidebarProps) {
     { name: 'Interviewers', icon: UserCheck, href: '/company/interviewers' },
     { name: 'Advert Campaigns', icon: Megaphone, href: '/company/adverts' },
     { name: 'Question Bank', icon: FileText, href: '/company/question-bank' },
+    { name: 'API Docs', icon: Code, href: '/company/api-docs' },
     { name: 'All Messages', icon: MessageSquare, href: '/company/messages' },
     { name: 'My Profile', icon: User, href: '/company/profile' },
   ];

@@ -130,7 +130,7 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
             >
               {user.avatar ? (
                 <img
-                  src={user.avatar.startsWith('/') ? `http://localhost:8300${user.avatar}` : user.avatar}
+                  src={getImageUrl(user.avatar)}
                   alt={user.name}
                   className="w-full h-full object-cover"
                   onError={(e) => { (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`; }}
@@ -169,9 +169,9 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
                       <Link href="/company" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Dashboard</Link>
                       <Link href="/company/billing" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Billing</Link>
                       <Link href="/company/jobs" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Job Listings</Link>
-                      <Link href="/company/candidates" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">All Applications</Link>
                       <Link href="/company/messages" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Messages</Link>
                       <Link href="/company/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Profile</Link>
+                      <Link href="/company/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50">Settings</Link>
                     </nav>
 
                     <div className="mt-4 mb-12">
@@ -190,9 +190,10 @@ export function Header({ expanded, setExpanded, onMenuClick, user }: HeaderProps
                   </div>
                   <nav className="flex flex-col">
                     <Link href="/company" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Dashboard</Link>
-                    <Link href="/company/profile" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Profile</Link>
                     <Link href="/company/messages" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Messages</Link>
                     <Link href="/company/billing" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Billing</Link>
+                    <Link href="/company/profile" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Profile</Link>
+                    <Link href="/company/settings" onClick={() => setMenuOpen(false)} className="px-4 py-2 hover:bg-slate-50">Settings</Link>
                     <button onClick={doLogout} className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50">Logout</button>
                   </nav>
                 </div>
