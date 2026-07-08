@@ -24,7 +24,7 @@ class ExternalApiController extends Controller
             // Professional filtering: category slug
             if ($request->filled('category')) {
                 $query->whereHas('category', function ($q) use ($request) {
-                    $q->where('slug', $request->category);
+                    $q->where('slug', $request->category)->orWhere('name', $request->category);
                 });
             }
 
@@ -88,7 +88,7 @@ class ExternalApiController extends Controller
             // Professional filtering: category slug
             if ($request->filled('category')) {
                 $query->whereHas('category', function ($q) use ($request) {
-                    $q->where('slug', $request->category);
+                    $q->where('slug', $request->category)->orWhere('name', $request->category);
                 });
             }
 
@@ -156,6 +156,8 @@ class ExternalApiController extends Controller
         try {
 
             $query = Category::query();
+
+            $query->whereIn('type', ['blog', 'job']);
 
             // Parameter to filter by type ('blog' or 'job')
             if ($request->filled('type')) {
