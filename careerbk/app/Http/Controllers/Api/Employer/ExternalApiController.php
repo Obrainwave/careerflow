@@ -133,8 +133,9 @@ class ExternalApiController extends Controller
                 unset($jobArray['pipeline_id']);
                 unset($jobArray['ai_scoring_enabled']);
                 unset($jobArray['keyword_scoring_enabled']);
-                // unset($jobArray['']);
                 unset($jobArray['category_id']);
+                unset($jobArray['salary_metadata']['min_usd']);
+                unset($jobArray['salary_metadata']['max_usd']);
 
                 return $jobArray;
             });
