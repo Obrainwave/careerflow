@@ -1,18 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Mail, 
-  Plus, 
-  Send, 
-  Trash2, 
-  Users, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Loader2, 
+import {
+  Mail,
+  Plus,
+  Send,
+  Trash2,
+  Users,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Loader2,
   AlertCircle,
-  Eye, 
+  Eye,
   SendToBack,
   RefreshCw,
   X,
@@ -160,7 +160,7 @@ export default function AdminMailPage() {
     if (!selectedCampaignForSend) return;
     const campaignId = selectedCampaignForSend.id;
     setIsSendConfirmOpen(false);
-    
+
     setActionLoading(true);
     setError('');
     setSuccess('');
@@ -309,7 +309,7 @@ export default function AdminMailPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in-50 duration-500">
-      
+
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
@@ -320,15 +320,15 @@ export default function AdminMailPage() {
           <p className="text-soft mt-1 font-medium">Broadcast custom SMTP campaigns, news alerts, and premium nurture chains.</p>
         </div>
         <div className="flex gap-3">
-          <button 
-            onClick={fetchCampaigns} 
+          <button
+            onClick={fetchCampaigns}
             disabled={refreshing}
             className="p-3 bg-white border border-soft hover:bg-soft/10 text-soft rounded-xl transition-all flex items-center gap-2 font-bold text-sm shadow-premium"
           >
             <RefreshCw className={refreshing ? 'animate-spin' : ''} size={16} />
             Refresh
           </button>
-          <button 
+          <button
             onClick={() => handleOpenCompose()}
             className="flex items-center justify-center gap-2 px-6 py-3 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all text-sm"
           >
@@ -374,8 +374,8 @@ export default function AdminMailPage() {
           <div>
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">SMTP Success Rate</p>
             <h3 className="text-3xl font-black text-slate-800 mt-1">
-              {totalDelivered + totalFailed > 0 
-                ? `${Math.round((totalDelivered / (totalDelivered + totalFailed)) * 100)}%` 
+              {totalDelivered + totalFailed > 0
+                ? `${Math.round((totalDelivered / (totalDelivered + totalFailed)) * 100)}%`
                 : '100%'}
             </h3>
           </div>
@@ -428,7 +428,7 @@ export default function AdminMailPage() {
                 </tr>
               ) : (
                 campaigns.map((c) => (
-                  <tr key={c.id} className="hover:bg-soft/10 transition-colors">
+                  <tr key={c.id} className="hover:bg-soft/10 transition-colors border-b border-soft">
                     <td className="py-4 px-6 font-bold text-slate-800 text-sm max-w-xs truncate">{c.subject}</td>
                     <td className="py-4 px-6">
                       {c.format === 'html' ? (
@@ -484,8 +484,8 @@ export default function AdminMailPage() {
                     <td className="py-4 px-6 text-xs text-soft font-bold">
                       {c.sent_at ? new Date(c.sent_at).toLocaleString() : 'Not Sent'}
                     </td>
-                    <td className="py-4 px-6 text-right space-x-2">
-                      <button 
+                    <td className="flex py-4 px-6 text-right space-x-2">
+                      <button
                         onClick={() => handleOpenCompose(c)}
                         disabled={c.status === 'sending'}
                         className="p-2 bg-soft hover:bg-slate-200 text-slate-600 rounded-lg transition-colors inline-flex items-center disabled:opacity-50"
@@ -494,7 +494,7 @@ export default function AdminMailPage() {
                         <Eye size={16} />
                       </button>
                       {c.status === 'draft' && (
-                        <button 
+                        <button
                           onClick={() => handleOpenSendConfirmation(c)}
                           className="p-2 bg-[var(--secondary)]/10 hover:bg-[var(--secondary)]/20 text-[var(--secondary)] rounded-lg transition-colors inline-flex items-center font-bold text-xs gap-1"
                           title="Queue/Send Campaign"
@@ -503,7 +503,7 @@ export default function AdminMailPage() {
                           Send
                         </button>
                       )}
-                      <button 
+                      <button
                         onClick={() => handleDeleteCampaign(c.id)}
                         disabled={c.status === 'sending'}
                         className="p-2 bg-red-50 hover:bg-red-100 text-red-500 rounded-lg transition-colors inline-flex items-center disabled:opacity-50"
@@ -522,14 +522,14 @@ export default function AdminMailPage() {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="p-6 border-t border-soft bg-soft/5 flex items-center justify-between">
-            <button 
+            <button
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
               className="px-4 py-2 border border-soft rounded-lg text-sm font-bold disabled:opacity-50 hover:bg-soft/10 transition-colors"
             >
               Previous
             </button>
-            <button 
+            <button
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
               className="px-4 py-2 border border-soft rounded-lg text-sm font-bold disabled:opacity-50 hover:bg-soft/10 transition-colors"
@@ -544,7 +544,7 @@ export default function AdminMailPage() {
       <AnimatePresence>
         {isDrawerOpen && (
           <div className="fixed inset-0 z-[100] flex justify-end">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -552,7 +552,7 @@ export default function AdminMailPage() {
               onClick={() => setIsDrawerOpen(false)}
             />
 
-            <motion.div 
+            <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -572,7 +572,7 @@ export default function AdminMailPage() {
                     <p className="text-xs font-bold text-soft mt-0.5">Build a high-impact email campaign targeting your users.</p>
                   </div>
                 </div>
-                <button 
+                <button
                   onClick={() => setIsDrawerOpen(false)}
                   className="p-2 hover:bg-soft rounded-xl text-soft transition-colors"
                 >
@@ -586,11 +586,10 @@ export default function AdminMailPage() {
                   <button
                     type="button"
                     onClick={() => handleFormatChange('text')}
-                    className={`flex-1 py-3 px-4 rounded-xl border flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider transition-all ${
-                      formData.format === 'text'
-                        ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
-                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-                    }`}
+                    className={`flex-1 py-3 px-4 rounded-xl border flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider transition-all ${formData.format === 'text'
+                      ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
+                      : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                      }`}
                   >
                     <Layers size={14} />
                     Styled Layout (Text/Rich)
@@ -598,40 +597,37 @@ export default function AdminMailPage() {
                   <button
                     type="button"
                     onClick={() => handleFormatChange('html')}
-                    className={`flex-1 py-3 px-4 rounded-xl border flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider transition-all ${
-                      formData.format === 'html'
-                        ? 'bg-pink-50 border-pink-200 text-pink-700 shadow-sm'
-                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-                    }`}
+                    className={`flex-1 py-3 px-4 rounded-xl border flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider transition-all ${formData.format === 'html'
+                      ? 'bg-pink-50 border-pink-200 text-pink-700 shadow-sm'
+                      : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                      }`}
                   >
                     <Code size={14} />
                     HTML Broadcast (Raw Page)
                   </button>
                 </div>
-                
+
               </div>
 
               {/* Drawer Tabs (Edit vs Preview) */}
               <div className="px-8 border-b border-soft flex gap-6 shrink-0 bg-white">
-                <button 
+                <button
                   type="button"
                   onClick={() => setPreviewTab('edit')}
-                  className={`py-3 text-[10px] font-black uppercase tracking-wider border-b-2 transition-all ${
-                    previewTab === 'edit' 
-                      ? 'border-[var(--secondary)] text-[var(--secondary)]' 
-                      : 'border-transparent text-softer hover:text-soft'
-                  }`}
+                  className={`py-3 text-[10px] font-black uppercase tracking-wider border-b-2 transition-all ${previewTab === 'edit'
+                    ? 'border-[var(--secondary)] text-[var(--secondary)]'
+                    : 'border-transparent text-softer hover:text-soft'
+                    }`}
                 >
                   Template Code
                 </button>
-                <button 
+                <button
                   type="button"
                   onClick={() => setPreviewTab('preview')}
-                  className={`py-3 text-[10px] font-black uppercase tracking-wider border-b-2 transition-all ${
-                    previewTab === 'preview' 
-                      ? 'border-[var(--secondary)] text-[var(--secondary)]' 
-                      : 'border-transparent text-softer hover:text-soft'
-                  }`}
+                  className={`py-3 text-[10px] font-black uppercase tracking-wider border-b-2 transition-all ${previewTab === 'preview'
+                    ? 'border-[var(--secondary)] text-[var(--secondary)]'
+                    : 'border-transparent text-softer hover:text-soft'
+                    }`}
                 >
                   Live Visual Preview
                 </button>
@@ -640,12 +636,12 @@ export default function AdminMailPage() {
               {/* Drawer Content */}
               <form onSubmit={handleSaveDraft} className="flex-1 flex flex-col overflow-hidden">
                 <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 custom-scrollbar">
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label className="text-[10px] font-black uppercase tracking-widest text-[var(--primary)] px-1">Campaign Subject</label>
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         required
                         value={formData.subject}
                         onChange={e => setFormData({ ...formData, subject: e.target.value })}
@@ -691,7 +687,7 @@ export default function AdminMailPage() {
                     <div className="space-y-2 flex flex-col h-[48vh]">
                       <label className="text-[10px] font-black uppercase tracking-widest text-[var(--primary)] px-1">Visual Render Output</label>
                       <div className="flex-1 w-full border border-soft rounded-xl overflow-hidden bg-slate-100 p-4">
-                        <iframe 
+                        <iframe
                           srcDoc={getActivePreviewHtml()}
                           title="Preview"
                           className="w-full h-full bg-white rounded-lg border-0 shadow-inner"
@@ -703,7 +699,7 @@ export default function AdminMailPage() {
 
                 {/* Drawer Footer Actions */}
                 <div className="p-6 border-t border-soft bg-soft/10 flex gap-4 shrink-0 justify-between items-center">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setIsTestModalOpen(true)}
                     disabled={!formData.subject || !formData.html_content}
@@ -712,9 +708,9 @@ export default function AdminMailPage() {
                     <SendToBack size={16} />
                     Send Test Mail
                   </button>
-                  
+
                   <div className="flex gap-3">
-                    <button 
+                    <button
                       type="button"
                       onClick={() => setIsDrawerOpen(false)}
                       className="h-12 px-6 border border-soft rounded-xl font-bold text-soft hover:bg-soft/10 transition-all text-sm"
@@ -722,7 +718,7 @@ export default function AdminMailPage() {
                       Close
                     </button>
                     {(!editingCampaign || editingCampaign.status === 'draft') && (
-                      <button 
+                      <button
                         type="submit"
                         disabled={actionLoading}
                         className="h-12 px-8 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-75"
@@ -742,7 +738,7 @@ export default function AdminMailPage() {
       <AnimatePresence>
         {isTestModalOpen && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -750,7 +746,7 @@ export default function AdminMailPage() {
               onClick={() => setIsTestModalOpen(false)}
             />
 
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -758,7 +754,7 @@ export default function AdminMailPage() {
             >
               <div className="flex items-center justify-between border-b border-soft pb-4">
                 <h4 className="text-lg font-black text-[var(--primary)]">Dispatch Test Email</h4>
-                <button 
+                <button
                   onClick={() => {
                     setIsTestModalOpen(false);
                     setTestMessage({ type: '', text: '' });
@@ -770,11 +766,10 @@ export default function AdminMailPage() {
               </div>
 
               {testMessage.text && (
-                <div className={`p-4 rounded-xl text-xs font-bold flex items-center gap-2 border ${
-                  testMessage.type === 'success' 
-                    ? 'bg-emerald-50 border-emerald-100 text-emerald-700' 
-                    : 'bg-red-50 border-red-100 text-red-700'
-                }`}>
+                <div className={`p-4 rounded-xl text-xs font-bold flex items-center gap-2 border ${testMessage.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-100 text-emerald-700'
+                  : 'bg-red-50 border-red-100 text-red-700'
+                  }`}>
                   {testMessage.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
                   <span>{testMessage.text}</span>
                 </div>
@@ -783,8 +778,8 @@ export default function AdminMailPage() {
               <form onSubmit={handleSendTestEmail} className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-soft px-1">Recipient Test Email</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     required
                     value={testEmail}
                     onChange={e => setTestEmail(e.target.value)}
@@ -794,7 +789,7 @@ export default function AdminMailPage() {
                 </div>
 
                 <div className="flex gap-3 pt-2">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => {
                       setIsTestModalOpen(false);
@@ -804,7 +799,7 @@ export default function AdminMailPage() {
                   >
                     Cancel
                   </button>
-                  <button 
+                  <button
                     type="submit"
                     disabled={testLoading || !testEmail}
                     className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:scale-100"
@@ -822,7 +817,7 @@ export default function AdminMailPage() {
       <AnimatePresence>
         {isSendConfirmOpen && selectedCampaignForSend && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -833,7 +828,7 @@ export default function AdminMailPage() {
               }}
             />
 
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -844,7 +839,7 @@ export default function AdminMailPage() {
                   <Send className="text-[var(--secondary)]" size={24} />
                   Confirm Broadcast Dispatch
                 </h4>
-                <button 
+                <button
                   onClick={() => {
                     setIsSendConfirmOpen(false);
                     setSelectedCampaignForSend(null);
@@ -875,11 +870,10 @@ export default function AdminMailPage() {
                     </div>
                     <div>
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Layout Format</span>
-                      <span className={`px-2.5 py-0.5 mt-1 inline-block rounded-full text-[10px] font-black uppercase ${
-                        selectedCampaignForSend.format === 'html'
-                          ? 'bg-pink-50 border-pink-100 text-pink-700'
-                          : 'bg-blue-50 border-blue-100 text-blue-700'
-                      }`}>
+                      <span className={`px-2.5 py-0.5 mt-1 inline-block rounded-full text-[10px] font-black uppercase ${selectedCampaignForSend.format === 'html'
+                        ? 'bg-pink-50 border-pink-100 text-pink-700'
+                        : 'bg-blue-50 border-blue-100 text-blue-700'
+                        }`}>
                         {selectedCampaignForSend.format === 'html' ? 'HTML Broadcast' : 'Styled Layout'}
                       </span>
                     </div>
@@ -895,7 +889,7 @@ export default function AdminMailPage() {
               </div>
 
               <div className="flex gap-3 pt-2">
-                <button 
+                <button
                   type="button"
                   onClick={() => {
                     setIsSendConfirmOpen(false);
@@ -905,7 +899,7 @@ export default function AdminMailPage() {
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   type="button"
                   onClick={handleConfirmSend}
                   className="flex-[2] h-12 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm"
