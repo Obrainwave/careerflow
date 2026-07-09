@@ -6,11 +6,13 @@ import { stripMarkdown } from '@/lib/util';
 import toast from 'react-hot-toast';
 import {
   Loader2, Plus, Edit2, Trash2, Search, Target, CheckCircle2,
-  XCircle, Clock, Award, HelpCircle, FileText, Check, AlertCircle, AlertTriangle, Shuffle, Sparkles
+  XCircle, Clock, Award, HelpCircle, FileText, Check, AlertCircle, AlertTriangle, Shuffle, Sparkles, Users
 } from 'lucide-react';
 import MarkdownRenderer from '@/app/components/MarkdownRenderer';
+import { useRouter } from 'next/navigation';
 
 export default function AdminInterviewPrepPage() {
+  const router = useRouter();
   const [assessments, setAssessments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -277,7 +279,7 @@ export default function AdminInterviewPrepPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-2 space-y-8">
+    <div className="max-w-7xl mx-auto px-6 py-2 space-y-3">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/80 backdrop-blur-md p-6 rounded-3xl border border-slate-100 shadow-sm">
         <div className="flex items-center gap-4">
@@ -351,7 +353,7 @@ export default function AdminInterviewPrepPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {assessments.map((item) => (
             <div
               key={item.id}
@@ -418,6 +420,13 @@ export default function AdminInterviewPrepPage() {
 
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
                 <span>Detailed Results: <strong className={item.show_detailed_results ? 'text-emerald-600' : 'text-slate-500'}>{item.show_detailed_results ? 'Enabled' : 'Disabled'}</strong></span>
+                <button
+                  onClick={() => router.push(`/admin/interview-prep/${item.id}/attempts`)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold transition-colors cursor-pointer"
+                >
+                  <Users size={14} />
+                  {item.attempts_count || 0} Attempts
+                </button>
               </div>
             </div>
           ))}

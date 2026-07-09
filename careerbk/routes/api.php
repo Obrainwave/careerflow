@@ -448,6 +448,7 @@ Route::prefix('admin')
         Route::post('/assessment-questions/ai-generate', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'aiGenerate']);
         Route::post('/assessment-questions/import', [\App\Http\Controllers\Api\Admin\AssessmentQuestionController::class, 'importCsv']);
         Route::apiResource('assessment-questions', \App\Http\Controllers\Api\Admin\AssessmentQuestionController::class);
+        Route::get('prep-assessments/{id}/attempts', [\App\Http\Controllers\Api\Admin\AssessmentController::class, 'attempts']);
         Route::apiResource('prep-assessments', \App\Http\Controllers\Api\Admin\AssessmentController::class);
 
         // Assessment Error Reporting

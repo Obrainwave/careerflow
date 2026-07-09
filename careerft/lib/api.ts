@@ -1025,6 +1025,13 @@ export const adminApi = {
     return apiRequest(`/admin/prep-assessments${qs ? `?${qs}` : ''}`);
   },
   getPrepAssessment: (id: number) => apiRequest(`/admin/prep-assessments/${id}`),
+  getPrepAssessmentAttempts: (id: number, filters: { page?: number; per_page?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.page) params.set('page', String(filters.page));
+    if (filters.per_page) params.set('per_page', String(filters.per_page));
+    const qs = params.toString();
+    return apiRequest(`/admin/prep-assessments/${id}/attempts${qs ? `?${qs}` : ''}`);
+  },
   createPrepAssessment: (data: any) => apiRequest('/admin/prep-assessments', { method: 'POST', body: JSON.stringify(data) }),
   updatePrepAssessment: (id: number, data: any) => apiRequest(`/admin/prep-assessments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deletePrepAssessment: (id: number) => apiRequest(`/admin/prep-assessments/${id}`, { method: 'DELETE' }),

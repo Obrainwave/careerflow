@@ -12,6 +12,7 @@ class AssessmentController extends Controller
     public function index(Request $request)
     {
         $query = Assessment::with('questions')
+            ->withCount('attempts')
             ->where('is_preparation', true);
 
         if ($request->filled('search')) {
@@ -125,5 +126,17 @@ class AssessmentController extends Controller
         $assessment->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function attempts(Request $request, $id)
+    {
+        $assessment = Assessment::where('is_preparation', true)->findOrFail($id);
+
+        $attempts = \App\Models\CandidateAttempt::with('user:id,name,email,avatar')
+            ->where('assessment_id', $id)
+            ->orderBy('created_at', 'desc')
+            ->paginate($request->get('per_page', 20));
+
+        return response()->json($attempts);
     }
 }

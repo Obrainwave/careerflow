@@ -55,4 +55,9 @@ class Assessment extends Model
     {
         return $this->belongsToMany(AssessmentQuestion::class, 'assessment_selected_questions', 'assessment_id', 'question_id');
     }
+
+    public function attempts()
+    {
+        return $this->hasMany(CandidateAttempt::class);
+    }
 }
