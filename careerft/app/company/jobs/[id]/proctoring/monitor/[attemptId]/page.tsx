@@ -6,7 +6,6 @@ import { employerApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { Loader2, ArrowLeft, Video, Camera, Clock, AlertCircle, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
-import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 
 export default function ProctoringMonitorPage() {
   const params = useParams();
@@ -90,7 +89,7 @@ export default function ProctoringMonitorPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-0">
       <div className="max-w-[1440px] mx-auto px-4 md:px-8 space-y-8 animate-in fade-in duration-500">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -110,16 +109,16 @@ export default function ProctoringMonitorPage() {
               <p className="text-sm text-slate-500 font-medium">Session ID: {session?.id ?? 'No session yet'} | Status: <span className="capitalize">{attempt.status.replace('_', ' ')}</span></p>
             </div>
           </div>
-          
+
           <div className="flex items-center gap-3">
-            <Link 
+            <Link
               href={`/company/attempts/${attempt.id}`}
               className="px-5 py-2.5 bg-secondary text-white rounded-xl font-bold text-sm hover:bg-secondary/90 transition-all shadow-sm flex items-center gap-2"
             >
               View Result Details
             </Link>
             {attempt.application_id && (
-              <Link 
+              <Link
                 href={`/company/applications/${attempt.application_id}`}
                 className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2"
               >
@@ -132,7 +131,7 @@ export default function ProctoringMonitorPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column: Media Evidence */}
           <div className="lg:col-span-2 space-y-6">
-            
+
             {/* Snapshots */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center justify-between mb-4">
@@ -144,14 +143,14 @@ export default function ProctoringMonitorPage() {
                   {snapshots.length} Images
                 </span>
               </div>
-              
+
               {snapshots.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-[400px] overflow-y-auto pr-2">
                   {snapshots.map((snap: any) => (
                     <div key={snap.id} className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-video">
-                      <img 
-                        src={`/api/backend/employer/proctoring/files/${snap.id}`} 
-                        alt="Proctoring Snapshot" 
+                      <img
+                        src={`/api/backend/employer/proctoring/files/${snap.id}`}
+                        alt="Proctoring Snapshot"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           // Handle broken images gracefully
@@ -183,14 +182,14 @@ export default function ProctoringMonitorPage() {
                   {videos.length} Clips
                 </span>
               </div>
-              
+
               {videos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2">
                   {videos.map((vid: any) => (
                     <div key={vid.id} className="relative rounded-xl overflow-hidden border border-slate-200 bg-black">
-                      <video 
-                        src={`/api/backend/employer/proctoring/files/${vid.id}`} 
-                        controls 
+                      <video
+                        src={`/api/backend/employer/proctoring/files/${vid.id}`}
+                        controls
                         className="w-full h-auto max-h-48"
                       />
                       <div className="absolute top-2 left-2 bg-black/60 px-2 py-1 rounded backdrop-blur-sm">
@@ -211,7 +210,7 @@ export default function ProctoringMonitorPage() {
 
           {/* Right Column: Event Log */}
           <div className="space-y-6">
-            
+
             {/* Suspicious Activity Summary */}
             <div className="bg-amber-50 rounded-2xl shadow-sm border border-amber-100 p-6">
               <h3 className="text-sm font-black text-amber-800 uppercase tracking-widest mb-4 flex items-center gap-2">
@@ -232,7 +231,7 @@ export default function ProctoringMonitorPage() {
                   Event Timeline
                 </h3>
               </div>
-              
+
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {events.filter((e: any) => e.event_type !== 'snapshot_captured' && e.event_type !== 'video_chunk_uploaded').length === 0 ? (
                   <p className="text-center text-sm font-medium text-slate-400 mt-4">No suspicious events logged.</p>

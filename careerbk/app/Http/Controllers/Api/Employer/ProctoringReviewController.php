@@ -58,12 +58,12 @@ class ProctoringReviewController extends Controller
     public function monitor(Request $request, $id)
     {
         $companyId = $this->getCompanyId($request);
-        
+
         $attempt = CandidateAttempt::with([
-            'application.user', 
-            'application.jobPosting', 
-            'assessment', 
-            'proctoringSession.events' => function($q) {
+            'application.user',
+            'application.jobPosting',
+            'assessment',
+            'proctoringSession.events' => function ($q) {
                 $q->orderBy('occurred_at', 'asc');
             }
         ])->findOrFail($id);
@@ -76,9 +76,9 @@ class ProctoringReviewController extends Controller
         $events = $session ? $session->events : collect([]);
 
         return response()->json([
-            'attempt'  => $attempt,
-            'session'  => $session,
-            'events'   => $events,
+            'attempt' => $attempt,
+            'session' => $session,
+            'events' => $events,
         ]);
     }
 
@@ -88,7 +88,7 @@ class ProctoringReviewController extends Controller
     public function forceSubmit(Request $request, $id)
     {
         $companyId = $this->getCompanyId($request);
-        
+
         $attempt = CandidateAttempt::with(['application.jobPosting'])->findOrFail($id);
 
         if ($attempt->application->jobPosting->company_id !== $companyId) {
@@ -113,7 +113,7 @@ class ProctoringReviewController extends Controller
     public function flag(Request $request, $id)
     {
         $companyId = $this->getCompanyId($request);
-        
+
         $attempt = CandidateAttempt::with(['application.jobPosting'])->findOrFail($id);
 
         if ($attempt->application->jobPosting->company_id !== $companyId) {
@@ -122,7 +122,7 @@ class ProctoringReviewController extends Controller
 
         $metadata = $attempt->grading_metadata ?? [];
         $metadata['is_flagged'] = !($metadata['is_flagged'] ?? false);
-        
+
         $attempt->update(['grading_metadata' => $metadata]);
 
         return response()->json(['is_flagged' => $metadata['is_flagged']]);
@@ -132,27 +132,32 @@ class ProctoringReviewController extends Controller
      */
     public function serveFile(Request $request, $eventId)
     {
-        $companyId = $this->getCompanyId($request);
+        try {
+            $companyId = $this->getCompanyId($request);
 
-        $event = ProctoringEvent::with([
-            'session.attempt.application.jobPosting'
-        ])->findOrFail($eventId);
+            $event = ProctoringEvent::with([
+                'session.attempt.application.jobPosting'
+            ])->findOrFail($eventId);
 
-        $jobPosting = $event->session?->attempt?->application?->jobPosting;
-        if (!$jobPosting || $jobPosting->company_id !== $companyId) {
-            return response()->json(['error' => 'Unauthorized'], 403);
+            $jobPosting = $event->session?->attempt?->application?->jobPosting;
+            if (!$jobPosting || $jobPosting->company_id !== $companyId) {
+                return response()->json(['error' => 'Unauthorized'], 403);
+            }
+
+            $path = $event->file_path;
+            $disk = $event->session->storage_disk ?? config('filesystems.default');
+
+            if (!Storage::disk($disk)->exists($path)) {
+                return response()->json(['error' => 'File not found'], 404);
+            }
+
+            $mimeType = Storage::disk($disk)->mimeType($path);
+            $fileContent = Storage::disk($disk)->get($path);
+
+            return response($fileContent, 200)->header('Content-Type', $mimeType);
+        } catch (\Exception $e) {
+            \Log::error('Proctoring Review served file  : ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
         }
-
-        $path = $event->file_path;
-        $disk = $event->session->storage_disk ?? config('filesystems.default');
-
-        if (!Storage::disk($disk)->exists($path)) {
-            return response()->json(['error' => 'File not found'], 404);
-        }
-
-        $mimeType = Storage::disk($disk)->mimeType($path);
-        $fileContent = Storage::disk($disk)->get($path);
-
-        return response($fileContent, 200)->header('Content-Type', $mimeType);
     }
 }
