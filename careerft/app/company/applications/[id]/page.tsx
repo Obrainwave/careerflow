@@ -392,6 +392,25 @@ export default function CandidateDetailPage() {
                     </summary>
 
                     <div className="p-6 space-y-8 animate-in slide-in-from-top-2 duration-300">
+                      <div className="flex justify-end gap-2 items-center pb-4 border-b border-slate-100">
+                        {attempt.assessment?.proctoring_mode && attempt.assessment.proctoring_mode !== 'disabled' && (
+                          <Link
+                            href={`/company/jobs/${application.job_posting_id}/proctoring/monitor/${attempt.id}`}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-50 text-purple-600 border border-purple-600 hover:bg-purple-100 rounded-xl text-xs font-bold transition-colors"
+                          >
+                            <Video size={16} />
+                            View Proctoring Monitor
+                          </Link>
+                        )}
+                        <Link
+                          href={`/company/attempts/${attempt.id}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-600 border border-blue-600 hover:bg-blue-100 rounded-xl text-xs font-bold transition-colors"
+                        >
+                          <FileText size={16} />
+                          Full Attempt Review
+                        </Link>
+                      </div>
+
                       {attempt.answers.map((answer: any, idx: number) => {
                         const isGraded = answer.is_correct !== null;
                         const needsGrading = !isGraded && (answer.question?.type === 'essay' || answer.question?.type === 'coding');

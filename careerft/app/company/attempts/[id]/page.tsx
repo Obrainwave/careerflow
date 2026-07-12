@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { employerApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { Loader2, ChevronLeft, CheckCircle2, XCircle, Clock, Save, User, Settings } from 'lucide-react';
+import { Loader2, ChevronLeft, CheckCircle2, XCircle, Clock, Save, User, Settings, ShieldAlert, FileText } from 'lucide-react';
 import MarkdownRenderer from '@/app/components/MarkdownRenderer';
 import Link from 'next/link';
 
@@ -27,7 +27,7 @@ export default function AttemptDetailsPage() {
       const res = await employerApi.getAttemptReview(attemptId);
       const data = res.data || res;
       setAttempt(data);
-      
+
       // Initialize grading state for answers that need manual grading or have been graded manually
       const initialGradingState: Record<number, any> = {};
       data.answers?.forEach((ans: any) => {
@@ -52,7 +52,7 @@ export default function AttemptDetailsPage() {
     if (!gradeData) return;
 
     setGradingState(prev => ({ ...prev, [answerId]: { ...prev[answerId], saving: true } }));
-    
+
     try {
       const res = await employerApi.gradeAttemptAnswer(attemptId, answerId, {
         is_correct: gradeData.is_correct,
@@ -83,7 +83,7 @@ export default function AttemptDetailsPage() {
   const hasPassed = Number(attempt.score || 0) >= passMark;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       <div>
         <button onClick={() => router.back()} className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 mb-6 transition-colors">
           <ChevronLeft size={16} /> Back to Results
@@ -91,23 +91,43 @@ export default function AttemptDetailsPage() {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary">Assessment Review</h1>
-            <div className="flex items-center gap-4 mt-2">
-              <div className="flex items-center gap-2 text-slate-600 font-medium">
+            <div className="flex flex-col gap-2 mt-2">
+              <div className="flex flex-start items-center gap-2 text-slate-600 font-semibold">
                 <User size={16} />
                 <span>{candidate?.name || 'Unknown Candidate'}</span>
               </div>
-              {job?.pipeline_id && assessment?.pipeline_stage_id && (
-                <Link
-                  href={`/company/pipelines/${job.pipeline_id}/assessments/${assessment.pipeline_stage_id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
-                >
-                  <Settings size={14} />
-                  Configure Assessment
-                </Link>
-              )}
+              <div className='flex flex-start items-center gap-2'>
+                {job?.pipeline_id && assessment?.pipeline_stage_id && (
+                  <Link
+                    href={`/company/pipelines/${job.pipeline_id}/assessments/${assessment.pipeline_stage_id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-600 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
+                  >
+                    <Settings size={14} />
+                    Configure Assessment
+                  </Link>
+                )}
+                {job?.id && attempt?.assessment?.proctoring_mode && attempt.assessment.proctoring_mode !== 'disabled' && (
+                  <Link
+                    href={`/company/jobs/${job.id}/proctoring/monitor/${attemptId}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-purple-600 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg text-xs font-bold transition-colors"
+                  >
+                    <ShieldAlert size={14} />
+                    Proctoring Monitor
+                  </Link>
+                )}
+                {attempt?.application_id && (
+                  <Link
+                    href={`/company/applications/${attempt.application_id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-emerald-600 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-xs font-bold transition-colors"
+                  >
+                    <FileText size={14} />
+                    Candidate Details
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
-          
+
           <div className="bg-white px-6 py-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Score</p>
@@ -138,7 +158,7 @@ export default function AttemptDetailsPage() {
         {attempt.answers?.map((ans: any, idx: number) => {
           const q = ans.question;
           const isManualGrading = ['essay', 'coding'].includes(q.type);
-          
+
           return (
             <div key={ans.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
               <div className="p-6 border-b border-slate-50 bg-slate-50/50 flex justify-between items-start gap-4">
@@ -155,9 +175,9 @@ export default function AttemptDetailsPage() {
                   {!isManualGrading && (
                     <div className="mt-1">
                       {ans.is_correct ? (
-                        <span className="text-xs font-bold text-emerald-600 flex items-center justify-end gap-1"><CheckCircle2 size={12}/> Correct</span>
+                        <span className="text-xs font-bold text-emerald-600 flex items-center justify-end gap-1"><CheckCircle2 size={12} /> Correct</span>
                       ) : (
-                        <span className="text-xs font-bold text-rose-600 flex items-center justify-end gap-1"><XCircle size={12}/> Incorrect</span>
+                        <span className="text-xs font-bold text-rose-600 flex items-center justify-end gap-1"><XCircle size={12} /> Incorrect</span>
                       )}
                     </div>
                   )}
@@ -200,7 +220,7 @@ export default function AttemptDetailsPage() {
                           step="0.5"
                           value={gradingState[ans.id].score}
                           onChange={(e) => setGradingState(prev => ({
-                            ...prev, 
+                            ...prev,
                             [ans.id]: { ...prev[ans.id], score: Number(e.target.value) }
                           }))}
                           className="w-full h-11 px-4 rounded-xl border-2 border-slate-200 outline-none focus:border-blue-600 bg-white font-bold text-sm"
@@ -211,7 +231,7 @@ export default function AttemptDetailsPage() {
                         <select
                           value={gradingState[ans.id].is_correct ? 'true' : 'false'}
                           onChange={(e) => setGradingState(prev => ({
-                            ...prev, 
+                            ...prev,
                             [ans.id]: { ...prev[ans.id], is_correct: e.target.value === 'true' }
                           }))}
                           className="w-full h-11 px-4 rounded-xl border-2 border-slate-200 outline-none focus:border-blue-600 bg-white font-bold text-sm"
