@@ -13,9 +13,9 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
-    'description' => env('APP_DESC', 'Find Jobs, and Grow Your Career to new Horizons'),
-    
+    'name' => env('APP_NAME', 'CareerFlow'),
+    'description' => env('APP_DESC', "We're a technology platform designed to bridge the gap between top talent and the world's most innovative companies."),
+
 
     /*
     |--------------------------------------------------------------------------

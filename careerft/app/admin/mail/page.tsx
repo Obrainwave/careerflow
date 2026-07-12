@@ -323,14 +323,14 @@ export default function AdminMailPage() {
           <button
             onClick={fetchCampaigns}
             disabled={refreshing}
-            className="p-3 bg-white border border-soft hover:bg-soft/10 text-soft rounded-xl transition-all flex items-center gap-2 font-bold text-sm shadow-premium"
+            className="px-4 py-2 bg-white border border-soft hover:bg-soft/10 text-soft rounded-lg transition-all flex items-center gap-2 font-bold text-sm shadow-premium"
           >
             <RefreshCw className={refreshing ? 'animate-spin' : ''} size={16} />
             Refresh
           </button>
           <button
             onClick={() => handleOpenCompose()}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-[var(--primary)] text-white rounded-xl font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all text-sm"
+            className="flex items-center justify-center gap-2 px-6 py-2 bg-[var(--primary)] text-white rounded-lg font-black shadow-premium hover:scale-[1.02] active:scale-[0.98] transition-all text-sm"
           >
             <Plus size={18} />
             New Broadcast
@@ -661,6 +661,7 @@ export default function AdminMailPage() {
                         <option value="candidates">Candidates (Job Seekers) only</option>
                         <option value="employers">Employers (Companies) only</option>
                         <option value="subscribers">Job Alert Subscribers only</option>
+                        <option value="scraped_companies">Scrapped Companies only</option>
                       </select>
                     </div>
                   </div>

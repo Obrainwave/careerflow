@@ -5,10 +5,14 @@ export default function AboutPage() {
   return (
     <div className="animate-in fade-in duration-1000">
       {/* Hero Section */}
-      <section className="bg-[var(--primary)] py-32 relative overflow-hidden">
+      <section className="py-20 relative overflow-hidden bg-[var(--primary)]">
+        <div 
+          className="absolute inset-0 opacity-20 bg-cover bg-center bg-no-repeat mix-blend-overlay"
+          style={{ backgroundImage: "url('/about-hero-bg.png')" }}
+        />
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--secondary)]/20 to-transparent opacity-50" />
         <div className="max-w-6xl mx-auto px-6 relative z-10 text-center">
-          <h1 className="text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 leading-none">
+          <h1 className="text-3xl md:text-5xl font-black text-white tracking-tighter mb-8 leading-none">
             Empowering the <br />
             <span className="text-[var(--secondary)]">Next-Gen Workforce</span>
           </h1>

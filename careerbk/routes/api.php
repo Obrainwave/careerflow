@@ -425,6 +425,8 @@ Route::prefix('admin')
         Route::get('/company-hunting/export', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'export']);
         Route::post('/company-hunting/search', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'search']);
         Route::delete('/company-hunting/bulk-delete', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'bulkDelete']);
+        Route::post('/company-hunting/send-email', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'sendEmail']);
+        Route::post('/company-hunting/test-send-email', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'testSendEmail']);
         Route::get('/company-hunting', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'index']);
         Route::delete('/company-hunting/{id}', [\App\Http\Controllers\Api\Admin\CompanyHuntingController::class, 'destroy']);
 

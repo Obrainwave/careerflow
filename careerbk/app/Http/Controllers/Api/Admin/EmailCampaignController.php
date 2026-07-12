@@ -35,7 +35,7 @@ class EmailCampaignController extends Controller
             $validated = $request->validate([
                 'subject' => 'required|string|max:255',
                 'html_content' => 'required|string',
-                'target_audience' => 'required|string|in:all,candidates,employers,subscribers',
+                'target_audience' => 'required|string|in:all,candidates,employers,subscribers,scraped_companies',
                 'format' => 'sometimes|required|string|in:html,text',
             ]);
 
@@ -83,7 +83,7 @@ class EmailCampaignController extends Controller
             $validated = $request->validate([
                 'subject' => 'sometimes|required|string|max:255',
                 'html_content' => 'sometimes|required|string',
-                'target_audience' => 'sometimes|required|string|in:all,candidates,employers,subscribers',
+                'target_audience' => 'sometimes|required|string|in:all,candidates,employers,subscribers,scraped_companies',
                 'format' => 'sometimes|required|string|in:html,text',
             ]);
 

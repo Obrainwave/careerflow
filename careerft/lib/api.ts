@@ -954,6 +954,10 @@ export const adminApi = {
     apiRequest(`/admin/company-hunting/${id}`, { method: 'DELETE' }),
   bulkDeleteScrapedCompanies: (ids: number[]) =>
     apiRequest('/admin/company-hunting/bulk-delete', { method: 'DELETE', body: JSON.stringify({ ids }) }),
+  sendScrappedCompanyEmail: (data: { ids: number[]; subject: string; body: string }) =>
+    apiRequest('/admin/company-hunting/send-email', { method: 'POST', body: JSON.stringify(data) }),
+  testSendScrappedCompanyEmail: (data: { email: string; subject: string; body: string }) =>
+    apiRequest('/admin/company-hunting/test-send-email', { method: 'POST', body: JSON.stringify(data) }),
   exportScrapedCompanies: (keyword?: string) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : '';
     const qs = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';

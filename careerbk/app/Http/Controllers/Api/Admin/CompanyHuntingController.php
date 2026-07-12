@@ -8,6 +8,7 @@ use App\Services\AiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Jobs\ScrappedCompanyEmailJob;
 
 class CompanyHuntingController extends Controller
 {
@@ -245,6 +246,65 @@ class CompanyHuntingController extends Controller
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Export failed: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * POST /api/admin/company-hunting/send-email
+     * Body: { ids: [1, 2, ...], subject: '...', body: '...' }
+     */
+    public function sendEmail(Request $request)
+    {
+        try {
+            $request->validate([
+                'ids' => 'required|array',
+                'ids.*' => 'integer',
+                'subject' => 'required|string|max:255',
+                'body' => 'required|string',
+            ]);
+
+            $companies = ScrapedCompany::whereIn('id', $request->ids)->whereNotNull('email')->get();
+            $count = 0;
+            
+            foreach ($companies as $company) {
+                dispatch(new ScrappedCompanyEmailJob($company->email, $request->subject, $request->body));
+                $count++;
+            }
+            
+            return response()->json(['message' => "$count email(s) queued for sending."]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'error' => collect($e->errors())->flatten()->first(),
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Bulk email sending failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Email sending failed.'], 500);
+        }
+    }
+    /**
+     * POST /api/admin/company-hunting/test-send-email
+     */
+    public function testSendEmail(Request $request)
+    {
+        try {
+            $request->validate([
+                'email' => 'required|email',
+                'subject' => 'required|string|max:255',
+                'body' => 'required|string',
+            ]);
+
+            dispatch(new ScrappedCompanyEmailJob($request->email, $request->subject, $request->body));
+            
+            return response()->json(['message' => "Test email queued for sending to {$request->email}."]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'error' => collect($e->errors())->flatten()->first(),
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Test email sending failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Test email sending failed.'], 500);
         }
     }
 }

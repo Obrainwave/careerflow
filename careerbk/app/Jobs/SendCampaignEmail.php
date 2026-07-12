@@ -154,6 +154,13 @@ class SendCampaignEmail implements ShouldQueue
                 }
                 break;
 
+            case 'scraped_companies':
+                $companies = \App\Models\ScrapedCompany::whereNotNull('email')->get();
+                foreach ($companies as $c) {
+                    $this->addUniqueRecipient($recipients, $emailsSeen, $c->email, $c->name ?: 'Company');
+                }
+                break;
+
             case 'all':
             default:
                 // Include candidates
