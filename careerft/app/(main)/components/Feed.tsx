@@ -295,6 +295,7 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
   const [fetchingMore, setFetchingMore] = useState(false);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState(false);
+  const [isPersonalized, setIsPersonalized] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
 
   useEffect(() => {
@@ -315,10 +316,28 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
     onLoadingChange?.(true);
     try {
       if (currentFlow === 'jobs') {
-        const jobsRes = await jobBoardApi.getJobs({ ...activeFilters, page: currentPage });
+        let guestPrefsParam: string | undefined;
+        if (!activeFilters.q && !activeFilters.category_id && !activeFilters.location && !activeFilters.type && !activeFilters.salary_min && !activeFilters.salary_max && !activeFilters.company_id) {
+          try {
+            const stored = localStorage.getItem('guest_preferences');
+            if (stored) {
+              const arr: string[] = JSON.parse(stored);
+              if (arr.length > 0) {
+                guestPrefsParam = arr.join(', ');
+              }
+            }
+          } catch (_) {}
+        }
+
+        const jobsRes = await jobBoardApi.getJobs({ 
+          ...activeFilters, 
+          page: currentPage,
+          ...(guestPrefsParam ? { guest_preferences: guestPrefsParam } : {})
+        });
         const newJobs = jobsRes.data ?? [];
         setJobs(prev => currentPage === 1 ? newJobs : [...prev, ...newJobs]);
         setHasMore(jobsRes.next_page_url != null);
+        setIsPersonalized(!!jobsRes.personalized);
 
         if (onMetaChange) {
           onMetaChange({
@@ -439,7 +458,9 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
     fetchData(filters, nextPage, flow);
   };
 
-  if (loading) {
+  // --- Render ---
+
+  if (loading && page === 1) {
     if (flow === 'jobs') {
       return (
         <div className="space-y-3">
@@ -601,6 +622,13 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
 
   return (
     <div className={isGridFlow ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "space-y-3"}>
+      {isPersonalized && flow === 'jobs' && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-700 text-xs font-bold w-fit">
+          <Sparkles size={14} className="text-indigo-500" />
+          Showing jobs personalized for you
+        </div>
+      )}
+
       {/* ── Pinned Jobs Carousel ─────────────────────────────────────────────── */}
       {flow === 'jobs' && pinnedJobs.length > 0 && (
         <PinnedCarousel jobs={pinnedJobs} />

@@ -143,6 +143,7 @@ import JobAdPlaceholder from '@/app/(main)/jobs/components/JobAdPlaceholder';
 import ResumePromoCard from '@/app/(main)/jobs/components/ResumePromoCard';
 import { Briefcase, MapPin, DollarSign, Calendar, Star, Zap } from 'lucide-react';
 import { Children } from 'react';
+import GuestTracker from '@/app/(main)/components/GuestTracker';
 
 export default async function JobDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -165,6 +166,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
   return (
     <>
+      <GuestTracker jobTitle={job.title} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: buildJsonLd(job) }}

@@ -8,6 +8,7 @@ import { JobBoardFeed } from '../components/Feed';
 import JobFiltersSidebar from './components/JobFiltersSidebar';
 import { useFilters } from '../context/FiltersContext';
 import { jobBoardApi } from '@/lib/api';
+import GuestTracker from '../components/GuestTracker';
 
 function JobsPageInner() {
   const searchParams = useSearchParams();
@@ -15,6 +16,7 @@ function JobsPageInner() {
   const [stats, setStats] = useState<{ total: number; new_today: number } | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [meta, setMeta] = useState<{ total: number; from: number; to: number } | null>(null);
+  const [committedSearch, setCommittedSearch] = useState<string | null>(null);
 
   useEffect(() => {
     setFlow('jobs');
@@ -46,6 +48,7 @@ function JobsPageInner() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      {committedSearch && <GuestTracker searchQuery={committedSearch} />}
       {/* Navigation Breadcrumbs */}
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-4">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -152,6 +155,9 @@ function JobsPageInner() {
                 filters={filters}
                 onFiltersChange={(newFilters) => {
                   setFilters(newFilters);
+                }}
+                onSearchCommit={(q) => {
+                  setCommittedSearch(q);
                 }}
               />
 

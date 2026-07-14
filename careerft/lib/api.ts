@@ -50,6 +50,7 @@ export interface JobFilters {
   page?: number;
   sort?: 'newest' | 'oldest' | 'salary_high' | 'salary_low';
   company_id?: number | string;
+  guest_preferences?: string; // implicit only — never set by user
 }
 
 // --- Authentication API ---

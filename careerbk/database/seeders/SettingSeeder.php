@@ -123,6 +123,24 @@ class SettingSeeder extends Seeder
                 'type' => 'number',
                 'label' => 'Interview Reminder Time (Hours)',
                 'description' => 'Number of hours before an interview to send reminder emails to candidates and interviewers.'
+            ],
+            
+            // Author
+            [
+                'key' => 'author_payout_threshold', 
+                'value' => '100', 
+                'group' => 'author', 
+                'type' => 'number', 
+                'label' => 'Payout Threshold (USD)', 
+                'description' => 'Minimum balance required before payout can be requested.'
+            ],
+            [
+                'key' => 'author_registration_enabled', 
+                'value' => 'true', 
+                'group' => 'author', 
+                'type' => 'boolean', 
+                'label' => 'Enable Author Registration', 
+                'description' => 'Allow new authors to register on the platform.'
             ]
         ];
 

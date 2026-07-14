@@ -32,6 +32,9 @@ class JobController extends Controller
     public function index(Request $request)
     {
         try {
+            // Optionally resolve authenticated user (public route — no 401 thrown if not auth'd)
+            $user = auth('sanctum')->setRequest($request)->user();
+
             $query = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
                 ->where('status', 'approved')
                 ->where('is_active', true)
@@ -43,6 +46,128 @@ class JobController extends Controller
                     $q->where('is_pinned', false)
                         ->orWhereNull('is_pinned');
                 });
+
+            $isPersonalized = false;
+            $hasExplicitFilters = $request->query('q')
+                || $request->query('category_id')
+                || $request->query('location')
+                || $request->query('type')
+                || $request->query('salary_min')
+                || $request->query('salary_max')
+                || $request->query('company_id');
+
+            // Personalization: authenticated user with resume data
+            // Use resume signals (job_title + skills) to build a weighted ts_rank ORDER BY.
+            // Keeps the same $query chain so the response shape matches the normal feed exactly.
+            if (!$hasExplicitFilters && $user && $user->isUser()) {
+                $resume = \App\Models\Resume::where('user_id', $user->id)
+                    ->select('job_title', 'skills')
+                    ->latest()
+                    ->first();
+
+                $resumeJobTitle = trim($resume?->job_title ?? '');
+                $resumeSkills   = collect($resume?->skills ?? [])->filter()->values()->toArray();
+                $hasResumeData  = $resumeJobTitle !== '' || !empty($resumeSkills);
+
+                if ($hasResumeData) {
+                    $tsvCol  = "to_tsvector('english', title || ' ' || description)";
+                    $ftParts = [];
+                    $ftBindings = [];
+
+                    // Job title gets highest weight (1.0)
+                    if ($resumeJobTitle !== '') {
+                        $titleTerms = collect(explode(' ', $resumeJobTitle))
+                            ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
+                            ->filter()->map(fn($w) => "{$w}:*")->implode(' & ');
+                        if ($titleTerms) {
+                            $ftParts[]    = "(1.0 * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $titleTerms;
+                        }
+                    }
+
+                    // Skills get decreasing weights (0.7, 0.5, 0.3, …)
+                    $skillWeights = [0.7, 0.5, 0.3, 0.2, 0.1];
+                    foreach (array_slice($resumeSkills, 0, 5) as $i => $skill) {
+                        $skillTerms = collect(explode(' ', $skill))
+                            ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
+                            ->filter()->map(fn($w) => "{$w}:*")->implode(' & ');
+                        if ($skillTerms) {
+                            $w            = $skillWeights[$i] ?? 0.1;
+                            $ftParts[]    = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $skillTerms;
+                        }
+                    }
+
+                    if (!empty($ftParts)) {
+                        $ftExpr = implode(' + ', $ftParts);
+                        $query->selectRaw("job_postings.*, ({$ftExpr}) AS relevance_score", $ftBindings);
+                        $isPersonalized = true;
+                    }
+                }
+            }
+
+            // Personalization: guest or auth user with no resume data
+            // Apply preference as a soft ORDER BY boost — does NOT filter/restrict results.
+            // Preferences are ordered most-recent-first (index 0 = latest).
+            // Each preference phrase gets a decreasing weight so the most recent
+            // preference always scores highest and surfaces first.
+            if (!$hasExplicitFilters && !$isPersonalized && $guestPrefs = $request->query('guest_preferences')) {
+                // Split into individual phrases (comma-separated, most recent = first)
+                $prefPhrases = collect(explode(',', $guestPrefs))
+                    ->map(fn($t) => trim($t))
+                    ->filter()
+                    ->values();
+
+                // Build a valid tsquery string per phrase.
+                // Words within a phrase are joined with & (AND) for accurate title matching.
+                // e.g. "Junior Account Officer" → "Junior:* & Account:* & Officer:*"
+                $phraseTerms = $prefPhrases->map(function ($phrase) {
+                    return collect(explode(' ', $phrase))
+                        ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
+                        ->filter()
+                        ->map(fn($w) => "{$w}:*")
+                        ->implode(' & ');
+                })->filter()->values();
+
+                if ($phraseTerms->isNotEmpty()) {
+                    // Decreasing weights: most recent preference scores highest
+                    $weights = [1.0, 0.7, 0.5, 0.3, 0.2];
+                    $tsvCol = "to_tsvector('english', title || ' ' || description)";
+
+                    $aiEnabled = Setting::get('ai_enabled', true);
+                    $prefEmbedding = $aiEnabled ? $this->tryGetEmbedding($guestPrefs) : null;
+
+                    if ($prefEmbedding) {
+                        // Vector signal (0.6) + weighted full-text signal (0.4)
+                        $vectorLiteral = '[' . implode(',', $prefEmbedding) . ']';
+                        $ftParts = [];
+                        $ftBindings = [];
+                        foreach ($phraseTerms as $i => $terms) {
+                            $w = $weights[$i] ?? 0.1;
+                            $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $terms;
+                        }
+                        $ftExpr = implode(' + ', $ftParts);
+                        $query->selectRaw("
+                            job_postings.*,
+                            (0.6 * (1 - (vector_description <=> ?::vector)) + 0.4 * ({$ftExpr})) AS relevance_score
+                        ", array_merge([$vectorLiteral], $ftBindings));
+                    } else {
+                        // Full-text only: weighted sum across phrases
+                        $ftParts = [];
+                        $ftBindings = [];
+                        foreach ($phraseTerms as $i => $terms) {
+                            $w = $weights[$i] ?? 0.1;
+                            $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $terms;
+                        }
+                        $ftExpr = implode(' + ', $ftParts);
+                        $query->selectRaw("job_postings.*, ({$ftExpr}) AS relevance_score", $ftBindings);
+                    }
+
+                    $isPersonalized = true;
+                }
+            }
 
             // --- Hybrid Search ---
             if ($q = $request->query('q')) {
@@ -156,7 +281,7 @@ class JobController extends Controller
             $query->orderByRaw("({$promotionPriority}) DESC");
 
             // If we have a relevance score from hybrid search, apply it next (within the same tier).
-            if (isset($relevanceActive) && $sort === 'newest') {
+            if ((isset($relevanceActive) || $isPersonalized) && $sort === 'newest') {
                 $query->orderByDesc('relevance_score');
             }
 
@@ -195,7 +320,10 @@ class JobController extends Controller
                 ]);
             }
 
-            return response()->json($results);
+            $response = $results->toArray();
+            $response['personalized'] = $isPersonalized;
+
+            return response()->json($response);
         } catch (\Exception $e) {
             Log::error('JobController@index failed: ' . $e->getMessage(), [
                 'filters' => $request->all(),

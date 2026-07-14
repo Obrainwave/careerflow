@@ -16,9 +16,10 @@ const JOB_LOCATIONS = ['Remote', 'On-site', 'Hybrid', 'Other'];
 interface JobFiltersSidebarProps {
   filters: JobFilters;
   onFiltersChange: (filters: JobFilters) => void;
+  onSearchCommit?: (query: string) => void;
 }
 
-export default function JobFiltersSidebar({ filters, onFiltersChange }: JobFiltersSidebarProps) {
+export default function JobFiltersSidebar({ filters, onFiltersChange, onSearchCommit }: JobFiltersSidebarProps) {
   const [categories, setCategories] = useState<{ id: number; name: string; slug: string; parent_id?: number | null }[]>([]);
   const [companies, setCompanies] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,6 +184,11 @@ export default function JobFiltersSidebar({ filters, onFiltersChange }: JobFilte
               placeholder="Search jobs..."
               value={filters.q ?? ''}
               onChange={(e) => onFiltersChange({ ...filters, q: e.target.value || undefined, page: 1 })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.currentTarget.value.trim() && onSearchCommit) {
+                  onSearchCommit(e.currentTarget.value.trim());
+                }
+              }}
               className="w-full h-11 pl-10 pr-4 rounded-xl border-none outline-none font-medium text-sm transition-all"
               style={{ background: 'color-mix(in srgb, var(--primary) 4%, transparent)', color: 'var(--primary)' }}
             />
