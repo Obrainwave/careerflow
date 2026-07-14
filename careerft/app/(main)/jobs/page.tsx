@@ -7,8 +7,9 @@ import { useSearchParams } from 'next/navigation';
 import { JobBoardFeed } from '../components/Feed';
 import JobFiltersSidebar from './components/JobFiltersSidebar';
 import { useFilters } from '../context/FiltersContext';
-import { jobBoardApi } from '@/lib/api';
+import { jobBoardApi, candidateApi } from '@/lib/api';
 import GuestTracker from '../components/GuestTracker';
+import { useAuth } from '@/lib/hooks/useAuth';
 
 function JobsPageInner() {
   const searchParams = useSearchParams();
@@ -17,6 +18,8 @@ function JobsPageInner() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [meta, setMeta] = useState<{ total: number; from: number; to: number } | null>(null);
   const [committedSearch, setCommittedSearch] = useState<string | null>(null);
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [showPreference, setShowPreference] = useState(false);
 
   useEffect(() => {
     setFlow('jobs');
@@ -31,6 +34,24 @@ function JobsPageInner() {
       .then(setStats)
       .catch(err => console.error('Failed to fetch job stats:', err));
   }, [searchParams]);
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    const guestPrefs = localStorage.getItem('guest_preferences');
+    const hasGuestPrefs = !!guestPrefs && guestPrefs.trim().length > 0;
+
+    if (!isAuthenticated) {
+      setShowPreference(hasGuestPrefs);
+    } else {
+      candidateApi.getMyResumes().then(resumes => {
+        const hasResume = resumes && resumes.length > 0;
+        setShowPreference(hasResume || hasGuestPrefs);
+      }).catch(() => {
+        setShowPreference(hasGuestPrefs);
+      });
+    }
+  }, [isAuthenticated, authLoading]);
 
   const focusSearchInput = () => {
     if (window.innerWidth < 1024 && !isSidebarOpen) {
@@ -189,10 +210,11 @@ function JobsPageInner() {
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sort:</span>
               <div className="relative">
                 <select
-                  value={filters.sort ?? 'newest'}
+                  value={showPreference && !filters.sort ? 'relevance' : (filters.sort ?? 'newest')}
                   onChange={(e) => setFilters({ ...filters, sort: e.target.value as any, page: 1 })}
                   className="pl-4 pr-10 py-2 rounded-xl border border-slate-100 bg-white outline-none appearance-none text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer shadow-sm"
                 >
+                  {showPreference && <option value="relevance" disabled hidden>Relevance</option>}
                   <option value="newest">Newest</option>
                   <option value="oldest">Oldest</option>
                   <option value="salary_high">Salary: High to Low</option>

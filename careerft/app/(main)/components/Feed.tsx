@@ -326,11 +326,11 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
                 guestPrefsParam = arr.join(', ');
               }
             }
-          } catch (_) {}
+          } catch (_) { }
         }
 
-        const jobsRes = await jobBoardApi.getJobs({ 
-          ...activeFilters, 
+        const jobsRes = await jobBoardApi.getJobs({
+          ...activeFilters,
           page: currentPage,
           ...(guestPrefsParam ? { guest_preferences: guestPrefsParam } : {})
         });

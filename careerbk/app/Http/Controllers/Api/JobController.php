@@ -66,11 +66,11 @@ class JobController extends Controller
                     ->first();
 
                 $resumeJobTitle = trim($resume?->job_title ?? '');
-                $resumeSkills   = collect($resume?->skills ?? [])->filter()->values()->toArray();
-                $hasResumeData  = $resumeJobTitle !== '' || !empty($resumeSkills);
+                $resumeSkills = collect($resume?->skills ?? [])->filter()->values()->toArray();
+                $hasResumeData = $resumeJobTitle !== '' || !empty($resumeSkills);
 
                 if ($hasResumeData) {
-                    $tsvCol  = "to_tsvector('english', title || ' ' || description)";
+                    $tsvCol = "to_tsvector('english', title || ' ' || description)";
                     $ftParts = [];
                     $ftBindings = [];
 
@@ -80,7 +80,7 @@ class JobController extends Controller
                             ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
                             ->filter()->map(fn($w) => "{$w}:*")->implode(' & ');
                         if ($titleTerms) {
-                            $ftParts[]    = "(1.0 * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftParts[] = "(1.0 * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
                             $ftBindings[] = $titleTerms;
                         }
                     }
@@ -92,8 +92,8 @@ class JobController extends Controller
                             ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
                             ->filter()->map(fn($w) => "{$w}:*")->implode(' & ');
                         if ($skillTerms) {
-                            $w            = $skillWeights[$i] ?? 0.1;
-                            $ftParts[]    = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $w = $skillWeights[$i] ?? 0.1;
+                            $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
                             $ftBindings[] = $skillTerms;
                         }
                     }
@@ -201,10 +201,10 @@ class JobController extends Controller
                             $sub->whereNotNull('vector_description')
                                 // Full-text match (OR-based, very flexible)
                                 ->orWhere(function ($ft) use ($q, $terms) {
-                                    if ($terms) {
-                                        $ft->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms]);
-                                    }
-                                })
+                                if ($terms) {
+                                    $ft->whereRaw("to_tsvector('english', title || ' ' || description) @@ to_tsquery('english', ?)", [$terms]);
+                                }
+                            })
                                 // Keyword fallback always active
                                 ->orWhere('title', 'ILIKE', "%{$q}%")
                                 ->orWhere('description', 'ILIKE', "%{$q}%");
@@ -247,12 +247,12 @@ class JobController extends Controller
             $visitorCurrency = $currencyService->detectVisitorCurrency($request);
 
             if ($salaryMin = $request->query('salary_min')) {
-                $minUsd = $currencyService->convertToUsd((float)$salaryMin, $visitorCurrency);
+                $minUsd = $currencyService->convertToUsd((float) $salaryMin, $visitorCurrency);
                 $query->whereRaw("(salary_metadata->>'min_usd')::numeric >= ?", [$minUsd]);
             }
 
             if ($salaryMax = $request->query('salary_max')) {
-                $maxUsd = $currencyService->convertToUsd((float)$salaryMax, $visitorCurrency);
+                $maxUsd = $currencyService->convertToUsd((float) $salaryMax, $visitorCurrency);
                 $query->whereRaw("(salary_metadata->>'max_usd')::numeric <= ?", [$maxUsd]);
             }
 

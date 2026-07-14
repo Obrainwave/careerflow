@@ -56,14 +56,14 @@ export interface JobFilters {
 // --- Authentication API ---
 // Hits the local /api/auth proxy which handles cookie management
 export const authApi = {
-  login: (credentials: any) => 
+  login: (credentials: any) =>
     fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credentials)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
-  register: (data: any) => 
+  register: (data: any) =>
     fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -71,47 +71,47 @@ export const authApi = {
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
   logout: () => fetch('/api/auth/logout', { method: 'POST' }),
-  
+
   me: () => fetch('/api/auth/me').then(res => res.ok ? res.json() : null),
 
-  verifyEmail: (data: { email: string, code: string }) => 
+  verifyEmail: (data: { email: string, code: string }) =>
     fetch('/api/auth/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
-  resendVerification: (data: { email: string }) => 
+  resendVerification: (data: { email: string }) =>
     fetch('/api/auth/resend-verification', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
-  forgotPassword: (data: { email: string }) => 
+  forgotPassword: (data: { email: string }) =>
     fetch('/api/auth/forgot-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
-  resetPassword: (data: { email: string, code: string, password: string, password_confirmation: string }) => 
+  resetPassword: (data: { email: string, code: string, password: string, password_confirmation: string }) =>
     fetch('/api/auth/reset-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 
-  updateProfile: (body: FormData) => 
+  updateProfile: (body: FormData) =>
     apiRequest('/auth/profile', { method: 'POST', body }),
 
-  changePassword: (data: any) => 
+  changePassword: (data: any) =>
     apiRequest('/auth/profile/password', { method: 'POST', body: JSON.stringify(data) }),
 
-  getSettings: () => 
+  getSettings: () =>
     apiRequest('/auth/profile/settings'),
 
-  updateSettings: (data: any) => 
+  updateSettings: (data: any) =>
     apiRequest('/auth/profile/settings', { method: 'POST', body: JSON.stringify(data) }),
 };
 
@@ -243,9 +243,9 @@ export const jobBoardApi = {
 
 // --- Analytics Tracking API ---
 export const analyticsApi = {
-  trackPageview: (data: any) => 
+  trackPageview: (data: any) =>
     apiRequest('/analytics/pageview', { method: 'POST', body: JSON.stringify(data) }),
-  authBroadcasting: (data: any) => 
+  authBroadcasting: (data: any) =>
     apiRequest('/analytics/broadcasting/auth', { method: 'POST', body: JSON.stringify(data) }),
 };
 
@@ -259,7 +259,7 @@ export const candidateApi = {
   },
   getApplication: (id: number) => apiRequest(`/candidate/applications/${id}`),
   getApplicationTimeline: (id: number) => apiRequest(`/candidate/applications/${id}/timeline`),
-  submitApplication: (data: { job_posting_id: number; resume_id?: number | null; cover_letter?: string }) => 
+  submitApplication: (data: { job_posting_id: number; resume_id?: number | null; cover_letter?: string }) =>
     apiRequest('/candidate/applications', { method: 'POST', body: JSON.stringify(data) }),
   withdrawApplication: (id: number) => apiRequest(`/candidate/applications/${id}`, { method: 'DELETE' }),
 
@@ -279,9 +279,9 @@ export const candidateApi = {
 
   // Saved Jobs (Phase 10 Add-on)
   getSavedJobs: () => apiRequest('/candidate/saved-jobs'),
-  toggleSaveJob: (jobPostingId: number) => 
+  toggleSaveJob: (jobPostingId: number) =>
     apiRequest('/candidate/saved-jobs', { method: 'POST', body: JSON.stringify({ job_posting_id: jobPostingId }) }),
-  checkJobSaved: (jobPostingId: number) => 
+  checkJobSaved: (jobPostingId: number) =>
     apiRequest(`/candidate/saved-jobs/${jobPostingId}/check`),
 
   // Attempts
@@ -293,15 +293,15 @@ export const candidateApi = {
     apiRequest(`/candidate/attempts/${attemptId}/run-code`, { method: 'POST', body: JSON.stringify(data) }),
 
   // Proctoring
-  uploadSnapshot: (applicationId: number, attemptId: number, data: FormData) => 
+  uploadSnapshot: (applicationId: number, attemptId: number, data: FormData) =>
     apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/snapshot`, { method: 'POST', body: data }),
-  uploadVideoChunk: (applicationId: number, attemptId: number, data: FormData) => 
+  uploadVideoChunk: (applicationId: number, attemptId: number, data: FormData) =>
     apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/chunk`, { method: 'POST', body: data }),
-  logProctoringEvent: (applicationId: number, attemptId: number, data: { event_type: string, metadata?: any }) => 
+  logProctoringEvent: (applicationId: number, attemptId: number, data: { event_type: string, metadata?: any }) =>
     apiRequest(`/candidate/applications/${applicationId}/attempt/${attemptId}/proctor/event`, { method: 'POST', body: JSON.stringify(data) }),
 
   // Assessment Errors
-  submitAssessmentError: (data: { assessment_id: number; question_id?: number | null; message: string }) => 
+  submitAssessmentError: (data: { assessment_id: number; question_id?: number | null; message: string }) =>
     apiRequest('/candidate/assessment-errors', { method: 'POST', body: JSON.stringify(data) }),
 
   // Interview Preparation Hub
@@ -318,9 +318,9 @@ export const candidateApi = {
   startPrepAttempt: (id: number) => apiRequest(`/candidate/prep-assessments/${id}/start`, { method: 'POST' }),
   getPrepAttemptHistory: () => apiRequest('/candidate/prep-attempts/history'),
   getPrepAttempt: (id: number) => apiRequest(`/candidate/prep-attempts/${id}?t=${Date.now()}`),
-  savePrepAnswer: (attemptId: number, questionId: number, answer: any) => 
+  savePrepAnswer: (attemptId: number, questionId: number, answer: any) =>
     apiRequest(`/candidate/prep-attempts/${attemptId}/answer`, { method: 'PATCH', body: JSON.stringify({ question_id: questionId, answer }) }),
-  submitPrepAttempt: (attemptId: number, answers: any) => 
+  submitPrepAttempt: (attemptId: number, answers: any) =>
     apiRequest(`/candidate/prep-attempts/${attemptId}/submit`, { method: 'POST', body: JSON.stringify({ answers }) }),
 
   // Personal Application Tracker
@@ -333,11 +333,11 @@ export const candidateApi = {
     if (search) params.set('search', search);
     return apiRequest(`/candidate/tracker?${params.toString()}`);
   },
-  createTrackedApplication: (data: any) => 
+  createTrackedApplication: (data: any) =>
     apiRequest('/candidate/tracker', { method: 'POST', body: JSON.stringify(data) }),
-  updateTrackedApplication: (id: number, data: any) => 
+  updateTrackedApplication: (id: number, data: any) =>
     apiRequest(`/candidate/tracker/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteTrackedApplication: (id: number) => 
+  deleteTrackedApplication: (id: number) =>
     apiRequest(`/candidate/tracker/${id}`, { method: 'DELETE' }),
   exportTrackedApplications: async () => {
     const res = await apiRequest('/candidate/tracker?all=true');
@@ -708,7 +708,7 @@ export const adminApi = {
   createAffiliate: (data: any) => apiRequest('/admin/affiliates', { method: 'POST', body: JSON.stringify(data) }),
   updateAffiliate: (id: number, data: any) => apiRequest(`/admin/affiliates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAffiliate: (id: number) => apiRequest(`/admin/affiliates/${id}`, { method: 'DELETE' }),
-  
+
   // Companies
   getAdminCompanies: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
     const params = new URLSearchParams();
@@ -805,13 +805,13 @@ export const adminApi = {
   createAdminCity: (data: any) => apiRequest('/admin/cities', { method: 'POST', body: JSON.stringify(data) }),
   updateAdminCity: (id: number, data: any) => apiRequest(`/admin/cities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAdminCity: (id: number) => apiRequest(`/admin/cities/${id}`, { method: 'DELETE' }),
-  
+
   // Scraping
   getScrapingSessions: (type?: string) => apiRequest(`/admin/scraping-sources/sessions${type ? `?type=${type}` : ''}`),
   deleteScrapingSession: (id: number) => apiRequest(`/admin/scraping-sources/sessions/${id}`, { method: 'DELETE' }),
 
-  triggerScrape: (data: { 
-    ids?: number[]; 
+  triggerScrape: (data: {
+    ids?: number[];
     custom_url?: string;
     user_agent?: string;
     extra_headers?: any;
@@ -1019,7 +1019,7 @@ export const adminApi = {
     if (status) params.set('status', status);
     return apiRequest(`/admin/assessment-errors?${params.toString()}`);
   },
-  updateAssessmentErrorStatus: (id: number, status: string) => 
+  updateAssessmentErrorStatus: (id: number, status: string) =>
     apiRequest(`/admin/assessment-errors/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
 
   // Interview Preparation Hub
@@ -1069,15 +1069,15 @@ export const employerApi = {
   getTransactions: (page: number = 1) => apiRequest(`/employer/transactions?page=${page}`),
 
   // Payments
-  initializePayment: (data: { pricing_plan_id: number; company_id: number; job_posting_id?: number; gateway: string }) => 
+  initializePayment: (data: { pricing_plan_id: number; company_id: number; job_posting_id?: number; gateway: string }) =>
     apiRequest('/employer/payments/initialize', { method: 'POST', body: JSON.stringify(data) }),
 
   // Promotions
   getPromotionPackages: () => apiRequest('/employer/promotions/packages'),
   getActivePromotions: () => apiRequest('/employer/promotions/active'),
-  initiatePromotion: (data: { job_posting_id: number; job_promotion_package_id: number; days_purchased: number }) => 
+  initiatePromotion: (data: { job_posting_id: number; job_promotion_package_id: number; days_purchased: number }) =>
     apiRequest('/employer/promotions/initiate', { method: 'POST', body: JSON.stringify(data) }),
-  payPendingTransaction: (data: { transaction_id: number; gateway: string }) => 
+  payPendingTransaction: (data: { transaction_id: number; gateway: string }) =>
     apiRequest('/employer/payments/pay-pending', { method: 'POST', body: JSON.stringify(data) }),
 
   // Subscription info for the billing page
@@ -1132,9 +1132,9 @@ export const employerApi = {
     return apiRequest(`/employer/jobs/${jobId}/activity-logs${qs ? `?${qs}` : ''}`);
   },
   getApplication: (id: number) => apiRequest(`/employer/applications/${id}`),
-  updateApplication: (id: number, data: { pipeline_stage_id?: number; employer_notes?: string }) => 
+  updateApplication: (id: number, data: { pipeline_stage_id?: number; employer_notes?: string }) =>
     apiRequest(`/employer/applications/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-  deleteApplication: (id: number) => 
+  deleteApplication: (id: number) =>
     apiRequest(`/employer/applications/${id}`, { method: 'DELETE' }),
 
   // Candidates Management
@@ -1178,7 +1178,7 @@ export const employerApi = {
     return apiRequest(`/employer/attempts${qs ? `?${qs}` : ''}`);
   },
   getAttemptReview: (id: number) => apiRequest(`/employer/attempts/${id}`),
-  gradeAttemptAnswer: (attemptId: number, answerId: number, data: { is_correct: boolean, score_awarded: number }) => 
+  gradeAttemptAnswer: (attemptId: number, answerId: number, data: { is_correct: boolean, score_awarded: number }) =>
     apiRequest(`/employer/attempts/${attemptId}/answers/${answerId}/grade`, { method: 'POST', body: JSON.stringify(data) }),
 
   // Proctoring (Phase 5)
@@ -1197,7 +1197,7 @@ export const employerApi = {
     if (search) url += `&search=${encodeURIComponent(search)}`;
     return apiRequest(url);
   },
-  scoreCandidateFollower: (candidateId: number, data: { job_posting_id?: number; prompt?: string } = {}) => 
+  scoreCandidateFollower: (candidateId: number, data: { job_posting_id?: number; prompt?: string } = {}) =>
     apiRequest(`/employer/followers/${candidateId}/score`, { method: 'POST', body: JSON.stringify(data) }),
 
   // API Keys
@@ -1208,13 +1208,13 @@ export const employerApi = {
 
 // --- Realtime Chat API ---
 export const chatApi = {
-  getConversations: (options?: RequestInit) => 
+  getConversations: (options?: RequestInit) =>
     apiRequest('/conversations', options),
-  getMessages: (jobId: number, userId: number) => 
+  getMessages: (jobId: number, userId: number) =>
     apiRequest(`/messages/${jobId}/${userId}`),
-  sendMessage: (data: { receiver_id: number; job_posting_id: number; message: string }) => 
+  sendMessage: (data: { receiver_id: number; job_posting_id: number; message: string }) =>
     apiRequest('/messages', { method: 'POST', body: JSON.stringify(data) }),
-  deleteMessage: (id: number) => 
+  deleteMessage: (id: number) =>
     apiRequest(`/messages/${id}`, { method: 'DELETE' }),
   getUnreadCount: () =>
     apiRequest('/messages/unread-count'),
@@ -1252,8 +1252,8 @@ export const notificationsApi = {
 
 // --- Public Jobs API ---
 export const publicJobsApi = {
-  getJob: (companySlug: string, jobSlug: string) => 
+  getJob: (companySlug: string, jobSlug: string) =>
     apiRequest(`/public-jobs/${companySlug}/${jobSlug}`),
-  applyToJob: (companySlug: string, jobSlug: string, data: any) => 
+  applyToJob: (companySlug: string, jobSlug: string, data: any) =>
     apiRequest(`/public-jobs/${companySlug}/${jobSlug}/apply`, { method: 'POST', body: JSON.stringify(data) })
 };
