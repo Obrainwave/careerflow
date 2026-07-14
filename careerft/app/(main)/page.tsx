@@ -57,12 +57,13 @@ async function fetchSafe(url: string) {
 
 export default async function HomePage() {
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8300/api';
-  
-  const [featuredJobsRes, testimonialsRes, destinationsRes, blogPostsRes] = await Promise.all([
+
+  const [featuredJobsRes, testimonialsRes, destinationsRes, blogPostsRes, statsRes] = await Promise.all([
     fetchSafe(`${API_BASE}/jobs/featured-grouped`),
     fetchSafe(`${API_BASE}/testimonials`),
     fetchSafe(`${API_BASE}/destinations?per_page=10`),
-    fetchSafe(`${API_BASE}/blog?page=1`)
+    fetchSafe(`${API_BASE}/blog?page=1`),
+    fetchSafe(`${API_BASE}/jobs/stats`)
   ]);
 
   const groupedJobs = {
@@ -73,7 +74,7 @@ export default async function HomePage() {
   };
 
   const testimonials = Array.isArray(testimonialsRes) ? testimonialsRes : [];
-  
+
   let rawDestinations = destinationsRes?.data?.data || destinationsRes?.data || destinationsRes || [];
   const destinations = Array.isArray(rawDestinations) ? rawDestinations.slice(0, 5) : [];
 
@@ -169,7 +170,7 @@ export default async function HomePage() {
                     <Briefcase size={16} />
                   </div>
                   <div>
-                    <div className="text-sm font-black text-[#071275]">250+</div>
+                    <div className="text-sm font-black text-[#071275]">{statsRes?.total ? `${(Math.floor(statsRes.total / 10) * 10).toLocaleString()}+` : '550+'}</div>
                     <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Active Jobs</div>
                   </div>
                 </div>
@@ -192,7 +193,7 @@ export default async function HomePage() {
               </div>
 
               <HeroSlideshowClient />
-              
+
               <div className="relative min-h-[50px] flex justify-items-center align-center hover:scale-[1.01] duration-300 z-10">
                 <div />
               </div>
@@ -475,7 +476,7 @@ export default async function HomePage() {
                   </Link>
                 ))}
               </div>
-              
+
               <div className="text-center">
                 <Link
                   href="/blog"
