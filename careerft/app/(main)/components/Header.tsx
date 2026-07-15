@@ -101,6 +101,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     { label: 'Jobs', href: '/jobs' },
     { label: 'Travel & Visa', href: '/travel' },
     { label: 'Resume Builder', href: '/resume-builder' },
+    { label: 'Interviews', href: '/interviews' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ];
@@ -203,6 +204,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
               { label: 'Jobs', href: '/jobs' },
               { label: 'Travel & Visa', href: '/travel' },
               { label: 'Resume Builder', href: '/resume-builder' },
+              { label: 'Interviews', href: '/interviews' },
             ].map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
               return (
@@ -354,7 +356,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
                     <div>
                       <div className="px-4 pt-3 pb-1 flex items-center gap-2">
                         <Globe size={11} className="text-violet-500" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Destinations</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Career Path</span>
                       </div>
                       {results.destinations.map((dest) => (
                         <Link
@@ -681,7 +683,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
                     <div>
                       <div className="px-2 pt-2 pb-1 flex items-center gap-2">
                         <Globe size={11} className="text-violet-500" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Destinations</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Career Path</span>
                       </div>
                       {results.destinations.map(dest => (
                         <Link key={dest.slug} href={`/travel/${dest.slug}`} onClick={() => { handleResultClick(); setIsMobileSearchOpen(false); }} className="flex items-center gap-3 px-3 py-2 hover:bg-slate-50 transition-colors">

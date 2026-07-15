@@ -141,6 +141,9 @@ export const jobBoardApi = {
   getVisitorCurrency: () => apiRequest('/currency/detect'),
   getJobStats: () => apiRequest('/jobs/stats'),
 
+  subscribeNewsletter: (data: { email: string }) => apiRequest('/newsletter/subscribe', { method: 'POST', body: JSON.stringify(data) }),
+  trackBlogEngagement: (slug: string, data: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(data) }),
+
   getJob: (slug: string) => apiRequest(`/jobs/${slug}`),
 
   getCompany: (slug: string) => apiRequest(`/companies/${slug}`),
@@ -163,14 +166,29 @@ export const jobBoardApi = {
   getBlogPost: (slug: string) => apiRequest(`/blog/${slug}`),
   getRelatedBlogPosts: (slug: string) => apiRequest(`/blog/${slug}/related`),
   getAdjacentBlogPosts: (slug: string) => apiRequest(`/blog/${slug}/adjacent`),
-  trackBlogEngagement: (slug: string, payload: any) => apiRequest(`/blog/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
   trackDestinationEngagement: (slug: string, payload: any) => apiRequest(`/destinations/${slug}/track`, { method: 'POST', body: JSON.stringify(payload) }),
   getBlogComments: (slug: string) => apiRequest(`/blog/${slug}/comments`),
   submitBlogComment: (slug: string, payload: any) => apiRequest(`/blog/${slug}/comments`, { method: 'POST', body: JSON.stringify(payload) }),
 
   submitContactMessage: (payload: any) => apiRequest('/contact', { method: 'POST', body: JSON.stringify(payload) }),
-  subscribeNewsletter: (payload: { email: string }) => apiRequest('/newsletter/subscribe', { method: 'POST', body: JSON.stringify(payload) }),
 
+  // Interview Packs
+  getInterviewPacks: (filters?: { q?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          params.append(key, String(val));
+        }
+      });
+    }
+    const qs = params.toString();
+    return apiRequest(`/interview-packs${qs ? `?${qs}` : ''}`);
+  },
+  getInterviewPack: (slug: string) => apiRequest(`/interview-packs/${slug}`),
+  getRelatedInterviewPacks: (slug: string) => apiRequest(`/interview-packs/${slug}/related`),
+
+  // Categories
   getCategories: (filters: { type?: string; per_page?: number | string; search?: string } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
@@ -768,6 +786,27 @@ export const adminApi = {
   createAdminJob: (data: any) => apiRequest('/admin/jobs', { method: 'POST', body: JSON.stringify(data) }),
   updateAdminJob: (id: number, data: any) => apiRequest(`/admin/jobs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAdminJob: (id: number) => apiRequest(`/admin/jobs/${id}`, { method: 'DELETE' }),
+
+  // Interview Packs
+  getInterviewPacks: (filters: { search?: string; page?: number; per_page?: number | string } = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, val]) => {
+      if (val !== undefined && val !== '' && val !== null) {
+        params.set(key, String(val));
+      }
+    });
+    const qs = params.toString();
+    return apiRequest(`/admin/interview-packs${qs ? `?${qs}` : ''}`);
+  },
+  getInterviewPack: (id: number) => apiRequest(`/admin/interview-packs/${id}`),
+  createInterviewPack: (data: any) => apiRequest('/admin/interview-packs', { method: 'POST', body: JSON.stringify(data) }),
+  updateInterviewPack: (id: number, data: any) => apiRequest(`/admin/interview-packs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteInterviewPack: (id: number) => apiRequest(`/admin/interview-packs/${id}`, { method: 'DELETE' }),
+
+  getInterviewPackQuestions: (packId: number) => apiRequest(`/admin/interview-packs/${packId}/questions`),
+  createInterviewPackQuestion: (packId: number, data: any) => apiRequest(`/admin/interview-packs/${packId}/questions`, { method: 'POST', body: JSON.stringify(data) }),
+  updateInterviewPackQuestion: (packId: number, id: number, data: any) => apiRequest(`/admin/interview-packs/${packId}/questions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteInterviewPackQuestion: (packId: number, id: number) => apiRequest(`/admin/interview-packs/${packId}/questions/${id}`, { method: 'DELETE' }),
 
   // Admin Locations
   getAdminCountries: (filters: { q?: string; page?: number } = {}) => {

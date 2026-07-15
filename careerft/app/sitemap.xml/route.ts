@@ -17,6 +17,9 @@ export async function GET() {
     <loc>${baseUrl}/sitemap/travels.xml</loc>
   </sitemap>
   <sitemap>
+    <loc>${baseUrl}/sitemap/interviews.xml</loc>
+  </sitemap>
+  <sitemap>
     <loc>${baseUrl}/sitemap/other.xml</loc>
   </sitemap>
 </sitemapindex>`;
