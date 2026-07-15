@@ -88,6 +88,11 @@ Route::get('/blog/{slug}/adjacent', [\App\Http\Controllers\Api\BlogController::c
 Route::get('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'comments']);
 Route::post('/blog/{slug}/comments', [\App\Http\Controllers\Api\BlogController::class, 'storeComment']);
 Route::post('/blog/{slug}/track', [\App\Http\Controllers\Api\BlogController::class, 'track']);
+
+Route::get('/interview-packs', [\App\Http\Controllers\Api\InterviewPackController::class, 'index']);
+Route::get('/interview-packs/{slug}', [\App\Http\Controllers\Api\InterviewPackController::class, 'show']);
+Route::get('/interview-packs/{slug}/related', [\App\Http\Controllers\Api\InterviewPackController::class, 'related']);
+
 Route::get('/categories', [\App\Http\Controllers\Api\Admin\CategoryController::class, 'index']);
 Route::get('/locations', [\App\Http\Controllers\Api\LocationController::class, 'index']);
 Route::get('/countries', [\App\Http\Controllers\Api\CountryController::class, 'index']);
@@ -397,6 +402,13 @@ Route::prefix('admin')
         Route::delete('/blogs/sessions/{id}', [\App\Http\Controllers\Api\Admin\BlogController::class, 'destroySession']);
         Route::post('/blogs/ai-rewrite', [\App\Http\Controllers\Api\Admin\BlogController::class, 'aiRewrite']);
         Route::apiResource('blogs', \App\Http\Controllers\Api\Admin\BlogController::class);
+
+        Route::apiResource('interview-packs', \App\Http\Controllers\Api\Admin\InterviewPackController::class);
+        Route::get('interview-packs/{packId}/questions', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'index']);
+        Route::post('interview-packs/{packId}/questions', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'store']);
+        Route::put('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'update']);
+        Route::delete('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'destroy']);
+
         Route::apiResource('authors', \App\Http\Controllers\Api\Admin\AuthorController::class);
 
         Route::get('/blog-comments', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'index']);

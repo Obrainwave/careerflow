@@ -8,6 +8,7 @@ use App\Models\JobPosting;
 use App\Models\BlogPost;
 use App\Models\Destination;
 use App\Models\Company;
+use App\Models\InterviewPack;
 
 class SitemapController extends Controller
 {
@@ -33,11 +34,17 @@ class SitemapController extends Controller
             // Fetch companies
             $companies = Company::select('slug', 'updated_at')->get();
 
+            // Fetch interview packs
+            $interviewPacks = InterviewPack::where('is_published', true)
+                ->select('slug', 'updated_at')
+                ->get();
+
             return response()->json([
                 'jobs' => $jobs,
                 'blogs' => $blogs,
                 'destinations' => $destinations,
                 'companies' => $companies,
+                'interviewPacks' => $interviewPacks,
             ]);
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('SitemapController@index failed: ' . $e->getMessage());
