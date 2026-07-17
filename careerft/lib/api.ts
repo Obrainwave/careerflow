@@ -152,7 +152,7 @@ export const jobBoardApi = {
   toggleFollowCompany: (slug: string) => apiRequest(`/companies/${slug}/follow`, { method: 'POST' }),
   getCompanyFollowStatus: (slug: string) => apiRequest(`/companies/${slug}/follow/status`),
 
-  getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number; sort?: string } = {}) => {
+  getBlogPosts: (filters: { q?: string; category_id?: number | string; page?: number; sort?: string; blog_preferences?: string } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
       if (val !== undefined && val !== '' && val !== null) {

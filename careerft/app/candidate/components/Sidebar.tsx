@@ -66,7 +66,7 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { label: 'Overview', icon: LayoutDashboard, href: '/candidate' },
-    { label: 'Interview Preparation Hub', icon: Target, href: '/candidate/interview-prep' },
+    { label: 'Interview Preparation', icon: Target, href: '/candidate/interview-prep', isNew: true },
     { label: 'Applications', icon: Briefcase, href: '/candidate/applications' },
     { label: 'Application Tracker', icon: BarChart3, href: '/candidate/tracker' },
     { label: 'My Resumes', icon: FileText, href: '/candidate/resumes' },
@@ -113,10 +113,15 @@ export default function Sidebar({ onLogout, isOpen, onClose }: SidebarProps) {
                 key={item.label}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'}`}
+                className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'}`}
               >
-                <item.icon size={20} />
-                {item.label}
+                <div className="flex items-center gap-3">
+                  <item.icon size={20} />
+                  {item.label}
+                </div>
+                {"isNew" in item && item.isNew && (
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isActive ? 'bg-white/20 text-white' : 'bg-red-100 text-red-600'}`}>New</span>
+                )}
               </Link>
             );
           })}

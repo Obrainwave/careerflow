@@ -23,6 +23,7 @@ interface SocialShareModalProps {
   entityId: number;
   defaultText: string;
   defaultImage: string | null;
+  entityDescription?: string;
 }
 
 function formatDefaultText(input: string): string {
@@ -94,7 +95,8 @@ export default function SocialShareModal({
   entityType,
   entityId,
   defaultText,
-  defaultImage
+  defaultImage,
+  entityDescription
 }: SocialShareModalProps) {
   const [platforms, setPlatforms] = useState({
     facebook: false,
@@ -122,7 +124,13 @@ export default function SocialShareModal({
 
   useEffect(() => {
     if (isOpen) {
-      setContent(formatDefaultText(defaultText));
+      let textToFormat = defaultText;
+      if (entityDescription && (entityType === 'Job' || entityType === 'Destination')) {
+        const halfLength = Math.floor(entityDescription.length / 2);
+        textToFormat += `\n\n${entityDescription.substring(0, halfLength)}`;
+      }
+
+      setContent(formatDefaultText(textToFormat));
       setImagePreview(defaultImage);
       setImageFile(null);
       setScheduledAt('');
@@ -132,7 +140,7 @@ export default function SocialShareModal({
       setAiPrompt('');
       fetchAccounts();
     }
-  }, [isOpen, defaultText, defaultImage]);
+  }, [isOpen, defaultText, defaultImage, entityDescription, entityType]);
 
   const fetchAccounts = async () => {
     setFetchingPages(true);

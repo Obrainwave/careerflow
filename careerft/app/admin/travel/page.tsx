@@ -87,7 +87,7 @@ export default function AdminTravelPage() {
 
   // Social Share State
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null; description?: string }>({ id: 0, text: '', image: null, description: '' });
 
   // Cancel Schedule State
   const [cancelScheduleId, setCancelScheduleId] = useState<number | null>(null);
@@ -162,7 +162,8 @@ export default function AdminTravelPage() {
     setShareData({
       id: dest.id,
       text: `Check out our guide on ${dest.name}!`,
-      image: dest.thumbnail || null
+      image: dest.thumbnail || null,
+      description: dest.description || ''
     });
     setIsShareModalOpen(true);
   };
@@ -621,6 +622,7 @@ export default function AdminTravelPage() {
         entityId={shareData.id}
         defaultText={shareData.text}
         defaultImage={shareData.image}
+        entityDescription={shareData.description}
       />
 
       <CancelScheduleModal

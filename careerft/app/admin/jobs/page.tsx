@@ -55,7 +55,7 @@ export default function AdminJobsPage() {
 
   // Social Share State
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null }>({ id: 0, text: '', image: null });
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null; description?: string }>({ id: 0, text: '', image: null, description: '' });
 
   // Cancel Schedule State
   const [cancelScheduleId, setCancelScheduleId] = useState<number | null>(null);
@@ -173,7 +173,8 @@ export default function AdminJobsPage() {
     setShareData({
       id: job.id,
       text: `We are hiring for: ${job.title} at ${job.company?.name || 'our company'}`,
-      image: null // jobs might not have standard thumbnails in the row data
+      image: null, // jobs might not have standard thumbnails in the row data
+      description: job.description || ''
     });
     setIsShareModalOpen(true);
   };
@@ -584,18 +585,40 @@ export default function AdminJobsPage() {
                     <ChevronLeft size={18} />
                   </button>
                   <div className="flex items-center gap-1">
-                    {[...Array(meta.last_page)].map((_, i) => (
-                      <button
-                        key={i + 1}
-                        onClick={() => setPage(i + 1)}
-                        className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${page === i + 1
-                          ? 'bg-blue-600 text-white shadow-md'
-                          : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
+                    {(() => {
+                      const totalPages = meta.last_page;
+                      const currentPage = page;
+                      
+                      let pages: (number | string)[] = [];
+                      if (totalPages <= 5) {
+                        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+                      } else {
+                        if (currentPage <= 3) {
+                          pages = [1, 2, 3, 4, '...', totalPages];
+                        } else if (currentPage >= totalPages - 2) {
+                          pages = [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+                        } else {
+                          pages = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+                        }
+                      }
+
+                      return pages.map((p, i) => (
+                        <button
+                          key={i}
+                          disabled={p === '...'}
+                          onClick={() => typeof p === 'number' && setPage(p)}
+                          className={`w-10 h-10 rounded-xl font-bold text-xs transition-all ${
+                            p === '...' 
+                              ? 'bg-transparent text-slate-400 cursor-default'
+                              : page === p
+                                ? 'bg-blue-600 text-white shadow-md'
+                                : 'bg-white border border-gray-200 text-slate-600 hover:bg-slate-50'
                           }`}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
+                        >
+                          {p}
+                        </button>
+                      ));
+                    })()}
                   </div>
                   <button
                     disabled={page === meta.last_page}
@@ -639,6 +662,7 @@ export default function AdminJobsPage() {
         entityId={shareData.id}
         defaultText={shareData.text}
         defaultImage={shareData.image}
+        entityDescription={shareData.description}
       />
 
       <CancelScheduleModal

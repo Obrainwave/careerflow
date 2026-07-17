@@ -18,17 +18,17 @@ class JobController extends Controller
     {
         try {
             $query = JobPosting::with(['company', 'category', 'socialPosts'])->withCount('applications');
-    
+
             if ($request->filled('q')) {
                 $q = $request->q;
-                $query->where(function($sq) use ($q) {
+                $query->where(function ($sq) use ($q) {
                     $sq->where('title', 'ilike', "%{$q}%")
-                       ->orWhereHas('company', function($cq) use ($q) {
-                           $cq->where('name', 'ilike', "%{$q}%");
-                       });
+                        ->orWhereHas('company', function ($cq) use ($q) {
+                            $cq->where('name', 'ilike', "%{$q}%");
+                        });
                 });
             }
-    
+
             if ($request->filled('category_id')) {
                 $query->where('category_id', $request->category_id);
             }
@@ -48,7 +48,7 @@ class JobController extends Controller
             if ($request->filled('date_to')) {
                 $query->whereDate('created_at', '<=', $request->date_to);
             }
-    
+
             return response()->json(
                 $query->orderByDesc('created_at')
                     ->paginate($request->input('per_page', 20))
@@ -58,7 +58,7 @@ class JobController extends Controller
             return response()->json(['error' => 'Failed to fetch jobs'], 500);
         }
     }
- 
+
     /**
      * Store a newly created resource in storage.
      */
@@ -77,37 +77,37 @@ class JobController extends Controller
             }
 
             $validated = $request->validate([
-                'title'           => 'required|string|max:255',
-                'company_id'      => 'required|exists:companies,id',
-                'category_id'     => 'required|exists:categories,id',
-                'description'     => 'required|string',
-                'location'        => 'required|string|in:remote,on-site,hybrid',
-                'type'            => 'nullable|string|max:255',
+                'title' => 'required|string|max:255',
+                'company_id' => 'required|exists:companies,id',
+                'category_id' => 'required|exists:categories,id',
+                'description' => 'required|string',
+                'location' => 'required|string|in:remote,on-site,hybrid',
+                'type' => 'nullable|string|max:255',
                 'salary_metadata' => 'nullable|array',
                 'salary_metadata.min' => 'nullable|numeric',
                 'salary_metadata.max' => 'nullable|numeric',
                 'salary_metadata.currency' => 'nullable|string',
                 'salary_metadata.period' => 'nullable|string',
-                'is_active'       => 'boolean',
-                'is_pinned'       => 'boolean',
-                'application_type'=> 'nullable|string|in:internal,external',
-                'external_url'    => 'nullable|url|max:1024',
+                'is_active' => 'boolean',
+                'is_pinned' => 'boolean',
+                'application_type' => 'nullable|string|in:internal,external',
+                'external_url' => 'nullable|url|max:1024',
                 'resume_required' => 'boolean',
-                'status'          => 'nullable|string|in:pending,approved,rejected,closed',
+                'status' => 'nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'nullable|string',
-                'country_id'      => 'nullable|exists:countries,id',
-                'state_id'        => 'nullable|exists:states,id',
-                'city_id'         => 'nullable|exists:cities,id',
+                'country_id' => 'nullable|exists:countries,id',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cities,id',
             ]);
- 
+
             $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
- 
+
             $job = JobPosting::create($validated);
- 
+
             return response()->json($job, 201);
         } catch (ValidationException $e) {
             return response()->json([
-                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'error' => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
@@ -115,7 +115,7 @@ class JobController extends Controller
             return response()->json(['error' => 'Failed to create job'], 500);
         }
     }
- 
+
     /**
      * Update the specified resource in storage.
      */
@@ -134,39 +134,39 @@ class JobController extends Controller
             }
 
             $validated = $request->validate([
-                'title'           => 'sometimes|required|string|max:255',
-                'company_id'      => 'sometimes|required|exists:companies,id',
-                'category_id'     => 'sometimes|required|exists:categories,id',
-                'description'     => 'sometimes|required|string',
-                'location'        => 'sometimes|required|string|in:remote,on-site,hybrid',
-                'type'            => 'sometimes|nullable|string|max:255',
+                'title' => 'sometimes|required|string|max:255',
+                'company_id' => 'sometimes|required|exists:companies,id',
+                'category_id' => 'sometimes|required|exists:categories,id',
+                'description' => 'sometimes|required|string',
+                'location' => 'sometimes|required|string|in:remote,on-site,hybrid',
+                'type' => 'sometimes|nullable|string|max:255',
                 'salary_metadata' => 'nullable|array',
                 'salary_metadata.min' => 'nullable|numeric',
                 'salary_metadata.max' => 'nullable|numeric',
                 'salary_metadata.currency' => 'nullable|string',
                 'salary_metadata.period' => 'nullable|string',
-                'is_active'       => 'boolean',
-                'is_pinned'       => 'boolean',
-                'application_type'=> 'sometimes|nullable|string|in:internal,external',
-                'external_url'    => 'sometimes|nullable|url|max:1024',
+                'is_active' => 'boolean',
+                'is_pinned' => 'boolean',
+                'application_type' => 'sometimes|nullable|string|in:internal,external',
+                'external_url' => 'sometimes|nullable|url|max:1024',
                 'resume_required' => 'boolean',
-                'status'          => 'sometimes|nullable|string|in:pending,approved,rejected,closed',
+                'status' => 'sometimes|nullable|string|in:pending,approved,rejected,closed',
                 'rejection_reason' => 'sometimes|nullable|string',
-                'country_id'      => 'nullable|exists:countries,id',
-                'state_id'        => 'nullable|exists:states,id',
-                'city_id'         => 'nullable|exists:cities,id',
+                'country_id' => 'nullable|exists:countries,id',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cities,id',
             ]);
- 
+
             if (isset($validated['title']) && $validated['title'] !== $job->title) {
                 $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
             }
- 
+
             $job->update($validated);
- 
+
             return response()->json($job);
         } catch (ValidationException $e) {
             return response()->json([
-                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'error' => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
@@ -174,7 +174,7 @@ class JobController extends Controller
             return response()->json(['error' => $job->getMessage() ?? 'Failed to update job'], 500);
         }
     }
- 
+
     /**
      * Remove the specified resource from storage.
      */

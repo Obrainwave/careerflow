@@ -31,9 +31,11 @@ interface BlogPost {
 interface BlogSidebarProps {
   filters: JobFilters;
   onFiltersChange: (filters: JobFilters) => void;
+  onSearchCommit?: (query: string) => void;
+  onCategoryCommit?: (categoryName: string) => void;
 }
 
-export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarProps) {
+export default function BlogSidebar({ filters, onFiltersChange, onSearchCommit, onCategoryCommit }: BlogSidebarProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [recentPosts, setRecentPosts] = useState<BlogPost[]>([]);
   const [popularPosts, setPopularPosts] = useState<BlogPost[]>([]);
@@ -97,8 +99,11 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleCategoryClick = (categoryId?: number) => {
+  const handleCategoryClick = (categoryId?: number, categoryName?: string) => {
     onFiltersChange({ ...filters, category_id: categoryId, page: 1 });
+    if (categoryId && categoryName && onCategoryCommit) {
+      onCategoryCommit(categoryName);
+    }
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -125,7 +130,7 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
     return (
       <React.Fragment key={cat.id}>
         <div
-          onClick={() => handleCategoryClick(cat.id)}
+          onClick={() => handleCategoryClick(cat.id, cat.name)}
           className="flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer transition-all group hover:bg-slate-50 relative"
           style={{
             paddingLeft: `${depth * 16 + 12}px`,
@@ -193,6 +198,11 @@ export default function BlogSidebar({ filters, onFiltersChange }: BlogSidebarPro
             type="text"
             value={searchValue}
             onChange={handleSearchChange}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && e.currentTarget.value.trim() && onSearchCommit) {
+                onSearchCommit(e.currentTarget.value.trim());
+              }
+            }}
             placeholder="Search articles..."
             className="w-full h-11 pl-10 pr-4 rounded-xl border-none outline-none font-medium text-sm transition-all"
             style={{ background: 'color-mix(in srgb, var(--primary) 4%, transparent)', color: 'var(--primary)' }}

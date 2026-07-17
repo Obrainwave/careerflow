@@ -125,6 +125,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { AdUnit, LiveAdvertBanner } from '../../components/Cards';
 import BlogComments from '../components/BlogComments';
+import BlogTracker from '../../components/BlogTracker';
 
 export interface BlogPost {
   id: number;
@@ -357,6 +358,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
   return (
     <div className="min-h-screen">
+      {post && <BlogTracker blogTitle={post.title} categoryName={post.category?.name} />}
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1 z-[100] bg-slate-100">
         <div

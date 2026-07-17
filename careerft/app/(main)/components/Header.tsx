@@ -101,7 +101,7 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
     { label: 'Jobs', href: '/jobs' },
     { label: 'Travel & Visa', href: '/travel' },
     { label: 'Resume Builder', href: '/resume-builder' },
-    { label: 'Interviews', href: '/interviews' },
+    { label: 'Interviews', href: '/interviews', isNew: true },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ];
@@ -204,16 +204,19 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
               { label: 'Jobs', href: '/jobs' },
               { label: 'Travel & Visa', href: '/travel' },
               { label: 'Resume Builder', href: '/resume-builder' },
-              { label: 'Interviews', href: '/interviews' },
+              { label: 'Interviews', href: '/interviews', isNew: true },
             ].map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
               return (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`text-[14px] font-bold transition-colors ${isActive ? 'text-[#1a45d0]' : 'text-slate-600 hover:text-[#1a45d0]'}`}
+                  className={`flex items-center gap-1.5 text-[14px] font-bold transition-colors ${isActive ? 'text-[#1a45d0]' : 'text-slate-600 hover:text-[#1a45d0]'}`}
                 >
                   {item.label}
+                  {"isNew" in item && item.isNew && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-[9px] font-bold uppercase tracking-wider">New</span>
+                  )}
                 </Link>
               );
             })}
@@ -546,7 +549,12 @@ export default function Header({ onSearch, searchQuery = '', flow = 'jobs' }: He
                       <span className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
                         <Icon size={15} />
                       </span>
-                      <span>{item.label}</span>
+                      <span className="flex items-center gap-2">
+                        {item.label}
+                        {"isNew" in item && item.isNew && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-[9px] font-bold uppercase tracking-wider">New</span>
+                        )}
+                      </span>
                     </Link>
                   );
                 })}

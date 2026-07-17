@@ -102,6 +102,69 @@ class BlogController extends Controller
                 $query->whereIn('category_id', $allIds);
             }
 
+            // Personalization: stored preferences
+            $hasExplicitFilters = $request->query('q') || $request->query('category_id');
+            $isPersonalized = isset($relevanceActive);
+
+            if (!$hasExplicitFilters && !$isPersonalized && $blogPrefs = $request->query('blog_preferences')) {
+                $prefPhrases = collect(explode(',', $blogPrefs))
+                    ->map(fn($t) => trim($t))
+                    ->filter()
+                    ->values();
+
+                $phraseTerms = $prefPhrases->map(function ($phrase) {
+                    return collect(explode(' ', $phrase))
+                        ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
+                        ->filter()
+                        ->map(fn($w) => "{$w}:*")
+                        ->implode(' | ');
+                })->filter()->values();
+
+                if ($phraseTerms->isNotEmpty()) {
+                    $weights = [1.0, 0.7, 0.5, 0.3, 0.2];
+                    $tsvCol = "to_tsvector('english', title || ' ' || content)";
+
+                    $aiEnabled = \App\Models\Setting::get('ai_enabled', true);
+                    $prefEmbedding = $aiEnabled ? $this->tryGetEmbedding($blogPrefs) : null;
+
+                    if ($prefEmbedding) {
+                        $vectorLiteral = '[' . implode(',', $prefEmbedding) . ']';
+                        $ftParts = [];
+                        $ftBindings = [];
+                        foreach ($phraseTerms as $i => $terms) {
+                            $w = $weights[$i] ?? 0.1;
+                            $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $terms;
+                        }
+                        $ftExpr = implode(' + ', $ftParts);
+
+                        array_unshift($ftBindings, $vectorLiteral);
+                        $query->selectRaw("
+                            blog_posts.*,
+                            (
+                                0.6 * (1 - (vector_description <=> ?::vector)) +
+                                0.4 * ({$ftExpr})
+                            ) AS relevance_score
+                        ", $ftBindings);
+                        $relevanceActive = true;
+                    } else {
+                        $ftParts = [];
+                        $ftBindings = [];
+                        foreach ($phraseTerms as $i => $terms) {
+                            $w = $weights[$i] ?? 0.1;
+                            $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                            $ftBindings[] = $terms;
+                        }
+
+                        if (!empty($ftParts)) {
+                            $ftExpr = implode(' + ', $ftParts);
+                            $query->selectRaw("blog_posts.*, ({$ftExpr}) AS relevance_score", $ftBindings);
+                            $relevanceActive = true;
+                        }
+                    }
+                }
+            }
+
             // --- Sorting ---
             $sort = $request->query('sort');
 
@@ -126,7 +189,7 @@ class BlogController extends Controller
                 SearchQueryLog::create([
                     'user_id' => $request->user()?->id,
                     'query' => $q,
-                    'results_count' => $results['total'] ?? 0,
+                    'results_count' => $results->total(),
                     'location' => null,
                     'metadata' => [
                         'category_id' => $request->query('category_id'),
@@ -197,7 +260,7 @@ class BlogController extends Controller
 
             return response()->json($posts);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch related jobs'], 500);
+            return response()->json(['error' => 'Failed to fetch related posts'], 500);
         }
     }
 
@@ -424,6 +487,8 @@ class BlogController extends Controller
                 $visit->bounce = $visit->bounce ?? true; // defaults to true
                 if ($visit->exists) {
                     $visit->views = ($visit->views ?? 1) + 1;
+                } else {
+                    $visit->views = 1;
                 }
             } elseif ($action === 'heartbeat') {
                 $durationIncrement = (int) $request->input('duration', 10);

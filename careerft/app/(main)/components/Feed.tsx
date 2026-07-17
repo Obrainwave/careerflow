@@ -374,7 +374,24 @@ export function JobBoardFeed({ filters, flow = 'jobs', hideBlogs = true, onLoadi
         }
         if (currentPage === 1) setDestinations([]);
       } else if (currentFlow === 'blog') {
-        const blogsRes = await jobBoardApi.getBlogPosts({ ...activeFilters, page: currentPage });
+        let blogPrefsParam: string | undefined;
+        if (!activeFilters.q && !activeFilters.category_id) {
+          try {
+            const stored = localStorage.getItem('blog_preferences');
+            if (stored) {
+              const arr: string[] = JSON.parse(stored);
+              if (arr.length > 0) {
+                blogPrefsParam = arr.join(', ');
+              }
+            }
+          } catch (_) { }
+        }
+
+        const blogsRes = await jobBoardApi.getBlogPosts({ 
+          ...activeFilters, 
+          page: currentPage,
+          ...(blogPrefsParam ? { blog_preferences: blogPrefsParam } : {})
+        });
         const newBlogs = blogsRes.data ?? [];
         setBlogs(prev => currentPage === 1 ? newBlogs : [...prev, ...newBlogs]);
         if (currentPage === 1) {

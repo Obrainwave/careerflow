@@ -6,10 +6,13 @@ import { ChevronRight, LayoutGrid, X } from 'lucide-react';
 import { JobBoardFeed } from '../components/Feed';
 import { useFilters } from '../context/FiltersContext';
 import BlogSidebar from './components/BlogSidebar';
+import BlogTracker from '../components/BlogTracker';
 
 export default function BlogPage() {
   const { filters, setFilters, setFlow } = useFilters();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [committedSearch, setCommittedSearch] = useState<string | null>(null);
+  const [committedCategory, setCommittedCategory] = useState<string | null>(null);
 
   React.useEffect(() => {
     setFlow('blog');
@@ -17,6 +20,9 @@ export default function BlogPage() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      {(committedSearch || committedCategory) && (
+        <BlogTracker searchQuery={committedSearch ?? undefined} categoryName={committedCategory ?? undefined} />
+      )}
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6">
         <Link href="/" className="hover:text-secondary transition-colors">Home</Link>
@@ -89,7 +95,13 @@ export default function BlogPage() {
                   setFilters(newFilters);
                   // Close on mobile after selection for better UX
                   setIsSidebarOpen(false);
-                }} 
+                }}
+                onCategoryCommit={(name) => {
+                  setCommittedCategory(name);
+                }}
+                onSearchCommit={(q) => {
+                  setCommittedSearch(q);
+                }}
               />
             </div>
           </div>
