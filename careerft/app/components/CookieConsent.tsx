@@ -53,8 +53,8 @@ export default function CookieConsent() {
                 <h3 className="text-lg font-bold text-white mb-1 tracking-tight">We value your privacy</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking &quot;Accept All&quot;, you consent to our use of cookies.{' '}
-                  <Link href="/privacy" aria-label="Read more about our privacy policy" className="text-blue-400 hover:text-blue-300 underline underline-offset-2 font-medium">
-                    Read Our Privacy Policy
+                  <Link href="/cookies" aria-label="Read our cookie policy" className="text-blue-400 hover:text-blue-300 underline underline-offset-2 font-medium">
+                    Read Cookie Policy
                   </Link>
                 </p>
               </div>

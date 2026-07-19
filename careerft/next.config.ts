@@ -49,6 +49,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: '/terms-and-conditions',
+        destination: '/terms',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

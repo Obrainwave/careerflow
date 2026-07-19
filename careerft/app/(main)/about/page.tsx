@@ -6,7 +6,7 @@ export default function AboutPage() {
     <div className="animate-in fade-in duration-1000">
       {/* Hero Section */}
       <section className="py-20 relative overflow-hidden bg-[var(--primary)]">
-        <div 
+        <div
           className="absolute inset-0 opacity-20 bg-cover bg-center bg-no-repeat mix-blend-overlay"
           style={{ backgroundImage: "url('/about-hero-bg.png')" }}
         />
@@ -23,7 +23,7 @@ export default function AboutPage() {
       </section>
 
       {/* Mission Section */}
-      <section className="py-32 bg-white">
+      <section className="py-12 bg-white">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
             <div>
@@ -62,7 +62,7 @@ export default function AboutPage() {
       </section>
 
       {/* Story Section */}
-      <section className="py-32 bg-soft/10">
+      <section className="py-12 bg-soft/10">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-4xl font-black text-[var(--primary)] mb-10 tracking-tight">The CareerFlow Story</h2>
           <div className="space-y-6 text-lg text-soft font-medium leading-relaxed italic">
