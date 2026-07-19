@@ -56,10 +56,10 @@ Schedule::command('subscriptions:check-expired')->daily();
 Schedule::command('ats:send-interview-reminders')->hourly();
 Schedule::command('chat:send-unread-alerts')->hourly();
 
-// Weekly digest alerts — every Monday at 08:00
-Schedule::command('alerts:weekly-job-updates')->weeklyOn(1, '08:00');
-Schedule::command('alerts:weekly-travel-updates')->weeklyOn(1, '09:00');
-Schedule::command('alerts:weekly-blog-updates')->weeklyOn(1, '10:00');
+// Weekly digest alerts
+Schedule::command('alerts:weekly-job-updates')->weeklyOn(1, '09:00');
+Schedule::command('alerts:weekly-travel-updates')->weeklyOn(0, '15:00');
+Schedule::command('alerts:weekly-blog-updates')->weeklyOn(0, '18:00');
 
 // New job post alerts — daily at 07:00 for candidates who opted in
 Schedule::command('careerflow:send-job-alerts')->dailyAt('07:00');
