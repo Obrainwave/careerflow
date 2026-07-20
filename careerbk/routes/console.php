@@ -64,8 +64,8 @@ Schedule::command('alerts:weekly-blog-updates')->weeklyOn(0, '18:00');
 // New job post alerts — daily at 07:00 for candidates who opted in
 Schedule::command('careerflow:send-job-alerts')->dailyAt('07:00');
 
-// Generate interview pack questions twice daily at 08:00 and 20:00
-Schedule::command('interview-packs:generate-questions')->twiceDaily(8, 20);
+// Generate interview pack questions 4 times daily at 00:00, 06:00, 12:00, 18:00
+Schedule::command('interview-packs:generate-questions')->everySixHours($minutes = 0);
 
 // Synchronize exchange rates daily at 8 AM
 Schedule::command('app:sync-exchange-rates')->dailyAt('08:00');
