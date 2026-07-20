@@ -518,7 +518,7 @@ Cover Letter:
             $payload['response_format'] = ['type' => 'json_object'];
         }
 
-        $response = Http::withToken($provider->api_key)->post($url, $payload);
+        $response = Http::timeout(90)->withToken($provider->api_key)->post($url, $payload);
 
         if ($response->successful()) {
             $json = $response->json();
@@ -571,7 +571,7 @@ Cover Letter:
             $payload['generationConfig']['response_mime_type'] = 'application/json';
         }
 
-        $response = Http::post($url, $payload);
+        $response = Http::timeout(90)->post($url, $payload);
 
         if ($response->successful()) {
             $json = $response->json();
@@ -602,17 +602,31 @@ Cover Letter:
             ? "You are a data extractor. Always return valid JSON. Output ONLY the raw JSON, no markdown formatting."
             : "You are a professional career content rewriter.";
 
+        $modelName = $provider->model ?: 'claude-3-opus-20240229';
+
         $payload = [
-            'model' => $provider->model ?: 'claude-3-opus-20240229',
-            'max_tokens' => 4096,
-            'temperature' => 0.3,
+            'model' => $modelName,
+            'max_tokens' => 8192,
             'system' => $systemInstruction,
             'messages' => [
                 ['role' => 'user', 'content' => $content]
             ],
         ];
 
-        $response = Http::withHeaders([
+        // Newer Claude models (claude-opus-4+, claude-3-7+, etc.) have deprecated temperature.
+        // Only add temperature for older models.
+        $lowerModel = strtolower($modelName);
+        $skipTemperature = str_contains($lowerModel, 'opus-4') ||
+            str_contains($lowerModel, 'sonnet-4') ||
+            str_contains($lowerModel, 'haiku-4') ||
+            str_contains($lowerModel, '3-7') ||
+            str_contains($lowerModel, 'claude-4');
+
+        if (!$skipTemperature) {
+            $payload['temperature'] = 0.3;
+        }
+
+        $response = Http::timeout(90)->withHeaders([
             'x-api-key' => $provider->api_key,
             'anthropic-version' => '2023-06-01',
             'content-type' => 'application/json',
