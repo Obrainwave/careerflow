@@ -19,7 +19,7 @@ interface SocialShareModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  entityType: 'Blog' | 'Job' | 'Destination';
+  entityType: 'Blog' | 'Job' | 'Destination' | 'InterviewPack';
   entityId: number;
   defaultText: string;
   defaultImage: string | null;
@@ -125,7 +125,7 @@ export default function SocialShareModal({
   useEffect(() => {
     if (isOpen) {
       let textToFormat = defaultText;
-      if (entityDescription && (entityType === 'Job' || entityType === 'Destination')) {
+      if (entityDescription && (entityType === 'Job' || entityType === 'Destination' || entityType === 'InterviewPack')) {
         const halfLength = Math.floor(entityDescription.length / 2);
         textToFormat += `\n\n${entityDescription.substring(0, halfLength)}`;
       }
@@ -239,7 +239,8 @@ export default function SocialShareModal({
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append('entity_type', `App\\Models\\${entityType === 'Destination' ? 'Destination' : (entityType === 'Blog' ? 'BlogPost' : 'JobPosting')}`);
+      const modelName = entityType === 'Destination' ? 'Destination' : (entityType === 'Blog' ? 'BlogPost' : (entityType === 'Job' ? 'JobPosting' : 'InterviewPack'));
+      formData.append('entity_type', `App\\Models\\${modelName}`);
       formData.append('entity_id', String(entityId));
       formData.append('platforms', JSON.stringify(selectedPlatformsData));
       formData.append('content', content);

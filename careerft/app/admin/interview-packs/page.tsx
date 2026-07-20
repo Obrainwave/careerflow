@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { FileText, Plus, Edit, Trash2, Eye, CheckCircle, Search, Clock, List, Loader2 } from 'lucide-react';
+import { FileText, Plus, Edit, Trash2, Eye, CheckCircle, Search, Clock, List, Loader2, Share2 } from 'lucide-react';
 import InterviewPackDrawer from './InterviewPackDrawer';
+import SocialShareModal from '../components/SocialShareModal';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -11,6 +12,7 @@ interface InterviewPack {
   id: number;
   title: string;
   slug: string;
+  description?: string;
   questions_count: number;
   views_count: number;
   is_published: boolean;
@@ -30,6 +32,14 @@ export default function AdminInterviewPacksPage() {
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [packToDelete, setPackToDelete] = useState<number | null>(null);
+
+  // Social Share State
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<{ id: number; text: string; image: string | null; description?: string }>({
+    id: 0,
+    text: '',
+    image: null,
+  });
 
   const router = useRouter();
 
@@ -94,6 +104,16 @@ export default function AdminInterviewPacksPage() {
 
   const handleManageQuestions = (id: number) => {
     router.push(`/admin/interview-packs/${id}/questions`);
+  };
+
+  const handleOpenShareModal = (pack: InterviewPack) => {
+    setShareData({
+      id: pack.id,
+      text: `Check out this interview pack: ${pack.title}`,
+      image: null,
+      description: pack.description || '',
+    });
+    setIsShareModalOpen(true);
   };
 
   return (
@@ -191,6 +211,13 @@ export default function AdminInterviewPacksPage() {
                           <List size={18} />
                         </button>
                         <button
+                          onClick={() => handleOpenShareModal(pack)}
+                          className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                          title="Share to Social Media"
+                        >
+                          <Share2 size={18} />
+                        </button>
+                        <button
                           onClick={() => handleEdit(pack)}
                           className="p-1.5 text-slate-400 hover:text-[#071275] hover:bg-slate-100 rounded-lg transition-colors"
                           title="Edit"
@@ -271,6 +298,16 @@ export default function AdminInterviewPacksPage() {
           </div>
         </div>
       )}
+
+      <SocialShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        entityType="InterviewPack"
+        entityId={shareData.id}
+        defaultText={shareData.text}
+        defaultImage={shareData.image}
+        entityDescription={shareData.description}
+      />
     </div>
   );
 }

@@ -291,6 +291,8 @@ class SocialMediaController extends Controller
                         $postUrl = rtrim($frontendUrl, '/') . '/jobs/' . $entity->slug;
                     } elseif ($entityClass === 'App\Models\Destination') {
                         $postUrl = rtrim($frontendUrl, '/') . '/travel/' . $entity->slug;
+                    } elseif ($entityClass === 'App\Models\InterviewPack') {
+                        $postUrl = rtrim($frontendUrl, '/') . '/interviews/' . $entity->slug;
                     }
 
                     if ($postUrl) {
