@@ -659,6 +659,7 @@ Cover Letter:
 
     /**
      * Convert a plain-text string with paragraph breaks (\n\n) into HTML <p> tags.
+     * Also handles AI-generated explanations where section headers are inline with no newlines.
      * This ensures AI-generated explanations render correctly in the RichEditor.
      */
     protected function plainTextToHtml(string $text): string
@@ -670,6 +671,27 @@ Cover Letter:
         // If it already looks like HTML, return as-is
         if (str_contains($text, '<p>') || str_contains($text, '<br')) {
             return $text;
+        }
+
+        // Insert a double newline before known section headers so they become their own paragraphs.
+        // This handles the case where the AI outputs all sections on one line.
+        $sectionHeaders = [
+            'WHY THIS QUESTION IS BEING ASKED',
+            'WHY THIS QUESTION',
+            'STRONG VS WEAK ANSWER',
+            'STRONG VS WEAK',
+            'COMMON MISTAKE TO NAME',
+            'COMMON MISTAKE',
+            'WHAT IT TELLS YOU',
+            '1.',
+            '2.',
+            '3.',
+            '4.',
+        ];
+
+        foreach ($sectionHeaders as $header) {
+            // Only insert break if the header appears mid-sentence (not at the very start)
+            $text = preg_replace('/(?<!\A)(?<![\n])(' . preg_quote($header, '/') . ')/', "\n\n$1", $text);
         }
 
         // Split on double newlines (paragraph breaks)
