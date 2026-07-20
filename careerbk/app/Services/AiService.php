@@ -313,6 +313,91 @@ Scraped content:
     }
 
     /**
+     * Generate high-quality interview questions for a specific pack.
+     */
+    public function generateQuestionsForPack(\App\Models\InterviewPack $pack, int $count = 5, string $customPrompt = ''): array
+    {
+        $providers = AiProvider::active()->byType('text')->get();
+
+        if ($providers->isEmpty()) {
+            Log::error("AiService@generateQuestionsForPack: No active AI text providers found.");
+            return [];
+        }
+
+        $existingQuestions = $pack->questions()->pluck('question')->toArray();
+        $existingQuestionsList = empty($existingQuestions) ? "None yet." : implode("\n- ", $existingQuestions);
+
+        $prompt = "You are a senior hiring manager and domain expert writing a real interview guide for internal use.\n\nInterview Pack Title: {$pack->title}\nInterview Pack Description: {$pack->description}\n\nExisting questions already in this pack (DO NOT generate anything semantically similar to these):\n- {$existingQuestionsList}\n\n"
+            . ($customPrompt ? "ADDITIONAL INSTRUCTIONS:\n{$customPrompt}\n\n" : "")
+            . "Generate EXACTLY {$count} new, highly specific interview questions for this role. Each question must feel like something a real, experienced interviewer would actually ask on the job, not a textbook exercise.\n\nFor each question, return a JSON object with these EXACT keys:\n\n- question (string): The interview question itself.\n\n- expected_response (string): A concrete example of what a strong, senior-level candidate would say. Write this as a first-person sample answer. It must be specific, technical where relevant, and show real-world judgment, not a generic outline.\n\n- explanation (string): This is the most important field. Write this as expert interviewer notes structured in 4 parts:\n  1. WHY THIS QUESTION IS BEING ASKED: What specific skill, experience, or judgment it is probing and why it matters in this role.\n  2. STRONG VS WEAK ANSWER: Describe the meaningful difference between a candidate who truly understands this topic versus one giving a surface-level or memorised response. Be specific.\n  3. COMMON MISTAKE TO NAME: Describe a specific error, misconception, or shallow pattern that less experienced candidates fall into on this exact topic. Explain why it is wrong.\n  4. WHAT IT TELLS YOU: What a thoughtful answer signals about real-world experience, and what a vague answer signals instead.\n\nThe explanation must read like notes written for another senior colleague: detailed, opinionated, and grounded in real scenarios. A single generic sentence like 'This question assesses communication skills' is completely unacceptable.\n\nRULES:\n- Output ONLY the raw JSON array, no markdown fences, no preamble.\n- Every explanation must be at minimum 3 detailed paragraphs.\n- Every expected_response must be a specific first-person sample answer, not a bullet-pointed outline.";
+
+        foreach ($providers as $provider) {
+            try {
+                $response = $this->callProvider($provider, $prompt, true);
+
+                if ($response) {
+                    $cleaned = preg_replace('/^```json\s*|\s*```$/s', '', trim($response));
+
+                    // Strip control characters (tabs, newlines inside strings, etc.) that break json_decode
+                    $cleaned = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $cleaned);
+
+                    $data = json_decode($cleaned, true);
+
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        Log::warning("AiService@generateQuestionsForPack JSON parse error: " . json_last_error_msg());
+                        continue;
+                    }
+
+                    // Handle {questions:[...]} wrapper just in case
+                    if ($data && is_array($data) && !isset($data[0])) {
+                        $first = array_key_first($data);
+                        $data = is_array($data[$first]) ? $data[$first] : [$data];
+                    }
+
+                    if ($data && is_array($data)) {
+                        $validQuestions = [];
+                        foreach ($data as $item) {
+                            if (!is_array($item)) continue;
+                            if (!empty($item['question']) && !empty($item['expected_response'])) {
+
+                                // Explanation may come back as an array of parts — flatten to a string
+                                $explanation = $item['explanation'] ?? '';
+                                if (is_array($explanation)) {
+                                    $explanation = implode("\n\n", array_map(function ($part) {
+                                        if (is_array($part)) {
+                                            // E.g. [{"heading": "...", "content": "..."}]
+                                            $heading = $part['heading'] ?? $part['title'] ?? '';
+                                            $content = $part['content'] ?? $part['text'] ?? implode(' ', array_values(array_filter($part, 'is_string')));
+                                            return $heading ? "{$heading}\n{$content}" : $content;
+                                        }
+                                        return (string) $part;
+                                    }, $explanation));
+                                }
+
+                                $validQuestions[] = [
+                                    'question' => $item['question'],
+                                    'expected_response' => $item['expected_response'],
+                                    'explanation' => $this->plainTextToHtml((string) $explanation),
+                                ];
+                            }
+                        }
+                        if (count($validQuestions) > 0) {
+                            Log::info("AiService@generateQuestionsForPack generated " . count($validQuestions) . " questions via {$provider->name}.");
+                            return $validQuestions;
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning("AiService@generateQuestionsForPack provider {$provider->name} failed: " . $e->getMessage());
+                continue;
+            }
+        }
+
+        Log::error("AiService@generateQuestionsForPack: All AI providers failed.");
+        return [];
+    }
+
+    /**
      *
      * Calculate AI credits to deduct based on actual token usage.
      */
@@ -570,5 +655,33 @@ Cover Letter:
         }
 
         throw new \Exception("Embedding provider returned status " . $response->status());
+    }
+
+    /**
+     * Convert a plain-text string with paragraph breaks (\n\n) into HTML <p> tags.
+     * This ensures AI-generated explanations render correctly in the RichEditor.
+     */
+    protected function plainTextToHtml(string $text): string
+    {
+        if (empty(trim($text))) {
+            return '';
+        }
+
+        // If it already looks like HTML, return as-is
+        if (str_contains($text, '<p>') || str_contains($text, '<br')) {
+            return $text;
+        }
+
+        // Split on double newlines (paragraph breaks)
+        $paragraphs = preg_split('/\n{2,}/', trim($text));
+        $html = '';
+        foreach ($paragraphs as $para) {
+            $para = trim($para);
+            if ($para === '') continue;
+            // Replace single newlines within a paragraph with <br>
+            $para = nl2br(htmlspecialchars($para, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+            $html .= "<p>{$para}</p>";
+        }
+        return $html;
     }
 }

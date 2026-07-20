@@ -405,6 +405,7 @@ Route::prefix('admin')
 
         Route::apiResource('interview-packs', \App\Http\Controllers\Api\Admin\InterviewPackController::class);
         Route::get('interview-packs/{packId}/questions', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'index']);
+        Route::post('interview-packs/{packId}/questions/generate-ai', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'generateAi']);
         Route::post('interview-packs/{packId}/questions', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'store']);
         Route::put('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'update']);
         Route::delete('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'destroy']);

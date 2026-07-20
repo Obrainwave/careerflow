@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { Plus, Edit, Trash2, ArrowLeft, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Edit, Trash2, ArrowLeft, Loader2, CheckCircle, XCircle, Sparkles } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import QuestionDrawer from './QuestionDrawer';
+import AiGenerateQuestionsModal from './AiGenerateQuestionsModal';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 
@@ -15,6 +16,7 @@ interface Question {
   explanation: string;
   sort_order: number;
   is_active: boolean;
+  created_at: string;
 }
 
 export default function AdminInterviewPackQuestionsPage() {
@@ -26,6 +28,7 @@ export default function AdminInterviewPackQuestionsPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -104,12 +107,20 @@ export default function AdminInterviewPackQuestionsPage() {
             <p className="text-sm text-slate-500 font-medium">For pack: {pack?.title}</p>
           </div>
         </div>
-        <button
-          onClick={handleCreate}
-          className="flex items-center gap-2 bg-secondary text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-secondary/20 hover:bg-primary active:scale-95 transition-all"
-        >
-          <Plus size={16} /> Add Question
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsAiModalOpen(true)}
+            className="flex items-center gap-2 bg-indigo-50 text-indigo-600 px-5 py-2.5 rounded-xl text-sm font-bold border border-indigo-100 hover:bg-indigo-100 hover:border-indigo-200 active:scale-95 transition-all"
+          >
+            <Sparkles size={16} /> Generate with AI
+          </button>
+          <button
+            onClick={handleCreate}
+            className="flex items-center gap-2 bg-secondary text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-secondary/20 hover:bg-primary active:scale-95 transition-all"
+          >
+            <Plus size={16} /> Add Question
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden min-h-[400px]">
@@ -120,20 +131,21 @@ export default function AdminInterviewPackQuestionsPage() {
                 <th className="p-4 w-16 text-center">Order</th>
                 <th className="p-4">Question</th>
                 <th className="p-4">Status</th>
+                <th className="p-4">Created At</th>
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="text-sm text-slate-700 divide-y divide-slate-50">
               {loading ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-slate-400">
+                  <td colSpan={5} className="p-8 text-center text-slate-400">
                     <Loader2 className="animate-spin mx-auto mb-2" size={24} />
                     Loading questions...
                   </td>
                 </tr>
               ) : questions.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-slate-400 font-medium">
+                  <td colSpan={5} className="p-8 text-center text-slate-400 font-medium">
                     No questions found for this pack.
                   </td>
                 </tr>
@@ -143,7 +155,7 @@ export default function AdminInterviewPackQuestionsPage() {
                     <td className="p-4 text-center font-mono font-medium text-slate-500">
                       {q.sort_order}
                     </td>
-                    <td className="p-4 font-semibold text-slate-900 max-w-md truncate">
+                    <td className="p-4 font-semibold text-slate-900 max-w-md truncate" title={q.question}>
                       {q.question}
                     </td>
                     <td className="p-4">
@@ -156,6 +168,9 @@ export default function AdminInterviewPackQuestionsPage() {
                           <XCircle size={12} /> Inactive
                         </span>
                       )}
+                    </td>
+                    <td className="p-4 text-slate-500 whitespace-nowrap">
+                      {q.created_at ? new Date(q.created_at).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-'}
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2 opacity-100 group-hover:opacity-85 transition-opacity">
@@ -188,6 +203,13 @@ export default function AdminInterviewPackQuestionsPage() {
         onClose={() => setDrawerOpen(false)}
         packId={packId}
         question={selectedQuestion}
+        onSuccess={fetchData}
+      />
+
+      <AiGenerateQuestionsModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        packId={packId}
         onSuccess={fetchData}
       />
 

@@ -804,6 +804,8 @@ export const adminApi = {
   deleteInterviewPack: (id: number) => apiRequest(`/admin/interview-packs/${id}`, { method: 'DELETE' }),
 
   getInterviewPackQuestions: (packId: number) => apiRequest(`/admin/interview-packs/${packId}/questions`),
+  generateInterviewPackQuestionsAi: (packId: number, data: { count: number; custom_prompt?: string }) => 
+    apiRequest(`/admin/interview-packs/${packId}/questions/generate-ai`, { method: 'POST', body: JSON.stringify(data) }),
   createInterviewPackQuestion: (packId: number, data: any) => apiRequest(`/admin/interview-packs/${packId}/questions`, { method: 'POST', body: JSON.stringify(data) }),
   updateInterviewPackQuestion: (packId: number, id: number, data: any) => apiRequest(`/admin/interview-packs/${packId}/questions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteInterviewPackQuestion: (packId: number, id: number) => apiRequest(`/admin/interview-packs/${packId}/questions/${id}`, { method: 'DELETE' }),

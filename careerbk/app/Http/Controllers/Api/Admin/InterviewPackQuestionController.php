@@ -108,4 +108,54 @@ class InterviewPackQuestionController extends Controller
     {
         Cache::tags(['interview-packs'])->flush();
     }
+
+    /**
+     * POST /api/admin/interview-packs/{packId}/questions/generate-ai
+     */
+    public function generateAi(Request $request, $packId, \App\Services\AiService $aiService)
+    {
+        try {
+            $pack = InterviewPack::findOrFail($packId);
+
+            $validated = $request->validate([
+                'count' => 'required|integer|min:1|max:20',
+                'custom_prompt' => 'nullable|string',
+            ]);
+
+            $count = $validated['count'];
+            $customPrompt = $validated['custom_prompt'] ?? '';
+
+            $questions = $aiService->generateQuestionsForPack($pack, $count, $customPrompt);
+
+            if (empty($questions)) {
+                return response()->json(['error' => 'Failed to generate questions. AI provider may be down.'], 500);
+            }
+
+            $maxSortOrder = $pack->questions()->max('sort_order') ?? 0;
+            $createdQuestions = [];
+
+            foreach ($questions as $qData) {
+                $maxSortOrder++;
+                $createdQuestions[] = $pack->questions()->create([
+                    'question' => $qData['question'],
+                    'expected_response' => $qData['expected_response'],
+                    'explanation' => $qData['explanation'] ?? '',
+                    'sort_order' => $maxSortOrder,
+                    'is_active' => true,
+                ]);
+            }
+
+            $this->flushPackCache($pack);
+
+            return response()->json([
+                'message' => count($createdQuestions) . ' questions generated successfully',
+                'questions' => $createdQuestions
+            ], 201);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['error' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            Log::error('Admin\InterviewPackQuestionController@generateAi failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to generate questions'], 500);
+        }
+    }
 }
