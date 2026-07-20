@@ -176,7 +176,7 @@ class BlogController extends Controller
             } elseif ($sort === 'oldest') {
                 $query->orderBy('updated_at', 'asc');
             } elseif ($sort === 'popular') {
-                $query->orderByRaw('COALESCE(visits_sum_views, 0) desc, updated_at desc');
+                $query->orderByRaw('visits_sum_views DESC NULLS LAST, updated_at DESC');
             } else {
                 // Default sorting is newest (updated_at desc)
                 $query->orderBy('updated_at', 'desc');
