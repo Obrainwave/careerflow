@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-import { X, Loader2, CheckCircle2, AlertCircle, FileText, ToggleLeft, ToggleRight, Type, AlignLeft, Globe, Image as ImageIcon, Upload, User, Clock, Tag } from 'lucide-react';
+import { X, Loader2, CheckCircle2, AlertCircle, FileText, ToggleLeft, ToggleRight, Type, AlignLeft, Globe, Image as ImageIcon, Upload, User, Clock, Tag, ChevronDown } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
 import RichEditor from '@/app/components/shared/RichEditor';
@@ -20,6 +20,8 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
+  const [categorySearch, setCategorySearch] = useState('');
   const [authors, setAuthors] = useState<any[]>([]);
   const [tagInput, setTagInput] = useState('');
 
@@ -249,20 +251,68 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
 
             {/* Status & Category */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Category</label>
-              <select 
-                required
-                value={formData.category_id}
-                onChange={e => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
-                className="w-full h-12 px-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all cursor-pointer appearance-none"
-              >
-                <option value="">Select Category</option>
-                {categories.map(cat => (
-                  <option key={cat.id} value={cat.id}>{cat.displayName || cat.name}</option>
-                ))}
-              </select>
-            </div>
+              <div className="space-y-2 relative">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Category</label>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
+                    className="w-full h-12 px-5 rounded-2xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all flex items-center justify-between"
+                  >
+                    {formData.category_id ? (
+                      <span>{categories.find(c => String(c.id) === String(formData.category_id))?.displayName || categories.find(c => String(c.id) === String(formData.category_id))?.name}</span>
+                    ) : (
+                      <span className="text-slate-400">Select Category</span>
+                    )}
+                    <ChevronDown size={18} className={`text-slate-400 transition-transform ${isCategoryDropdownOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isCategoryDropdownOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setIsCategoryDropdownOpen(false)} />
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-3xl shadow-2xl border border-gray-100 z-50 max-h-72 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+                        <div className="p-3 border-b border-gray-50">
+                          <input
+                            type="text"
+                            placeholder="Search categories..."
+                            className="w-full h-10 px-4 rounded-xl bg-slate-50 border-none outline-none text-xs font-bold text-slate-900"
+                            value={categorySearch}
+                            autoFocus
+                            onChange={e => setCategorySearch(e.target.value)}
+                          />
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+                          <div
+                            onClick={() => {
+                              setFormData(p => ({ ...p, category_id: '' }));
+                              setIsCategoryDropdownOpen(false);
+                              setCategorySearch('');
+                            }}
+                            className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${!formData.category_id ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50 text-slate-700'}`}
+                          >
+                            <span className="text-sm font-bold">Select Category</span>
+                          </div>
+                          {categories
+                            .filter(c => (c.displayName || c.name).toLowerCase().includes(categorySearch.toLowerCase()))
+                            .map(cat => (
+                              <div
+                                key={cat.id}
+                                onClick={() => {
+                                  setFormData(p => ({ ...p, category_id: String(cat.id) }));
+                                  setIsCategoryDropdownOpen(false);
+                                  setCategorySearch('');
+                                }}
+                                className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${String(formData.category_id) === String(cat.id) ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50 text-slate-700'}`}
+                              >
+                                <span className="text-sm font-bold">{cat.displayName || cat.name}</span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-400">Publish Status</label>
                 <select 
