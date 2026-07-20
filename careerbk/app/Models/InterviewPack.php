@@ -28,6 +28,11 @@ class InterviewPack extends Model
         return $this->hasMany(InterviewPackQuestion::class)->orderBy('sort_order');
     }
 
+    public function socialPosts()
+    {
+        return $this->morphMany(SocialPost::class, 'entity');
+    }
+
     /**
      * Boot the model.
      */

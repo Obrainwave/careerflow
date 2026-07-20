@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/lib/api';
-import { FileText, Plus, Edit, Trash2, Eye, CheckCircle, Search, Clock, List, Loader2, Share2 } from 'lucide-react';
+import { FileText, Plus, Edit, Trash2, Eye, CheckCircle, Search, Clock, List, Loader2, Share2, XCircle } from 'lucide-react';
 import InterviewPackDrawer from './InterviewPackDrawer';
 import SocialShareModal from '../components/SocialShareModal';
+import CancelScheduleModal from '../components/CancelScheduleModal';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -17,6 +18,7 @@ interface InterviewPack {
   views_count: number;
   is_published: boolean;
   created_at: string;
+  social_posts?: any[];
 }
 
 export default function AdminInterviewPacksPage() {
@@ -40,6 +42,8 @@ export default function AdminInterviewPacksPage() {
     text: '',
     image: null,
   });
+  const [cancelScheduleId, setCancelScheduleId] = useState<number | null>(null);
+  const [isCancelingSchedule, setIsCancelingSchedule] = useState(false);
 
   const router = useRouter();
 
@@ -99,6 +103,21 @@ export default function AdminInterviewPacksPage() {
     } catch (err) {
       console.error(err);
       toast.error('Failed to delete pack');
+    }
+  };
+
+  const confirmCancelSchedule = async () => {
+    if (!cancelScheduleId) return;
+    setIsCancelingSchedule(true);
+    try {
+      await adminApi.deleteSocialSchedule(cancelScheduleId);
+      toast.success('Schedule cancelled');
+      fetchPacks();
+      setCancelScheduleId(null);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to cancel schedule');
+    } finally {
+      setIsCancelingSchedule(false);
     }
   };
 
@@ -175,7 +194,31 @@ export default function AdminInterviewPacksPage() {
                 packs.map((pack) => (
                   <tr key={pack.id} className="hover:bg-slate-50/50 transition-colors group">
                     <td className="p-4 font-semibold text-slate-900 max-w-xs truncate">
-                      {pack.title}
+                      <div className="flex items-center gap-2">
+                        {pack.title}
+                        {pack.social_posts && pack.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
+                          <div className="flex items-center gap-1">
+                            <span className="text-[8px] font-bold text-slate-300">•</span>
+                            <span 
+                              className="text-[8px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded flex items-center gap-1 cursor-help"
+                              title={pack.social_posts.filter((p: any) => p.status === 'pending' || p.status === 'processing').map((p: any) => `Scheduled for ${p.platforms?.map((pl: any) => pl.platform).join(', ')} at ${new Date(p.scheduled_at || p.created_at).toLocaleString()}`).join('\n')}
+                            >
+                              <Share2 size={8} /> Scheduled
+                            </span>
+                            <button 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const pendingPost = pack.social_posts?.find((p: any) => p.status === 'pending' || p.status === 'processing');
+                                if (pendingPost) setCancelScheduleId(pendingPost.id);
+                              }}
+                              className="text-red-400 hover:text-red-600 transition-colors ml-0.5"
+                              title="Cancel Schedule"
+                            >
+                              <XCircle size={10} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </td>
                     <td className="p-4 font-medium text-slate-600">
                       <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md inline-flex">
@@ -307,6 +350,12 @@ export default function AdminInterviewPacksPage() {
         defaultText={shareData.text}
         defaultImage={shareData.image}
         entityDescription={shareData.description}
+      />
+      <CancelScheduleModal
+        isOpen={cancelScheduleId !== null}
+        onClose={() => setCancelScheduleId(null)}
+        onConfirm={confirmCancelSchedule}
+        loading={isCancelingSchedule}
       />
     </div>
   );

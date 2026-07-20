@@ -17,7 +17,7 @@ class InterviewPackController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = InterviewPack::withCount('questions');
+            $query = InterviewPack::with('socialPosts')->withCount('questions');
 
             if ($search = $request->query('search')) {
                 $query->where(function ($q) use ($search) {
