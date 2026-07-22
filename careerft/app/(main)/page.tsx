@@ -12,6 +12,7 @@ import FeaturedJobsClient from './components/home/FeaturedJobsClient';
 import TestimonialsClient from './components/home/TestimonialsClient';
 import NewsletterClient from './components/home/NewsletterClient';
 import EmployerFeaturesClient from './components/home/EmployerFeaturesClient';
+import AuthorCtaSection from './components/home/AuthorCtaSection';
 
 const PROFESSIONAL_FEATURES = [
   {
@@ -494,6 +495,9 @@ export default async function HomePage() {
 
         </div>
       </section>
+
+      {/* AUTHOR REGISTRATION CTA SECTION */}
+      <AuthorCtaSection />
 
       {/* 3. OUR SERVICES SECTION */}
       <section className="py-8 md:py-12 bg-gradient-to-tr from-slate-50 via-[#fcfdfe] to-blue-50/20">

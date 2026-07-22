@@ -112,6 +112,8 @@ function LoginForm() {
         } else if (role === 'interviewer') {
           // window.location.href = '/interviewer';
           router.push('/interviewer')
+        } else if (role === 'author') {
+          router.push('/author')
         } else {
           // window.location.href = '/candidate';
           router.push('/candidate')

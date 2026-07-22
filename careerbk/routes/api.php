@@ -65,6 +65,51 @@ Route::prefix('auth')->group(function () {
 });
 
 // -------------------------------------------------------------------------
+// Author Endpoints (Phase 3)
+// -------------------------------------------------------------------------
+Route::post('/author/register', \App\Http\Controllers\Api\Auth\AuthorRegisterController::class)
+    ->middleware('throttle:3,1')
+    ->name('author.register');
+
+Route::prefix('author')
+    ->middleware(['auth:sanctum', 'author'])
+    ->name('author.')
+    ->group(function () {
+
+        // Profile — accessible without profile completion or approval
+        Route::get('/profile', [\App\Http\Controllers\Api\Author\ProfileController::class, 'show']);
+        Route::post('/profile', [\App\Http\Controllers\Api\Author\ProfileController::class, 'update']);
+
+        // Payment info — accessible without profile completion
+        Route::get('/payment-info', [\App\Http\Controllers\Api\Author\PaymentInfoController::class, 'show']);
+        Route::post('/payment-info', [\App\Http\Controllers\Api\Author\PaymentInfoController::class, 'update']);
+
+        // Dashboard — requires profile complete
+        Route::middleware('author.profile')->group(function () {
+            Route::get('/dashboard', [\App\Http\Controllers\Api\Author\DashboardController::class, 'index']);
+            Route::get('/wallet', [\App\Http\Controllers\Api\Author\WalletController::class, 'summary']);
+            Route::get('/wallet/transactions', [\App\Http\Controllers\Api\Author\WalletController::class, 'transactions']);
+            Route::get('/payments', [\App\Http\Controllers\Api\Author\WalletController::class, 'paymentHistory']);
+            Route::get('/analytics', [\App\Http\Controllers\Api\Author\AnalyticsController::class, 'index']);
+            Route::get('/submissions', [\App\Http\Controllers\Api\Author\SubmissionController::class, 'index']);
+            Route::get('/submissions/draft', [\App\Http\Controllers\Api\Author\SubmissionController::class, 'draft']);
+            Route::get('/submissions/{id}', [\App\Http\Controllers\Api\Author\SubmissionController::class, 'show']);
+
+            // Approved authors only
+            Route::middleware('author.approved')->group(function () {
+                Route::get('/topics', [\App\Http\Controllers\Api\Author\TopicController::class, 'index']);
+                Route::post('/topics/{id}/select', [\App\Http\Controllers\Api\Author\TopicController::class, 'select']);
+                Route::get('/tags', [\App\Http\Controllers\Api\Author\SubmissionController::class, 'tags']);
+                Route::post('/submissions', [\App\Http\Controllers\Api\Author\SubmissionController::class, 'store']);
+            });
+        });
+    });
+
+// Qualified view tracking — public, no auth
+Route::post('/author/posts/{blogPostId}/view-event', \App\Http\Controllers\Api\Author\QualifiedViewController::class)
+    ->middleware('throttle:30,1');
+
+// -------------------------------------------------------------------------
 // Public Job Board Endpoints
 // -------------------------------------------------------------------------
 Route::get('/public-jobs/{companySlug}/{jobSlug}', [\App\Http\Controllers\Api\PublicJobController::class, 'show']);
@@ -410,7 +455,26 @@ Route::prefix('admin')
         Route::put('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'update']);
         Route::delete('interview-packs/{packId}/questions/{id}', [\App\Http\Controllers\Api\Admin\InterviewPackQuestionController::class, 'destroy']);
 
+        Route::get('/authors/pending', [\App\Http\Controllers\Api\Admin\AuthorController::class, 'pendingApprovals']);
+        Route::post('/authors/{author}/approve', [\App\Http\Controllers\Api\Admin\AuthorController::class, 'approve']);
+        Route::post('/authors/{author}/verify-email', [\App\Http\Controllers\Api\Admin\AuthorController::class, 'verifyEmail']);
+        Route::post('/authors/{author}/suspend', [\App\Http\Controllers\Api\Admin\AuthorController::class, 'suspend']);
+        Route::post('/authors/{author}/unsuspend', [\App\Http\Controllers\Api\Admin\AuthorController::class, 'unsuspend']);
         Route::apiResource('authors', \App\Http\Controllers\Api\Admin\AuthorController::class);
+
+        // Author topics
+        Route::apiResource('author-topics', \App\Http\Controllers\Api\Admin\AuthorTopicController::class);
+
+        // Content submissions review
+        Route::get('/content-submissions', [\App\Http\Controllers\Api\Admin\ContentSubmissionController::class, 'index']);
+        Route::get('/content-submissions/{id}', [\App\Http\Controllers\Api\Admin\ContentSubmissionController::class, 'show']);
+        Route::post('/content-submissions/{id}/approve', [\App\Http\Controllers\Api\Admin\ContentSubmissionController::class, 'approve']);
+        Route::post('/content-submissions/{id}/reject', [\App\Http\Controllers\Api\Admin\ContentSubmissionController::class, 'reject']);
+
+        // Author payment management
+        Route::get('/author-payments', [\App\Http\Controllers\Api\Admin\AuthorPaymentController::class, 'index']);
+        Route::post('/author-payments/{authorId}', [\App\Http\Controllers\Api\Admin\AuthorPaymentController::class, 'store']);
+        Route::get('/author-payments/{authorId}/history', [\App\Http\Controllers\Api\Admin\AuthorPaymentController::class, 'show']);
 
         Route::get('/blog-comments', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'index']);
         Route::post('/blog-comments/{id}/approve', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'approve']);

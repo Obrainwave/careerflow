@@ -66,12 +66,12 @@ function VerifyEmailForm() {
     try {
       const response = await authApi.verifyEmail({ email, code: fullCode });
       toast.success('Email verified successfully!');
-      
+
       // Store token and redirect
       if (response.token) {
         localStorage.setItem('auth_token', response.token);
         localStorage.setItem('user', JSON.stringify(response.user));
-        
+
         const role = response.user.role;
         if (role === 'admin' || role === 'superadmin') window.location.href = '/admin';
         else if (role === 'company') window.location.href = '/company';
@@ -132,7 +132,7 @@ function VerifyEmailForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-14 bg-[#1a45d0] hover:bg-[#061276] text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            className="w-full h-12 bg-[#1a45d0] hover:bg-[#061276] text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             {loading ? <Loader2 className="animate-spin" /> : <>Verify Account <ArrowRight size={18} /></>}
           </button>
@@ -150,7 +150,7 @@ function VerifyEmailForm() {
               {timer > 0 ? `Resend in ${timer}s` : 'Resend now'}
             </button>
           </p>
-          
+
           <Link href="/login" className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-widest">
             Back to login
           </Link>

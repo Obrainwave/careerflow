@@ -50,6 +50,11 @@ class User extends Authenticatable
 
     // --- Role Helpers ---
 
+    public function isAuthor(): bool
+    {
+        return (int)$this->account === 4;
+    }
+
     public function isAdmin(): bool
     {
         return in_array((int)$this->account, [5, 9]);
@@ -80,6 +85,7 @@ class User extends Authenticatable
         return match ((int) $this->account) {
             9 => 'superadmin',
             5 => 'admin',
+            4 => 'author',
             3 => 'interviewer',
             2 => 'company',
             default => 'user',
@@ -114,6 +120,11 @@ class User extends Authenticatable
     public function candidate()
     {
         return $this->hasOne(Candidate::class);
+    }
+
+    public function author()
+    {
+        return $this->hasOne(Author::class);
     }
 
     /**

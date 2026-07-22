@@ -508,6 +508,38 @@ export const adminApi = {
     return apiRequest(`/admin/authors/${id}`, { method: 'POST', body: formData });
   },
   deleteAuthor: (id: number) => apiRequest(`/admin/authors/${id}`, { method: 'DELETE' }),
+  getPendingAuthors: () => apiRequest('/admin/authors/pending'),
+  approveAuthor: (id: number) => apiRequest(`/admin/authors/${id}/approve`, { method: 'POST' }),
+  verifyAuthorEmail: (id: number) => apiRequest(`/admin/authors/${id}/verify-email`, { method: 'POST' }),
+  suspendAuthor: (id: number) => apiRequest(`/admin/authors/${id}/suspend`, { method: 'POST' }),
+  unsuspendAuthor: (id: number) => apiRequest(`/admin/authors/${id}/unsuspend`, { method: 'POST' }),
+
+  // Admin Author Topics
+  getAdminTopics: (filters: any = {}) => {
+    const qs = new URLSearchParams(filters).toString();
+    return apiRequest(`/admin/author-topics${qs ? `?${qs}` : ''}`);
+  },
+  getAdminTopic: (id: number) => apiRequest(`/admin/author-topics/${id}`),
+  createAdminTopic: (data: any) => apiRequest('/admin/author-topics', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminTopic: (id: number, data: any) => apiRequest(`/admin/author-topics/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminTopic: (id: number) => apiRequest(`/admin/author-topics/${id}`, { method: 'DELETE' }),
+
+  // Admin Content Submissions
+  getAdminSubmissions: (filters: any = {}) => {
+    const qs = new URLSearchParams(filters).toString();
+    return apiRequest(`/admin/content-submissions${qs ? `?${qs}` : ''}`);
+  },
+  getAdminSubmission: (id: number) => apiRequest(`/admin/content-submissions/${id}`),
+  approveSubmission: (id: number) => apiRequest(`/admin/content-submissions/${id}/approve`, { method: 'POST' }),
+  rejectSubmission: (id: number, data: { rejection_note: string; can_resubmit: boolean }) =>
+    apiRequest(`/admin/content-submissions/${id}/reject`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Admin Author Payments
+  getAdminPayments: () => apiRequest('/admin/author-payments'),
+  getAdminPaymentDetail: (authorId: number) => apiRequest(`/admin/author-payments/${authorId}`),
+  recordAuthorPayment: (authorId: number, data: { amount: number; payment_channel: string; reference_number?: string; admin_note?: string }) =>
+    apiRequest(`/admin/author-payments/${authorId}`, { method: 'POST', body: JSON.stringify(data) }),
+
 
   // Blogs
   getBlogs: (filters: { search?: string; category_id?: number | string; status?: string; source_type?: string; sort?: string; page?: number } = {}) => {
@@ -1298,3 +1330,33 @@ export const publicJobsApi = {
   applyToJob: (companySlug: string, jobSlug: string, data: any) =>
     apiRequest(`/public-jobs/${companySlug}/${jobSlug}/apply`, { method: 'POST', body: JSON.stringify(data) })
 };
+
+// --- Author Portal API (Account = 4) ---
+export const authorPortalApi = {
+  register: (data: any) => apiRequest('/author/register', { method: 'POST', body: JSON.stringify(data) }),
+  getDashboard: () => apiRequest('/author/dashboard'),
+  getProfile: () => apiRequest('/author/profile'),
+  updateProfile: (formData: FormData) => apiRequest('/author/profile', { method: 'POST', body: formData }),
+  getPaymentInfo: () => apiRequest('/author/payment-info'),
+  updatePaymentInfo: (data: any) => apiRequest('/author/payment-info', { method: 'POST', body: JSON.stringify(data) }),
+  getTopics: () => apiRequest('/author/topics'),
+  selectTopic: (topicId: number) => apiRequest(`/author/topics/${topicId}/select`, { method: 'POST' }),
+  getTags: (q?: string) => apiRequest(`/author/tags${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  getSubmissions: () => apiRequest('/author/submissions'),
+  getSubmission: (id: number) => apiRequest(`/author/submissions/${id}`),
+  getDraft: (topicId: number | string) => apiRequest(`/author/submissions/draft?topic_id=${topicId}`),
+  submitContent: (formData: FormData) => apiRequest('/author/submissions', { method: 'POST', body: formData }),
+  getAnalytics: () => apiRequest('/author/analytics'),
+  getWallet: () => apiRequest('/author/wallet'),
+  getWalletTransactions: (params?: { page?: number }) => {
+    const qs = params ? new URLSearchParams(params as any).toString() : '';
+    return apiRequest(`/author/wallet/transactions${qs ? `?${qs}` : ''}`);
+  },
+  getPayments: (params?: { page?: number }) => {
+    const qs = params ? new URLSearchParams(params as any).toString() : '';
+    return apiRequest(`/author/payments${qs ? `?${qs}` : ''}`);
+  },
+  trackViewEvent: (blogPostId: number, data: { read_seconds: number; scroll_depth: number; visitor_fingerprint: string }) =>
+    apiRequest(`/author/posts/${blogPostId}/view-event`, { method: 'POST', body: JSON.stringify(data) }),
+};
+

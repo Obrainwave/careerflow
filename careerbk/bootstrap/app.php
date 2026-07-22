@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->alias([
             'feature' => \App\Http\Middleware\CheckPlanFeature::class,
+            'author' => \App\Http\Middleware\EnsureIsAuthor::class,
+            'author.profile' => \App\Http\Middleware\EnsureAuthorProfileComplete::class,
+            'author.approved' => \App\Http\Middleware\EnsureAuthorApproved::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

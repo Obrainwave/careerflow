@@ -69,3 +69,9 @@ Schedule::command('interview-packs:generate-questions')->everySixHours($minutes 
 
 // Synchronize exchange rates daily at 8 AM
 Schedule::command('app:sync-exchange-rates')->dailyAt('08:00');
+
+// Process Author Wallet Earnings
+Schedule::job(new \App\Jobs\ProcessAuthorQualifiedViewEarnings())
+    ->daily()
+    ->name('process-author-view-earnings')
+    ->withoutOverlapping();
