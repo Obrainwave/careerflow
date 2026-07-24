@@ -72,19 +72,59 @@ export default function AnalyticsTracker() {
           (window as any).trackingEcho = trackingEcho;
           const channel = trackingEcho.join('presence-online');
           
+          const activeUsersMap = new Map<string, any>();
+
+          const checkIsBot = (user: any): boolean => {
+            if (!user) return false;
+            if (typeof user.is_bot === 'boolean') return user.is_bot;
+            if (user.info && typeof user.info.is_bot === 'boolean') return user.info.is_bot;
+            return false;
+          };
+
+          const getUserKey = (user: any): string => {
+            if (!user) return 'unknown_' + Math.random();
+            if (user.id) return String(user.id);
+            if (user.session_id) return String(user.session_id);
+            if (user.info?.session_id) return String(user.info.session_id);
+            if (typeof user === 'string') return user;
+            return JSON.stringify(user);
+          };
+
+          const updatePresenceState = () => {
+            let real = 0;
+            let bot = 0;
+            activeUsersMap.forEach((u) => {
+              if (checkIsBot(u)) {
+                bot++;
+              } else {
+                real++;
+              }
+            });
+            const total = activeUsersMap.size;
+            const data = { total, real, bot };
+
+            (window as any).currentOnlineUsersData = data;
+            (window as any).currentOnlineUsers = total;
+
+            window.dispatchEvent(new CustomEvent('onlineUsersChanged', { detail: data }));
+          };
+
           channel.here((users: any[]) => {
-            (window as any).currentOnlineUsers = users.length;
-            window.dispatchEvent(new CustomEvent('onlineUsersChanged', { detail: users.length }));
+            activeUsersMap.clear();
+            if (Array.isArray(users)) {
+              users.forEach((u) => {
+                activeUsersMap.set(getUserKey(u), u);
+              });
+            }
+            updatePresenceState();
           })
           .joining((user: any) => {
-            const newCount = ((window as any).currentOnlineUsers || 0) + 1;
-            (window as any).currentOnlineUsers = newCount;
-            window.dispatchEvent(new CustomEvent('onlineUsersChanged', { detail: newCount }));
+            activeUsersMap.set(getUserKey(user), user);
+            updatePresenceState();
           })
           .leaving((user: any) => {
-            const newCount = Math.max(0, ((window as any).currentOnlineUsers || 1) - 1);
-            (window as any).currentOnlineUsers = newCount;
-            window.dispatchEvent(new CustomEvent('onlineUsersChanged', { detail: newCount }));
+            activeUsersMap.delete(getUserKey(user));
+            updatePresenceState();
           });
         }
       }

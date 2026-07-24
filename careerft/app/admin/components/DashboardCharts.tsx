@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, BarChart, Bar } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, BarChart, Bar, LineChart, Line } from 'recharts';
 import { Loader2 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 
@@ -55,9 +55,7 @@ export default function DashboardCharts() {
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="color-mix(in srgb, var(--primary) 10%, transparent)" />
               <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} dy={10} />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
-              <Tooltip
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
-              />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }} />
               <Area type="monotone" dataKey="sessions" stroke="var(--primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorSessions)" />
             </AreaChart>
           </ResponsiveContainer>
@@ -141,6 +139,50 @@ export default function DashboardCharts() {
           </ResponsiveContainer>
         </div>
       </div>
+
+      {/* Returning Visitors Frequency - Full-Width Line Chart */}
+      {data.returning_visitors && (
+        <div className="rounded-[1.5rem] p-6 border" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
+          <div className="mb-6">
+            <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>Returning Visitors</h3>
+            <p className="text-xs font-medium text-slate-500">Number of sessions by visit frequency — how often users come back</p>
+          </div>
+          <div className="h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.returning_visitors} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="color-mix(in srgb, var(--primary) 10%, transparent)" />
+                <XAxis
+                  dataKey="visits"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: '#94a3b8' }}
+                  dy={10}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: '#94a3b8' }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                  formatter={(value: any) => [value.toLocaleString(), 'Sessions']}
+                  labelFormatter={(label) => `Visited ${label}`}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="count"
+                  name="Sessions"
+                  stroke="#10b981"
+                  strokeWidth={3}
+                  dot={{ r: 5, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
+                  activeDot={{ r: 7, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
     </div>
   );

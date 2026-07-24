@@ -994,11 +994,47 @@ class AnalyticsController extends Controller
                 ];
             }
 
+            // 5. Returning Visitors Frequency (sessions with 2+ visits)
+            $sessionVisitCounts = DB::table('page_views')
+                ->selectRaw('session_id, COUNT(*) as visit_count')
+                ->where('device_type', '!=', 'bot')
+                ->orWhereNull('device_type')
+                ->groupBy('session_id')
+                ->havingRaw('COUNT(*) >= 2')
+                ->pluck('visit_count');
+
+            $buckets = [
+                '2 times'  => 0,
+                '3 times'  => 0,
+                '4 times'  => 0,
+                '5 times'  => 0,
+                '6 times'  => 0,
+                '7 times'  => 0,
+                '8 times'  => 0,
+                '9 times'  => 0,
+                '10 times' => 0,
+                '11+ times' => 0,
+            ];
+
+            foreach ($sessionVisitCounts as $count) {
+                if ($count >= 11) {
+                    $buckets['11+ times']++;
+                } elseif ($count >= 2 && $count <= 10) {
+                    $buckets["{$count} times"]++;
+                }
+            }
+
+            $returningVisitors = [];
+            foreach ($buckets as $label => $total) {
+                $returningVisitors[] = ['visits' => $label, 'count' => $total];
+            }
+
             return response()->json([
-                'network_activities' => $networkActivities,
-                'traffic_sources' => $trafficSourceFormatted,
-                'audience_metrics' => $audienceMetrics,
+                'network_activities'    => $networkActivities,
+                'traffic_sources'       => $trafficSourceFormatted,
+                'audience_metrics'      => $audienceMetrics,
                 'daily_audience_metrics' => $dailyAudienceMetrics,
+                'returning_visitors'    => $returningVisitors,
             ]);
 
         } catch (\Exception $e) {

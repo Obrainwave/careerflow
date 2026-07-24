@@ -105,6 +105,9 @@ class AnalyticsController extends Controller
             'session_id' => 'required|string', // Pass unique session id from frontend
         ]);
 
+        $ua = $request->header('User-Agent', '');
+        $isBot = (bool) preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|headlesschrome|puppeteer|selenium|phantomjs|lighthouse|bytespider|gptbot|claudebot|bingbot|googlebot/i', $ua);
+
         $pusher = new \Pusher\Pusher(
             config('broadcasting.connections.reverb.key'),
             config('broadcasting.connections.reverb.secret'),
@@ -120,7 +123,10 @@ class AnalyticsController extends Controller
             $request->channel_name,
             $request->socket_id,
             $request->session_id,
-            ['is_guest' => true]
+            [
+                'is_guest' => true,
+                'is_bot'   => $isBot,
+            ]
         );
 
         return response()->json(json_decode($auth));

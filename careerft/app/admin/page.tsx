@@ -26,7 +26,11 @@ export default function AdminDashboard() {
   const [stats, setStats] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
   const [showComposeOptions, setShowComposeOptions] = React.useState(false);
-  const [onlineUsers, setOnlineUsers] = React.useState<number>(0);
+  const [onlineUsers, setOnlineUsers] = React.useState<{ total: number; real: number; bot: number }>({
+    total: 0,
+    real: 0,
+    bot: 0,
+  });
   const [pageViews, setPageViews] = React.useState<{ total: number; unique: number }>({ total: 0, unique: 0 });
 
   React.useEffect(() => {
@@ -38,10 +42,32 @@ export default function AdminDashboard() {
 
     // Get initial state
     if (typeof window !== 'undefined') {
-      setOnlineUsers((window as any).currentOnlineUsers || 0);
+      const initialData = (window as any).currentOnlineUsersData;
+      if (initialData && typeof initialData === 'object') {
+        setOnlineUsers({
+          total: initialData.total ?? 0,
+          real: initialData.real ?? 0,
+          bot: initialData.bot ?? 0,
+        });
+      } else {
+        const legacyCount = Number((window as any).currentOnlineUsers || 0);
+        setOnlineUsers({ total: legacyCount, real: legacyCount, bot: 0 });
+      }
 
       const listener = (e: any) => {
-        setOnlineUsers(e.detail);
+        if (e.detail && typeof e.detail === 'object') {
+          setOnlineUsers({
+            total: e.detail.total ?? 0,
+            real: e.detail.real ?? 0,
+            bot: e.detail.bot ?? 0,
+          });
+        } else if (typeof e.detail === 'number') {
+          setOnlineUsers({
+            total: e.detail,
+            real: e.detail,
+            bot: 0,
+          });
+        }
       };
 
       window.addEventListener('onlineUsersChanged', listener);
@@ -74,14 +100,14 @@ export default function AdminDashboard() {
   const statItems = [
     {
       title: 'Current Users Online',
-      value: onlineUsers.toLocaleString(),
-      description: 'Online Users',
+      value: onlineUsers.total.toLocaleString(),
+      description: `${onlineUsers.real.toLocaleString()} Real`,
       icon: Users,
       color: '#10b981',
       bg: 'rgba(16, 185, 129, 0.08)',
       glow: 'rgba(16, 185, 129, 0.15)',
-      trend: 'Real-time Users',
-      trendColor: 'text-emerald-600',
+      trend: `${onlineUsers.bot.toLocaleString()} Bot${onlineUsers.bot !== 1 ? 's' : ''}`,
+      trendColor: 'text-amber-600',
     },
     {
       title: 'Total Page Views',
@@ -113,10 +139,11 @@ export default function AdminDashboard() {
       color: '#1a45d0',
       bg: 'rgba(26, 69, 208, 0.08)',
       glow: 'rgba(26, 69, 208, 0.15)',
-      trend: '+4.8% this wk',
-      trendColor: 'text-green-600',
+      trend: stats?.monthly_growth !== undefined
+        ? `${stats.monthly_growth >= 0 ? '+' : ''}${Number(stats.monthly_growth).toFixed(1)}% this mo`
+        : '—',
+      trendColor: stats?.monthly_growth > 0 ? 'text-green-600' : stats?.monthly_growth < 0 ? 'text-red-500' : 'text-slate-400',
     },
-
   ];
 
   return (
