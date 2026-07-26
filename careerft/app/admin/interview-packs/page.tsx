@@ -194,10 +194,10 @@ export default function AdminInterviewPacksPage() {
                 packs.map((pack) => (
                   <tr key={pack.id} className="hover:bg-slate-50/50 transition-colors group">
                     <td className="p-4 font-semibold text-slate-900 max-w-xs truncate">
-                      <div className="flex flex-col items-center gap-2">
+                      <div className="flex flex-col item-start gap-2">
                         {pack.title}
                         {pack.social_posts && pack.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-start gap-1">
                             <span
                               className="text-[8px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded flex items-center gap-1 cursor-help"
                               title={pack.social_posts.filter((p: any) => p.status === 'pending' || p.status === 'processing').map((p: any) => `Scheduled for ${p.platforms?.map((pl: any) => pl.platform).join(', ')} at ${new Date(p.scheduled_at || p.created_at).toLocaleString()}`).join('\n')}
