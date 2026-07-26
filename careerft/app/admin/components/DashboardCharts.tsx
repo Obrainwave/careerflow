@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 
 const COLORS = ['#8b5cf6', '#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#64748b'];
+const VISIT_COLORS = ['#ef4444', '#1d6ae6ff'];
 
 export default function DashboardCharts() {
   const [data, setData] = useState<any>(null);
@@ -63,7 +64,7 @@ export default function DashboardCharts() {
       </div>
 
       {/* Side-by-Side Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
         {/* Traffic Source - Pie Chart */}
         <div className="lg:col-span-1 rounded-[1.5rem] p-6 border flex flex-col" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
@@ -77,9 +78,7 @@ export default function DashboardCharts() {
                   data={data.traffic_sources}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
                   outerRadius={90}
-                  paddingAngle={5}
                   dataKey="value"
                   stroke="none"
                 >
@@ -140,46 +139,83 @@ export default function DashboardCharts() {
         </div>
       </div>
 
-      {/* Returning Visitors Frequency - Full-Width Line Chart */}
+      {/* Returning Visitors & Visit Ratio Grid */}
       {data.returning_visitors && (
-        <div className="rounded-[1.5rem] p-6 border" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
-          <div className="mb-6">
-            <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>Returning Visitors</h3>
-            <p className="text-xs font-medium text-slate-500">Number of sessions by visit frequency — how often users come back</p>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          {/* Returning Visitors - Line Chart */}
+          <div className="lg:col-span-2 rounded-[1.5rem] p-6 border flex flex-col justify-between" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
+            <div className="mb-6">
+              <h3 className="text-lg font-black tracking-tight" style={{ color: 'var(--primary)' }}>Returning Visitors</h3>
+              <p className="text-xs font-medium text-slate-500">Number of sessions by visit frequency — how often users come back</p>
+            </div>
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data.returning_visitors} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="color-mix(in srgb, var(--primary) 10%, transparent)" />
+                  <XAxis
+                    dataKey="visits"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: '#94a3b8' }}
+                    dy={10}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: '#94a3b8' }}
+                    allowDecimals={false}
+                  />
+                  <Tooltip
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                    formatter={(value: any) => [value.toLocaleString(), 'Sessions']}
+                    labelFormatter={(label) => `Visited ${label}`}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="count"
+                    name="Sessions"
+                    stroke="#10b981"
+                    strokeWidth={3}
+                    dot={{ r: 5, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
+                    activeDot={{ r: 7, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.returning_visitors} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="color-mix(in srgb, var(--primary) 10%, transparent)" />
-                <XAxis
-                  dataKey="visits"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: '#94a3b8' }}
-                  dy={10}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: '#94a3b8' }}
-                  allowDecimals={false}
-                />
-                <Tooltip
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
-                  formatter={(value: any) => [value.toLocaleString(), 'Sessions']}
-                  labelFormatter={(label) => `Visited ${label}`}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="count"
-                  name="Sessions"
-                  stroke="#10b981"
-                  strokeWidth={3}
-                  dot={{ r: 5, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
-                  activeDot={{ r: 7, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+
+          {/* First visits & Returning Visits - Pie Chart */}
+          <div className="lg:col-span-1 rounded-[1.5rem] p-6 border flex flex-col" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
+            <div className="mb-2">
+              <h3 className="text-lg font-black tracking-tight text-center" style={{ color: 'var(--primary)' }}>Visit Ratio</h3>
+              <p className="text-xs font-medium text-slate-500 text-center">First visits & Returning Visits</p>
+            </div>
+            <div className="h-[250px] w-full flex-grow">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data.visit_types || [
+                      { name: 'First Visits', value: 0 },
+                      { name: 'Returning Visits', value: data.returning_visitors.reduce((acc: number, item: any) => acc + (item.count || 0), 0) }
+                    ]}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {(data.visit_types || [1, 2]).map((entry: any, index: number) => (
+                      <Cell key={`visit-cell-${index}`} fill={VISIT_COLORS[index % VISIT_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
+                    formatter={(value: any) => [value.toLocaleString(), 'Sessions']}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 'bold' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       )}
