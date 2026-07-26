@@ -104,12 +104,17 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
     return tree;
   };
 
-  const flattenTree = (tree: any[], depth = 0): any[] => {
+  const flattenTree = (tree: any[], depth = 0, path = ''): any[] => {
     let result: any[] = [];
     tree.forEach(node => {
-      result.push({ ...node, displayName: `${'\u00A0'.repeat(depth * 4)}${depth > 0 ? '↳ ' : ''}${node.name}` });
+      const currentPath = path ? `${path} > ${node.name}` : node.name;
+      result.push({ 
+        ...node, 
+        displayName: `${'\u00A0'.repeat(depth * 4)}${depth > 0 ? '↳ ' : ''}${node.name}`,
+        taxonomyPath: currentPath
+      });
       if (node.children && node.children.length > 0) {
-        result = result.concat(flattenTree(node.children, depth + 1));
+        result = result.concat(flattenTree(node.children, depth + 1, currentPath));
       }
     });
     return result;
@@ -293,7 +298,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
                             <span className="text-sm font-bold">Select Category</span>
                           </div>
                           {categories
-                            .filter(c => (c.displayName || c.name).toLowerCase().includes(categorySearch.toLowerCase()))
+                            .filter(c => (c.displayName || c.name).toLowerCase().includes(categorySearch.toLowerCase()) || (c.taxonomyPath && c.taxonomyPath.toLowerCase().includes(categorySearch.toLowerCase())))
                             .map(cat => (
                               <div
                                 key={cat.id}
@@ -304,7 +309,7 @@ export default function AdminBlogDrawer({ isOpen, onClose, onSuccess, blog }: Ad
                                 }}
                                 className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${String(formData.category_id) === String(cat.id) ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50 text-slate-700'}`}
                               >
-                                <span className="text-sm font-bold">{cat.displayName || cat.name}</span>
+                                <span className="text-sm font-bold">{categorySearch ? (cat.taxonomyPath || cat.name) : (cat.displayName || cat.name)}</span>
                               </div>
                             ))}
                         </div>
