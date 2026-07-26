@@ -29,17 +29,16 @@ class DestinationController extends Controller
 
             if ($request->filled('category_id')) {
                 $categoryId = $request->category_id;
-                $allIds = [$categoryId];
-                $toCheck = [$categoryId];
-                while (!empty($toCheck)) {
-                    $children = \App\Models\Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
-                    if (!empty($children)) {
-                        $allIds = array_merge($allIds, $children);
-                        $toCheck = $children;
-                    } else {
-                        $toCheck = [];
-                    }
-                }
+                $allIds = \Illuminate\Support\Facades\DB::select("
+                    WITH RECURSIVE cat_tree AS (
+                        SELECT id FROM categories WHERE id = ?
+                        UNION ALL
+                        SELECT c.id FROM categories c
+                        INNER JOIN cat_tree ct ON ct.id = c.parent_id
+                    )
+                    SELECT id FROM cat_tree
+                ", [$categoryId]);
+                $allIds = collect($allIds)->pluck('id')->toArray();
                 $query->whereIn('category_id', $allIds);
             }
 

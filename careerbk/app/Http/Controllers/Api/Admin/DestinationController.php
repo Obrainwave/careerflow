@@ -14,7 +14,10 @@ class DestinationController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Destination::with(['category', 'socialPosts'])
+            $query = Destination::with(['category', 'socialPosts' => function ($q) {
+                $q->select('id', 'entity_id', 'entity_type', 'status', 'scheduled_at', 'created_at', 'platforms')
+                  ->whereIn('status', ['pending', 'processing']);
+            }])
                 ->withCount('visits')
                 ->withSum('visits', 'views')
                 ->orderBy('updated_at', 'desc');

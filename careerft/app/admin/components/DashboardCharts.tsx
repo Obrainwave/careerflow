@@ -6,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 
 const COLORS = ['#8b5cf6', '#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#64748b'];
-const VISIT_COLORS = ['#ef4444', '#1d6ae6ff'];
+const VISIT_COLORS = ['#f74b4bff', '#1d6ae6ff'];
 
 export default function DashboardCharts() {
   const [data, setData] = useState<any>(null);
@@ -187,8 +187,8 @@ export default function DashboardCharts() {
           {/* First visits & Returning Visits - Pie Chart */}
           <div className="lg:col-span-1 rounded-[1.5rem] p-6 border flex flex-col" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 6%, transparent)' }}>
             <div className="mb-2">
-              <h3 className="text-lg font-black tracking-tight text-center" style={{ color: 'var(--primary)' }}>Visit Ratio</h3>
-              <p className="text-xs font-medium text-slate-500 text-center">First visits & Returning Visits</p>
+              <h3 className="text-lg font-black tracking-tight text-center" style={{ color: 'var(--primary)' }}>First Visits Vs. Returning Visits</h3>
+              <p className="text-xs font-medium text-slate-500 text-center">First time visitors & Returning visitors</p>
             </div>
             <div className="h-[250px] w-full flex-grow">
               <ResponsiveContainer width="100%" height="100%">
