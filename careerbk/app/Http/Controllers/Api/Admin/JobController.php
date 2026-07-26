@@ -102,6 +102,22 @@ class JobController extends Controller
 
             $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
 
+            $contact = null;
+            if (
+                $request->filled('contact_email') ||
+                $request->filled('contact_phone') ||
+                $request->filled('contact_whatsapp') ||
+                $request->filled('contact_instructions')
+            ) {
+                $contact = [
+                    'email' => $request->contact_email,
+                    'phone' => $request->contact_phone,
+                    'whatsapp' => $request->contact_whatsapp,
+                    'instructions' => $request->contact_instructions,
+                ];
+            }
+            $validated['admin_sourced_contact'] = $contact;
+
             $job = JobPosting::create($validated);
 
             return response()->json($job, 201);
@@ -159,6 +175,27 @@ class JobController extends Controller
 
             if (isset($validated['title']) && $validated['title'] !== $job->title) {
                 $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
+            }
+
+            $contact = null;
+            if (
+                $request->filled('contact_email') ||
+                $request->filled('contact_phone') ||
+                $request->filled('contact_whatsapp') ||
+                $request->filled('contact_instructions')
+            ) {
+                $contact = [
+                    'email' => $request->contact_email,
+                    'phone' => $request->contact_phone,
+                    'whatsapp' => $request->contact_whatsapp,
+                    'instructions' => $request->contact_instructions,
+                ];
+            }
+            // Only update contact if any contact field was present in the request OR it was explicitly emptied
+            // Actually, in admin form, if they submit empty fields, we should clear it.
+            // A typical FormData submission might send empty strings.
+            if ($request->has('contact_email') || $request->has('contact_phone') || $request->has('contact_whatsapp') || $request->has('contact_instructions')) {
+                $validated['admin_sourced_contact'] = $contact;
             }
 
             $job->update($validated);

@@ -89,13 +89,13 @@ function JobsPageInner() {
             <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
               <button
                 onClick={focusSearchInput}
-                className="flex-1 md:flex-none px-6 py-3.5 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-[#071275]/90 transition-all shadow-lg shadow-[#071275]/20 flex items-center justify-center gap-2"
+                className="flex-1 md:flex-none px-3 md:px-6 py-3.5 bg-[#071275] text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-[#071275]/90 transition-all shadow-lg shadow-[#071275]/20 flex items-center justify-center gap-2"
               >
                 Find a Job
               </button>
               <Link
                 href="/company/jobs/create"
-                className="flex-1 md:flex-none px-6 py-3.5 bg-secondary text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-secondary/20 text-center flex items-center justify-center gap-2"
+                className="flex-1 md:flex-none px-3 md:px-6 py-3.5 bg-secondary text-white font-black uppercase tracking-widest text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-secondary/20 text-center flex items-center justify-center gap-2"
               >
                 Post a Job
               </Link>

@@ -141,6 +141,7 @@ import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import MobileRelatedJobsDrawer from '@/app/(main)/jobs/components/MobileRelatedJobsDrawer';
 import JobAdPlaceholder from '@/app/(main)/jobs/components/JobAdPlaceholder';
 import ResumePromoCard from '@/app/(main)/jobs/components/ResumePromoCard';
+import AdminContactReveal from '@/app/(main)/jobs/components/AdminContactReveal';
 import { Briefcase, MapPin, DollarSign, Calendar, Star, Zap } from 'lucide-react';
 import { Children } from 'react';
 import GuestTracker from '@/app/(main)/components/GuestTracker';
@@ -327,6 +328,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 style={{ color: 'color-mix(in srgb, var(--primary) 75%, transparent)' }}
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
+              {/* Admin Contact Reveal Section */}
+              {(job as any).has_admin_contact && (
+                <AdminContactReveal job={job} user={user} />
+              )}
               {/* Unified Apply & Bookmark Buttons */}
               {/* <ApplyButton job={job} user={user} /> */}
               <ShareButtons title={job.title} type="job" image={job.company?.logo} />
@@ -351,7 +356,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     {job.company.name}
                   </Link>
                 </h2>
-                <div 
+                <div
                   className='font-normal prose prose-slate max-w-none prose-sm'
                   dangerouslySetInnerHTML={{ __html: job.company.description }}
                 />
@@ -372,10 +377,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         </main>
 
         {/* Right Sidebar: Ads & Related Jobs */}
-        <aside className="hidden lg:block lg:col-span-3 space-y-8">
-          <div className="sticky top-24 space-y-8">
+        <aside className="hidden lg:block lg:col-span-3 space-y-4">
+          <div className="sticky top-24 space-y-4">
             {/* Related Jobs */}
-            <div className="space-y-3">
+            <div className="space-y-1">
               <div className="flex items-center gap-2 mb-4">
                 <Briefcase className="text-blue-600" size={20} />
                 <h3 className="font-black text-xs md:text-sm uppercase tracking-widest text-primary">Related Jobs</h3>

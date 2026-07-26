@@ -33,6 +33,7 @@ class JobPosting extends Model
         'pipeline_snapshot',
         'ai_scoring_enabled',
         'keyword_scoring_enabled',
+        'admin_sourced_contact',
     ];
 
     protected $casts = [
@@ -47,6 +48,7 @@ class JobPosting extends Model
         'pipeline_snapshot' => 'json',
         'ai_scoring_enabled' => 'boolean',
         'keyword_scoring_enabled' => 'boolean',
+        'admin_sourced_contact' => 'array',
     ];
 
     public function category()

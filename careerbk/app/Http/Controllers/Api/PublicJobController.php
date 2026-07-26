@@ -47,6 +47,7 @@ class PublicJobController extends Controller
             'type' => $job->type,
             'salary_metadata' => $job->salary_metadata,
             'created_at' => $job->created_at,
+            'has_admin_contact' => !empty($job->admin_sourced_contact),
             'company' => [
                 'name' => $company->name,
                 'logo' => $company->logo,

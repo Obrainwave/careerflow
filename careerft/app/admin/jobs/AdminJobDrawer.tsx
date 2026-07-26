@@ -53,6 +53,10 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
     country_id: '',
     state_id: '',
     city_id: '',
+    contact_email: '',
+    contact_phone: '',
+    contact_whatsapp: '',
+    contact_instructions: '',
   });
 
   useEffect(() => {
@@ -81,6 +85,10 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           country_id: job.country_id || '',
           state_id: job.state_id || '',
           city_id: job.city_id || '',
+          contact_email: job.admin_sourced_contact?.email || '',
+          contact_phone: job.admin_sourced_contact?.phone || '',
+          contact_whatsapp: job.admin_sourced_contact?.whatsapp || '',
+          contact_instructions: job.admin_sourced_contact?.instructions || '',
         });
       } else {
         setFormData({
@@ -104,6 +112,10 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
           country_id: '',
           state_id: '',
           city_id: '',
+          contact_email: '',
+          contact_phone: '',
+          contact_whatsapp: '',
+          contact_instructions: '',
         });
       }
       setTimeout(() => setIsVisible(true), 10);
@@ -226,6 +238,10 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
       country_id: formData.country_id || null,
       state_id: formData.state_id || null,
       city_id: formData.city_id || null,
+      contact_email: formData.contact_email,
+      contact_phone: formData.contact_phone,
+      contact_whatsapp: formData.contact_whatsapp,
+      contact_instructions: formData.contact_instructions,
     };
 
     try {
@@ -761,6 +777,58 @@ export default function AdminJobDrawer({ isOpen, onClose, onSuccess, job }: Admi
                 content={formData.description}
                 onChange={(html) => setFormData(prev => ({ ...prev, description: html }))}
               />
+            </div>
+
+            {/* Application Contact Details */}
+            <div className="pt-6 border-t border-gray-100">
+              <div className="mb-4">
+                <h4 className="text-sm font-bold text-slate-900">Application Contact Details (Admin Only)</h4>
+                <p className="text-xs text-slate-500 mt-1">
+                  Optional. If provided, these will be hidden from guests and only revealed to authenticated users who click "Reveal Contact Details".
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Email Address</label>
+                  <input
+                    type="email"
+                    value={formData.contact_email}
+                    onChange={e => setFormData(prev => ({ ...prev, contact_email: e.target.value }))}
+                    placeholder="careers@example.com"
+                    className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Phone Number</label>
+                  <input
+                    type="text"
+                    value={formData.contact_phone}
+                    onChange={e => setFormData(prev => ({ ...prev, contact_phone: e.target.value }))}
+                    placeholder="+1234567890"
+                    className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">WhatsApp Number</label>
+                  <input
+                    type="text"
+                    value={formData.contact_whatsapp}
+                    onChange={e => setFormData(prev => ({ ...prev, contact_whatsapp: e.target.value }))}
+                    placeholder="+1234567890"
+                    className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all"
+                  />
+                </div>
+                <div className="space-y-2 col-span-1 md:col-span-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Application Instructions</label>
+                  <textarea
+                    value={formData.contact_instructions}
+                    onChange={e => setFormData(prev => ({ ...prev, contact_instructions: e.target.value }))}
+                    placeholder="E.g., Send CV with subject 'Senior Backend Developer'"
+                    className="w-full h-24 p-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 transition-all resize-none"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </form>

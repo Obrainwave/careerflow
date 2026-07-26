@@ -369,6 +369,10 @@ class JobController extends Controller
 
             $jobData = $job->toArray();
             $jobData['has_applied'] = $hasApplied;
+            
+            // Add has_admin_contact and hide the actual contact array
+            $jobData['has_admin_contact'] = !empty($jobData['admin_sourced_contact']);
+            unset($jobData['admin_sourced_contact']);
 
             return response()->json($jobData);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {

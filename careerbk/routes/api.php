@@ -159,6 +159,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/companies/{slug}/reviews', [\App\Http\Controllers\Api\CompanyReviewController::class, 'store']);
     Route::post('/advert-slots/book', [\App\Http\Controllers\Api\AdvertBookingController::class, 'book']);
     Route::get('/advert-bookings/my-bookings', [\App\Http\Controllers\Api\AdvertBookingController::class, 'index']);
+    
+    // Admin-Sourced Jobs Contact Reveal
+    Route::post('/admin-sourced-jobs/{job}/reveal-contact', [\App\Http\Controllers\Api\AdminContactRevealController::class, 'reveal']);
 });
 
 // -------------------------------------------------------------------------

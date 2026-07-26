@@ -22,7 +22,7 @@ interface Props {
 
 export default function MobileRelatedJobsDrawer({ pinnedJobs, relatedJobs }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  
+
   const handleJobClick = () => {
     setIsOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -71,7 +71,7 @@ export default function MobileRelatedJobsDrawer({ pinnedJobs, relatedJobs }: Pro
             >
               <div className="sticky top-0 bg-white px-6 pt-4 pb-2 border-b border-slate-200 flex items-center justify-between z-10">
                 <h2 className="text-sm md:text-lg font-black text-primary uppercase tracking-tight">Explore More</h2>
-                <button 
+                <button
                   onClick={() => setIsOpen(false)}
                   className="p-1 bg-slate-100 text-slate-500 rounded-full hover:text-red-500 transition-all"
                 >
@@ -89,8 +89,8 @@ export default function MobileRelatedJobsDrawer({ pinnedJobs, relatedJobs }: Pro
                   <div className="space-y-2">
                     {pinnedJobs.length > 0 ? (
                       pinnedJobs.map(pj => (
-                        <Link 
-                          key={pj.id} 
+                        <Link
+                          key={pj.id}
                           href={`/jobs/${pj.slug}`}
                           onClick={handleJobClick}
                           className="block px-5 py-3 rounded-2xl border-2 border-slate-100 bg-slate-50/50"
@@ -129,8 +129,8 @@ export default function MobileRelatedJobsDrawer({ pinnedJobs, relatedJobs }: Pro
                   <div className="space-y-3">
                     {relatedJobs.length > 0 ? (
                       relatedJobs.map(rj => (
-                        <Link 
-                          key={rj.id} 
+                        <Link
+                          key={rj.id}
                           href={`/jobs/${rj.slug}`}
                           onClick={handleJobClick}
                           className="flex items-start gap-4 p-5 rounded-2xl border-2 border-slate-50 bg-white shadow-sm"

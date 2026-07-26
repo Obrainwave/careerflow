@@ -45,7 +45,7 @@ export default function ApplyButton({ job, user }: Props) {
       return;
     }
     if (user.role !== 'user') {
-      toast.error('Only job seekers can apply for positions');
+      toast.error('Only job seekers can apply for jobs');
       return;
     }
     setIsDrawerOpen(true);
@@ -92,9 +92,9 @@ export default function ApplyButton({ job, user }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 text-white py-3 rounded-2xl font-bold text-sm md:text-base text-center transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center"
-            style={{ 
-              background: 'var(--secondary)', 
-              boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' 
+            style={{
+              background: 'var(--secondary)',
+              boxShadow: '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)'
             }}
           >
             Apply on Company Site →
@@ -104,9 +104,9 @@ export default function ApplyButton({ job, user }: Props) {
             onClick={handleApply}
             disabled={hasApplied}
             className={`flex-1 text-white py-3 rounded-xl font-bold text-sm uppercase md:text-base transition-all shadow-lg ${hasApplied ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:scale-[1.02] active:scale-[0.98]'}`}
-            style={{ 
-              background: hasApplied ? '#64748b' : 'var(--secondary)', 
-              boxShadow: hasApplied ? 'none' : '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)' 
+            style={{
+              background: hasApplied ? '#64748b' : 'var(--secondary)',
+              boxShadow: hasApplied ? 'none' : '0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent)'
             }}
           >
             {hasApplied ? '✓ Already Applied' : 'Apply Now'}
@@ -125,10 +125,10 @@ export default function ApplyButton({ job, user }: Props) {
         )}
       </div>
 
-      <ApplicationDrawer 
-        isOpen={isDrawerOpen} 
-        onClose={() => setIsDrawerOpen(false)} 
-        job={job} 
+      <ApplicationDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        job={job}
         onSuccess={handleSuccess}
       />
     </>

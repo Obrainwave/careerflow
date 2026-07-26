@@ -8,9 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('content_submissions', function (Blueprint $table) {
-            $table->json('tags')->nullable()->after('similarity_results');
-        });
+        if (!Schema::hasColumn('content_submissions', 'tags')) {
+            Schema::table('content_submissions', function (Blueprint $table) {
+                $table->json('tags')->nullable()->after('similarity_results');
+            });
+        }
     }
 
     public function down(): void
