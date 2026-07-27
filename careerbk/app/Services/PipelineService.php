@@ -119,6 +119,10 @@ class PipelineService
                     'stage_changed_at' => now(),
                 ]);
 
+                // Refresh so in-memory model reflects the new pipeline_stage_id
+                // before NotificationService reads it for spam-guard and stage lookup.
+                $application->refresh();
+
                 // Log to timeline
                 app(\App\Services\TimelineService::class)->log(
                     $application->id,

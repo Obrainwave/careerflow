@@ -138,6 +138,10 @@ class ApplicationController extends Controller
             if ($request->has('pipeline_stage_id') && $request->pipeline_stage_id != $oldStageId) {
                 $application->update(['stage_changed_at' => now()]);
 
+                // Refresh so in-memory model reflects the new pipeline_stage_id
+                // before NotificationService reads it for spam-guard and stage lookup.
+                $application->refresh();
+
                 $oldStageName = \App\Models\PipelineStage::find($oldStageId)->name ?? null;
                 $newStageName = \App\Models\PipelineStage::find($request->pipeline_stage_id)->name ?? null;
 
