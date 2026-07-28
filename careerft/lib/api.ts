@@ -424,6 +424,8 @@ export const adminApi = {
   getAnalytics: () => apiRequest('/admin/analytics/overview'),
   // Lightweight stats endpoint used by admin UI cards
   getStats: () => apiRequest('/admin/analytics/stats'),
+  // Real-time online user count from Reverb presence channel
+  getOnlineUsers: () => apiRequest('/admin/analytics/online-users'),
   getTopPages: () => apiRequest('/admin/analytics/top-pages'),
   getRecentlyViewedPages: () => apiRequest('/admin/analytics/recently-viewed-pages'),
   getTopPagesBySource: () => apiRequest('/admin/analytics/top-pages-by-source'),

@@ -594,3 +594,36 @@ Route::prefix('v1')
 Route::post('/analytics/pageview', [PageViewAnalytics::class, 'track']);
 Route::post('/analytics/broadcasting/auth', [PageViewAnalytics::class, 'broadcastingAuth']);
 Route::get('/admin/analytics/stats', [PageViewAnalytics::class, 'stats']);
+
+// Admin: real-time online user count via Reverb presence channel
+Route::get('/admin/analytics/online-users', function () {
+    try {
+        $pusher = new \Pusher\Pusher(
+            config('broadcasting.connections.reverb.key'),
+            config('broadcasting.connections.reverb.secret'),
+            config('broadcasting.connections.reverb.app_id'),
+            [
+                'host'   => config('broadcasting.connections.reverb.options.host'),
+                'port'   => config('broadcasting.connections.reverb.options.port'),
+                'scheme' => config('broadcasting.connections.reverb.options.scheme'),
+            ]
+        );
+
+        // get_channel_info returns a stdClass object
+        $channelInfo = $pusher->get_channel_info('presence-online', ['info' => 'user_count,subscription_count']);
+
+        $occupied = isset($channelInfo->occupied) ? (bool) $channelInfo->occupied : false;
+        $total    = isset($channelInfo->user_count) ? (int) $channelInfo->user_count : 0;
+
+        return response()->json([
+            'total' => $occupied ? $total : 0,
+            'real'  => $occupied ? $total : 0,
+            'bot'   => 0,
+        ]);
+    } catch (\Exception $e) {
+        \Illuminate\Support\Facades\Log::error('Failed to fetch online users from Reverb: ' . $e->getMessage());
+        return response()->json(['total' => 0, 'real' => 0, 'bot' => 0]);
+    }
+})->middleware('auth:sanctum');
+
+

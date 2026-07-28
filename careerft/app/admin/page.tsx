@@ -34,48 +34,50 @@ export default function AdminDashboard() {
   const [pageViews, setPageViews] = React.useState<{ total: number; unique: number }>({ total: 0, unique: 0 });
 
   React.useEffect(() => {
+    const syncFromWindow = () => {
+      const data = (window as any).currentOnlineUsersData;
+      if (data && typeof data === 'object' && typeof data.total === 'number') {
+        setOnlineUsers({ total: data.total, real: data.real ?? data.total, bot: data.bot ?? 0 });
+      } else {
+        const n = Number((window as any).currentOnlineUsers || 0);
+        if (n > 0) setOnlineUsers({ total: n, real: n, bot: 0 });
+      }
+    };
+
+    // Read immediately on mount (AnalyticsTracker may have already set this)
+    syncFromWindow();
+
+    // Poll the window variable every 5s to catch any missed WebSocket events
+    const poll = setInterval(syncFromWindow, 5000);
+
+    // Also listen for live dispatched events (instant updates for joining/leaving)
+    const listener = (e: any) => {
+      if (e.detail && typeof e.detail === 'object') {
+        setOnlineUsers({
+          total: e.detail.total ?? 0,
+          real: e.detail.real ?? 0,
+          bot: e.detail.bot ?? 0,
+        });
+      } else if (typeof e.detail === 'number') {
+        setOnlineUsers({ total: e.detail, real: e.detail, bot: 0 });
+      }
+    };
+
+    window.addEventListener('onlineUsersChanged', listener);
+
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('onlineUsersChanged', listener);
+    };
+  }, []);
+
+  React.useEffect(() => {
     adminApi.getStats()
       .then((data: any) => {
         setPageViews({ total: data.total_page_views ?? 0, unique: data.unique_page_views ?? 0 });
       })
       .catch((err: any) => console.error('Failed to load stats', err));
 
-    // Get initial state
-    if (typeof window !== 'undefined') {
-      const initialData = (window as any).currentOnlineUsersData;
-      if (initialData && typeof initialData === 'object') {
-        setOnlineUsers({
-          total: initialData.total ?? 0,
-          real: initialData.real ?? 0,
-          bot: initialData.bot ?? 0,
-        });
-      } else {
-        const legacyCount = Number((window as any).currentOnlineUsers || 0);
-        setOnlineUsers({ total: legacyCount, real: legacyCount, bot: 0 });
-      }
-
-      const listener = (e: any) => {
-        if (e.detail && typeof e.detail === 'object') {
-          setOnlineUsers({
-            total: e.detail.total ?? 0,
-            real: e.detail.real ?? 0,
-            bot: e.detail.bot ?? 0,
-          });
-        } else if (typeof e.detail === 'number') {
-          setOnlineUsers({
-            total: e.detail,
-            real: e.detail,
-            bot: 0,
-          });
-        }
-      };
-
-      window.addEventListener('onlineUsersChanged', listener);
-      return () => window.removeEventListener('onlineUsersChanged', listener);
-    }
-  }, []);
-
-  React.useEffect(() => {
     adminApi.getAnalytics()
       .then((res: any) => {
         if (res && res.stats) {

@@ -72,59 +72,46 @@ export default function AnalyticsTracker() {
           (window as any).trackingEcho = trackingEcho;
           const channel = trackingEcho.join('presence-online');
           
-          const activeUsersMap = new Map<string, any>();
-
           const checkIsBot = (user: any): boolean => {
             if (!user) return false;
+            // 'here' members: flat shape { id, is_bot, ... }
             if (typeof user.is_bot === 'boolean') return user.is_bot;
+            // 'joining'/'leaving' members: nested shape { id, info: { is_bot, ... } }
             if (user.info && typeof user.info.is_bot === 'boolean') return user.info.is_bot;
             return false;
           };
 
-          const getUserKey = (user: any): string => {
-            if (!user) return 'unknown_' + Math.random();
-            if (user.id) return String(user.id);
-            if (user.session_id) return String(user.session_id);
-            if (user.info?.session_id) return String(user.info.session_id);
-            if (typeof user === 'string') return user;
-            return JSON.stringify(user);
-          };
+          // Simple counters — avoids any Map key uniqueness issues entirely
+          let total = 0;
+          let real = 0;
+          let bot = 0;
 
-          const updatePresenceState = () => {
-            let real = 0;
-            let bot = 0;
-            activeUsersMap.forEach((u) => {
-              if (checkIsBot(u)) {
-                bot++;
-              } else {
-                real++;
-              }
-            });
-            const total = activeUsersMap.size;
+          const broadcastPresence = () => {
             const data = { total, real, bot };
-
             (window as any).currentOnlineUsersData = data;
             (window as any).currentOnlineUsers = total;
-
             window.dispatchEvent(new CustomEvent('onlineUsersChanged', { detail: data }));
           };
 
           channel.here((users: any[]) => {
-            activeUsersMap.clear();
-            if (Array.isArray(users)) {
-              users.forEach((u) => {
-                activeUsersMap.set(getUserKey(u), u);
-              });
-            }
-            updatePresenceState();
+            // here() gives the full member list — reset and recount from scratch
+            const all = Array.isArray(users) ? users : [];
+            total = all.length;
+            bot = all.filter(u => checkIsBot(u)).length;
+            real = total - bot;
+            broadcastPresence();
           })
           .joining((user: any) => {
-            activeUsersMap.set(getUserKey(user), user);
-            updatePresenceState();
+            total++;
+            if (checkIsBot(user)) bot++;
+            else real++;
+            broadcastPresence();
           })
           .leaving((user: any) => {
-            activeUsersMap.delete(getUserKey(user));
-            updatePresenceState();
+            if (total > 0) total--;
+            if (checkIsBot(user)) { if (bot > 0) bot--; }
+            else { if (real > 0) real--; }
+            broadcastPresence();
           });
         }
       }
