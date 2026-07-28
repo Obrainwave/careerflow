@@ -24,18 +24,53 @@ class InterviewPackController extends Controller
                 }])
                 ->where('is_published', true);
 
+            $isPersonalized = false;
+
             if ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('title', 'ILIKE', "%{$q}%")
                         ->orWhere('description', 'ILIKE', "%{$q}%");
                 });
+            } else if ($guestPrefs = $request->query('guest_preferences')) {
+                $prefPhrases = collect(explode(',', $guestPrefs))
+                    ->map(fn($t) => trim($t))
+                    ->filter()
+                    ->values();
+
+                $phraseTerms = $prefPhrases->map(function ($phrase) {
+                    return collect(explode(' ', $phrase))
+                        ->map(fn($w) => preg_replace('/[^a-zA-Z0-9]/', '', $w))
+                        ->filter()
+                        ->map(fn($w) => "{$w}:*")
+                        ->implode(' & ');
+                })->filter()->values();
+
+                if ($phraseTerms->isNotEmpty()) {
+                    $weights = [1.0, 0.7, 0.5, 0.3, 0.2];
+                    $tsvCol = "to_tsvector('english', title || ' ' || COALESCE(description, ''))";
+
+                    $ftParts = [];
+                    $ftBindings = [];
+                    foreach ($phraseTerms as $i => $terms) {
+                        $w = $weights[$i] ?? 0.1;
+                        $ftParts[] = "({$w} * COALESCE(ts_rank({$tsvCol}, to_tsquery('english', ?)), 0))";
+                        $ftBindings[] = $terms;
+                    }
+                    $ftExpr = implode(' + ', $ftParts);
+                    $query->selectRaw("interview_packs.*, ({$ftExpr}) AS relevance_score", $ftBindings);
+                    $query->orderBy('relevance_score', 'desc');
+                    $isPersonalized = true;
+                }
             }
 
             $query->orderBy('created_at', 'desc');
 
             $results = $query->paginate(15);
+            
+            $response = $results->toArray();
+            $response['personalized'] = $isPersonalized;
 
-            return response()->json($results);
+            return response()->json($response);
         } catch (\Exception $e) {
             Log::error('InterviewPackController@index failed: ' . $e->getMessage(), [
                 'filters' => $request->all(),

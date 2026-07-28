@@ -173,7 +173,7 @@ export const jobBoardApi = {
   submitContactMessage: (payload: any) => apiRequest('/contact', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Interview Packs
-  getInterviewPacks: (filters?: { q?: string; page?: number }) => {
+  getInterviewPacks: (filters?: { q?: string; page?: number; guest_preferences?: string }) => {
     const params = new URLSearchParams();
     if (filters) {
       Object.entries(filters).forEach(([key, val]) => {

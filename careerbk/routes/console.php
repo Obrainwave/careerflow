@@ -67,6 +67,9 @@ Schedule::command('careerflow:send-job-alerts')->dailyAt('07:00');
 // Generate interview pack questions 4 times daily at 00:00, 06:00, 12:00, 18:00
 Schedule::command('interview-packs:generate-questions')->everySixHours($minutes = 0);
 
+// Update estimated read time for interview packs twice daily
+Schedule::command('interview-packs:update-read-time')->twiceDaily(1, 13);
+
 // Synchronize exchange rates daily at 8 AM
 Schedule::command('app:sync-exchange-rates')->dailyAt('08:00');
 

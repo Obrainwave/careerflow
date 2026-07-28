@@ -25,7 +25,25 @@ export default function InterviewPackList() {
     const fetchPacks = async () => {
       setLoading(true);
       try {
-        const res = await jobBoardApi.getInterviewPacks({ q: debouncedSearch, page });
+        let guestPrefsParam: string | undefined;
+        if (!debouncedSearch) {
+          try {
+            const stored = localStorage.getItem('guest_preferences');
+            if (stored) {
+              const arr: string[] = JSON.parse(stored);
+              if (arr.length > 0) {
+                guestPrefsParam = arr.join(', ');
+              }
+            }
+          } catch (_) { }
+        }
+
+        const res = await jobBoardApi.getInterviewPacks({ 
+          q: debouncedSearch, 
+          page,
+          ...(guestPrefsParam ? { guest_preferences: guestPrefsParam } : {})
+        });
+        
         // Handle both paginated and direct array responses safely
         setPacks(Array.isArray(res) ? res : (res?.data || []));
         setMeta(res);
