@@ -73,7 +73,11 @@ export function formatSalary(meta: any): string {
     let max = meta.max ? Number(meta.max) : null;
 
   const symbol = getCurrencySymbol(currency);
-  const formatNum = (num: number) => num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
+  const formatNum = (num: number) => {
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace(/\\.0$/, '')}m`;
+    if (num >= 1000) return `${(num / 1000).toFixed(0)}k`;
+    return num.toString();
+  };
 
   const formattedMin = min ? `${symbol}${formatNum(min)}` : null;
   const formattedMax = max ? `${symbol}${formatNum(max)}` : null;

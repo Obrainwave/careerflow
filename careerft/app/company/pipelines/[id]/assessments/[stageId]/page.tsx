@@ -24,6 +24,8 @@ export default function AssessmentBuilderPage() {
   const [questionsByGroup, setQuestionsByGroup] = useState<Record<number, any[]>>({});
 
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
+  const [groupSearch, setGroupSearch] = useState('');
+  const [randomSelectCount, setRandomSelectCount] = useState<string>('5');
   
   const [subscription, setSubscription] = useState<any>(null);
 
@@ -167,6 +169,37 @@ export default function AssessmentBuilderPage() {
           : [...prev.question_ids, questionId]
       };
     });
+  };
+
+  const handleAutoSelectRandom = () => {
+    const count = parseInt(randomSelectCount);
+    if (!count || count <= 0) {
+      toast.error('Please enter a valid number of questions');
+      return;
+    }
+    if (!selectedGroup) return;
+    const currentQuestions = questionsByGroup[selectedGroup] || [];
+    if (currentQuestions.length === 0) {
+      toast.error('No questions available in this group');
+      return;
+    }
+
+    const unselected = currentQuestions.filter(q => !formData.question_ids.includes(q.id));
+    if (unselected.length === 0) {
+      toast.error('All questions in this group are already selected');
+      return;
+    }
+
+    const shuffled = [...unselected].sort(() => 0.5 - Math.random());
+    const picked = shuffled.slice(0, count);
+    const pickedIds = picked.map(q => q.id);
+
+    setFormData((prev) => ({
+      ...prev,
+      question_ids: [...prev.question_ids, ...pickedIds],
+    }));
+
+    toast.success(`Randomly selected ${picked.length} questions from current group`);
   };
 
   const handleSave = async () => {
@@ -432,13 +465,56 @@ export default function AssessmentBuilderPage() {
         {/* Question Selector Column */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col h-full">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-slate-800 text-lg">Question Selection</h3>
+              <input
+                type="text"
+                placeholder="Search groups..."
+                value={groupSearch}
+                onChange={(e) => setGroupSearch(e.target.value)}
+                className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 mb-6">
+              <div>
+                <h4 className="text-sm font-extrabold text-primary">Question Pool ({formData.question_ids.length} selected)</h4>
+                <p className="text-[11px] text-slate-500">Select manually or enter a quantity to auto-pick random questions from group.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                  <input
+                    type="number"
+                    min={1}
+                    max={selectedGroup ? (questionsByGroup[selectedGroup]?.length || 50) : 50}
+                    value={randomSelectCount}
+                    onChange={(e) => setRandomSelectCount(e.target.value)}
+                    className="w-16 px-2 py-1 text-xs font-bold text-center border-0 focus:outline-none"
+                    placeholder="Qty"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAutoSelectRandom}
+                    className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition-all shadow-sm cursor-pointer whitespace-nowrap"
+                  >
+                    Pick Random
+                  </button>
+                </div>
+                {formData.question_ids.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, question_ids: [] }))}
+                    className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    Clear All
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Group Selector */}
             <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar mb-6">
-              {questionGroups.map(group => (
+              {questionGroups.filter(g => g.name.toLowerCase().includes(groupSearch.toLowerCase())).map(group => (
                 <button
                   key={group.id}
                   onClick={() => handleSelectGroup(group.id)}

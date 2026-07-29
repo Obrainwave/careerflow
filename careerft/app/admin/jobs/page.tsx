@@ -21,7 +21,7 @@ import {
   BarChart2
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
-import { getImageUrl } from '@/lib/util';
+import { getImageUrl, formatSalary } from '@/lib/util';
 import AdminJobDrawer from './AdminJobDrawer';
 import ScraperDrawer from './ScraperDrawer';
 import ScrapingStatusIndicator from '../components/ScrapingStatusIndicator';
@@ -473,7 +473,12 @@ export default function AdminJobsPage() {
                                 </Link>
                               </div>
                               <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1"><span className="text-secondary">{job.company?.name}</span></p>
-                              <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">{job.category?.name}</p>
+                              <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">
+                                {job.category?.name}
+                                {job.salary_metadata && formatSalary(job.salary_metadata) !== 'Salary not listed' && (
+                                  <> &bull; <span className="text-emerald-600">{formatSalary(job.salary_metadata)}</span></>
+                                )}
+                              </p>
                               {job.social_posts && job.social_posts.some((p: any) => p.status === 'pending' || p.status === 'processing') && (
                                 <div className="flex items-center gap-1 mt-1">
                                   <span

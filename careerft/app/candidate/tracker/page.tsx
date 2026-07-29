@@ -248,11 +248,16 @@ export default function ApplicationTrackerPage() {
     let cleanMin = min;
     let cleanMax = max;
 
-
     const symbol = getCurrencySymbol(cleanCurrency);
-    if (cleanMin && cleanMax) return `${symbol}${(cleanMin / 1000).toFixed(0)}k - ${symbol}${(cleanMax / 1000).toFixed(0)}k`;
-    if (cleanMin) return `${symbol}${(cleanMin / 1000).toFixed(0)}k+`;
-    if (cleanMax) return `Up to ${symbol}${(cleanMax / 1000).toFixed(0)}k`;
+    const formatNum = (num: number) => {
+      if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace(/\\.0$/, '')}m`;
+      if (num >= 1000) return `${(num / 1000).toFixed(0)}k`;
+      return num.toString();
+    };
+
+    if (cleanMin && cleanMax) return `${symbol}${formatNum(cleanMin)} - ${symbol}${formatNum(cleanMax)}`;
+    if (cleanMin) return `${symbol}${formatNum(cleanMin)}+`;
+    if (cleanMax) return `Up to ${symbol}${formatNum(cleanMax)}`;
     return 'N/A';
   };
 
