@@ -34,6 +34,8 @@ class JobPosting extends Model
         'ai_scoring_enabled',
         'keyword_scoring_enabled',
         'admin_sourced_contact',
+        'is_sourced_job',
+        'last_employer_report_sent_at',
     ];
 
     protected $casts = [
@@ -49,6 +51,8 @@ class JobPosting extends Model
         'ai_scoring_enabled' => 'boolean',
         'keyword_scoring_enabled' => 'boolean',
         'admin_sourced_contact' => 'array',
+        'is_sourced_job' => 'boolean',
+        'last_employer_report_sent_at' => 'datetime',
     ];
 
     public function category()

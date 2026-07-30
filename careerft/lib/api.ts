@@ -113,6 +113,21 @@ export const authApi = {
 
   updateSettings: (data: any) =>
     apiRequest('/auth/profile/settings', { method: 'POST', body: JSON.stringify(data) }),
+
+  getClaimInfo: (token: string) =>
+    fetch(`/api/backend/employer-report/claim/${token}`)
+      .then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  completeClaim: (token: string, data: { email: string; password: string; password_confirmation: string }) =>
+    fetch(`/api/backend/employer-report/claim/${token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }).then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
+
+  unsubscribeEmployerReport: (token: string) =>
+    fetch(`/api/backend/employer-report/unsubscribe/${token}`)
+      .then(res => res.ok ? res.json() : res.json().then(e => { throw e })),
 };
 
 // --- Public Job Board API ---
@@ -762,6 +777,7 @@ export const adminApi = {
   deleteAffiliate: (id: number) => apiRequest(`/admin/affiliates/${id}`, { method: 'DELETE' }),
 
   // Companies
+  searchCompanies: (q: string) => apiRequest(`/admin/companies/search?q=${encodeURIComponent(q)}`),
   getAdminCompanies: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
     const params = new URLSearchParams();
     if (filters.q) params.set('q', filters.q);
@@ -945,6 +961,7 @@ export const adminApi = {
   toggleInterviewerSuspension: (id: number) => apiRequest(`/admin/interviewers/${id}/toggle-suspension`, { method: 'POST' }),
 
   // Employer Management
+  searchEmployers: (q: string) => apiRequest(`/admin/employers/search?q=${encodeURIComponent(q)}`),
   getEmployers: (filters: { q?: string; page?: number; per_page?: number } = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
@@ -1018,7 +1035,7 @@ export const adminApi = {
   testEmailCampaign: (data: { email: string; subject: string; html_content: string; format?: string }) => apiRequest('/admin/email-campaigns/test-send', { method: 'POST', body: JSON.stringify(data) }),
 
   // Company Hunting
-  searchCompanies: (data: { keyword: string; pages: number }) =>
+  huntCompanies: (data: { keyword: string; pages: number }) =>
     apiRequest('/admin/company-hunting/search', { method: 'POST', body: JSON.stringify(data) }),
   getScrapedCompanies: (filters: { keyword?: string; page?: number } = {}) => {
     const qs = new URLSearchParams();

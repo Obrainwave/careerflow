@@ -21,6 +21,21 @@ use App\Services\CurrencyService;
 
 class EmployerController extends Controller
 {
+    public function search(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $q = $request->input('q', '');
+        return response()->json(
+            User::where('account', 2)
+                ->where(fn($query) => $query
+                    ->where('name', 'ilike', "%{$q}%")
+                    ->orWhere('email', 'ilike', "%{$q}%"))
+                ->select('id', 'name', 'email', 'avatar')
+                ->with('company:id,user_id,name')
+                ->limit(15)
+                ->get()
+        );
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -38,27 +53,32 @@ class EmployerController extends Controller
 
             if ($request->filled('q')) {
                 $q = $request->q;
-                $query->where(function($qBuilder) use ($q) {
+                $query->where(function ($qBuilder) use ($q) {
                     $qBuilder->where('name', 'ilike', "%{$q}%")
-                             ->orWhere('email', 'ilike', "%{$q}%")
-                             ->orWhereHas('company', function($cQ) use ($q) {
-                                 $cQ->where('name', 'ilike', "%{$q}%");
-                             });
+                        ->orWhere('email', 'ilike', "%{$q}%")
+                        ->orWhereHas('company', function ($cQ) use ($q) {
+                            $cQ->where('name', 'ilike', "%{$q}%");
+                        });
                 });
             }
 
-            $query->with(['company' => function($q) {
-                $q->withCount('jobPostings as total_jobs_count')
-                  ->withCount(['jobPostings as active_jobs_count' => function($j) {
-                      $j->where('status', 'approved')->where('is_active', true);
-                  }])
-                  ->withMax('jobPostings as last_date_posted', 'created_at')
-                  ->with('activeSubscription.pricingPlan');
-            }, 'settings']);
+            $query->with([
+                'company' => function ($q) {
+                    $q->withCount('jobPostings as total_jobs_count')
+                        ->withCount([
+                            'jobPostings as active_jobs_count' => function ($j) {
+                                $j->where('status', 'approved')->where('is_active', true);
+                            }
+                        ])
+                        ->withMax('jobPostings as last_date_posted', 'created_at')
+                        ->with('activeSubscription.pricingPlan');
+                },
+                'settings'
+            ]);
 
             $paginated = $query->orderByDesc('created_at')
-                               ->paginate($request->input('per_page', 15))
-                               ->toArray();
+                ->paginate($request->input('per_page', 15))
+                ->toArray();
 
             $paginated['stats'] = [
                 'total' => $total,
@@ -80,16 +100,25 @@ class EmployerController extends Controller
     {
         try {
             $validated = $request->validate([
-                'name'               => 'required|string|max:255',
-                'email'              => ['required', 'email', Rule::unique('users')],
-                'password'           => 'required|string|min:8',
-                'company_name'       => 'required|string|max:255',
-                'phone'              => 'nullable|string|max:20',
-                'website'            => 'nullable|string|url|max:255',
-                'currency'           => 'nullable|string|size:3',
-                'pricing_plan_id'    => 'nullable|exists:pricing_plans,id',
-                'duration_days'      => 'nullable|integer|min:1',
+                'name' => 'required|string|max:255',
+                'email' => ['required', 'email', Rule::unique('users')],
+                'password' => 'required|string|min:8',
+                'company_id' => 'nullable|exists:companies,id',
+                'company_name' => 'required_without:company_id|nullable|string|max:255',
+                'send_email' => 'nullable|boolean',
+                'phone' => 'nullable|string|max:20',
+                'website' => 'nullable|string|url|max:255',
+                'currency' => 'nullable|string|size:3',
+                'pricing_plan_id' => 'nullable|exists:pricing_plans,id',
+                'duration_days' => 'nullable|integer|min:1',
             ]);
+
+            if (!empty($validated['company_id'])) {
+                $company = Company::findOrFail($validated['company_id']);
+                if ($company->user_id !== null) {
+                    throw ValidationException::withMessages(['company_id' => 'This company is already linked to another employer.']);
+                }
+            }
 
             DB::beginTransaction();
 
@@ -102,20 +131,28 @@ class EmployerController extends Controller
             $user->email_verified_at = now();
             $user->save();
 
-            $slug = Str::slug($validated['company_name']) . '-' . random_int(111, 999) . $user->id;
+            $company = null;
+            if (!empty($validated['company_id'])) {
+                $company = Company::findOrFail($validated['company_id']);
+                $company->user_id = $user->id;
+                $company->save();
+            } else {
+                $slug = Str::slug($validated['company_name']) . '-' . random_int(111, 999) . $user->id;
 
-            $company = Company::create([
-                'user_id' => $user->id,
-                'name'    => $validated['company_name'],
-                'slug'    => $slug,
-                'website' => $validated['website'] ?? null,
-                'contact_phone' => $validated['phone'] ?? null,
-                'contact_email' => $validated['email'],
-            ]);
+                $company = Company::create([
+                    'user_id' => $user->id,
+                    'name' => $validated['company_name'],
+                    'slug' => $slug,
+                    'website' => $validated['website'] ?? null,
+                    'contact_phone' => $validated['phone'] ?? null,
+                    'contact_email' => $validated['email'],
+                    'contact_person' => $validated['name']
+                ]);
+            }
 
             $user->settings()->create([
                 'user_type' => 'employer',
-                'currency'  => $validated['currency'] ?? 'USD',
+                'currency' => $validated['currency'] ?? 'USD',
                 'receive_chats' => true,
                 'receive_updates' => true,
                 'preferences' => [
@@ -134,13 +171,13 @@ class EmployerController extends Controller
                 if ($plan) {
                     if (!empty($validated['duration_days'])) {
                         // Temporarily override duration for this assignment
-                        $plan->duration_days = (int)$validated['duration_days'];
+                        $plan->duration_days = (int) $validated['duration_days'];
                     }
                     app(SubscriptionService::class)->activateSubscription($company, $plan, null);
 
                     $currency = $validated['currency'] ?? 'USD';
                     $amount = app(CurrencyService::class)->getPriceForModel($plan, $currency);
-                    
+
                     if ($amount > 0) {
                         Transaction::create([
                             'user_id' => $user->id,
@@ -168,24 +205,28 @@ class EmployerController extends Controller
 
             DB::commit();
 
-            try {
-                Mail::to($user->email)->send(new AdminCreatedEmployerMail($user, $company->name, $validated['password']));
-            } catch (\Exception $e) {
-                Log::error("Failed to send AdminCreatedEmployerMail: " . $e->getMessage());
+            if (!empty($validated['send_email'])) {
+                try {
+                    Mail::to($user->email)->send(new AdminCreatedEmployerMail($user, $company->name, $validated['password']));
+                } catch (\Exception $e) {
+                    Log::error("Failed to send AdminCreatedEmployerMail: " . $e->getMessage());
+                }
             }
 
             return response()->json([
                 'message' => 'Employer created successfully',
-                'user'    => $user->load(['company', 'settings'])
+                'user' => $user->load(['company', 'settings'])
             ], 201);
         } catch (ValidationException $e) {
-            DB::rollBack();
+            if (DB::transactionLevel() > 0)
+                DB::rollBack();
             return response()->json([
-                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'error' => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
-            DB::rollBack();
+            if (DB::transactionLevel() > 0)
+                DB::rollBack();
             return response()->json(['error' => 'Failed to create employer', 'details' => $e->getMessage()], 500);
         }
     }
@@ -202,15 +243,15 @@ class EmployerController extends Controller
             }
 
             $validated = $request->validate([
-                'name'               => 'required|string|max:255',
-                'email'              => ['required', 'email', Rule::unique('users')->ignore($employer->id)],
-                'password'           => 'nullable|string|min:8',
-                'company_name'       => 'nullable|string|max:255',
-                'phone'              => 'nullable|string|max:20',
-                'website'            => 'nullable|string|url|max:255',
-                'currency'           => 'nullable|string|size:3',
-                'pricing_plan_id'    => 'nullable|exists:pricing_plans,id',
-                'duration_days'      => 'nullable|integer|min:1',
+                'name' => 'required|string|max:255',
+                'email' => ['required', 'email', Rule::unique('users')->ignore($employer->id)],
+                'password' => 'nullable|string|min:8',
+                'company_name' => 'nullable|string|max:255',
+                'phone' => 'nullable|string|max:20',
+                'website' => 'nullable|string|url|max:255',
+                'currency' => 'nullable|string|size:3',
+                'pricing_plan_id' => 'nullable|exists:pricing_plans,id',
+                'duration_days' => 'nullable|integer|min:1',
             ]);
 
             DB::beginTransaction();
@@ -242,13 +283,13 @@ class EmployerController extends Controller
                     $plan = PricingPlan::find($validated['pricing_plan_id']);
                     if ($plan) {
                         if (!empty($validated['duration_days'])) {
-                            $plan->duration_days = (int)$validated['duration_days'];
+                            $plan->duration_days = (int) $validated['duration_days'];
                         }
                         app(SubscriptionService::class)->activateSubscription($employer->company, $plan, null);
 
                         $currency = $validated['currency'] ?? $employer->settings?->currency ?? 'USD';
                         $amount = app(CurrencyService::class)->getPriceForModel($plan, $currency);
-                        
+
                         if ($amount > 0) {
                             Transaction::create([
                                 'user_id' => $employer->id,
@@ -282,12 +323,12 @@ class EmployerController extends Controller
 
             return response()->json([
                 'message' => 'Employer updated successfully',
-                'user'    => $employer->load(['company', 'settings'])
+                'user' => $employer->load(['company', 'settings'])
             ]);
         } catch (ValidationException $e) {
             DB::rollBack();
             return response()->json([
-                'error'  => collect($e->errors())->flatten()->first() ?? 'Validation failed',
+                'error' => collect($e->errors())->flatten()->first() ?? 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
@@ -331,12 +372,12 @@ class EmployerController extends Controller
                 $now = now();
                 $employer->email_verified_at = $now;
             }
-            
+
             $employer->save();
 
             return response()->json([
                 'message' => $employer->email_verified_at ? 'Employer verified' : 'Employer unverified',
-                'user'    => $employer
+                'user' => $employer
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to toggle verification', 'details' => $e->getMessage()], 500);
@@ -360,12 +401,12 @@ class EmployerController extends Controller
                 $now = now();
                 $employer->suspended_at = $now;
             }
-            
+
             $employer->save();
 
             return response()->json([
                 'message' => $employer->suspended_at ? 'Employer suspended' : 'Employer unsuspended',
-                'user'    => $employer
+                'user' => $employer
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to toggle suspension', 'details' => $e->getMessage()], 500);

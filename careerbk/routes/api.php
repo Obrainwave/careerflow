@@ -8,6 +8,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+
 Route::post('/ingest', [\App\Http\Controllers\Api\IngestController::class, 'store'])->name('api.ingest.store');
 Route::post('/analytics/vitals', [\App\Http\Controllers\Api\AnalyticsController::class, 'logVital']);
 Route::get('/currency/detect', function (Request $request, \App\Services\CurrencyService $currencyService) {
@@ -22,6 +23,11 @@ Route::get('/currency/detect', function (Request $request, \App\Services\Currenc
 
 Route::get('/payments/callback/{gateway}', [\App\Http\Controllers\Api\Employer\PaymentController::class, 'callback'])
     ->name('api.payments.callback');
+
+// Employer Report Public Routes
+Route::get('/employer-report/unsubscribe/{token}', [\App\Http\Controllers\Api\EmployerReportController::class, 'unsubscribe']);
+Route::get('/employer-report/claim/{token}', [\App\Http\Controllers\Api\EmployerReportController::class, 'claimInfo']);
+Route::post('/employer-report/claim/{token}', [\App\Http\Controllers\Api\EmployerReportController::class, 'completeClaim']);
 
 // -------------------------------------------------------------------------
 // Auth Routes (rate-limited to 5 req/min on login, 3/min on register)
@@ -514,6 +520,7 @@ Route::prefix('admin')
         Route::apiResource('countries', \App\Http\Controllers\Api\Admin\CountryController::class);
         Route::apiResource('states', \App\Http\Controllers\Api\Admin\StateController::class);
         Route::apiResource('cities', \App\Http\Controllers\Api\Admin\CityController::class);
+        Route::get('/companies/search', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'search']);
         Route::apiResource('companies', \App\Http\Controllers\Api\Admin\CompanyController::class);
         Route::apiResource('company-reviews', \App\Http\Controllers\Api\Admin\CompanyReviewController::class)->only(['index', 'destroy']);
 
@@ -555,6 +562,7 @@ Route::prefix('admin')
         Route::post('/interviewers/{interviewer}/toggle-suspension', [\App\Http\Controllers\Api\Admin\InterviewerController::class, 'toggleSuspension']);
         Route::apiResource('interviewers', \App\Http\Controllers\Api\Admin\InterviewerController::class)->except(['store', 'show']);
 
+        Route::get('/employers/search', [\App\Http\Controllers\Api\Admin\EmployerController::class, 'search']);
         Route::post('/employers/{employer}/toggle-verification', [\App\Http\Controllers\Api\Admin\EmployerController::class, 'toggleVerification']);
         Route::post('/employers/{employer}/toggle-suspension', [\App\Http\Controllers\Api\Admin\EmployerController::class, 'toggleSuspension']);
         Route::apiResource('employers', \App\Http\Controllers\Api\Admin\EmployerController::class);

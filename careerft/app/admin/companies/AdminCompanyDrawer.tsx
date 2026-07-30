@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, Building2, Globe, Image as ImageIcon } from 'lucide-react';
+import { X, Loader2, Building2, Globe, Image as ImageIcon, Search } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { getImageUrl } from '@/lib/util';
@@ -18,6 +18,12 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
   const [isVisible, setIsVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [employerQuery, setEmployerQuery] = useState('');
+  const [employerResults, setEmployerResults] = useState<any[]>([]);
+  const [selectedEmployer, setSelectedEmployer] = useState<any | null>(null);
+  const [sendEmail, setSendEmail] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
   const [formData, setFormData] = useState<any>({
     name: '',
@@ -58,6 +64,9 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
           address: '',
           description: '',
         });
+        setSelectedEmployer(null);
+        setEmployerQuery('');
+        setSendEmail(false);
       }
       setTimeout(() => setIsVisible(true), 10);
     } else {
@@ -66,6 +75,25 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
       return () => clearTimeout(timer);
     }
   }, [isOpen, company]);
+
+  useEffect(() => {
+    if (!employerQuery || selectedEmployer) {
+      setEmployerResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await adminApi.searchEmployers(employerQuery);
+        setEmployerResults(res || []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [employerQuery, selectedEmployer]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -87,6 +115,17 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
         await adminApi.updateCompany(company.id, payload);
         toast.success('Company updated successfully!');
       } else {
+        if (!selectedEmployer && (!payload.contact_person || !payload.contact_email)) {
+          toast.error("Contact person and email are required to auto-create an employer account");
+          setLoading(false);
+          return;
+        }
+        if (selectedEmployer) {
+          payload.employer_id = selectedEmployer.id;
+        }
+        if (sendEmail) {
+          payload.send_email = 1;
+        }
         await adminApi.createCompany(payload);
         toast.success('Company created successfully!');
       }
@@ -125,6 +164,104 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
         {/* Content */}
         <form id="company-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+          {!company && (
+            <div className="space-y-4 p-5 bg-blue-50/50 border border-blue-100 rounded-2xl">
+              <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                  Link Employer Account
+                </label>
+                {!selectedEmployer ? (
+                  <div className="relative">
+                    <div className="relative">
+                      <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={employerQuery}
+                        onChange={(e) => setEmployerQuery(e.target.value)}
+                        placeholder="Search existing employers by name or email..."
+                        className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all"
+                      />
+                      {isSearching && (
+                        <Loader2 size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 animate-spin" />
+                      )}
+                    </div>
+                    {employerResults.length > 0 && (
+                      <div className="absolute z-10 w-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 max-h-60 overflow-y-auto">
+                        {employerResults.map(emp => (
+                          <div
+                            key={emp.id}
+                            onClick={() => {
+                              setSelectedEmployer(emp);
+                              setEmployerQuery('');
+                              setEmployerResults([]);
+                            }}
+                            className="p-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 border-b border-slate-100 last:border-0"
+                          >
+                            {emp.avatar ? (
+                              <img src={getImageUrl(emp.avatar)} className="w-8 h-8 rounded-lg object-cover" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                                {emp.name.charAt(0)}
+                              </div>
+                            )}
+                            <div>
+                              <p className="text-sm font-bold text-slate-800">{emp.name}</p>
+                              <p className="text-xs text-slate-500">{emp.email}</p>
+                              {emp.company && (
+                                <p className="text-[10px] text-amber-500 font-bold mt-0.5">Currently linked to: {emp.company.name}</p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between p-3 bg-white border border-blue-200 rounded-xl shadow-sm">
+                    <div className="flex items-center gap-3">
+                      {selectedEmployer.avatar ? (
+                        <img src={getImageUrl(selectedEmployer.avatar)} className="w-10 h-10 rounded-lg object-cover" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">
+                          {selectedEmployer.name.charAt(0)}
+                        </div>
+                      )}
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">{selectedEmployer.name}</p>
+                        <p className="text-xs text-slate-500">{selectedEmployer.email}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEmployer(null)}
+                      className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {!selectedEmployer && (
+                <div className="text-xs font-medium text-slate-500 bg-white p-4 rounded-xl border border-slate-100">
+                  <span className="block font-bold text-slate-700 mb-1">Auto-create employer</span>
+                  If no employer is selected, an account will be auto-created from the Contact Person details below. <br/>
+                  <span className="text-blue-600 font-bold">Contact Person and Contact Email are required.</span>
+                </div>
+              )}
+
+              <label className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={sendEmail}
+                  onChange={(e) => setSendEmail(e.target.checked)}
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm font-bold text-slate-700">Send credentials email to employer</span>
+              </label>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Company Name</label>
@@ -187,9 +324,12 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
 
           <div className="border-t border-gray-100 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Contact Person</label>
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                Contact Person {!company && !selectedEmployer && <span className="text-red-500">*</span>}
+              </label>
               <input
                 type="text"
+                required={!company && !selectedEmployer}
                 value={formData.contact_person}
                 onChange={e => setFormData((p: any) => ({ ...p, contact_person: e.target.value }))}
                 placeholder="John Doe"
@@ -197,9 +337,12 @@ export default function AdminCompanyDrawer({ isOpen, onClose, onSuccess, company
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">Contact Email</label>
+              <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                Contact Email {!company && !selectedEmployer && <span className="text-red-500">*</span>}
+              </label>
               <input
                 type="email"
+                required={!company && !selectedEmployer}
                 value={formData.contact_email}
                 onChange={e => setFormData((p: any) => ({ ...p, contact_email: e.target.value }))}
                 placeholder="hr@acme.com"

@@ -20,6 +20,14 @@ class Company extends Model
         'address',
         'description',
         'profile_views',
+        'employer_report_unsubscribed_at',
+        'employer_claim_token',
+        'employer_claim_token_expires_at',
+    ];
+
+    protected $casts = [
+        'employer_report_unsubscribed_at' => 'datetime',
+        'employer_claim_token_expires_at' => 'datetime',
     ];
 
     protected static function booted()

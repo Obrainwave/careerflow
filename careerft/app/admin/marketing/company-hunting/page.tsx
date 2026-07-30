@@ -69,7 +69,7 @@ export default function CompanyHuntingPage() {
     setError('');
     setSuccess('');
     try {
-      const res = await adminApi.searchCompanies({ keyword: keyword.trim(), pages });
+      const res = await adminApi.huntCompanies({ keyword: keyword.trim(), pages });
       setSuccess(res.message || `Search complete! Found ${res.data?.length ?? 0} new companies.`);
       setCurrentPage(1);
       await loadResults();

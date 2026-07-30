@@ -117,6 +117,7 @@ class JobController extends Controller
                 ];
             }
             $validated['admin_sourced_contact'] = $contact;
+            $validated['is_sourced_job'] = true;
 
             $job = JobPosting::create($validated);
 

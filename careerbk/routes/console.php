@@ -61,6 +61,9 @@ Schedule::command('alerts:weekly-job-updates')->weeklyOn(1, '09:00');
 Schedule::command('alerts:weekly-travel-updates')->weeklyOn(0, '15:00');
 Schedule::command('alerts:weekly-blog-updates')->weeklyOn(0, '18:00');
 
+// Sourced job employer acquisition — twice a week (Mon & Thu at 10:00)
+Schedule::command('employers:send-sourced-reports')->days([1, 4])->at('10:00');
+
 // New job post alerts — daily at 07:00 for candidates who opted in
 Schedule::command('careerflow:send-job-alerts')->dailyAt('07:00');
 

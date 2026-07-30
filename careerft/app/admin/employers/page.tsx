@@ -69,6 +69,12 @@ export default function AdminEmployersPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [viewingUser, setViewingUser] = useState<Employer | null>(null);
 
+  const [companyQuery, setCompanyQuery] = useState('');
+  const [companyResults, setCompanyResults] = useState<any[]>([]);
+  const [selectedCompany, setSelectedCompany] = useState<any | null>(null);
+  const [isSearchingCompany, setIsSearchingCompany] = useState(false);
+  const [sendEmail, setSendEmail] = useState(false);
+
   const fetchEmployers = async () => {
     setLoading(true);
     try {
@@ -89,6 +95,25 @@ export default function AdminEmployersPage() {
   useEffect(() => {
     adminApi.getPricingPlans().then((res: any) => setPricingPlans(res.data || res)).catch(() => { });
   }, []);
+
+  useEffect(() => {
+    if (!companyQuery || selectedCompany) {
+      setCompanyResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsSearchingCompany(true);
+      try {
+        const res = await adminApi.searchCompanies(companyQuery);
+        setCompanyResults(res || []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsSearchingCompany(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [companyQuery, selectedCompany]);
 
   const handleToggleVerification = async (id: number) => {
     try {
@@ -141,6 +166,9 @@ export default function AdminEmployersPage() {
       pricing_plan_id: '',
       duration_days: ''
     });
+    setSelectedCompany(null);
+    setCompanyQuery('');
+    setSendEmail(false);
     setModalMode('create');
     setIsModalOpen(true);
   };
@@ -167,7 +195,19 @@ export default function AdminEmployersPage() {
     setIsSaving(true);
     try {
       if (modalMode === 'create') {
-        await adminApi.createEmployer(editingUser);
+        const payload = { ...editingUser };
+        if (!selectedCompany && !payload.company_name) {
+          toast.error("Company name is required if no company is selected");
+          setIsSaving(false);
+          return;
+        }
+        if (selectedCompany) {
+          payload.company_id = selectedCompany.id;
+        }
+        if (sendEmail) {
+          payload.send_email = 1;
+        }
+        await adminApi.createEmployer(payload);
         toast.success('Employer created successfully');
       } else {
         await adminApi.updateEmployer(editingUser.id, editingUser);
@@ -337,6 +377,11 @@ export default function AdminEmployersPage() {
                         )}
                         <div>
                           <p className="text-sm font-bold text-[#071275]">{user.name}</p>
+                          {user.company?.name && (
+                            <p className="text-xs text-blue-600 font-bold flex items-center gap-1.5 mt-0.5">
+                              <Briefcase size={12} /> {user.company.name}
+                            </p>
+                          )}
                           <p className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mt-0.5">
                             <Mail size={12} /> {user.email}
                           </p>
@@ -474,6 +519,108 @@ export default function AdminEmployersPage() {
               {modalMode === 'create' ? 'Create Employer' : 'Edit Employer'}
             </h2>
             <form onSubmit={handleSaveEmployer} className="space-y-6 max-h-[70vh] overflow-y-auto px-2 -mx-2">
+              {modalMode === 'create' && (
+                <div className="mb-6 space-y-4 p-5 bg-blue-50/50 border border-blue-100 rounded-2xl">
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest px-1 text-slate-900">
+                      Link Existing Company
+                    </label>
+                    {!selectedCompany ? (
+                      <div className="relative">
+                        <div className="relative">
+                          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <input
+                            type="text"
+                            value={companyQuery}
+                            onChange={(e) => setCompanyQuery(e.target.value)}
+                            placeholder="Search existing companies by name..."
+                            className="w-full h-12 pl-12 pr-5 rounded-xl border-2 border-transparent outline-none font-medium text-sm text-slate-900 focus:border-blue-200 bg-white shadow-sm transition-all"
+                          />
+                          {isSearchingCompany && (
+                            <Loader2 size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 animate-spin" />
+                          )}
+                        </div>
+                        {companyResults.length > 0 && (
+                          <div className="absolute z-10 w-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 max-h-60 overflow-y-auto">
+                            {companyResults.map(comp => {
+                              const isLinked = !!comp.user_id;
+                              return (
+                                <div
+                                  key={comp.id}
+                                  onClick={() => {
+                                    if (isLinked) return;
+                                    setSelectedCompany(comp);
+                                    setCompanyQuery('');
+                                    setCompanyResults([]);
+                                  }}
+                                  className={`p-3 flex items-center gap-3 border-b border-slate-100 last:border-0 ${isLinked ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:bg-slate-50'}`}
+                                >
+                                  {comp.logo ? (
+                                    <img src={getImageUrl(comp.logo)} className="w-8 h-8 rounded-lg object-contain" />
+                                  ) : (
+                                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                                      {comp.name.charAt(0)}
+                                    </div>
+                                  )}
+                                  <div className="flex-1">
+                                    <p className="text-sm font-bold text-slate-800">{comp.name}</p>
+                                    <p className="text-xs text-slate-500">{comp.website || 'No website'}</p>
+                                  </div>
+                                  {isLinked && (
+                                    <span className="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-1 rounded-md shrink-0">Already linked</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between p-3 bg-white border border-blue-200 rounded-xl shadow-sm">
+                        <div className="flex items-center gap-3">
+                          {selectedCompany.logo ? (
+                            <img src={getImageUrl(selectedCompany.logo)} className="w-10 h-10 rounded-lg object-contain" />
+                          ) : (
+                            <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">
+                              {selectedCompany.name.charAt(0)}
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-sm font-bold text-slate-800">{selectedCompany.name}</p>
+                            <p className="text-xs text-slate-500">{selectedCompany.website || 'No website'}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCompany(null)}
+                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <XCircle size={18} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {!selectedCompany && (
+                    <div className="text-xs font-medium text-slate-500 bg-white p-4 rounded-xl border border-slate-100">
+                      <span className="block font-bold text-slate-700 mb-1">Auto-create company</span>
+                      If no company is selected, a new company will be created for this employer. <br/>
+                      <span className="text-blue-600 font-bold">Company Name is required.</span>
+                    </div>
+                  )}
+
+                  <label className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={sendEmail}
+                      onChange={(e) => setSendEmail(e.target.checked)}
+                      className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-bold text-slate-700">Send credentials email to employer</span>
+                  </label>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Full Name *</label>
@@ -497,13 +644,13 @@ export default function AdminEmployersPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Company Name *</label>
+                  <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Company Name {modalMode === 'create' && !selectedCompany && <span className="text-red-500">*</span>}</label>
                   <input
                     type="text"
                     className="w-full px-5 py-2.5 bg-slate-50 rounded-xl outline-none focus:ring-1 focus:ring-blue-500/20"
                     value={editingUser.company_name || ''}
                     onChange={e => setEditingUser({ ...editingUser, company_name: e.target.value })}
-                    required={modalMode === 'create'}
+                    required={modalMode === 'create' && !selectedCompany}
                   />
                 </div>
                 <div className="space-y-2">
