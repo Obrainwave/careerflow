@@ -32,6 +32,7 @@ class User extends Authenticatable
         'google_id',
         'github_id',
         'email_verified_at',
+        'is_auto_generated',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -45,6 +46,7 @@ class User extends Authenticatable
             'last_weekly_digest_sent_at' => 'datetime',
             'password'          => 'hashed',
             'admin'             => 'boolean',
+            'is_auto_generated' => 'boolean',
         ];
     }
 

@@ -129,6 +129,7 @@ class EmployerController extends Controller
             $user->account = 2; // Employer
             $user->password = Hash::make($validated['password']);
             $user->email_verified_at = now();
+            $user->is_auto_generated = true;
             $user->save();
 
             $company = null;

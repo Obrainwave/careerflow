@@ -31,6 +31,7 @@ export interface Employer {
   email_verified_at: string | null;
   suspended_at: string | null;
   created_at: string;
+  is_auto_generated?: boolean;
   location?: string;
   avatar?: string | null;
   settings?: any;
@@ -376,7 +377,14 @@ export default function AdminEmployersPage() {
                           </div>
                         )}
                         <div>
-                          <p className="text-sm font-bold text-[#071275]">{user.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-bold text-[#071275]">{user.name}</p>
+                            {user.is_auto_generated && (
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-600 border border-purple-200">
+                                Auto Gen
+                              </span>
+                            )}
+                          </div>
                           {user.company?.name && (
                             <p className="text-xs text-blue-600 font-bold flex items-center gap-1.5 mt-0.5">
                               <Briefcase size={12} /> {user.company.name}

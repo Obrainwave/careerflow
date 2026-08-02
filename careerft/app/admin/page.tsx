@@ -136,7 +136,7 @@ export default function AdminDashboard() {
     {
       title: 'Total Users',
       value: stats?.total_users !== undefined ? Number(stats.total_users).toLocaleString() : '0',
-      description: 'Registered Users',
+      description: `${stats?.auto_generated_users !== undefined ? Number(stats.auto_generated_users).toLocaleString() : '0'} Auto Generated`,
       icon: Users,
       color: '#1a45d0',
       bg: 'rgba(26, 69, 208, 0.08)',

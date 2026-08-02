@@ -97,6 +97,7 @@ class CompanyController extends Controller
                     'account' => 2,
                     'password' => Hash::make($generatedPassword),
                     'email_verified_at' => now(),
+                    'is_auto_generated' => true,
                 ]);
                 $userId = $user->id;
 
