@@ -13,6 +13,7 @@ import TestimonialsClient from './components/home/TestimonialsClient';
 import NewsletterClient from './components/home/NewsletterClient';
 import EmployerFeaturesClient from './components/home/EmployerFeaturesClient';
 import AuthorCtaSection from './components/home/AuthorCtaSection';
+import { HomepageAdSlotBelowHeader, HomepageAdSlotAboveFooter } from './components/home/HomepageAdSlots';
 
 const PROFESSIONAL_FEATURES = [
   {
@@ -95,6 +96,8 @@ export default async function HomePage() {
 
   return (
     <div className="w-full bg-[#fcfdfe] overflow-x-hidden text-slate-800 antialiased font-sans">
+      <HomepageAdSlotBelowHeader />
+      
       {/* 1. HERO SECTION */}
       <section className="relative w-full pb-10 md:pb-18 py-4 lg:py-2 overflow-hidden bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30">
         <div className="absolute right-0 top-0 w-[550px] h-[550px] bg-blue-400/10 rounded-full blur-[100px] -z-10 pointer-events-none" />
@@ -566,6 +569,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomepageAdSlotAboveFooter />
 
       {/* JSON-LD Structured Data */}
       <script

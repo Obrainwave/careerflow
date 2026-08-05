@@ -10,6 +10,7 @@ import { useFilters } from '../context/FiltersContext';
 import { jobBoardApi, candidateApi } from '@/lib/api';
 import GuestTracker from '../components/GuestTracker';
 import { useAuth } from '@/lib/hooks/useAuth';
+import AdSlot from '../components/AdSlot';
 
 function JobsPageInner() {
   const searchParams = useSearchParams();
@@ -225,12 +226,16 @@ function JobsPageInner() {
             </div>
           </div>
 
+          <AdSlot page="jobs" position="below_header" />
+          <AdSlot page="jobs" position="in_feed" /><br />
+
           <JobBoardFeed
             filters={filters}
             flow="jobs"
             hideBlogs={true}
             onMetaChange={setMeta}
-          />
+          /><br />
+          <AdSlot page="jobs" position="in_feed" />
         </div>
       </div>
     </div>

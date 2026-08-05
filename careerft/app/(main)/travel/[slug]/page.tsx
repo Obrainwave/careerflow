@@ -8,6 +8,7 @@ import { FaFacebook, FaLinkedin, FaXTwitter, FaWhatsapp, FaReddit, FaInstagram, 
 import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/util';
+import { TravelDetailAdSlotInFeed } from './TravelDetailAdSlots';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -120,6 +121,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-0 space-y-8 pb-24">
       <TravelTelemetry slug={slug} />
+      <TravelDetailAdSlotInFeed />
       {/* Breadcrumb & Back */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">

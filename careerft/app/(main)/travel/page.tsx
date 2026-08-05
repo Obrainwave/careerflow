@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { JobBoardFeed } from '../components/Feed';
 import { useFilters } from '../context/FiltersContext';
 import TravelSidebar from './components/TravelSidebar';
+import AdSlot from '../components/AdSlot';
 
 export default function TravelPage() {
   const { filters, setFilters, setFlow } = useFilters();
@@ -37,6 +38,8 @@ export default function TravelPage() {
       <div className="flex flex-col lg:flex-row gap-12">
         {/* Left Column: Feed */}
         <div className="flex-1 min-w-0">
+          <AdSlot page="travel_list" position="below_header" />
+          <AdSlot page="travel_list" position="in_feed" />
           <JobBoardFeed filters={filters} flow="travel" variant="grid" />
         </div>
 

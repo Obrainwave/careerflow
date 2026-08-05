@@ -156,6 +156,7 @@ Route::get('/companies/{slug}/unfollow', [\App\Http\Controllers\Api\CompanyFollo
 Route::post('/advert-requests', [\App\Http\Controllers\Api\AdvertRequestController::class, 'store']);
 Route::get('/advert-slots', [\App\Http\Controllers\Api\AdvertBookingController::class, 'slots']);
 Route::get('/adverts/active', [\App\Http\Controllers\Api\AdvertBookingController::class, 'serve']);
+Route::get('/ad-codes', [\App\Http\Controllers\Api\Admin\AdCodeController::class, 'serve'])->middleware('throttle:60,1');
 Route::get('/sitemap-urls', [\App\Http\Controllers\Api\SitemapController::class, 'index']);
 
 // Booking requires auth so user_id is never null on the transaction
@@ -568,6 +569,8 @@ Route::prefix('admin')
         Route::apiResource('employers', \App\Http\Controllers\Api\Admin\EmployerController::class);
         Route::apiResource('advert-requests', \App\Http\Controllers\Api\Admin\AdvertRequestController::class);
 
+        Route::post('/ad-codes/{ad_code}/toggle', [\App\Http\Controllers\Api\Admin\AdCodeController::class, 'toggle']);
+        Route::apiResource('ad-codes', \App\Http\Controllers\Api\Admin\AdCodeController::class);
         Route::get('/settings', [\App\Http\Controllers\Api\Admin\SettingController::class, 'index']);
         Route::post('/settings', [\App\Http\Controllers\Api\Admin\SettingController::class, 'update']);
         Route::post('/settings/seed', [\App\Http\Controllers\Api\Admin\SettingController::class, 'seed']);

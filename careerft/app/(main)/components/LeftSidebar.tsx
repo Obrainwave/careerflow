@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { jobBoardApi, JobFilters } from '../../../lib/api';
 import { FlowType } from '../layout';
+import AdSlot from './AdSlot';
+import { useCurrentAdPage } from '../hooks/useCurrentAdPage';
 
 const DEFAULT_CATEGORIES = [
   { icon: Monitor, label: 'Tech', slug: 'tech' },
@@ -50,6 +52,7 @@ export default function LeftSidebar({ filters, onFiltersChange, flow, onFlowChan
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [salaryRange, setSalaryRange] = useState([filters.salary_min ?? 10000, filters.salary_max ?? 200000]);
   const [travelCostRange, setTravelCostRange] = useState([filters.cost_min ?? 100, filters.cost_max ?? 5000]);
+  const currentPage = useCurrentAdPage();
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -202,7 +205,8 @@ export default function LeftSidebar({ filters, onFiltersChange, flow, onFlowChan
   };
 
   return (
-    <div className="space-y-6 sticky top-28">
+    <div className="space-y-8 sticky top-24 pb-8 h-[calc(100vh-6rem)] overflow-y-auto hidden-scrollbar">
+      <AdSlot page={currentPage} position="left_sidebar" />
       {/* Flow Switcher */}
       <div 
         className="rounded-[1rem] p-2 border shadow-sm flex items-center gap-1"

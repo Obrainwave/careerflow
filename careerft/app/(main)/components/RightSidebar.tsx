@@ -7,6 +7,8 @@ import { AdUnit, LiveAdvertBanner } from './Cards';
 import { useRouter } from 'next/navigation';
 import { jobBoardApi } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
+import AdSlot from './AdSlot';
+import { useCurrentAdPage } from '../hooks/useCurrentAdPage';
 
 interface TopCompany {
   id: number;
@@ -20,6 +22,7 @@ export default function RightSidebar() {
   const [companies, setCompanies] = useState<TopCompany[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const currentPage = useCurrentAdPage();
 
   useEffect(() => {
     jobBoardApi.getCompanies(4)
@@ -34,6 +37,8 @@ export default function RightSidebar() {
 
   return (
     <div className="space-y-8 sticky top-28">
+      <AdSlot page={currentPage} position="right_sidebar" />
+      
       {/* Premium AdSpace Card — Live advert if booked, house ad fallback */}
       <LiveAdvertBanner placement="right_sidebar_top" fallbackSlot="right_sidebar_top" />
 

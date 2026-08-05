@@ -7,6 +7,7 @@ import { JobBoardFeed } from '../components/Feed';
 import { useFilters } from '../context/FiltersContext';
 import BlogSidebar from './components/BlogSidebar';
 import BlogTracker from '../components/BlogTracker';
+import AdSlot from '../components/AdSlot';
 
 export default function BlogPage() {
   const { filters, setFilters, setFlow } = useFilters();
@@ -42,7 +43,7 @@ export default function BlogPage() {
 
       {/* Mobile Sidebar Trigger */}
       <div className="lg:hidden sticky top-20 z-30 mb-8">
-        <button 
+        <button
           onClick={() => setIsSidebarOpen(true)}
           className="flex items-center justify-center gap-3 w-full py-4 bg-white border-2 border-slate-100 text-[#071275] font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-sm active:scale-[0.98] transition-all"
         >
@@ -58,7 +59,10 @@ export default function BlogPage() {
       <div className="flex flex-col lg:flex-row gap-12">
         {/* Left Column: Feed */}
         <div className="flex-1 min-w-0">
-          <JobBoardFeed filters={filters} flow="blog" showTaxonomy={true} />
+          <AdSlot page="blog_list" position="below_header" /><br />
+          <AdSlot page="blog_list" position="in_feed" /><br />
+          <JobBoardFeed filters={filters} flow="blog" showTaxonomy={true} /><br />
+          <AdSlot page="blog_list" position="in_feed" />
         </div>
 
         {/* Right Column: Sidebar / Mobile Drawer */}
@@ -67,11 +71,11 @@ export default function BlogPage() {
           ${isSidebarOpen ? 'pointer-events-auto' : 'pointer-events-none lg:pointer-events-auto'}
         `}>
           {/* Overlay */}
-          <div 
-            className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`} 
+          <div
+            className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={() => setIsSidebarOpen(false)}
           />
-          
+
           {/* Drawer Content - Sliding from right */}
           <div className={`
             absolute right-0 top-0 w-[85%] max-w-[320px] h-full bg-white p-6 overflow-y-auto lg:relative lg:right-auto lg:top-auto lg:p-0 lg:w-full lg:bg-transparent lg:overflow-visible transition-transform duration-300 lg:transform-none
@@ -80,7 +84,7 @@ export default function BlogPage() {
             {/* Mobile Header */}
             <div className="flex items-center justify-between mb-8 lg:hidden">
               <h2 className="text-lg font-black text-[#071275]">Categories</h2>
-              <button 
+              <button
                 onClick={() => setIsSidebarOpen(false)}
                 className="p-2 rounded-xl bg-slate-50 text-slate-400"
               >
@@ -89,8 +93,8 @@ export default function BlogPage() {
             </div>
 
             <div className="lg:sticky lg:top-24 self-start pb-10 lg:pb-0">
-              <BlogSidebar 
-                filters={filters} 
+              <BlogSidebar
+                filters={filters}
                 onFiltersChange={(newFilters) => {
                   setFilters(newFilters);
                   // Close on mobile after selection for better UX

@@ -2,8 +2,9 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { Briefcase, Star, Globe, MapPin, Phone, Mail, User, ShieldCheck, Users } from 'lucide-react';
+import { Briefcase, Star, Globe, MapPin, Users, ShieldCheck, Phone, User, Mail } from 'lucide-react';
 import { getImageUrl } from '@/lib/util';
+import { CompanyDetailAdSlotInFeed } from './CompanyDetailAdSlot';
 import CompanyReviews from './CompanyReviews';
 import FollowButton from './FollowButton';
 
@@ -81,6 +82,7 @@ export default async function CompanyPublicProfilePage({ params }: { params: Pro
 
   return (
     <div className="min-h-screen py-2 px-4 md:px-8 max-w-5xl mx-auto space-y-4">
+      <CompanyDetailAdSlotInFeed />
       {/* Back navigation */}
       <Link
         href="/jobs"

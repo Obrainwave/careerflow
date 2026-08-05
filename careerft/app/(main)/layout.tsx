@@ -9,6 +9,7 @@ import MobileBottomNav from './components/MobileBottomNav';
 import { usePathname, useRouter } from 'next/navigation';
 import { DestinationSection, ResumeSection } from './components/FeatureSections';
 import { FiltersProvider, useFilters } from './context/FiltersContext';
+import { AdCodesProvider } from './context/AdCodesContext';
 
 export type FlowType = 'jobs' | 'blog' | 'travel';
 
@@ -124,7 +125,9 @@ export default function MainLayout({
 }) {
   return (
     <FiltersProvider>
-      <MainLayoutInner>{children}</MainLayoutInner>
+      <AdCodesProvider>
+        <MainLayoutInner>{children}</MainLayoutInner>
+      </AdCodesProvider>
     </FiltersProvider>
   );
 }

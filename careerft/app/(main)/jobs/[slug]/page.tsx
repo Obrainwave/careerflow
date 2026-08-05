@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import ApplyButton from '@/app/(main)/jobs/components/ApplyButton';
+import { JobDetailAdSlot } from './JobDetailAdSlot';
 
 import { cookies } from 'next/headers';
 
@@ -228,6 +229,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
         {/* Middle Column: Job Details */}
         <main className="lg:col-span-6 space-y-4">
+          <JobDetailAdSlot />
           <article className="space-y-4">
             {/* Header Card */}
             <div

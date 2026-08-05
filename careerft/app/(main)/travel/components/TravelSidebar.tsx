@@ -9,6 +9,8 @@ import {
   DollarSign,
 } from 'lucide-react';
 import { jobBoardApi, JobFilters } from '@/lib/api';
+import AdSlot from '../../components/AdSlot';
+import { useCurrentAdPage } from '../../hooks/useCurrentAdPage';
 
 interface Category {
   id: number;
@@ -29,6 +31,7 @@ export default function TravelSidebar({ filters, onFiltersChange }: TravelSideba
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
+  const currentPage = useCurrentAdPage();
   const [travelCostRange, setTravelCostRange] = useState([
     filters.cost_min ?? 0,
     filters.cost_max ?? 5000,
@@ -133,6 +136,8 @@ export default function TravelSidebar({ filters, onFiltersChange }: TravelSideba
 
   return (
     <aside className="space-y-6">
+      <AdSlot page={currentPage} position="right_sidebar" />
+
       {/* Search Input */}
       <div
         className="rounded-[1rem] p-6 border shadow-sm"

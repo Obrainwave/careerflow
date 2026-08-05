@@ -124,6 +124,7 @@ import toast from 'react-hot-toast';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AdUnit, LiveAdvertBanner } from '../../components/Cards';
+import AdSlot from '../../components/AdSlot';
 import BlogComments from '../components/BlogComments';
 import BlogTracker from '../../components/BlogTracker';
 
@@ -328,7 +329,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
   // LinkedIn: scrapes OG tags — route through proxy so content always appears
   const shareLinkedin = () => { if (publicUrl) openPopup(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(buildProxyUrl(publicUrl, post!.title, baseText))}`); };
   const shareWhatsapp = () => openPopup(`https://api.whatsapp.com/send?text=${encodeURIComponent(textWithUrl)}`);
-  const shareReddit  = () => { if (publicUrl) openPopup(`https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`); };
+  const shareReddit = () => { if (publicUrl) openPopup(`https://www.reddit.com/submit?url=${encodeURIComponent(publicUrl)}&title=${encodeURIComponent(baseText)}`); };
 
   if (loading) {
     return (
@@ -656,7 +657,9 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
             </div>
           )}
 
-          <div className="pt-12 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
+          <div className="pt-6 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
+            <AdSlot page="blog_post" position="below_header" />
+            <AdSlot page="blog_post" position="in_feed" /><br />
             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
           </div>
 
@@ -713,6 +716,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
 
         {/* Right Sidebar (Read Next) */}
         <aside className="lg:w-80 shrink-0 space-y-12">
+          <AdSlot page="blog_post" position="right_sidebar" />
           <div>
             <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Read Next</h3>
             <div className="space-y-8">

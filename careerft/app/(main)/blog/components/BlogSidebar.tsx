@@ -11,6 +11,8 @@ import {
 import Link from 'next/link';
 import { jobBoardApi, JobFilters } from '@/lib/api';
 import { getImageUrl } from '@/lib/util';
+import AdSlot from '../../components/AdSlot';
+import { useCurrentAdPage } from '../../hooks/useCurrentAdPage';
 
 interface Category {
   id: number;
@@ -45,6 +47,7 @@ export default function BlogSidebar({ filters, onFiltersChange, onSearchCommit, 
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [searchValue, setSearchValue] = useState(filters.q ?? '');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const currentPage = useCurrentAdPage();
 
   // Keep local search input in sync if parent resets filters
   useEffect(() => {
@@ -171,6 +174,8 @@ export default function BlogSidebar({ filters, onFiltersChange, onSearchCommit, 
 
   return (
     <aside className="space-y-6">
+      <AdSlot page={currentPage} position="right_sidebar" />
+
       {/* Search */}
       <div
         className="rounded-[1rem] p-4 border shadow-sm"

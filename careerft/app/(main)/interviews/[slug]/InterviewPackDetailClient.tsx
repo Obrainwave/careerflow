@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import AdSlot from '../../components/AdSlot';
 
 export default function InterviewPackDetailClient({ questions }: { questions: any[] }) {
   const [openIndexes, setOpenIndexes] = useState<number[]>([0]); // Open first by default
@@ -24,6 +25,7 @@ export default function InterviewPackDetailClient({ questions }: { questions: an
 
   return (
     <div className="space-y-2">
+      <AdSlot page="interview_details" position="in_feed" className="mb-4" />
       {questions.map((q: any, index: number) => {
         const isOpen = openIndexes.includes(index);
 

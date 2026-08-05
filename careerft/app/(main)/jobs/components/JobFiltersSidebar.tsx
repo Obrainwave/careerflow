@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { jobBoardApi, JobFilters } from '@/lib/api';
 import { getCurrencySymbol } from '@/lib/util';
+import AdSlot from '../../components/AdSlot';
+import { useCurrentAdPage } from '../../hooks/useCurrentAdPage';
 
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internship', 'Temporary', 'Volunteer', 'Other'];
 const JOB_LOCATIONS = ['Remote', 'On-site', 'Hybrid', 'Other'];
@@ -26,6 +28,7 @@ export default function JobFiltersSidebar({ filters, onFiltersChange, onSearchCo
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [visitorCurrency, setVisitorCurrency] = useState('USD');
   const [salaryRange, setSalaryRange] = useState([filters.salary_min ?? 0, filters.salary_max ?? 300000]);
+  const currentPage = useCurrentAdPage();
 
   const currencyConfig = useMemo(() => {
     if (visitorCurrency === 'NGN') {
@@ -172,6 +175,8 @@ export default function JobFiltersSidebar({ filters, onFiltersChange, onSearchCo
 
   return (
     <div className="space-y-6">
+      <AdSlot page={currentPage} position="left_sidebar" />
+
       {/* Search Input */}
       <div className="rounded-[1rem] p-6 border shadow-sm" style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}>
         <div className="space-y-3">

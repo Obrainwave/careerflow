@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { jobBoardApi } from '@/lib/api';
 import { Clock, Eye, List, Search, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import AdSlot from '../components/AdSlot';
 
 export default function InterviewPackList() {
   const [packs, setPacks] = useState<any[]>([]);
@@ -58,6 +59,8 @@ export default function InterviewPackList() {
 
   return (
     <div className="space-y-8">
+      <AdSlot page="interview_list" position="below_header" />
+      <AdSlot page="interview_list" position="in_feed" />
       {/* Search Bar */}
       <div className="max-w-xl mx-auto relative">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />

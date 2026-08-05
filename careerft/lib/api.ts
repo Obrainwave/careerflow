@@ -143,6 +143,9 @@ export const jobBoardApi = {
     companies: { slug: string; name: string; logo: string | null; website: string | null }[];
   }> => apiRequest(`/search?q=${encodeURIComponent(q)}`),
 
+  getActiveAdCodes: () =>
+    apiRequest('/ad-codes'),
+
   getJobs: (filters: JobFilters = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, val]) => {
@@ -1014,6 +1017,13 @@ export const adminApi = {
   // Settings
   getSettings: () => apiRequest('/admin/settings'),
   updateSettings: (settings: { key: string; value: any }[]) => apiRequest('/admin/settings', { method: 'POST', body: JSON.stringify({ settings }) }),
+
+  // Ad Codes
+  getAdCodes: () => apiRequest('/admin/ad-codes'),
+  createAdCode: (data: any) => apiRequest('/admin/ad-codes', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdCode: (id: number, data: any) => apiRequest(`/admin/ad-codes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdCode: (id: number) => apiRequest(`/admin/ad-codes/${id}`, { method: 'DELETE' }),
+  toggleAdCode: (id: number) => apiRequest(`/admin/ad-codes/${id}/toggle`, { method: 'POST' }),
 
   // System Logs
   getLogs: (filters: { level?: string; search?: string; page?: number } = {}) => {
