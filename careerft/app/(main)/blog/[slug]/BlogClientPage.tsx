@@ -658,7 +658,7 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
           )}
 
           <div className="pt-6 border-t border-slate-100 cursor-pointer" onClick={handleAdClick}>
-            <AdSlot page="blog_post" position="below_header" />
+
             <AdSlot page="blog_post" position="in_feed" /><br />
             <LiveAdvertBanner placement="inblog-details" fallbackSlot="inblog-details" />
           </div>
@@ -762,7 +762,9 @@ export default function BlogClientPage({ slug, initialPost }: { slug: string, in
             </button>
           </form>
         </aside>
+
       </main>
+      <AdSlot page="blog_post" position="above_footer" />
     </div>
   );
 }

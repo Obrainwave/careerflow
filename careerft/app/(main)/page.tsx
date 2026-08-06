@@ -105,7 +105,6 @@ export default async function HomePage() {
 
   return (
     <div className="w-full bg-[#fcfdfe] overflow-x-hidden text-slate-800 antialiased font-sans">
-      {/* <HomepageAdSlotBelowHeader /> */}
 
       {/* 1. HERO SECTION */}
       <section className="relative w-full pb-10 md:pb-18 py-4 lg:py-2 overflow-hidden bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30">

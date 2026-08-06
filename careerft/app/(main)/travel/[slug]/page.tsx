@@ -9,6 +9,7 @@ import { LiveAdvertBanner } from '@/app/(main)/components/Cards';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/util';
 import { TravelDetailAdSlotInFeed } from './TravelDetailAdSlots';
+import AdSlot from '../../components/AdSlot';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8300/api';
 
@@ -119,7 +120,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
   const heroImage = dest.thumbnail || `https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&q=80&w=1600&sig=${dest.id}`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-0 space-y-8 pb-24">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-0 space-y-8">
       <TravelTelemetry slug={slug} />
       <TravelDetailAdSlotInFeed />
       {/* Breadcrumb & Back */}
@@ -429,6 +430,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
           </div>
         </div>
       </div>
+      <AdSlot page="travel_details" position="above_footer" />
     </div>
   );
 }
