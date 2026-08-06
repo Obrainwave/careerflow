@@ -128,6 +128,7 @@ Route::get('/jobs/stats', [\App\Http\Controllers\Api\JobController::class, 'stat
 Route::get('/jobs/pinned', [\App\Http\Controllers\Api\JobController::class, 'pinned']);
 Route::get('/jobs/featured', [\App\Http\Controllers\Api\JobController::class, 'featured']);
 Route::get('/jobs/featured-grouped', [\App\Http\Controllers\Api\JobController::class, 'featuredGrouped']);
+Route::get('/jobs/latest-grouped', [\App\Http\Controllers\Api\JobController::class, 'latestGrouped']);
 Route::get('/jobs/{slug}', [\App\Http\Controllers\Api\JobController::class, 'show']);
 Route::get('/jobs/{slug}/related', [\App\Http\Controllers\Api\JobController::class, 'related']);
 // Fast global typeahead — no AI/embeddings, single request for header dropdown

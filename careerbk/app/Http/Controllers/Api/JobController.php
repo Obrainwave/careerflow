@@ -559,6 +559,92 @@ class JobController extends Controller
         }
     }
 
+
+
+    /**
+     * GET /api/jobs/latest-grouped
+     * Returns the most recent active & approved jobs grouped into Tech, Finance, Marketing, and Others.
+     * Unlike featured-grouped, this does NOT require is_homepage_featured or is_pinned flags.
+     */
+    public function latestGrouped()
+    {
+        try {
+            $techKeywords = ['tech', 'dev', 'design', 'software', 'engineer', 'data', 'product', 'it', 'programming', 'develop'];
+            $financeKeywords = ['finance', 'account', 'bank', 'invest', 'tax', 'audit'];
+            $marketingKeywords = ['marketing', 'sales', 'growth', 'content', 'seo', 'brand', 'social'];
+
+            // Helper to build recursive category ID list
+            $getCategoryIds = function (array $keywords) {
+                $ids = Category::where(function ($q) use ($keywords) {
+                    foreach ($keywords as $kw) {
+                        $q->orWhere('name', 'ILIKE', '%' . $kw . '%');
+                    }
+                })->pluck('id')->toArray();
+                $all = $ids;
+                $toCheck = $ids;
+                while (!empty($toCheck)) {
+                    $children = Category::whereIn('parent_id', $toCheck)->pluck('id')->toArray();
+                    $newChildren = array_diff($children, $all);
+                    if (!empty($newChildren)) {
+                        $all = array_merge($all, $newChildren);
+                        $toCheck = $newChildren;
+                    } else {
+                        break;
+                    }
+                }
+                return $all;
+            };
+
+            $allTechCategoryIds = $getCategoryIds($techKeywords);
+            $allFinanceCategoryIds = $getCategoryIds($financeKeywords);
+            $allMarketingCategoryIds = $getCategoryIds($marketingKeywords);
+
+            $baseQuery = JobPosting::with(['category', 'company', 'activePromotions.promotionPackage'])
+                ->where('status', 'approved')
+                ->where('is_active', true)
+                ->orderBy('created_at', 'desc');
+
+            $techJobs = (clone $baseQuery)
+                ->whereIn('category_id', $allTechCategoryIds)
+                ->limit(20)
+                ->get();
+
+            $financeJobs = (clone $baseQuery)
+                ->whereIn('category_id', $allFinanceCategoryIds)
+                ->limit(20)
+                ->get();
+
+            $marketingJobs = (clone $baseQuery)
+                ->whereIn('category_id', $allMarketingCategoryIds)
+                ->limit(20)
+                ->get();
+
+            $allGroupedCategoryIds = array_merge($allTechCategoryIds, $allFinanceCategoryIds, $allMarketingCategoryIds);
+
+            $othersJobs = (clone $baseQuery)
+                ->where(function ($q) use ($allGroupedCategoryIds) {
+                    $q->whereNotIn('category_id', $allGroupedCategoryIds)
+                        ->orWhereNull('category_id');
+                })
+                ->limit(20)
+                ->get();
+
+            return response()->json([
+                'tech'      => $techJobs,
+                'finance'   => $financeJobs,
+                'marketing' => $marketingJobs,
+                'others'    => $othersJobs,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('JobController@latestGrouped failed: ' . $e->getMessage());
+            return response()->json([
+                'error'   => 'Failed to fetch latest grouped jobs',
+                'details' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
     /**
      * GET /api/jobs/stats
      * Returns total active jobs and jobs posted in the last 24 hours.

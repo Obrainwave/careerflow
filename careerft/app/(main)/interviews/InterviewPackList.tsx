@@ -39,12 +39,12 @@ export default function InterviewPackList() {
           } catch (_) { }
         }
 
-        const res = await jobBoardApi.getInterviewPacks({ 
-          q: debouncedSearch, 
+        const res = await jobBoardApi.getInterviewPacks({
+          q: debouncedSearch,
           page,
           ...(guestPrefsParam ? { guest_preferences: guestPrefsParam } : {})
         });
-        
+
         // Handle both paginated and direct array responses safely
         setPacks(Array.isArray(res) ? res : (res?.data || []));
         setMeta(res);
@@ -59,7 +59,6 @@ export default function InterviewPackList() {
 
   return (
     <div className="space-y-8">
-      <AdSlot page="interview_list" position="below_header" />
       <AdSlot page="interview_list" position="in_feed" />
       {/* Search Bar */}
       <div className="max-w-xl mx-auto relative">
@@ -145,6 +144,7 @@ export default function InterviewPackList() {
           )}
         </>
       )}
+      <AdSlot page="interview_list" position="above_footer" />
     </div>
   );
 }

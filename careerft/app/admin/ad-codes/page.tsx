@@ -48,8 +48,14 @@ const POSITIONS = [
   { value: 'in_feed', label: 'In Feed / Main Content' },
   { value: 'below_header', label: 'Below Header' },
   { value: 'above_footer', label: 'Above Footer' },
+  { value: 'after_jobs', label: 'Homepage – After Jobs Section' },
+  { value: 'after_interviews', label: 'Homepage – After Interview Packs Section' },
+  { value: 'after_travel', label: 'Homepage – After Travel Section' },
+  { value: 'after_features', label: 'Homepage – After Features Section' },
+  { value: 'after_blog', label: 'Homepage – After Blog/Articles Section' },
   { value: 'custom', label: 'Custom' },
 ];
+
 
 const PAGES = [
   { value: 'all', label: '🌐 All Pages (Site-wide)' },

@@ -257,7 +257,9 @@ export const jobBoardApi = {
   // Returns up to 6 currently-active homepage-featured jobs
   getFeaturedJobs: () => apiRequest('/jobs/featured'),
   getFeaturedGroupedJobs: () => apiRequest('/jobs/featured-grouped'),
+  getLatestGroupedJobs: () => apiRequest('/jobs/latest-grouped'),
   getPinnedJobs: () => apiRequest('/jobs/pinned'),
+
 
   // Returns a live advert booking for the given placement (or null → house ad fallback)
   // Location endpoints

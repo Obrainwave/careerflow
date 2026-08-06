@@ -147,6 +147,9 @@ import { Briefcase, MapPin, DollarSign, Calendar, Star, Zap } from 'lucide-react
 import { Children } from 'react';
 import GuestTracker from '@/app/(main)/components/GuestTracker';
 
+// Add import for AdSlot
+import AdSlot from '../../components/AdSlot';
+
 export default async function JobDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [job, pinnedJobs, relatedJobs, user] = await Promise.all([
@@ -173,6 +176,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: buildJsonLd(job) }}
       />
+
+      {/* <div className="w-full">
+        <AdSlot page="job_details" position="below_header" className="max-w-[1440px] mx-auto px-4 mt-4" />
+      </div> */}
 
       <div className="max-w-[1440px] mx-auto px-0 lg:px-8 py-0 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 pb-20 lg:pb-8">
 
@@ -229,11 +236,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
         {/* Middle Column: Job Details */}
         <main className="lg:col-span-6 space-y-4">
-          <JobDetailAdSlot />
+          <AdSlot page="job_details" position="in_feed" />
           <article className="space-y-4">
             {/* Header Card */}
             <div
-              className="rounded-[1rem] p-5 md:p-8 border shadow-sm"
+              className="rounded-[1rem] px-5 md:px-8 border shadow-sm"
               style={{ background: 'var(--admin-card-bg)', borderColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}
             >
               {/* Company + Category pill */}
@@ -419,10 +426,15 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
             </div>
 
             {/* Ads Placeholder */}
+            <AdSlot page="job_details" position="right_sidebar" className="mb-4" />
             <JobAdPlaceholder />
           </div>
         </aside>
 
+      </div>
+
+      <div className="w-full">
+        <AdSlot page="job_details" position="above_footer" className="max-w-[1440px] mx-auto px-4 mb-8" />
       </div>
     </>
   );

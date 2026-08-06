@@ -36,11 +36,12 @@ export default function FeaturedJobsClient({ groupedJobs }: FeaturedJobsClientPr
     <>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100 pb-4">
         <div className="space-y-3 text-left">
-          <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1a45d0]">Featured Positions</span>
+          <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1a45d0]">Latest Positions</span>
           <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#071275]">
-            Featured Job Offer
+            Latest Jobs
           </h2>
         </div>
+
 
         <div className="flex items-center gap-1.5 p-1 bg-slate-50 border border-slate-100 rounded-2xl self-start overflow-x-auto max-w-full">
           {(['tech', 'finance', 'marketing', 'others'] as const).map((tab) => (

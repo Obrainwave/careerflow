@@ -13,7 +13,16 @@ import TestimonialsClient from './components/home/TestimonialsClient';
 import NewsletterClient from './components/home/NewsletterClient';
 import EmployerFeaturesClient from './components/home/EmployerFeaturesClient';
 import AuthorCtaSection from './components/home/AuthorCtaSection';
-import { HomepageAdSlotBelowHeader, HomepageAdSlotAboveFooter } from './components/home/HomepageAdSlots';
+import HomepageInterviewPacks from './components/home/HomepageInterviewPacks';
+import {
+  HomepageAdSlotBelowHeader,
+  HomepageAdSlotAboveFooter,
+  HomepageAdSlotAfterJobs,
+  HomepageAdSlotAfterInterviews,
+  HomepageAdSlotAfterTravel,
+  HomepageAdSlotAfterFeatures,
+  HomepageAdSlotAfterBlog,
+} from './components/home/HomepageAdSlots';
 
 const PROFESSIONAL_FEATURES = [
   {
@@ -61,10 +70,10 @@ export default async function HomePage() {
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8300/api';
 
   const [featuredJobsRes, testimonialsRes, destinationsRes, blogPostsRes, statsRes] = await Promise.all([
-    fetchSafe(`${API_BASE}/jobs/featured-grouped`),
+    fetchSafe(`${API_BASE}/jobs/latest-grouped`),
     fetchSafe(`${API_BASE}/testimonials`),
     fetchSafe(`${API_BASE}/destinations?per_page=10`),
-    fetchSafe(`${API_BASE}/blog?page=1`),
+    fetchSafe(`${API_BASE}/blog?page=1&sort=popular`),
     fetchSafe(`${API_BASE}/jobs/stats`)
   ]);
 
@@ -96,8 +105,8 @@ export default async function HomePage() {
 
   return (
     <div className="w-full bg-[#fcfdfe] overflow-x-hidden text-slate-800 antialiased font-sans">
-      <HomepageAdSlotBelowHeader />
-      
+      {/* <HomepageAdSlotBelowHeader /> */}
+
       {/* 1. HERO SECTION */}
       <section className="relative w-full pb-10 md:pb-18 py-4 lg:py-2 overflow-hidden bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30">
         <div className="absolute right-0 top-0 w-[550px] h-[550px] bg-blue-400/10 rounded-full blur-[100px] -z-10 pointer-events-none" />
@@ -246,12 +255,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. FEATURED JOB OFFER SECTION */}
+      {/* 4. LATEST JOBS SECTION */}
       <section className="py-6 md:py-8 bg-white">
         <div className="max-w-[1280px] mx-auto px-3 lg:px-4 space-y-8">
           <FeaturedJobsClient groupedJobs={groupedJobs} />
         </div>
       </section>
+
+      {/* AD SLOT: After Jobs */}
+      <HomepageAdSlotAfterJobs />
+
+      {/* 5. INTERVIEW QUESTION PACKS SECTION */}
+      <HomepageInterviewPacks />
+
+      {/* AD SLOT: After Interviews */}
+      <HomepageAdSlotAfterInterviews />
 
       {/* 6. TRAVEL DESTINATIONS SECTION */}
       {destinations.length > 0 && (
@@ -330,6 +348,9 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* AD SLOT: After Travel */}
+      <HomepageAdSlotAfterTravel />
+
       {/* 2.5 EMPLOYER BENEFITS SECTION */}
       <section className="py-12 md:py-16 bg-white border-y border-slate-50">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-8 space-y-8">
@@ -369,6 +390,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* AD SLOT: After Employer Benefits */}
+      <HomepageAdSlotAfterFeatures />
 
       {/* 3. CORE FEATURES SECTION */}
       <section className="py-8 md:py-12 bg-white border-y border-slate-50">
@@ -498,6 +522,9 @@ export default async function HomePage() {
 
         </div>
       </section>
+
+      {/* AD SLOT: After Blog/Articles */}
+      <HomepageAdSlotAfterBlog />
 
       {/* AUTHOR REGISTRATION CTA SECTION */}
       <AuthorCtaSection />
