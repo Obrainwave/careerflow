@@ -10,6 +10,7 @@ import SponsorJobModal from '../components/SponsorJobModal';
 import { formatNumber, isNairaAllowed } from '@/lib/util';
 
 import { useFeatureGuard } from '@/lib/hooks/useFeatureGuard';
+import { CURRENCIES } from '@/app/constants/currencies';
 
 export default function CreateJobPage() {
   const { requireFeature, requireLimit } = useFeatureGuard();
@@ -422,24 +423,9 @@ export default function CreateJobPage() {
                   onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                   className="w-full h-12 px-5 rounded-xl border-2 border-transparent outline-none font-bold text-sm text-slate-900 focus:border-blue-100 bg-slate-50 cursor-pointer appearance-none"
                 >
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
-                  <option value="NGN">NGN (₦)</option>
-                  <option value="CAD">CAD (C$)</option>
-                  <option value="AUD">AUD (A$)</option>
-                  <option value="ZAR">ZAR (R)</option>
-                  <option value="GHS">GHS (GH₵)</option>
-                  <option value="KES">KES (KSh)</option>
-                  <option value="INR">INR (₹)</option>
-                  <option value="BRL">BRL (R$)</option>
-                  <option value="CHF">CHF (CHF)</option>
-                  <option value="JPY">JPY (¥)</option>
-                  <option value="SGD">SGD (S$)</option>
-                  <option value="MYR">MYR (RM)</option>
-                  <option value="AED">AED (AED)</option>
-                  <option value="CNY">CNY (¥)</option>
-                  <option value="SAR">SAR (SR)</option>
+                  {CURRENCIES.map(c => (
+                    <option key={c.code} value={c.code}>{c.label}</option>
+                  ))}
                 </select>
               </div>
               <div className="space-y-2">

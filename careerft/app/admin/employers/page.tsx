@@ -22,6 +22,7 @@ import { adminApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import EmployerDrawer from './EmployerDrawer';
 import { getImageUrl } from '@/lib/util';
+import { CURRENCIES } from '@/app/constants/currencies';
 
 export interface Employer {
   id: number;

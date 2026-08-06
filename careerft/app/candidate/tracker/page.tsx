@@ -31,6 +31,7 @@ import {
 import { candidateApi } from '@/lib/api';
 import { getCurrencySymbol, isNairaAllowed } from '@/lib/util';
 import toast from 'react-hot-toast';
+import { CURRENCIES } from '@/app/constants/currencies';
 
 interface TrackedApp {
   id: number;

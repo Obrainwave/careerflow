@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Loader2, FileText, Send, Download, Mail, X, AlertCircle, Eye, RefreshCw, Trash2 } from 'lucide-react';
 import { formatDayMonthDate } from '@/lib/formatDate';
 import { useUpgradeModal } from '@/components/employer/UpgradeModalContext';
+import { CURRENCIES } from '@/app/constants/currencies';
 
 interface OfferTabProps {
   applicationId: number;

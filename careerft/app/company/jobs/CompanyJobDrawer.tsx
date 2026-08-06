@@ -23,6 +23,7 @@ import { employerApi, jobBoardApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { isNairaAllowed } from '@/lib/util';
 import RichEditor from '@/app/components/shared/RichEditor';
+import { CURRENCIES } from '@/app/constants/currencies';
 
 interface CompanyJobDrawerProps {
   isOpen: boolean;
